@@ -1,0 +1,25 @@
+# Adventskalendern – TEST på NAS.
+# Egen container, egen volym och egen port. Delar ALDRIG databas eller uppladdningar med PROD.
+# Start (från projektroten):  docker compose -p adventskalendern-test -f deploy/docker-compose.test.yml --env-file deploy/test.env up -d --build
+name: adventskalendern-test
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: adventskalendern:${APP_VERSION:-0.1.0}
+    container_name: adventskalendern-test
+    restart: unless-stopped
+    environment:
+      APP_ENV: test
+      PORT: 4274
+      DATA_DIR: /data
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      CODE_PEPPER: ${CODE_PEPPER:?Sätt CODE_PEPPER i deploy/test.env}
+      FAKE_NOW: ${FAKE_NOW:-}
+    volumes:
+      - ${TEST_DATA_PATH:?Sätt TEST_DATA_PATH i deploy/test.env}:/data
+    ports:
+      - '${TEST_HOST_PORT:-4275}:4274'

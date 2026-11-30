@@ -1,0 +1,185 @@
+import { z } from 'zod';
+import type { DB } from '../db/index.js';
+import { all, one, run, tx } from '../db/index.js';
+import { newId } from '../lib/crypto.js';
+import { addDays, addYears, daysBetween } from '../lib/dates.js';
+import { blockForAdmin, blockForRecipient, blockMediaIds, type ParsedBlock } from './blocks.js';
+import { DEFAULT_ASPECT, defaultPositions } from './layout.js';
+import type { BlockRow, CalendarRow, DoorRow } from './rows.js';
+import { loadMediaRefs, parseJson } from './rows.js';
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const doorStyleSchema = z.object({
+  shape: z.enum(['rect', 'rounded', 'arch', 'circle']).optional(),
+  color: hex.optional(),
+  labelColor: hex.optional(),
+  labelSize: z.enum(['s', 'm', 'l']).optional(),
+});
+export const themeSchema = z.object({
+  doorStyle: doorStyleSchema.optional(),
+  backdrop: z.enum(['night', 'snow', 'forest', 'warm']).optional(),
+});
+
+export const MAX_DOORS = 60;
+
+export interface CreateCalendarInput {
+  name: string;
+  description?: string;
+  year: number;
+  startDate: string;
+  endDate: string;
+  timezone: string;
+}
+
+export function createCalendar(db: DB, ownerId: string, input: CreateCalendarInput): string {
+  const id = newId();
+  const now = new Date().toISOString();
+  const count = Math.min(daysBetween(input.startDate, input.endDate) + 1, MAX_DOORS);
+  tx(db, () => {
+    run(
+      db,
+      `INSERT INTO calendars (id, owner_id, name, description, year, start_date, end_date, timezone, status, theme, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', '{}', ?, ?)`,
+      id, ownerId, input.name, input.description ?? '', input.year, input.startDate, input.endDate, input.timezone, now, now,
+    );
+    const desktop = defaultPositions(count, DEFAULT_ASPECT.desktop);
+    const mobile = defaultPositions(count, DEFAULT_ASPECT.mobile);
+    for (let i = 0; i < count; i++) {
+      const date = addDays(input.startDate, i);
+      const doorId = newId();
+      run(
+        db,
+        `INSERT INTO doors (id, calendar_id, seq, label, open_date, is_bonus, style, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, '{}', ?, ?)`,
+        doorId, id, i + 1, String(Number(date.slice(8, 10))), date, now, now,
+      );
+      insertPosition(db, doorId, 'desktop', desktop[i]);
+      insertPosition(db, doorId, 'mobile', mobile[i]);
+    }
+  });
+  return id;
+}
+
+export function insertPosition(db: DB, doorId: string, layout: 'desktop' | 'mobile', p: { x: number; y: number; w: number; h: number }) {
+  run(
+    db,
+    `INSERT INTO door_positions (door_id, layout, x, y, w, h) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (door_id, layout) DO UPDATE SET x = excluded.x, y = excluded.y, w = excluded.w, h = excluded.h`,
+    doorId, layout, p.x, p.y, p.w, p.h,
+  );
+}
+
+/** Numrerar om sekvensen enligt given ordning. */
+export function applyOrder(db: DB, calendarId: string, orderedIds: string[]) {
+  tx(db, () => {
+    orderedIds.forEach((id, i) => run(db, 'UPDATE doors SET seq = ? WHERE id = ? AND calendar_id = ?', i + 1, id, calendarId));
+  });
+}
+
+export function sortDoorsByDate(db: DB, calendarId: string) {
+  const ids = all<{ id: string }>(db, 'SELECT id FROM doors WHERE calendar_id = ? ORDER BY open_date, is_bonus DESC, seq', calendarId).map((r) => r.id);
+  applyOrder(db, calendarId, ids);
+}
+
+export function replaceBlocks(db: DB, doorId: string, blocks: ParsedBlock[]) {
+  const now = new Date().toISOString();
+  tx(db, () => {
+    const existing = new Set(all<{ id: string }>(db, 'SELECT id FROM content_blocks WHERE door_id = ?', doorId).map((r) => r.id));
+    const keep = new Set<string>();
+    blocks.forEach((b, i) => {
+      const id = b.id && existing.has(b.id) ? b.id : newId();
+      keep.add(id);
+      if (existing.has(id)) {
+        run(db, 'UPDATE content_blocks SET position = ?, type = ?, data = ?, updated_at = ? WHERE id = ?', i, b.type, JSON.stringify(b.data), now, id);
+      } else {
+        run(
+          db,
+          'INSERT INTO content_blocks (id, door_id, position, type, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          id, doorId, i, b.type, JSON.stringify(b.data), now, now,
+        );
+      }
+      run(db, 'DELETE FROM block_media WHERE block_id = ?', id);
+      for (const mediaId of blockMediaIds(b.type, b.data)) run(db, 'INSERT INTO block_media (block_id, media_id) VALUES (?, ?)', id, mediaId);
+    });
+    for (const id of existing) if (!keep.has(id)) run(db, 'DELETE FROM content_blocks WHERE id = ?', id);
+  });
+}
+
+/** Duplicerar kalender med luckor, placeringar och innehåll. Datum flyttas yearShift år. */
+export function duplicateCalendar(db: DB, source: CalendarRow, name: string, yearShift: number): string {
+  const id = newId();
+  const now = new Date().toISOString();
+  const shift = (d: string) => (yearShift ? addYears(d, yearShift) : d);
+  tx(db, () => {
+    run(
+      db,
+      `INSERT INTO calendars (id, owner_id, name, description, year, start_date, end_date, timezone, status,
+         bg_desktop_media_id, bg_mobile_media_id, default_front_media_id, default_back_media_id, theme, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, ?)`,
+      id, source.owner_id, name, source.description, source.year + yearShift, shift(source.start_date), shift(source.end_date), source.timezone,
+      source.bg_desktop_media_id, source.bg_mobile_media_id, source.default_front_media_id, source.default_back_media_id, source.theme, now, now,
+    );
+    for (const d of all<DoorRow>(db, 'SELECT * FROM doors WHERE calendar_id = ? ORDER BY seq', source.id)) {
+      const doorId = newId();
+      run(
+        db,
+        `INSERT INTO doors (id, calendar_id, seq, label, open_date, is_bonus, front_media_id, back_media_id, style, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        doorId, id, d.seq, d.label, shift(d.open_date), d.is_bonus, d.front_media_id, d.back_media_id, d.style, now, now,
+      );
+      run(db, 'INSERT INTO door_positions (door_id, layout, x, y, w, h) SELECT ?, layout, x, y, w, h FROM door_positions WHERE door_id = ?', doorId, d.id);
+      for (const b of all<BlockRow>(db, 'SELECT * FROM content_blocks WHERE door_id = ? ORDER BY position', d.id)) {
+        const blockId = newId();
+        run(
+          db,
+          'INSERT INTO content_blocks (id, door_id, position, type, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          blockId, doorId, b.position, b.type, b.data, now, now,
+        );
+        run(db, 'INSERT INTO block_media (block_id, media_id) SELECT ?, media_id FROM block_media WHERE block_id = ?', blockId, b.id);
+      }
+    }
+    run(
+      db,
+      'INSERT INTO calendar_assignments (id, calendar_id, user_id, group_id, created_at) SELECT lower(hex(randomblob(9))), ?, user_id, group_id, ? FROM calendar_assignments WHERE calendar_id = ?',
+      id, now, source.id,
+    );
+  });
+  return id;
+}
+
+/** Innehållet bakom en lucka. audience styr om hemliga fält tas bort. */
+export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audience: { userId: string } | 'admin') {
+  const blocks = all<BlockRow>(db, 'SELECT * FROM content_blocks WHERE door_id = ? ORDER BY position', door.id);
+  const redeemed =
+    audience === 'admin'
+      ? new Set<string>()
+      : new Set(
+          all<{ block_id: string }>(
+            db,
+            `SELECT r.block_id FROM redemptions r JOIN content_blocks b ON b.id = r.block_id WHERE r.user_id = ? AND b.door_id = ?`,
+            audience.userId,
+            door.id,
+          ).map((r) => r.block_id),
+        );
+  const backId = door.back_media_id ?? calendar.default_back_media_id;
+  const refs = loadMediaRefs(db, [backId]);
+  return {
+    door: { id: door.id, label: door.label, openDate: door.open_date, isBonus: !!door.is_bonus, back: backId ? refs.get(backId) ?? null : null },
+    blocks: blocks.map((b) => {
+      const data = parseJson<Record<string, unknown>>(b.data, {});
+      return {
+        id: b.id,
+        type: b.type,
+        data: audience === 'admin' ? blockForAdmin(b.type, data) : blockForRecipient(b.type, data, redeemed.has(b.id)),
+      };
+    }),
+  };
+}
+
+export function findBlockInCalendar(db: DB, calendarId: string, blockId: string) {
+  return one<BlockRow & { calendar_id: string }>(
+    db,
+    'SELECT b.*, d.calendar_id FROM content_blocks b JOIN doors d ON d.id = b.door_id WHERE b.id = ? AND d.calendar_id = ?',
+    blockId,
+    calendarId,
+  );
+}

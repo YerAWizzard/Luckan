@@ -1,0 +1,25 @@
+# Adventskalendern – PROD på NAS.
+# Persistent data i en egen katalog på NAS (bind mount) – överlever uppdateringar och nya containrar.
+# Start (från projektroten):  docker compose -p adventskalendern-prod -f deploy/docker-compose.prod.yml --env-file deploy/prod.env up -d --build
+name: adventskalendern-prod
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: adventskalendern:${APP_VERSION:-0.1.0}
+    container_name: adventskalendern-prod
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      PORT: 4274
+      DATA_DIR: /data
+      COOKIE_SECURE: 'true'
+      TRUST_PROXY: 'true'
+      CODE_PEPPER: ${CODE_PEPPER:?Sätt CODE_PEPPER i deploy/prod.env}
+    volumes:
+      - ${PROD_DATA_PATH:?Sätt PROD_DATA_PATH i deploy/prod.env}:/data
+    ports:
+      # Exponeras endast mot Caddy på NAS:en (127.0.0.1). Ändra inte utan att uppdatera Caddy.
+      - '127.0.0.1:${PROD_HOST_PORT:-4276}:4274'

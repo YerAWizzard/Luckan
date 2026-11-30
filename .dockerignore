@@ -1,0 +1,11 @@
+node_modules
+data
+backups
+web/dist
+server/dist
+.git
+.env
+.env.*
+deploy/*.env
+*.sqlite*
+LOCAL-CREDENTIALS.txt
