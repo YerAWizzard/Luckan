@@ -7,7 +7,7 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 | --- | --- |
 | Egen katalog `Adventskalendern`, eget Git-repo | ✅ |
 | Inget GitHub-repo utan godkännande | ✅ (inget skapat) |
-| Egna portar (webb 5274, API 4274, TEST 4275, PROD 4276) | ✅ |
+| Egna portar (webb 5274, API 4274, TEST 4275, PROD utan publicerad port) | ✅ |
 | Egna containrar, volymer, databaser, miljövariabler, cookienamn | ✅ |
 | Inga globala beroenden | ✅ |
 
@@ -18,7 +18,7 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 | Node.js + TypeScript backend | ✅ Express 5 |
 | SQLite med migrationer | ✅ `node:sqlite`, `server/src/db/migrations.ts` |
 | Persistent fillagring utanför koden | ✅ `DATA_DIR` |
-| Docker Compose + Caddy | 🟡 konfiguration och exempel (Docker-bygget ej provkört, ej driftsatt) |
+| Docker Compose + Caddy | ✅ i drift på Contabo sedan 2026-12-01 |
 | Installerbar PWA | 🟡 installation ej testad |
 | Flera oberoende kalenderägare (egna kalendrar, användare, grupper, bilder, admin, historik) | ✅ datamodell + serverkontroller. UI för att skapa fler ägare ⬜ |
 
@@ -26,8 +26,8 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 | Krav | Status |
 | --- | --- |
 | LOCAL på Windows med egen port och databas | ✅ |
-| TEST på NAS med egen databas/volym/version | ✅ `deploy/docker-compose.test.yml` |
-| PROD på NAS med persistent data och HTTPS via Caddy | ✅ `deploy/docker-compose.prod.yml`, `deploy/Caddyfile.example` |
+| TEST på Contabo med egen databas/volym/version | ✅ `deploy/docker-compose.test.yml` |
+| PROD på Contabo med persistent data och HTTPS via Caddy + Cloudflare | ✅ `deploy/docker-compose.prod.yml`, `deploy/caddy/onsdagsluckan.caddy` |
 | TEST och PROD delar aldrig data | ✅ separata sökvägar och hemligheter |
 
 ## 4. Webb och PWA

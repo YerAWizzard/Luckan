@@ -3,7 +3,7 @@
 ## Översikt
 
 ```
-Webbläsare / PWA ──HTTPS──> Caddy (NAS) ──> Node/Express (container) ──> SQLite + filer i /data
+Webbläsare / PWA ──HTTPS──> Cloudflare ──> Caddy (Contabo) ──> Node/Express (container) ──> SQLite + filer i /data
         │                                         │
         └── React SPA (Vite-byggd, serveras av Express i TEST/PROD; av Vite i LOCAL)
 ```
@@ -32,7 +32,7 @@ web/src/
   admin/              Administration (kalendrar, editor-flikar, användare, grupper, bilder)
   styles/             base, calendar, admin
 web/public/           manifest, service worker, ikoner
-deploy/               Docker Compose TEST/PROD, Caddy-exempel, miljöexempel
+deploy/               Docker Compose TEST/PROD, Caddy-site för delad Caddy, drift- och backupskript, miljöexempel
 scripts/              backup, ikongenerering
 ```
 

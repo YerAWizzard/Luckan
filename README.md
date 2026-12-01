@@ -1,6 +1,6 @@
 # Adventskalendern
 
-Version **0.1.0** · Digital, personlig adventskalender för webb och PWA – förberedd för drift på Ugreen NAS.
+Version **0.1.0** · Digital, personlig adventskalender för webb och PWA – i drift på https://luckan.onsdags.se (Contabo-VM bakom Cloudflare).
 
 Administratörer skapar kalendrar för enskilda personer och grupper. Varje kalender är ett sammanhängande
 motiv med fritt placerade luckor. Bakom luckorna finns hälsningar, YouTube-klipp, rebusar, presentkort,
@@ -15,7 +15,7 @@ sitt datum – allt kontrolleras på servern.
 | Backend | Node.js 24 (TypeScript), Express 5, Zod |
 | Databas | SQLite via inbyggda `node:sqlite` (inga native-beroenden), migrationer i kod |
 | Filer | Lokal disk i datakatalogen (`data/<miljö>/uploads`) – serveras endast via behörighetskontroll |
-| Drift | Docker Compose (separata TEST/PROD), Caddy för HTTPS |
+| Drift | Docker Compose (separata TEST/PROD), delad Caddy + Cloudflare (Full strict) för HTTPS |
 | PWA | Manifest, ikoner, service worker som aldrig cachar API/innehåll |
 
 ## Installation (Windows-PC)
@@ -98,4 +98,4 @@ Administratörer väljer mellan **Administration** och **Kalender**.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – arkitektur, datamodell, API, säkerhet
 - [docs/BACKLOG.md](docs/BACKLOG.md) – planerade funktioner
 - [docs/DEVELOPMENT-RULES.md](docs/DEVELOPMENT-RULES.md) – projektregler
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – Docker, TEST/PROD på NAS, HTTPS, backup
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) – Produktionsmiljön på Contabo, DNS, uppdateringsrutin, backup

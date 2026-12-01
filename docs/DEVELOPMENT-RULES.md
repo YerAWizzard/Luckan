@@ -3,14 +3,14 @@
 ## Projektisolering
 - Projektet är helt fristående i `Adventskalendern/` med eget Git-repo.
 - Påverka aldrig Onsdagslistan, Onsdags-Köpons, Onsdagsreseplaneraren eller andra projekt.
-- Egna portar: **5274** (Vite), **4274** (API lokalt), **4275** (TEST på NAS), **4276** (PROD på NAS). Vite använder `strictPort`.
+- Egna portar: **5274** (Vite), **4274** (API lokalt), **4275** (TEST på Contabo, endast 127.0.0.1), PROD publicerar ingen port. Vite använder `strictPort`.
 - Egna containrar (`adventskalendern-test`, `adventskalendern-prod`), egna Compose-projektnamn, egna datakataloger, eget cookienamn per miljö.
 - Inga globala npm-paket eller systemtjänster. Allt installeras lokalt med `npm install`.
 - Ändra aldrig något utanför projektkatalogen utan godkännande.
 
 ## Kräver alltid godkännande
 - Ändringar i andra projekt · globala beroenden · skapa GitHub-repo · publicera externt
-- Driftsättning på NAS · nätverk, DNS eller Caddy-konfiguration · destruktiva databasåtgärder
+- Driftsättning i PROD · ändringar i befintliga tjänster på Contabo · nätverk, DNS eller Caddy-konfiguration · destruktiva databasåtgärder
 - Nedladdning av externa bilder till biblioteket
 
 ## Versionshantering

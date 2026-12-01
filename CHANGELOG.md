@@ -3,6 +3,9 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+### Drift
+- PROD flyttad från planerad NAS till Contabo-VM:en: https://luckan.onsdags.se bakom Cloudflare (Full strict) och den delade Caddy. Ingen publicerad port, data i bind mount, nattlig backup via cron och `deploy/deploy-prod.sh` för uppdateringar. TEST nås bara via SSH-tunnel.
+
 ### Ändrat
 - Luckor vars datum passerat kan öppnas i valfri ordning. Framtida luckor är fortfarande låsta.
 - Nytt utseende "Tecknad" med ett eget SVG-motiv (bred och stående version), valbart per kalender.

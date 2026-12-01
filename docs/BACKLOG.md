@@ -5,7 +5,7 @@ Prioritet: **P1** nästa version · **P2** snart · **P3** senare. Status: Öppe
 | # | Uppgift | Prio | Status |
 | --- | --- | --- | --- |
 | 1 | Välja och licenskontrollera ett första urval stockbilder (Pexels/Unsplash/Pixabay) och importera med `npm run library:import`. Kräver godkännande för nedladdning. | P1 | Öppen |
-| 2 | Driftsätta TEST på NAS (kräver godkännande), verifiera PWA-installation på iPhone och Android via HTTPS | P1 | Öppen |
+| 2 | Verifiera PWA-installation på iPhone och Android via HTTPS | P1 | Öppen |
 | 3 | Bildoptimering: generera miniatyrer och webboptimerade storlekar vid uppladdning (t.ex. med `sharp`) | P2 | Öppen |
 | 4 | Dra-och-släpp av block och luckor i listor (nu: ↑/↓-knappar) | P2 | Öppen |
 | 5 | Pinch-zoom i kalendervyn på mobil för mycket detaljerade motiv | P2 | Öppen |
@@ -17,7 +17,7 @@ Prioritet: **P1** nästa version · **P2** snart · **P3** senare. Status: Öppe
 | 11 | Push-notis "Dagens lucka är öppen" (Web Push) | P3 | Öppen |
 | 12 | Regenerera ordinarie luckor efter ändrad period (nu: lägg till/ta bort/ändra datum per lucka) | P3 | Öppen |
 | 13 | Export/import av en kalender (JSON + bilder) | P3 | Öppen |
-| 14 | Automatisk schemalagd backup på NAS (cron/Task Scheduler) | P2 | Öppen |
+| 14 | Kopiera PROD-backuper från Contabo till annan plats (t.ex. NAS hemma) | P2 | Öppen |
 | 15 | E2E-tester i webbläsare (Playwright) för huvudflöden | P3 | Öppen |
 | 16 | Flera språk (sv/en) | P3 | Öppen |
 
