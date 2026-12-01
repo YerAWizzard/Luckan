@@ -8,6 +8,7 @@ import './styles/calendar.css';
 import './styles/door-opening.css';
 import './styles/adventure.css';
 import './styles/festive.css';
+import './styles/train.css';
 import './styles/admin.css';
 
 createRoot(document.getElementById('root')!).render(

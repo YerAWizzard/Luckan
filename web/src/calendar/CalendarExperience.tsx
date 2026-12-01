@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { errorText } from '../api';
 import type { CalendarView, DoorContent, ViewDoor } from '../types';
+import { ChristmasTrain } from '../components/ChristmasTrain';
 import { Door } from './Door';
 import { DoorSheet } from './DoorSheet';
 import { captureScene, DoorOpening, FADE_MS, type OpeningScene, preloadImage, REVEAL_MS } from './opening';
@@ -172,6 +173,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
           </div>
         </div>
       </div>
+      <ChristmasTrain paused={!!sheet || !!scene} />
       <SoundButton className="sound-button--calendar" />
       <SoundCredits />
       {toast && (

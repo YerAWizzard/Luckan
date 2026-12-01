@@ -1,0 +1,145 @@
+/* ===== Jultåget längst ner ===== */
+.experience,
+.login {
+  --train-strip: clamp(58px, 11dvh, 104px);
+}
+.train {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  height: calc(var(--train-strip) + var(--safe-bottom));
+  pointer-events: none;
+  /* Röken får stiga ovanför remsan, men tåget ska inte ge sidscroll. */
+  overflow-x: clip;
+  overflow-y: visible;
+  background: linear-gradient(180deg, transparent, rgba(8, 12, 28, 0.75) 45%);
+}
+.train__track {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(14px + var(--safe-bottom));
+  background:
+    linear-gradient(#d8d2c8, #8b8680) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, #4b2f1f 0 12px, transparent 12px 26px) 0 3px / 100% 5px no-repeat,
+    linear-gradient(#dfe8f2, #f7fafc);
+}
+.train__lane {
+  position: absolute;
+  inset: 4px 0 calc(14px + var(--safe-bottom));
+}
+.train__run {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  will-change: transform;
+  transform: translateX(-100%);
+}
+.train__svg {
+  display: block;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 820 / 116;
+  overflow: visible;
+  /* Hjulens underkant (y = 112 av 116) ska stå på rälsen. */
+  transform: translateY(3.45%);
+}
+.train__smoke {
+  position: absolute;
+  inset: -120px 0 0; /* SMOKE_ROOM i trainDriver.ts */
+  width: 100%;
+  height: calc(100% + 120px);
+}
+.train__visitor {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  visibility: hidden;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+.train__look,
+.train__wag,
+.train__wave {
+  transform-box: fill-box;
+}
+.train__look {
+  transform-origin: 60% 100%;
+  animation: train-look 2.4s ease-in-out infinite;
+}
+.train__wag {
+  transform-origin: 0% 100%;
+  animation: train-wag 0.7s ease-in-out infinite;
+}
+.train__wave {
+  transform-origin: 100% 100%;
+  animation: train-wave 0.5s ease-in-out infinite alternate;
+}
+@keyframes train-look {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  55%,
+  85% {
+    transform: rotate(-7deg) translateY(1px);
+  }
+}
+@keyframes train-wag {
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes train-wave {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(26deg);
+  }
+}
+.train__bulb {
+  animation: train-bulb 1.8s ease-in-out infinite;
+}
+@keyframes train-bulb {
+  50% {
+    opacity: 0.35;
+  }
+}
+.train.is-paused * {
+  animation-play-state: paused;
+}
+
+/* Kalendern: remsan har egen plats under motivet. Knapparna ligger på remsan, så att de inte täcker luckor. */
+.experience .experience__stage {
+  margin-bottom: 0;
+}
+.experience > .sound-button--calendar,
+.experience > .sound-credits {
+  bottom: calc((var(--train-strip) - 48px) / 2 + var(--safe-bottom));
+}
+.experience > .toast {
+  bottom: calc(1rem + var(--train-strip) + var(--safe-bottom));
+}
+
+/* Inloggning och kalenderval */
+.login {
+  padding-bottom: calc(1.5rem + var(--train-strip) + var(--safe-bottom));
+}
+.login > .train {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+}
+
+/* Stillastående tåg vid reducerad rörelse. */
+@media (prefers-reduced-motion: reduce) {
+  .train * {
+    animation: none !important;
+  }
+  .train__run {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

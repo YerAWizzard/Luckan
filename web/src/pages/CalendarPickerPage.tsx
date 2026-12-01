@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { errorText, get } from '../api';
 import { useAuth } from '../auth';
+import { ChristmasTrain } from '../components/ChristmasTrain';
 import { Snowfall } from '../components/Snowfall';
 
 interface Item {
@@ -63,6 +64,7 @@ export function CalendarPickerPage() {
           </button>
         </div>
       </div>
+      <ChristmasTrain />
     </main>
   );
 }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { errorText, get, post } from '../api';
 import { useAuth } from '../auth';
 import type { Me } from '../types';
+import { ChristmasTrain } from '../components/ChristmasTrain';
 import { Snowfall } from '../components/Snowfall';
 
 /** Efter inloggning: administratör väljer läge, mottagare går direkt till sin kalender. */
@@ -95,6 +96,7 @@ export function LoginPage() {
         </form>
       </div>
       <footer className="login__footer">Version {__APP_VERSION__}</footer>
+      <ChristmasTrain />
     </main>
   );
 }
