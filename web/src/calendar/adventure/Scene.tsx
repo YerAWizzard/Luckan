@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { mediaUrl } from '../../api';
 import type { AdventureScene } from '../../types';
 import { Lottie } from '../Lottie';
+import { CastleScene } from './greveholm/Art';
 
 const flakes = Array.from({ length: 26 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`,
@@ -11,9 +12,10 @@ const flakes = Array.from({ length: 26 }, (_, i) => ({
 }) as CSSProperties);
 
 /** Vilken animation varje scen spelar. Bakgrunden är kalenderns egen målning. */
-const ACTOR: Record<AdventureScene, string> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket' };
+const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null };
 
 export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: string | null }) {
+  if (!mediaId && (scene === 'castle' || scene === 'corridor' || scene === 'cellar')) return <CastleScene scene={scene} />;
   return (
     <div className={`scene scene--${scene}`} aria-hidden="true">
       <div className="scene__photo" style={mediaId ? { backgroundImage: `url(${mediaUrl(mediaId)})` } : undefined} />
@@ -28,7 +30,8 @@ export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: stri
 
 /** Figuren ovanför rutan. Vid egen bakgrundsbild visas bara bilden. */
 export function Actor({ scene }: { scene: AdventureScene }) {
-  return <Lottie name={ACTOR[scene]} className={`scene__actor scene__actor--${scene}`} />;
+  const name = ACTOR[scene];
+  return name && <Lottie name={name} className={`scene__actor scene__actor--${scene}`} />;
 }
 
 const COLORS = ['#f7c948', '#d6331f', '#2f8f5b', '#fff6d8', '#ffd76a', '#e98f1c'];

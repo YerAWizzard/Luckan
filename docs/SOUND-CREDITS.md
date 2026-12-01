@@ -17,3 +17,14 @@ Färdiga inspelningar, hämtade 2026-11-30. De ligger i appen och laddas inte fr
 | fel.mp3 | [Duns](https://opengameart.org/content/buzz-grid-sounds) | se källan på OpenGameArt | CC0 |
 
 CC BY kräver att upphovet anges. Texten visas för mottagaren i kalendern, se `SoundCredits` i `web/src/calendar/CalendarExperience.tsx`.
+
+## Temat Greveholm (lucka 2)
+
+Musiken, vinden, de knarrande dörrarna, spökläten, skratten, låset och fanfaren är egenkomponerade och syntetiseras i webbläsaren av `web/src/calendar/adventure/greveholm/castleAudio.ts`. Inga inspelningar eller samplingar används.
+
+Undersökt originalmaterial som **inte** används (2026-12-01):
+
+| Material | Rättighetsläge | Beslut |
+|---|---|---|
+| Musiken till Mysteriet på Greveholm (The Creeps, utgiven av Lund Records och Egmont Music) | Skyddad utgåva, ingen fri licens hittad | Ersatt av egen spökmenuett; ingen melodi är hämtad från originalet |
+| Jeans och Staffans repliker | Del av SVT:s program, ingen fri licens hittad | Ersatt av egna syntetiska läten. Originalljudet hörs bara i SVT:s inbäddade film |

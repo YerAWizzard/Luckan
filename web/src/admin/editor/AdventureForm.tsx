@@ -2,7 +2,7 @@ import type { AdventureMusic, AdventureScene, Block } from '../../types';
 import { MediaField } from '../common';
 import { Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'reward';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'reward';
 interface Part {
   picture: string;
   caption: string;
@@ -24,6 +24,10 @@ interface Step {
   parts?: Part[];
   answers?: string[];
   hints?: string[];
+  digit?: number | null;
+  pairs?: { slot: string; item: string }[];
+  clues?: string[];
+  url?: string;
   kicker?: string;
   value?: string;
   code?: string;
@@ -32,9 +36,9 @@ interface Step {
   giftMediaId?: string | null;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus', reward: '🎁 Belöning' };
-const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti' };
-const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', video: '🎬 YouTube-film', chest: '🔒 Skattkista med kodlås', reward: '🎁 Belöning' };
+const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren' };
+const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten' };
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -42,6 +46,9 @@ function newStep(kind: Kind): Step {
   const base = { id: newId(), kind, title: '', text: '', mediaId: null, audioId: null };
   if (kind === 'story') return { ...base, scene: 'workshop', music: 'magic', speaker: '', button: '' };
   if (kind === 'rebus') return { ...base, scene: 'night', music: 'magic', parts: [], answers: [''], hints: [] };
+  if (kind === 'puzzle') return { ...base, scene: 'corridor', music: 'castle', pairs: [{ slot: '', item: '' }, { slot: '', item: '' }], clues: [], hints: [], digit: null };
+  if (kind === 'video') return { ...base, scene: 'corridor', music: 'castle', url: '', button: '' };
+  if (kind === 'chest') return { ...base, scene: 'cellar', music: 'castle', button: '', hints: [] };
   return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null };
 }
 
@@ -64,6 +71,14 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
   return (
     <div>
       <Text label="Äventyrets namn" value={data.title} onChange={(v) => onChange({ ...data, title: v })} />
+      <label className="field">
+        <span>Tema</span>
+        <select value={data.theme ?? 'standard'} onChange={(e) => onChange({ ...data, theme: e.target.value })}>
+          <option value="standard">Julmagi</option>
+          <option value="greveholm">Spökslottet Greveholm</option>
+        </select>
+      </label>
+      <p className="muted small">Tre steg med siffra före kistan bildar koden, i den ordning de ligger.</p>
       <p className="muted small">Stegen visas ett i taget. Nästa steg, facit och belöning lämnar aldrig servern förrän steget före är klart.</p>
       {steps.map((s, i) => (
         <fieldset key={s.id} className="adv-step">
@@ -120,7 +135,26 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
       <div className="span-all">
         <Text label="Text (tom rad = nytt stycke)" value={step.text} onChange={(v) => set({ text: v })} multiline />
       </div>
+      {step.kind === 'video' && <Text label="YouTube-länk" value={step.url ?? ''} onChange={(v) => set({ url: v })} />}
+      {(step.kind === 'video' || step.kind === 'chest') && <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
       {step.kind === 'rebus' && <RebusFields step={step} set={set} />}
+      {step.kind === 'puzzle' && <PuzzleFields step={step} set={set} />}
+      {step.kind === 'chest' && (
+        <div className="span-all">
+          <Lines label="Ledtrådar som kan begäras (en per rad, i ordning)" value={step.hints ?? []} onChange={(hints) => set({ hints })} />
+        </div>
+      )}
+      {(step.kind === 'rebus' || step.kind === 'puzzle') && (
+        <label className="field">
+          <span>Siffra till kistan</span>
+          <select value={step.digit ?? ''} onChange={(e) => set({ digit: e.target.value === '' ? null : Number(e.target.value) })}>
+            <option value="">Ingen</option>
+            {Array.from({ length: 10 }, (_, n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className="field">
         <span>Bakgrund</span>
         <select value={step.scene} onChange={(e) => set({ scene: e.target.value as AdventureScene })}>
@@ -177,6 +211,31 @@ function RebusFields({ step, set }: { step: Step; set: (p: Partial<Step>) => voi
   );
 }
 
+function PuzzleFields({ step, set }: { step: Step; set: (p: Partial<Step>) => void }) {
+  const pairs = step.pairs ?? [];
+  const setPair = (i: number, p: Partial<{ slot: string; item: string }>) => set({ pairs: pairs.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  return (
+    <div className="span-all">
+      <strong>Platser och rätt placering</strong>
+      <p className="muted small">Mottagaren ser platserna i ordning och sakerna i bokstavsordning. Placeringen skickas först när pusslet är löst.</p>
+      {pairs.map((p, i) => (
+        <div key={i} className="adv-part">
+          <Text label={`Plats ${i + 1}`} value={p.slot} onChange={(v) => setPair(i, { slot: v })} />
+          <Text label="Hör hemma här" value={p.item} onChange={(v) => setPair(i, { item: v })} />
+          <button type="button" className="icon-btn danger" disabled={pairs.length <= 2} onClick={() => set({ pairs: pairs.filter((_, j) => j !== i) })} aria-label={`Ta bort plats ${i + 1}`}>
+            ✕
+          </button>
+        </div>
+      ))}
+      <button type="button" className="btn btn--small" disabled={pairs.length >= 8} onClick={() => set({ pairs: [...pairs, { slot: '', item: '' }] })}>
+        + Plats
+      </button>
+      <Lines label="Ledtrådar som visas direkt (en per rad)" value={step.clues ?? []} onChange={(clues) => set({ clues })} />
+      <Lines label="Extra ledtrådar som kan begäras (en per rad, i ordning)" value={step.hints ?? []} onChange={(hints) => set({ hints })} />
+    </div>
+  );
+}
+
 function Lines({ label, value, onChange }: { label: string; value: string[]; onChange: (v: string[]) => void }) {
   return <Text label={label} multiline value={value.join('\n')} onChange={(v) => onChange(v.split('\n'))} />;
 }
@@ -185,6 +244,11 @@ function Lines({ label, value, onChange }: { label: string; value: string[]; onC
 export const cleanAdventure = (data: Block['data']): Block['data'] => ({
   ...data,
   steps: (data.steps as Step[]).map((s) =>
-    s.kind === 'rebus' ? { ...s, answers: (s.answers ?? []).filter((x) => x.trim()), hints: (s.hints ?? []).filter((x) => x.trim()) } : s,
+    ({
+      ...s,
+      ...(s.answers && { answers: s.answers.filter((x) => x.trim()) }),
+      ...(s.hints && { hints: s.hints.filter((x) => x.trim()) }),
+      ...(s.clues && { clues: s.clues.filter((x) => x.trim()) }),
+    }),
   ),
 });

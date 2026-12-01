@@ -1,12 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import { mediaUrl } from '../api';
+import { castle } from './adventure/greveholm/castleAudio';
 import type { AdventureMusic, DoorContent } from '../types';
 
 /** Färdiga inspelningar i /julljud. Källor och licenser: docs/SOUND-CREDITS.md. */
 const file = (name: string) => `/julljud/${name}.mp3`;
 export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
-const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus') };
+/** Slottsmusiken är ingen fil utan räknas fram, se castleAudio. */
+const CASTLE = 'castle:';
+const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE };
 const VOLUME = 0.3;
 /** Cirkusmusiken är intensiv och ska ligga lågt i bakgrunden. */
 const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : VOLUME);
@@ -29,6 +32,7 @@ class Sound {
   muted = readMuted();
   private music: HTMLAudioElement | null = null;
   private src: string | null = null;
+  private held = false;
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -36,14 +40,17 @@ class Sound {
     const unlock = () => this.resume();
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
-    document.addEventListener('visibilitychange', () => (document.hidden ? this.music?.pause() : this.resume()));
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.silence() : this.resume()));
   }
 
   play(src: string | null) {
     if (src === this.src) return;
     this.src = src;
     this.fadeOut();
+    if (src === CASTLE) castle.start();
+    else castle.stop();
     if (!src) return;
+    if (src === CASTLE) return this.resume();
     this.music = new Audio(src);
     this.music.loop = true;
     this.music.volume = volumeOf(src);
@@ -51,7 +58,7 @@ class Sound {
   }
 
   effect(name: Effect) {
-    if (this.muted) return;
+    if (this.muted || this.held) return;
     const a = new Audio(file(name));
     a.volume = 0.7;
     void a.play().catch(() => undefined);
@@ -64,7 +71,7 @@ class Sound {
     } catch {
       /* lagring kan vara avstängd */
     }
-    if (this.muted) this.music?.pause();
+    if (this.muted) this.silence();
     else this.resume();
     this.listeners.forEach((l) => l());
   };
@@ -74,8 +81,23 @@ class Sound {
     return () => this.listeners.delete(l);
   };
 
+  /** Tyst så länge en film spelas. */
+  hold(on: boolean) {
+    if (this.held === on) return;
+    this.held = on;
+    if (on) this.silence();
+    else this.resume();
+  }
+
+  private silence() {
+    this.music?.pause();
+    castle.setAudible(false);
+  }
+
   private resume() {
-    if (!this.muted && !document.hidden && this.music?.paused) void this.music.play().catch(() => undefined);
+    if (this.muted || this.held || document.hidden) return castle.setAudible(false);
+    castle.setAudible(true);
+    if (this.music?.paused) void this.music.play().catch(() => undefined);
   }
 
   private fadeOut() {

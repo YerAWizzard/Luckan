@@ -20,6 +20,7 @@
     "test": "vitest run",
     "admin:create": "tsx --env-file-if-exists=.env server/src/scripts/createAdmin.ts",
     "seed:demo": "tsx --env-file-if-exists=.env server/src/scripts/seedDemo.ts",
+    "door:import": "tsx --env-file-if-exists=.env server/src/scripts/importDoor.ts",
     "library:import": "tsx --env-file-if-exists=.env server/src/scripts/importLibraryImage.ts",
     "backup": "node --env-file-if-exists=.env scripts/backup.mjs",
     "icons": "node scripts/generate-icons.mjs"

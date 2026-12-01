@@ -211,6 +211,68 @@ describe('Adventskalendern API', () => {
     expect((await read()).data.steps[3].redeemed).toBe(true);
   });
 
+  it('äventyr med siffror, pussel och kista avslöjar inget i förväg', async () => {
+    const url = `/api/admin/calendars/${calId}/doors/${doors[2].id}/blocks`;
+    const rebus = { id: 'a', kind: 'rebus', title: 'Rebus', parts: [], answers: ['SVARETT'], hints: [], digit: 7 };
+    const riddle = { id: 'b', kind: 'rebus', title: 'Gåta', parts: [], answers: ['SVARTVÅ'], hints: [], digit: 0 };
+    const puzzle = { id: 'c', kind: 'puzzle', title: 'Pussel', pairs: [{ slot: 'Torn', item: 'Öst' }, { slot: 'Kök', item: 'Alf' }], clues: ['En ledtråd'], digit: 4 };
+    const chest = { id: 'k', kind: 'chest', title: 'Kistan', hints: ['HEMLIG-KISTLEDTRÅD'] };
+    const film = { id: 'v', kind: 'video', title: 'Film', url: 'https://www.youtube.com/watch?v=abcdefghijk' };
+    const reward = { id: 'g', kind: 'reward', title: 'Skatt', code: 'HEMLIG-SKATT' };
+    const before = (await admin.get(`/api/admin/calendars/${calId}`)).body.doors[2].blocks;
+    const save = (steps: object[]) => admin.put(url).set(H).send({ blocks: [{ type: 'adventure', data: { title: 'Slott', theme: 'greveholm', steps } }] });
+    expect((await save([rebus, chest, reward])).status).toBe(400);
+    expect((await save([rebus, riddle, chest, puzzle])).status).toBe(400);
+    expect((await save([{ ...puzzle, digit: 10 }])).status).toBe(400);
+    expect((await save([{ ...film, url: 'https://example.com' }])).status).toBe(400);
+    expect((await save([{ ...puzzle, pairs: [puzzle.pairs[0], puzzle.pairs[0]] }])).status).toBe(400);
+    await save([film, rebus, riddle, puzzle, chest, reward]).expect(200);
+
+    const old = t.clock.now;
+    t.clock.now = new Date('2026-12-06T08:00:00+01:00');
+    const opened = await frida.post(`/api/calendars/${calId}/doors/${doors[2].id}/open`).set(H);
+    const block = opened.body.blocks[0];
+    expect(block.data).toMatchObject({ theme: 'greveholm', digits: [null, null, null] });
+    expect(block.data.steps[0].videoId).toBe('abcdefghijk');
+    const act = async (action: object) => (await frida.post(`/api/calendars/${calId}/blocks/${block.id}/adventure`).set(H).send(action)).body;
+
+    // Koden fungerar inte innan utmaningarna är lösta, även om någon gissar den.
+    expect(await act({ type: 'answer', stepId: 'k', answer: '704' })).toMatchObject({ correct: null, adventure: { current: 0 } });
+    const atRebus = await act({ type: 'next', stepId: 'v' });
+    expect(atRebus.adventure.steps[1].digit).toBeNull();
+    expect(JSON.stringify(atRebus)).not.toMatch(/SVAR|HEMLIG|"digit":7/);
+    expect((await act({ type: 'answer', stepId: 'a', answer: 'svarett' })).adventure.digits).toEqual([7, null, null]);
+    expect((await act({ type: 'answer', stepId: 'b', answer: 'svartvå' })).adventure.digits).toEqual([7, 0, null]);
+
+    const wrong = await act({ type: 'arrange', stepId: 'c', order: ['Alf', 'Öst'] });
+    expect(wrong.correct).toBe(false);
+    expect(wrong.adventure.steps[3]).toMatchObject({ slots: ['Torn', 'Kök'], items: ['Alf', 'Öst'], order: null, digit: null });
+    expect(wrong.adventure.steps[3]).not.toHaveProperty('pairs');
+    expect((await act({ type: 'arrange', stepId: 'c', order: ['Öst'] })).correct).toBe(false);
+    expect((await act({ type: 'answer', stepId: 'c', answer: 'Öst' })).correct).toBeNull();
+    expect((await act({ type: 'next', stepId: 'c' })).adventure.current).toBe(3);
+    const solved = await act({ type: 'arrange', stepId: 'c', order: ['Öst', 'Alf'] });
+    expect(solved).toMatchObject({ correct: true, adventure: { current: 4, digits: [7, 0, 4] } });
+    expect(JSON.stringify(solved)).not.toContain('HEMLIG');
+
+    expect((await act({ type: 'next', stepId: 'k' })).adventure.current).toBe(4);
+    expect((await act({ type: 'arrange', stepId: 'k', order: ['7', '0', '4'] })).correct).toBeNull();
+    const bad = await act({ type: 'answer', stepId: 'k', answer: '407' });
+    expect(bad.correct).toBe(false);
+    expect(JSON.stringify(bad)).not.toContain('HEMLIG');
+    const redeem = () => frida.put(`/api/calendars/${calId}/blocks/${block.id}/redeemed`).set(H).send({ redeemed: true });
+    expect((await redeem()).status).toBe(403);
+    expect((await act({ type: 'hint', stepId: 'k' })).adventure.steps[4].hints).toEqual(['HEMLIG-KISTLEDTRÅD']);
+    const open = await act({ type: 'answer', stepId: 'k', answer: '704' });
+    expect(open).toMatchObject({ correct: true, adventure: { current: 5 } });
+    expect(open.adventure.steps[5].code).toBe('HEMLIG-SKATT');
+    expect((await redeem()).status).toBe(200);
+
+    // Återställ så att övriga tester ser samma kalender.
+    t.clock.now = old;
+    await admin.put(url).set(H).send({ blocks: before }).expect(200);
+  });
+
   it('förhandsgranskar en flerstegslucka utan att spara', async () => {
     const full = await admin.get(`/api/admin/calendars/${calId}/preview/doors/${doors[1].id}`);
     const url = `/api/admin/calendars/${calId}/preview/blocks/${full.body.blocks[0].id}/adventure`;

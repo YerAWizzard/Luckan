@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { badRequest } from '../lib/http.js';
+import { youtubeId } from '../lib/youtube.js';
 import { adventureMedia, adventureSchema, type AdventureData } from './adventure.js';
 
 /**
@@ -22,13 +23,6 @@ const httpUrl = z
   .trim()
   .max(1000)
   .refine((v) => /^https?:\/\//i.test(v), 'Länken måste börja med http:// eller https://');
-
-export function youtubeId(url: string): string | null {
-  const m =
-    /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i.exec(url) ??
-    /^([A-Za-z0-9_-]{11})$/.exec(url.trim());
-  return m ? m[1] : null;
-}
 
 export const blockDataSchemas = {
   greeting: z.object({ title: str(200), text: str(10000), mediaId: mediaRef }),

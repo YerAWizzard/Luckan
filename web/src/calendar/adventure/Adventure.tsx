@@ -3,6 +3,12 @@ import { errorText, mediaUrl, post, put } from '../../api';
 import type { AdventureAction, AdventureStepView, AdventureView, Block } from '../../types';
 import { Paragraphs } from '../Paragraphs';
 import { formatDate } from '../stage';
+import { Chest } from './greveholm/Chest';
+import { DigitBar, DigitFound, GhostPair, Haunting } from './greveholm/Ghosts';
+import { Hints } from './Hints';
+import { Puzzle } from './greveholm/Puzzle';
+import { Video } from './greveholm/Video';
+import { castle } from './greveholm/castleAudio';
 import { Actor, Confetti, Scene } from './Scene';
 import { adventureTrack, sound } from '../sound';
 
@@ -38,6 +44,11 @@ export function Adventure({ block, calendarId, preview }: Props) {
     sound.play(adventureTrack(step.music, step.audioId));
     if (step.kind === 'reward') sound.effect('magi');
   }, [step?.id, step?.music, step?.audioId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const haunted = view?.theme === 'greveholm';
+  // Luckan öppnas: porten knarrar.
+  useEffect(() => {
+    if (haunted) castle.effect('creak', 0.8);
+  }, [haunted]);
   async function act(action: AdventureAction): Promise<boolean | null> {
     if (busy) return null;
     setBusy(true);
@@ -47,10 +58,13 @@ export function Adventure({ block, calendarId, preview }: Props) {
         ? await post<{ correct: boolean | null; progress: unknown; adventure: AdventureView }>(previewUrl, { progress: progress.current, action })
         : await post<{ correct: boolean | null; progress?: unknown; adventure: AdventureView }>(`/api/calendars/${calendarId}/blocks/${block.id}/adventure`, action);
       progress.current = r.progress;
-      if (r.correct !== null) sound.effect(r.correct ? 'ratt' : 'fel');
+      if (r.correct !== null && step?.kind !== 'chest') sound.effect(r.correct ? 'ratt' : 'fel');
+      if (haunted && r.correct === false && action.type !== 'part') castle.effect(Math.random() < 0.5 ? 'laugh' : 'boo', 0.8);
       const moved = r.adventure.current !== view?.current;
       setView(r.adventure);
-      if (moved) go(r.adventure.current);
+      // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
+      const stay = step?.kind === 'chest' || r.adventure.digits.filter((d) => d !== null).length > (view?.digits ?? []).filter((d) => d !== null).length;
+      if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
       setError(errorText(err));
@@ -70,17 +84,22 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const last = index >= view.steps.length - 1;
 
   return (
-    <section className="adventure" aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene scene={step.scene} mediaId={step.mediaId} />
+      {haunted && <Haunting />}
       {step.kind === 'reward' && <Confetti key={step.id} />}
       <div className="adventure__stage" ref={top} tabIndex={-1}>
+        {view.digits.length > 0 && step.kind !== 'reward' && <DigitBar digits={view.digits} />}
         {step.figureMediaId ? (
           <img key={`figur-${step.id}`} className={`scene__figure scene__figure--${step.kind}`} src={mediaUrl(step.figureMediaId)} alt="" />
         ) : (
-          !step.mediaId && <Actor key={step.scene} scene={step.scene} />
+          haunted ? step.kind !== 'reward' && step.kind !== 'chest' && <GhostPair speaker={step.speaker} small={step.kind !== 'story'} /> : !step.mediaId && <Actor key={step.scene} scene={step.scene} />
         )}
         <div key={step.id} className={`adventure__step adventure__step--${step.kind}`}>
           {step.kind === 'story' && <Story step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+          {step.kind === 'video' && <Video step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+          {step.kind === 'puzzle' && <Puzzle step={step} busy={busy} act={act} onNext={() => go(index + 1)} last={view.total === index + 1} />}
+          {step.kind === 'chest' && <Chest step={step} digits={view.digits} busy={busy} act={act} onOpened={() => go(Math.min(index + 1, view.total - 1))} last={view.total === index + 1} />}
           {step.kind === 'rebus' && <RebusStep step={step} busy={busy} act={act} onNext={() => go(index + 1)} />}
           {step.kind === 'reward' && (
             <Reward
@@ -160,6 +179,7 @@ function RebusStep({ step, busy, act, onNext }: { step: AdventureStepView; busy:
           <p className="feedback ok">
             Löst: <strong>{step.solution}</strong> 🎉
           </p>
+          <DigitFound digit={step.digit} />
           <button className="btn btn--primary btn--big" onClick={onNext}>
             Fortsätt
           </button>
@@ -177,20 +197,7 @@ function RebusStep({ step, busy, act, onNext }: { step: AdventureStepView; busy:
               Inte riktigt – försök igen!
             </p>
           )}
-          {(step.hintCount ?? 0) > 0 && (
-            <div className="hints">
-              {(step.hints ?? []).map((h, i) => (
-                <p key={i} className="hint">
-                  💡 {h}
-                </p>
-              ))}
-              {(step.hints?.length ?? 0) < (step.hintCount ?? 0) && (
-                <button className="btn btn--ghost" disabled={busy} onClick={() => void act({ type: 'hint', stepId: step.id })}>
-                  Ge mig en ledtråd ({(step.hintCount ?? 0) - (step.hints?.length ?? 0)} kvar)
-                </button>
-              )}
-            </div>
-          )}
+          <Hints step={step} busy={busy} act={act} />
         </>
       )}
     </>

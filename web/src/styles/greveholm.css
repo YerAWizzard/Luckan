@@ -1,0 +1,724 @@
+/* ===== Temat Greveholm. Allt som rörs är transform eller opacity på egna lager. ===== */
+.adventure--greveholm {
+  background: #0c0914;
+}
+.gh-scene {
+  contain: strict;
+}
+.gh-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gh-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(5, 3, 14, 0.72));
+}
+.gh-fog {
+  position: absolute;
+  left: -50%;
+  bottom: -4%;
+  width: 200%;
+  height: 46%;
+  background:
+    radial-gradient(ellipse at 20% 80%, rgba(196, 208, 240, 0.3), transparent 42%),
+    radial-gradient(ellipse at 55% 70%, rgba(196, 208, 240, 0.24), transparent 40%),
+    radial-gradient(ellipse at 85% 85%, rgba(196, 208, 240, 0.3), transparent 40%);
+  will-change: transform;
+  animation: gh-fog 26s ease-in-out infinite alternate;
+}
+.gh-fog--b {
+  bottom: 8%;
+  opacity: 0.6;
+  animation-duration: 37s;
+  animation-direction: alternate-reverse;
+}
+.gh-scene--cellar .gh-fog {
+  opacity: 0.35;
+}
+@keyframes gh-fog {
+  from {
+    transform: translate3d(-14%, 0, 0);
+  }
+  to {
+    transform: translate3d(14%, 0, 0);
+  }
+}
+.gh-candle {
+  position: absolute;
+  width: 10px;
+  height: 54px;
+  margin-left: -5px;
+  border-radius: 3px;
+  background: linear-gradient(#fff3d2, #cdb98c);
+}
+.gh-candle::before,
+.gh-candle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  will-change: transform, opacity;
+}
+.gh-candle::before {
+  top: -100px;
+  width: 190px;
+  height: 190px;
+  margin-left: -95px;
+  background: radial-gradient(circle, rgba(255, 190, 90, 0.55), transparent 66%);
+  animation: gh-flicker 2.3s var(--delay) ease-in-out infinite alternate;
+}
+.gh-candle::after {
+  top: -25px;
+  width: 13px;
+  height: 25px;
+  margin-left: -6.5px;
+  border-radius: 50% 50% 50% 50% / 72% 72% 28% 28%;
+  background: radial-gradient(circle at 50% 78%, #fff 12%, #ffd45c 45%, #ff8a1e 85%);
+  transform-origin: 50% 100%;
+  animation: gh-flame 1.1s var(--delay) ease-in-out infinite alternate;
+}
+@keyframes gh-flicker {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+  40% {
+    opacity: 0.95;
+  }
+  60% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes gh-flame {
+  from {
+    transform: scaleY(0.92) rotate(-2deg);
+  }
+  to {
+    transform: scaleY(1.12) rotate(3deg);
+  }
+}
+
+/* Spökena */
+.gh-cast {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.5rem, 4vw, 2.5rem);
+  margin-bottom: -10px;
+}
+.gh-ghost {
+  display: block;
+  height: clamp(120px, 24vh, 210px);
+  width: auto;
+}
+.gh-cast--small .gh-ghost {
+  height: clamp(76px, 13vh, 120px);
+}
+.gh-cast__one {
+  opacity: 0.94;
+  animation: gh-float 4.2s ease-in-out infinite alternate;
+}
+.gh-cast__one--staffan {
+  animation-duration: 3.1s;
+  animation-direction: alternate-reverse;
+}
+.gh-cast__one--staffan .gh-ghost {
+  height: clamp(100px, 20vh, 175px);
+}
+.gh-cast--small .gh-cast__one--staffan .gh-ghost {
+  height: clamp(64px, 11vh, 102px);
+}
+.gh-cast__one--sprak {
+  animation: none;
+}
+.gh-cast__one.is-quiet {
+  opacity: 0.5;
+}
+@keyframes gh-float {
+  from {
+    transform: translateY(5px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+.gh-passing {
+  position: absolute;
+  top: 22%;
+  left: -200px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: gh-pass 9s linear both;
+}
+.gh-passing--back {
+  top: 36%;
+  animation-name: gh-pass-back;
+}
+@keyframes gh-pass {
+  15%,
+  80% {
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(55vw, -40px, 0) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100vw + 260px), 20px, 0);
+  }
+}
+@keyframes gh-pass-back {
+  from {
+    transform: translate3d(calc(100vw + 260px), 0, 0);
+  }
+  20%,
+  80% {
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(50vw, 50px, 0) rotate(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* Rutan: gammalt papper på mörkt trä */
+.adventure--greveholm .adventure__step {
+  border-color: rgba(214, 164, 37, 0.6);
+  background: rgba(22, 12, 26, 0.84);
+}
+.adventure--greveholm .adventure__step--reward {
+  background: none;
+}
+.adventure--greveholm .adventure__speaker {
+  background: #cfdcff;
+  color: #1c2450;
+}
+.adventure--greveholm .adventure__step h3 {
+  font-family: var(--font-display);
+}
+.adventure--greveholm .voucher h3 {
+  color: #7a1420;
+}
+.adventure .small-link {
+  color: #ffe2a0;
+}
+
+/* Siffrorna */
+.gh-digits {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(10, 6, 18, 0.75);
+}
+.gh-digits span {
+  width: 1.9rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1.5px dashed rgba(255, 226, 160, 0.6);
+  font-weight: 800;
+}
+.gh-digits .is-found {
+  border: 0;
+  background: linear-gradient(#ffe9a8, #e8ab35);
+  color: #4a1410;
+}
+.gh-digits small {
+  margin-left: 0.4rem;
+}
+.gh-found strong {
+  display: block;
+  margin: 0.3rem auto;
+  width: 4.4rem;
+  line-height: 4.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #e8ab35 65%, #9b6a12);
+  color: #4a1410;
+  font: 800 2.6rem/4.4rem var(--font-display);
+  animation: gh-coin 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes gh-coin {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotateY(540deg);
+  }
+}
+
+/* Logikpusslet */
+.adventure__step--puzzle {
+  width: min(860px, 100%);
+}
+.gh-clues {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem 0.8rem 2.2rem;
+  border-radius: 12px;
+  background: #f6e7c6;
+  color: #3b2013;
+  text-align: left;
+  line-height: 1.45;
+}
+.gh-clues li + li {
+  margin-top: 0.3rem;
+}
+.gh-doors {
+  list-style: none;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.25rem, 1.2vw, 0.8rem);
+}
+.gh-doors li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 130px;
+}
+.gh-door {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gh-door:disabled {
+  cursor: default;
+}
+.gh-door__who {
+  height: clamp(86px, 16vh, 130px);
+  display: grid;
+  place-items: center;
+  padding: 0.2rem;
+  border: 4px solid #b98a3c;
+  border-bottom-width: 7px;
+  border-radius: 50% 50% 4px 4px / 42% 42% 4px 4px;
+  background: linear-gradient(90deg, #4a2510, #6e3b18 48%, #32160a 50%, #6e3b18 52%, #4a2510);
+  font-weight: 700;
+  font-size: clamp(0.72rem, 2.4vw, 1rem);
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px #000;
+}
+.gh-door.is-open .gh-door__who {
+  background: radial-gradient(circle at 50% 60%, #ffdf92, #b0641b);
+  color: #35140a;
+  text-shadow: none;
+}
+.gh-door__name {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: clamp(0.66rem, 2.2vw, 0.9rem);
+  overflow-wrap: anywhere;
+}
+.gh-help {
+  min-height: 1.5em;
+}
+.gh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.gh-chip {
+  min-height: 46px;
+  padding: 0.4rem 1rem;
+  border: 2px solid #cfdcff;
+  border-radius: 999px;
+  background: #e9f1ff;
+  color: #1c2450;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gh-chip[aria-pressed='true'] {
+  border-color: #ffb52e;
+  background: #ffe2a0;
+}
+
+/* Filmen */
+.gh-tv {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 0.5rem 0;
+  border: 10px solid #4a2510;
+  border-radius: 16px;
+  background: #000;
+  box-shadow: 0 0 0 3px #b98a3c;
+  overflow: hidden;
+}
+.gh-tv iframe,
+.gh-tv__play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.gh-tv__play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: radial-gradient(circle, #2b3767, #0b0d22);
+  color: #fff6e4;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gh-tv__play span {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  padding-left: 6px;
+  border-radius: 50%;
+  background: #ffe2a0;
+  color: #4a1410;
+  font-size: 1.7rem;
+}
+.gh-tv__play small {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.adventure .gh-next {
+  display: block;
+  margin: 1rem auto 0;
+}
+
+/* Kistan */
+.gh-chest {
+  position: relative;
+  width: min(340px, 84%);
+  aspect-ratio: 400 / 360;
+  margin: 0 auto 0.6rem;
+  perspective: 1100px;
+}
+.gh-chest__box,
+.gh-chest__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gh-chest__lid,
+.gh-chest__inside {
+  transform-origin: 50% 52%;
+  will-change: transform;
+}
+.gh-chest__inside {
+  transform: rotateX(-90deg);
+}
+.gh-chest__treasure {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 38%;
+  height: 24%;
+  border-radius: 50% 50% 0 0 / 90% 90% 0 0;
+  background:
+    radial-gradient(circle, #fff6c8 0 18%, #e8ab35 20% 42%, transparent 44%) 0 0 / 26px 20px,
+    linear-gradient(#ffdf7a, #a8700f);
+  opacity: 0;
+}
+.gh-chest__box > .gh-chest__treasure {
+  z-index: 1;
+}
+.gh-chest__box > svg:not(.gh-chest__back, .gh-chest__inside),
+.gh-lock {
+  z-index: 2;
+}
+.gh-chest__glow,
+.gh-chest__rays {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.gh-chest__glow {
+  inset: -30% -25% 10%;
+  background: radial-gradient(ellipse at 50% 62%, rgba(255, 244, 190, 0.95), rgba(255, 190, 60, 0.5) 34%, transparent 68%);
+  transform: scale(0.2);
+  transform-origin: 50% 62%;
+}
+.gh-chest__rays {
+  left: -40%;
+  top: -55%;
+  width: 180%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 220, 120, 0.4) 0 7deg, transparent 11deg 20deg, rgba(255, 220, 120, 0.4) 23deg);
+  -webkit-mask: radial-gradient(circle, #000 15%, transparent 70%);
+  mask: radial-gradient(circle, #000 15%, transparent 70%);
+}
+.gh-chest__spark {
+  position: absolute;
+  z-index: 3;
+  top: 48%;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffd45c 50%, transparent 72%);
+  pointer-events: none;
+  opacity: 0;
+  animation: gh-spark 2.4s var(--delay) ease-out infinite;
+}
+@keyframes gh-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), 0) scale(1.2);
+  }
+}
+.gh-chest__box.is-shaking {
+  animation: gh-shake 0.6s ease;
+}
+@keyframes gh-shake {
+  15%,
+  55% {
+    transform: translateX(-9px) rotate(-2.4deg);
+  }
+  35%,
+  75% {
+    transform: translateX(9px) rotate(2.4deg);
+  }
+}
+.gh-lock {
+  position: absolute;
+  left: 39%;
+  top: 56%;
+  width: 22%;
+  aspect-ratio: 80 / 100;
+}
+.gh-lock svg {
+  position: absolute;
+  inset: 0;
+}
+.gh-lock__shackle {
+  transform-origin: 75% 60%;
+}
+.gh-chest.is-unlocking .gh-lock__shackle {
+  animation: gh-unlock 0.45s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+}
+.gh-chest.is-unlocking .gh-lock {
+  animation: gh-drop 0.4s 0.62s ease-in forwards;
+}
+.gh-chest.is-opening .gh-lock,
+.gh-chest.is-open .gh-lock {
+  display: none;
+}
+@keyframes gh-unlock {
+  to {
+    transform: translateY(-14%) rotate(16deg);
+  }
+}
+@keyframes gh-drop {
+  to {
+    opacity: 0;
+    transform: translateY(130%) rotate(24deg);
+  }
+}
+/* Utsidan vänds bort, sedan reser sig lockets insida. */
+.gh-chest.is-opening .gh-chest__lid {
+  animation: gh-lid 1.6s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+.gh-chest.is-opening .gh-chest__inside {
+  animation: gh-inside 1.1s 1.6s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+.gh-chest.is-opening .gh-chest__treasure {
+  animation: gh-show 0.4s 1.3s forwards;
+}
+.gh-chest.is-opening .gh-chest__glow {
+  animation: gh-glow 3.4s 0.5s ease-out forwards;
+}
+.gh-chest.is-opening .gh-chest__rays {
+  animation:
+    gh-show 1.4s 1.6s forwards,
+    gh-turn 40s linear infinite;
+}
+.gh-chest.is-open .gh-chest__lid {
+  opacity: 0;
+}
+.gh-chest.is-open .gh-chest__inside {
+  transform: rotateX(-18deg);
+}
+.gh-chest.is-open .gh-chest__treasure,
+.gh-chest.is-open .gh-chest__rays {
+  opacity: 1;
+}
+.gh-chest.is-open .gh-chest__glow {
+  opacity: 0.9;
+  transform: scale(1);
+}
+@keyframes gh-lid {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: rotateX(9deg);
+  }
+  26% {
+    transform: rotateX(6deg);
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotateX(90deg);
+  }
+}
+@keyframes gh-inside {
+  to {
+    transform: rotateX(-18deg);
+  }
+}
+@keyframes gh-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gh-glow {
+  30% {
+    opacity: 0.6;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+@keyframes gh-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Kodhjulen */
+.gh-dials {
+  display: inline-flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 16px;
+  background: linear-gradient(#d8b04c, #6f5015);
+  box-shadow: inset 0 0 0 2px #f3d98b;
+}
+.gh-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.gh-dial button {
+  width: 58px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #35200a;
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gh-dial__window {
+  width: 58px;
+  height: 62px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff3d2;
+  color: #2b1408;
+  box-shadow: inset 0 0 0 2px #35200a;
+}
+.gh-dial__window:focus-visible {
+  outline: 3px solid #fff;
+}
+.gh-dial__strip {
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.gh-dial__strip span {
+  display: block;
+  font: 800 2.2rem/62px var(--font-display);
+  text-align: center;
+}
+.adventure__step--chest .btn--big {
+  display: block;
+  margin-inline: auto;
+}
+
+@media (max-width: 560px) {
+  .gh-chest {
+    width: min(270px, 78%);
+  }
+  .adventure--greveholm .adventure__step--puzzle,
+  .adventure--greveholm .adventure__step--video {
+    padding: 1rem 0.75rem;
+  }
+  .gh-tv {
+    border-width: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-dial__strip {
+    transition: none;
+  }
+  .gh-chest__spark {
+    display: none;
+  }
+  .gh-chest.is-opening .gh-chest__lid {
+    opacity: 0;
+  }
+  .gh-chest.is-opening .gh-chest__inside {
+    transform: rotateX(-18deg);
+  }
+  .gh-chest.is-opening .gh-chest__treasure,
+  .gh-chest.is-opening .gh-chest__glow {
+    opacity: 1;
+    transform: none;
+  }
+  .gh-chest.is-opening .gh-lock {
+    display: none;
+  }
+}
+.adventure--greveholm .adventure__step--story p {
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  margin-bottom: 0.6em;
+}
+.adventure--greveholm .adventure__step--story {
+  padding-block: clamp(1rem, 2.5vw, 1.5rem);
+}
+.adventure--greveholm .adventure__stage {
+  padding-top: calc(2.25rem + var(--safe-top));
+}
+.adventure--greveholm .adventure__stage {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+@media (max-width: 560px) {
+  .gh-cast .gh-ghost {
+    max-width: 27vw;
+  }
+  .gh-cast__one--sprak .gh-ghost {
+    max-height: 150px;
+  }
+}
