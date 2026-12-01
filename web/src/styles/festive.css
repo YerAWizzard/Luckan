@@ -27,6 +27,7 @@
 }
 .festive__photo {
   background: var(--village, linear-gradient(#14244f, #4a3658)) center / cover no-repeat;
+  will-change: transform;
   animation: adv-pan 26s ease-in-out infinite alternate;
 }
 .festive__shade {
@@ -66,6 +67,9 @@
   height: clamp(240px, 46vh, 480px);
   margin: 0 auto -10px;
   filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5));
+}
+.festive__figure.lottie > svg {
+  animation: fade-in 0.4s ease;
 }
 /* Brevet med polkarandig kant */
 .sheet--festive .sheet__body {

@@ -25,6 +25,7 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 - Luckans nummer syns även när luckan är öppnad.
 - Flerstegsluckor ("juläventyr"): introduktion, rebus, mellansekvens och belöning byggs i administrationen, med scener, musik, ledtrådar och konfetti.
 ### Rättat
+- Lucköppningen laggade: tåget står still medan luckan öppnas och ritas i egna lager, och luckans animation hämtas i förväg, byggs efter övergången och spelas i sin egen bildtakt.
 - En kalender som står öppen över midnatt uppdateras till den nya dagen.
 - Trasiga svenska tecken i mottagarnas felmeddelanden.
 

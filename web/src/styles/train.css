@@ -35,28 +35,27 @@
   will-change: transform;
   transform: translateX(-100%);
 }
-.train__svg {
-  display: block;
+.train__body {
+  position: relative;
   height: 100%;
-  width: auto;
   aspect-ratio: 820 / 116;
-  overflow: visible;
   /* Hjulens underkant (y = 112 av 116) ska stå på rälsen. */
   transform: translateY(3.45%);
 }
 .train__smoke {
   position: absolute;
-  inset: -120px 0 0; /* SMOKE_ROOM i trainDriver.ts */
-  width: 100%;
-  height: calc(100% + 120px);
+  left: 0;
+  top: -120px; /* SMOKE_ROOM i trainDriver.ts. Storlek och läge sätts där. */
+  will-change: transform;
 }
 .train__visitor {
   position: absolute;
   left: 0;
   bottom: 0;
-  visibility: hidden;
+  display: none;
   overflow: visible;
   transform-origin: 50% 100%;
+  will-change: transform;
 }
 .train__look,
 .train__wag,
@@ -100,13 +99,29 @@
   }
 }
 .train__bulb {
-  animation: train-bulb 1.8s ease-in-out infinite;
+  /* Stegvis: varje ändring ritar om tåget, så de ska vara få. */
+  animation: train-bulb 2.4s step-end infinite;
 }
 @keyframes train-bulb {
   50% {
     opacity: 0.35;
   }
 }
+.train__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.train__part {
+  position: absolute;
+  overflow: visible;
+  will-change: transform;
+}
+.train.is-paused * {
+  animation-play-state: paused;
+}
+
 /* Kalendern: tåget ligger ovanpå motivet och tar ingen plats. */
 .experience > .train {
   position: absolute;

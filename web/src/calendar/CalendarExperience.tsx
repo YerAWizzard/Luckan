@@ -4,6 +4,7 @@ import type { CalendarView, DoorContent, ViewDoor } from '../types';
 import { ChristmasTrain } from '../components/ChristmasTrain';
 import { Door } from './Door';
 import { DoorSheet } from './DoorSheet';
+import { preloadFigure } from './Festive';
 import { captureScene, DoorOpening, FADE_MS, type OpeningScene, preloadImage, REVEAL_MS } from './opening';
 import { CALENDAR_MUSIC, doorTrack, sound } from './sound';
 import { SoundButton } from './SoundButton';
@@ -89,6 +90,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
       if (!alreadyOpen) {
         const animate = !reducedMotion && !!el?.isConnected;
         if (animate) {
+          if (!content.blocks.some((b) => b.type === 'adventure')) preloadFigure(content.door.label);
           await preloadImage(content.door.back?.url);
           setLeaving(false);
           sound.effect('riv');
@@ -173,7 +175,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
           </div>
         </div>
       </div>
-      <ChristmasTrain front={!!sheet} />
+      <ChristmasTrain front={!!sheet} paused={!!scene} />
       <SoundButton className="sound-button--calendar" />
       <SoundCredits />
       {toast && (

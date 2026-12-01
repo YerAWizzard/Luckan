@@ -14,18 +14,35 @@ const SNOW = '#f7fafc';
 
 const delay = (s: number): CSSProperties => ({ animationDelay: `${-s}s` });
 
-function Wheel({ x, r, spokes = 8 }: { x: number; r: number; spokes?: number }) {
+/** Hjul som [x, radie, ekrar] i tågets SVG-enheter. Egna lager, så att tågkroppen inte ritas om när de snurrar. */
+const WHEELS: [number, number, number][] = [
+  ...[8, 212].flatMap((c) => [32, 58, 134, 160].map((x): [number, number, number] => [c + x, 11, 8])),
+  [448, 12, 8],
+  [522, 12, 8],
+  [586, 11, 8],
+  [618, 11, 8],
+  [672, 18, 10],
+  [714, 18, 10],
+  [756, 11, 8],
+];
+
+const box = (x: number, y: number, w: number, h: number): CSSProperties => ({
+  left: `${(x / W) * 100}%`,
+  top: `${(y / H) * 100}%`,
+  width: `${(w / W) * 100}%`,
+  height: `${(h / H) * 100}%`,
+});
+
+function Wheel({ x, r, spokes }: { x: number; r: number; spokes: number }) {
   return (
-    <g transform={`translate(${x} ${RAIL - r})`}>
-      <g className="train__wheel" data-r={r}>
-        <circle r={r - 1.2} fill="#3a1218" stroke={IRON} strokeWidth="2.4" />
-        <circle r={r - 3.2} fill="none" stroke={GOLD} strokeWidth="1" />
-        {Array.from({ length: spokes / 2 }, (_, i) => (
-          <path key={i} d={`M${3 - r} 0H${r - 3}`} transform={`rotate(${(360 / spokes) * i})`} stroke={GOLD} strokeWidth="1.2" />
-        ))}
-        <circle r={r * 0.22} fill={GOLD} />
-      </g>
-    </g>
+    <svg className="train__part train__wheel" data-r={r} viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} style={box(x - r, RAIL - 2 * r, 2 * r, 2 * r)}>
+      <circle r={r - 1.2} fill="#3a1218" stroke={IRON} strokeWidth="2.4" />
+      <circle r={r - 3.2} fill="none" stroke={GOLD} strokeWidth="1" />
+      {Array.from({ length: spokes / 2 }, (_, i) => (
+        <path key={i} d={`M${3 - r} 0H${r - 3}`} transform={`rotate(${(360 / spokes) * i})`} stroke={GOLD} strokeWidth="1.2" />
+      ))}
+      <circle r={r * 0.22} fill={GOLD} />
+    </svg>
   );
 }
 
@@ -39,7 +56,7 @@ function Garland({ x, y, width, step = 22 }: { x: number; y: number; width: numb
       <path d={d} stroke="#12401f" strokeWidth="4" />
       <path d={d} stroke="#4f9a4d" strokeWidth="3" strokeDasharray="1 3" />
       {Array.from({ length: n }, (_, i) => (
-        <circle key={i} className="train__bulb" cx={x + s * (i + 0.5)} cy={y + 5} r="2.1" fill={['#ffd76a', '#e2474b', '#fff3d0'][i % 3]} style={delay(i * 0.37)} />
+        <circle key={i} className="train__bulb" cx={x + s * (i + 0.5)} cy={y + 5} r="2.1" fill={['#ffd76a', '#e2474b', '#fff3d0'][i % 3]} style={delay((i % 3) * 0.8)} />
       ))}
     </g>
   );
@@ -102,9 +119,6 @@ function Carriage({ x, tail = false }: { x: number; tail?: boolean }) {
         </g>
       )}
       <path d="M8 99q10 5 22 1t30 1t32-1t34 1t30-1t28 1" stroke={SNOW} strokeWidth="3.5" strokeLinecap="round" fill="none" />
-      {[32, 58, 134, 160].map((wx) => (
-        <Wheel key={wx} x={wx} r={11} />
-      ))}
     </g>
   );
 }
@@ -131,15 +145,12 @@ function GiftWagon({ x }: { x: number }) {
       <path d="M62 27q10 5 20-1M55 45q16 7 32-1M50 62q22 8 44-1" stroke={GOLD} strokeWidth="1.6" fill="none" />
       <path d="M72-1l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5Z" fill="#ffd76a" />
       {[[66, 34], [80, 38], [60, 54], [75, 56], [88, 60]].map(([cx, cy], i) => (
-        <circle key={cx} className="train__bulb" cx={cx} cy={cy} r="2.4" fill={i % 2 ? '#ffd76a' : '#e2474b'} style={delay(i * 0.5)} />
+        <circle key={cx} className="train__bulb" cx={cx} cy={cy} r="2.4" fill={i % 2 ? '#ffd76a' : '#e2474b'} style={delay((i % 3) * 0.8)} />
       ))}
       <rect x="4" y="90" width="134" height="9" rx="2" fill={IRON} />
       <path d="M4 64H138L134 92H8Z" fill={RED} />
       <path d="M4 65H138M7 86H135" stroke={GOLD} strokeWidth="2" />
       <path d="M4 63q12-5 26-1t30-1t30 1t28-1t20 2" stroke={SNOW} strokeWidth="4.5" strokeLinecap="round" fill="none" />
-      {[34, 108].map((wx) => (
-        <Wheel key={wx} x={wx} r={12} />
-      ))}
     </g>
   );
 }
@@ -154,8 +165,6 @@ function Tender({ x }: { x: number }) {
       <path d="M4 53H68M10 60H62V84H10Z" fill="none" stroke={GOLD} strokeWidth="1.6" />
       <path d="M36 63V81M28 67.5L44 76.500M44 67.500L28 76.500" stroke="#f4e3b0" strokeWidth="2" strokeLinecap="round" />
       <rect x="2" y="90" width="68" height="8" rx="2" fill={IRON} />
-      <Wheel x={20} r={11} />
-      <Wheel x={52} r={11} />
     </g>
   );
 }
@@ -195,75 +204,76 @@ function Locomotive({ x }: { x: number }) {
       <path d="M144 88H162L176 109H136Z" fill={RED} />
       <path d="M150 90L146 108M156 90L156 108M161 90L166 108" stroke={GOLD} strokeWidth="1.6" />
       <path d="M138 109q10-5 19-1t18 1" stroke={SNOW} strokeWidth="4" strokeLinecap="round" fill="none" />
-      <Wheel x={28} r={18} spokes={10} />
-      <Wheel x={70} r={18} spokes={10} />
-      <Wheel x={112} r={11} />
       <rect x="118" y="86" width="20" height="10" rx="3" fill={GOLD} />
-      {/* Vevstake */}
-      <g transform={`translate(0 ${RAIL - 18})`}>
-        <g className="train__rod">
-          <path d="M28 0H70" stroke="#e9e3d6" strokeWidth="3.6" strokeLinecap="round" />
-          <circle cx="28" r="2.6" fill={GOLD} />
-          <circle cx="70" r="2.6" fill={GOLD} />
-        </g>
-      </g>
     </g>
   );
 }
 
 const Train = memo(function Train() {
   return (
-    <svg className="train__svg" viewBox={`0 0 ${W} ${H}`}>
-      <defs>
-        <linearGradient id="train-green" x2="0" y2="1">
-          <stop stopColor="#2f7355" />
-          <stop offset="1" stopColor="#103424" />
-        </linearGradient>
-        <linearGradient id="train-roof" x2="0" y2="1">
-          <stop stopColor="#8f1f3f" />
-          <stop offset="1" stopColor="#4a0d22" />
-        </linearGradient>
-        <linearGradient id="train-red" x2="0" y2="1">
-          <stop stopColor="#b3263a" />
-          <stop offset="1" stopColor="#5f0f20" />
-        </linearGradient>
-        <linearGradient id="train-glow" x2="0" y2="1">
-          <stop stopColor="#fff0b8" />
-          <stop offset="1" stopColor="#f0912f" />
-        </linearGradient>
-        <linearGradient id="train-beam">
-          <stop stopColor="#ffe9a8" stopOpacity=".55" />
-          <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <Carriage x={8} tail />
-      <Carriage x={212} />
-      <GiftWagon x={414} />
-      <Tender x={566} />
-      <Locomotive x={644} />
-    </svg>
+    <div className="train__body">
+      <svg className="train__svg" viewBox={`0 0 ${W} ${H}`}>
+        <defs>
+          <linearGradient id="train-green" x2="0" y2="1">
+            <stop stopColor="#2f7355" />
+            <stop offset="1" stopColor="#103424" />
+          </linearGradient>
+          <linearGradient id="train-roof" x2="0" y2="1">
+            <stop stopColor="#8f1f3f" />
+            <stop offset="1" stopColor="#4a0d22" />
+          </linearGradient>
+          <linearGradient id="train-red" x2="0" y2="1">
+            <stop stopColor="#b3263a" />
+            <stop offset="1" stopColor="#5f0f20" />
+          </linearGradient>
+          <linearGradient id="train-glow" x2="0" y2="1">
+            <stop stopColor="#fff0b8" />
+            <stop offset="1" stopColor="#f0912f" />
+          </linearGradient>
+          <linearGradient id="train-beam">
+            <stop stopColor="#ffe9a8" stopOpacity=".55" />
+            <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <Carriage x={8} tail />
+        <Carriage x={212} />
+        <GiftWagon x={414} />
+        <Tender x={566} />
+        <Locomotive x={644} />
+      </svg>
+      {WHEELS.map(([x, r, spokes]) => (
+        <Wheel key={x} x={x} r={r} spokes={spokes} />
+      ))}
+      <svg className="train__part train__rod" viewBox="-3 -3 48 6" style={box(669, RAIL - 21, 48, 6)}>
+        <path d="M0 0H42" stroke="#e9e3d6" strokeWidth="3.6" strokeLinecap="round" />
+        <circle r="2.6" fill={GOLD} />
+        <circle cx="42" r="2.6" fill={GOLD} />
+      </svg>
+    </div>
   );
 });
 
-/** Jultåg på räls längst ner på sidan. front = framför en öppen lucka. Ren dekoration som aldrig fångar klick. Rörelsen sköts av TrainDriver. */
-export const ChristmasTrain = memo(function ChristmasTrain({ front = false }: { front?: boolean }) {
+/** Jultåg på räls längst ner på sidan. front = framför en öppen lucka, paused = fryst medan en lucka öppnas. Ren dekoration som aldrig fångar klick. Rörelsen sköts av TrainDriver. */
+export const ChristmasTrain = memo(function ChristmasTrain({ front = false, paused = false }: { front?: boolean; paused?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const size = useElementSize(lane);
   const reduced = usePrefersReducedMotion();
-  const live = useRef(size);
-  live.current = size;
+  const live = useRef({ size, paused });
+  live.current = { size, paused };
 
   useEffect(() => {
     if (reduced || !root.current) return;
     const driver = new TrainDriver(root.current);
     let last = performance.now();
     let id = requestAnimationFrame(function tick(now) {
+      id = requestAnimationFrame(tick);
+      // Högst omkring 60 steg per sekund, även på 120 Hz-skärmar.
+      if (now - last < 12) return;
       // Kort steg efter en dold flik, så att tåget fortsätter där det var.
       const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
-      driver.frame(live.current.width, live.current.height, dt);
-      id = requestAnimationFrame(tick);
+      if (!live.current.paused) driver.frame(live.current.size.width, live.current.size.height, dt);
     });
     return () => {
       cancelAnimationFrame(id);
@@ -272,7 +282,7 @@ export const ChristmasTrain = memo(function ChristmasTrain({ front = false }: { 
   }, [reduced]);
 
   return (
-    <div ref={root} className={`train ${front ? 'is-front' : ''}`} aria-hidden="true">
+    <div ref={root} className={`train ${front ? 'is-front' : ''} ${paused ? 'is-paused' : ''}`} aria-hidden="true">
       <div className="train__track" />
       <div className="train__lane" ref={lane}>
         <div className="train__run">

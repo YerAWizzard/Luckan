@@ -68,19 +68,20 @@ export class Smoke {
     return this.puffs.length === 0;
   }
 
-  draw(canvas: HTMLCanvasElement, width: number, height: number, dt: number) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.round(width * dpr);
-    const h = Math.round(height * dpr);
+  /** Ritar i ett fönster med vänsterkanten i x. Mjuk rök behöver inte skärmens fulla upplösning. */
+  draw(canvas: HTMLCanvasElement, x: number, width: number, height: number, dt: number) {
+    const w = Math.ceil(width);
+    const h = Math.ceil(height);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
     const g = canvas.getContext('2d');
     if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.imageSmoothingQuality = 'high';
-    g.clearRect(0, 0, width, height);
+    canvas.style.transform = `translateX(${Math.round(x)}px)`;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.translate(-Math.round(x), 0);
     this.puffs = this.puffs.filter((p) => (p.age += dt) < p.life);
     for (const p of this.puffs) {
       const drag = Math.exp(-1.5 * dt);

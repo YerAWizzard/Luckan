@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Lottie } from './Lottie';
+import { Lottie, preloadLottie } from './Lottie';
 
 const ANIMATIONS = ['slade', 'gran', 'tomte-sack', 'snoglob', 'tomte-gran', 'spis', 'renar', 'tomte-paket', 'tomte-bakom-gran', 'sladtur'];
 
@@ -16,6 +16,9 @@ const flakes = Array.from({ length: 36 }, (_, i) => ({
   '--delay': `${-((i * 1.37) % 14)}s`,
 }) as CSSProperties);
 
+/** Hämtar luckans animation medan den öppnas. */
+export const preloadFigure = (label: string) => preloadLottie(motif(label));
+
 /** Kalenderns egen målning, mjukt suddad, bakom innehållet. En egen bild på luckan visas i stället. */
 export function Festive({ ownImage }: { ownImage?: string }) {
   return (
@@ -29,6 +32,6 @@ export function Festive({ ownImage }: { ownImage?: string }) {
   );
 }
 
-export function FestiveFigure({ label }: { label: string }) {
-  return <Lottie name={motif(label)} className="festive__figure" />;
+export function FestiveFigure({ label, delay }: { label: string; delay?: number }) {
+  return <Lottie name={motif(label)} className="festive__figure" delay={delay} />;
 }

@@ -71,7 +71,7 @@ export function DoorSheet({ content, calendarId, preview, reveal, village, onClo
             <h2 id="sheet-title">{door.isBonus ? door.label : `Lucka ${door.label}`}</h2>
           </div>
         </div>
-        {!adventure && <FestiveFigure label={door.label} />}
+        {!adventure && <FestiveFigure label={door.label} delay={reveal ? 750 : 0} />}
         {preview && <div className="preview-note">Förhandsgranskning – ingen öppning registreras</div>}
         <div className="sheet__body">
           {blocks.length === 0 && <p className="muted center">Den här luckan är tom – men visst är bilden fin?</p>}

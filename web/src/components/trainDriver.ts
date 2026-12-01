@@ -37,6 +37,7 @@ export class TrainDriver {
   private dist = 0;
   private chuff = 0;
   private idle = 0;
+  private smokeTime = 0;
   /** Var nosen ska stanna, eller null när ingen är på väg upp på spåret. */
   private stopAt: number | null = null;
   private started = false;
@@ -74,7 +75,7 @@ export class TrainDriver {
   dispose() {
     this.root.removeAttribute('data-phase');
     this.run.style.transform = '';
-    for (const el of this.figures.values()) el.style.visibility = '';
+    for (const el of this.figures.values()) el.style.display = '';
   }
 
   private depart(width: number, height: number) {
@@ -138,7 +139,8 @@ export class TrainDriver {
   private moveVisitor(k: number, height: number, dt: number) {
     for (const [name, el] of this.figures) {
       const on = this.visit !== 'none' && name === this.visitor;
-      el.style.visibility = on ? 'visible' : 'hidden';
+      const display = on ? 'block' : 'none';
+      if (el.style.display !== display) el.style.display = display;
     }
     if (this.visit === 'none') return;
     this.visitTime += dt;
@@ -194,9 +196,16 @@ export class TrainDriver {
     this.root.dataset.phase = this.phase;
     this.run.style.transform = `translateX(${(this.nose - TRAIN.W * k).toFixed(2)}px)`;
     const turn = this.dist / k;
-    for (const { el, r } of this.wheels) el.setAttribute('transform', `rotate(${(((turn / r) * 180) / Math.PI % 360).toFixed(2)})`);
+    for (const { el, r } of this.wheels) el.style.transform = `rotate(${(((turn / r) * 180) / Math.PI % 360).toFixed(2)}deg)`;
     const a = turn / TRAIN.driveWheel;
-    this.rod?.setAttribute('transform', `translate(${(9 * Math.cos(a)).toFixed(2)} ${(9 * Math.sin(a)).toFixed(2)})`);
-    if (this.phase !== 'rest' || !this.smoke.empty) this.smoke.draw(this.canvas, width, height + SMOKE_ROOM, dt);
+    if (this.rod) this.rod.style.transform = `translate(${(9 * k * Math.cos(a)).toFixed(2)}px, ${(9 * k * Math.sin(a)).toFixed(2)}px)`;
+    // Röken ritas i halva takten, i ett litet fönster som följer skorstenen.
+    this.smokeTime += dt;
+    if (this.smokeTime > 1 / 32 && !this.smoke.empty) {
+      const w = Math.min(width + 40, 330 * k);
+      const x = this.nose - (TRAIN.W - TRAIN.chimneyX) * k - 270 * k;
+      this.smoke.draw(this.canvas, x, w, height + SMOKE_ROOM, this.smokeTime);
+      this.smokeTime = 0;
+    }
   }
 }
