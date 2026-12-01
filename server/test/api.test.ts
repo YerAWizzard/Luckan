@@ -209,6 +209,17 @@ describe('Adventskalendern API', () => {
     expect((await read()).data.current).toBe(3);
     expect((await frida.put(redeemUrl).set(H).send({ redeemed: true })).status).toBe(200);
     expect((await read()).data.steps[3].redeemed).toBe(true);
+
+    // Utan rutan syns ingen markering och den kan inte heller sättas. Läget i äventyret finns kvar.
+    const saveWith = (redeemable: boolean) =>
+      admin.put(url).set(H).send({ blocks: [{ id: block.id, type: 'adventure', data: { title: 'Äventyr', steps: [...steps.slice(0, 3), { ...steps[3], redeemable }] } }] }).expect(200);
+    await saveWith(false);
+    const hidden = (await read()).data;
+    expect(hidden.current).toBe(3);
+    expect(hidden.steps[3]).toMatchObject({ redeemable: false, redeemed: false });
+    expect((await frida.put(redeemUrl).set(H).send({ redeemed: true })).status).toBe(403);
+    await saveWith(true);
+    expect((await read()).data.steps[3]).toMatchObject({ redeemable: true, redeemed: true });
   });
 
   it('äventyr med siffror, pussel och kista avslöjar inget i förväg', async () => {

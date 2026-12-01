@@ -274,22 +274,24 @@ function Reward({ step, onRedeem, next }: { step: AdventureStepView; onRedeem: (
         {step.footer && <p className="voucher__footer">{step.footer}</p>}
         {redeemed && <span className="stamp">Använt</span>}
       </article>
-      <label className="check adventure__check">
-        <input
-          type="checkbox"
-          checked={redeemed}
-          onChange={async () => {
-            setError(null);
-            try {
-              await onRedeem(!redeemed);
-              setRedeemed(!redeemed);
-            } catch (e) {
-              setError(errorText(e));
-            }
-          }}
-        />
-        <span>Markera som använt</span>
-      </label>
+      {step.redeemable !== false && (
+        <label className="check adventure__check">
+          <input
+            type="checkbox"
+            checked={redeemed}
+            onChange={async () => {
+              setError(null);
+              try {
+                await onRedeem(!redeemed);
+                setRedeemed(!redeemed);
+              } catch (e) {
+                setError(errorText(e));
+              }
+            }}
+          />
+          <span>Markera som använt</span>
+        </label>
+      )}
       {error && <p className="form-error">{error}</p>}
       {next && (
         <button className="btn btn--primary btn--big" onClick={next}>

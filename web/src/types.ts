@@ -103,6 +103,7 @@ export interface AdventureStepView {
   validUntil?: string | null;
   giftMediaId?: string | null;
   redeemed?: boolean;
+  redeemable?: boolean;
 }
 
 export interface AdventureView {

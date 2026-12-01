@@ -83,6 +83,8 @@ const stepSchema = z.discriminatedUnion('kind', [
       .optional()
       .transform((v) => v ?? null),
     giftMediaId: media,
+    /** Om mottagaren får rutan "Markera som använt". Äldre sparade steg saknar fältet och har rutan. */
+    redeemable: z.boolean().default(true),
   }),
 ]);
 
@@ -138,6 +140,11 @@ export function rewardReached(data: AdventureData, progress: Progress) {
   return data.steps.slice(0, currentIndex(data, progress) + 1).some((s) => s.kind === 'reward');
 }
 
+/** Om någon belöning i luckan kan markeras som använd. */
+export function rewardRedeemable(data: AdventureData) {
+  return data.steps.some((s) => s.kind === 'reward' && s.redeemable !== false);
+}
+
 /** Utför en handling på det aktuella steget. correct är null när inget svar prövades. */
 export function applyAction(data: AdventureData, progress: Progress, action: AdventureAction): { progress: Progress; correct: boolean | null } {
   const index = currentIndex(data, progress);
@@ -185,7 +192,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
 
 function stepView(step: Step, progress: Progress, redeemed: boolean) {
   const done = progress.done.includes(step.id);
-  if (step.kind === 'reward') return { ...step, done, redeemed };
+  if (step.kind === 'reward') return { ...step, done, redeemed: redeemed && step.redeemable !== false };
   if (step.kind === 'story') return { ...step, done };
   if (step.kind === 'video') {
     const { url, ...rest } = step;

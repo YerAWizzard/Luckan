@@ -204,10 +204,12 @@ function RedeemableBlock({ block, calendarId, preview, variant }: { block: Block
         </div>
         {redeemed && <span className="stamp">Använd</span>}
       </div>
-      <label className="check">
-        <input type="checkbox" checked={redeemed} onChange={toggle} />
-        <span>Markera som använd{variant === 'giftcard' ? 't' : ''}</span>
-      </label>
+      {d.redeemable !== false && (
+        <label className="check">
+          <input type="checkbox" checked={redeemed} onChange={toggle} />
+          <span>Markera som använd{variant === 'giftcard' ? 't' : ''}</span>
+        </label>
+      )}
       {error && <p className="form-error">{error}</p>}
     </section>
   );

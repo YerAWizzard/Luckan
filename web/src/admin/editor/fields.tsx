@@ -10,3 +10,13 @@ export function Text({ label, value, onChange, multiline, placeholder, type }: {
     </label>
   );
 }
+
+/** Äldre sparat innehåll saknar värdet och har rutan. */
+export function Redeemable({ value, onChange }: { value?: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="check span-all">
+      <input type="checkbox" checked={value !== false} onChange={(e) => onChange(e.target.checked)} />
+      <span>Visa rutan ”Markera som använt” för mottagaren</span>
+    </label>
+  );
+}

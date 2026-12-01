@@ -3,7 +3,7 @@ import { mediaUrl, put } from '../../api';
 import type { AdminDoor, Block, BlockType } from '../../types';
 import { Feedback, MediaField, MediaPicker, useAction } from '../common';
 import { AdventureForm, cleanAdventure, emptyAdventure } from './AdventureForm';
-import { Text } from './fields';
+import { Redeemable, Text } from './fields';
 
 export const BLOCK_META: Record<BlockType, { label: string; icon: string; empty: () => Block['data'] }> = {
   greeting: { label: 'Hälsning', icon: '💌', empty: () => ({ title: '', text: '', mediaId: null }) },
@@ -133,6 +133,7 @@ function BlockForm({ block, onChange }: { block: Block; onChange: (data: Block['
             <Text label="Beskrivning" value={d.description} onChange={(v) => set({ description: v })} multiline />
           </div>
           <MediaField label="Bild (valfri)" value={d.mediaId} onChange={(v) => set({ mediaId: v })} defaultCategory="presentkort" />
+          <Redeemable value={d.redeemable} onChange={(v) => set({ redeemable: v })} />
         </div>
       );
     case 'coupon':
@@ -143,6 +144,7 @@ function BlockForm({ block, onChange }: { block: Block; onChange: (data: Block['
           <div className="span-all">
             <Text label="Beskrivning" value={d.description} onChange={(v) => set({ description: v })} multiline />
           </div>
+          <Redeemable value={d.redeemable} onChange={(v) => set({ redeemable: v })} />
         </div>
       );
     case 'link':

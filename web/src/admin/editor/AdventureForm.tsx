@@ -1,6 +1,6 @@
 import type { AdventureMusic, AdventureScene, Block } from '../../types';
 import { MediaField } from '../common';
-import { Text } from './fields';
+import { Redeemable, Text } from './fields';
 
 type Kind = 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'reward';
 interface Part {
@@ -34,6 +34,7 @@ interface Step {
   footer?: string;
   validUntil?: string | null;
   giftMediaId?: string | null;
+  redeemable?: boolean;
 }
 
 const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', video: '🎬 YouTube-film', chest: '🔒 Skattkista med kodlås', reward: '🎁 Belöning' };
@@ -130,6 +131,7 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
           <Text label="Giltigt till" type="date" value={step.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
           <Text label="Avslutande rad" value={step.footer ?? ''} onChange={(v) => set({ footer: v })} />
           <MediaField label="Bild på presentkortet (valfri)" value={step.giftMediaId ?? null} onChange={(v) => set({ giftMediaId: v })} defaultCategory="presentkort" />
+          <Redeemable value={step.redeemable} onChange={(v) => set({ redeemable: v })} />
         </>
       )}
       <div className="span-all">

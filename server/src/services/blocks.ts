@@ -18,6 +18,8 @@ const optDate = z
   .optional()
   .transform((v) => v ?? null);
 const mediaRef = z.string().min(1).max(64).nullable().optional().transform((v) => v ?? null);
+/** Om mottagaren får rutan "Markera som använt". Äldre sparade block saknar fältet och har rutan. */
+const redeemable = z.boolean().default(true);
 const httpUrl = z
   .string()
   .trim()
@@ -38,6 +40,7 @@ export const blockDataSchemas = {
     value: str(100),
     code: str(200),
     validUntil: optDate,
+    redeemable,
   }),
   gallery: z.object({
     title: str(200),
@@ -60,7 +63,7 @@ export const blockDataSchemas = {
       .min(1)
       .max(30),
   }),
-  coupon: z.object({ title: str(200), description: str(2000), validUntil: optDate }),
+  coupon: z.object({ title: str(200), description: str(2000), validUntil: optDate, redeemable }),
   link: z.object({ title: str(200), description: str(1000), url: httpUrl }),
   adventure: adventureSchema,
 } satisfies Record<BlockType, z.ZodType>;
@@ -122,7 +125,7 @@ export function blockForRecipient(type: string, data: Record<string, unknown>, r
       return { ...data, videoId: youtubeId(String(data.url)) };
     case 'giftcard':
     case 'coupon':
-      return { ...data, redeemed };
+      return { ...data, redeemed: redeemed && data.redeemable !== false };
     case 'adventure':
       // Innehållet beror på hur långt mottagaren kommit och byggs av adventureView i doorContent.
       throw new Error('Äventyr ska skickas med adventureView');
