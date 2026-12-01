@@ -173,7 +173,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
           </div>
         </div>
       </div>
-      <ChristmasTrain paused={!!sheet || !!scene} />
+      <ChristmasTrain front={!!sheet} />
       <SoundButton className="sound-button--calendar" />
       <SoundCredits />
       {toast && (

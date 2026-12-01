@@ -107,13 +107,12 @@
     opacity: 0.35;
   }
 }
-.train.is-paused * {
-  animation-play-state: paused;
-}
-
-/* Kalendern: remsan har egen plats under motivet. Knapparna ligger på remsan, så att de inte täcker luckor. */
-.experience .experience__stage {
-  margin-bottom: 0;
+/* Kalendern: tåget ligger ovanpå motivet och tar ingen plats. */
+.experience > .train {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 19;
+  background: none;
 }
 .experience > .sound-button--calendar,
 .experience > .sound-credits {
@@ -121,6 +120,17 @@
 }
 .experience > .toast {
   bottom: calc(1rem + var(--train-strip) + var(--safe-bottom));
+}
+/* Öppen lucka i full storlek: tåget åker framför den, längst ner på sidan. */
+.experience > .train.is-front {
+  z-index: 31;
+}
+/* Det sista i luckan går att skrolla fram ovanför tåget. */
+.experience .sheet--festive .sheet__body {
+  margin-bottom: calc(1rem + var(--train-strip) + var(--safe-bottom));
+}
+.experience .adventure__nav {
+  padding-bottom: calc(0.75rem + var(--train-strip) + var(--safe-bottom));
 }
 
 /* Inloggning och kalenderval */

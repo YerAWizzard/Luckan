@@ -245,14 +245,14 @@ const Train = memo(function Train() {
   );
 });
 
-/** Jultåg på räls längst ner på sidan. Ren dekoration som aldrig fångar klick. Rörelsen sköts av TrainDriver. */
-export const ChristmasTrain = memo(function ChristmasTrain({ paused = false }: { paused?: boolean }) {
+/** Jultåg på räls längst ner på sidan. front = framför en öppen lucka. Ren dekoration som aldrig fångar klick. Rörelsen sköts av TrainDriver. */
+export const ChristmasTrain = memo(function ChristmasTrain({ front = false }: { front?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const size = useElementSize(lane);
   const reduced = usePrefersReducedMotion();
-  const live = useRef({ size, paused });
-  live.current = { size, paused };
+  const live = useRef(size);
+  live.current = size;
 
   useEffect(() => {
     if (reduced || !root.current) return;
@@ -262,7 +262,7 @@ export const ChristmasTrain = memo(function ChristmasTrain({ paused = false }: {
       // Kort steg efter en dold flik, så att tåget fortsätter där det var.
       const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
       last = now;
-      if (!live.current.paused) driver.frame(live.current.size.width, live.current.size.height, dt);
+      driver.frame(live.current.width, live.current.height, dt);
       id = requestAnimationFrame(tick);
     });
     return () => {
@@ -272,7 +272,7 @@ export const ChristmasTrain = memo(function ChristmasTrain({ paused = false }: {
   }, [reduced]);
 
   return (
-    <div ref={root} className={`train ${paused ? 'is-paused' : ''}`} aria-hidden="true">
+    <div ref={root} className={`train ${front ? 'is-front' : ''}`} aria-hidden="true">
       <div className="train__track" />
       <div className="train__lane" ref={lane}>
         <div className="train__run">
