@@ -4,7 +4,6 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
-- Jultåg på räls längst ner i kalendern, vid inloggning och i kalendervalet. Egenritad SVG; står stilla vid reducerad rörelse och när en lucka är öppen.
 - Fliken Öppningsstatus: markera en eller flera rutor (eller hela rader och kolumner) och lås upp, lås, markera som öppnad eller ej öppnad för flera mottagare och luckor samtidigt. Upplåsta framtida luckor (🔓) kan öppnas direkt av just den mottagaren, inklusive bilder och innehåll, utan administratörsrättigheter.
 - Upplåsning lagras per mottagare och lucka i `door_unlocks` (migration 4). Den tillfälliga flaggan `users.early_access` (migration 3) konverteras automatiskt till upplåsningar och används inte längre.
 
