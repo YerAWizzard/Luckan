@@ -7,7 +7,7 @@ import type { AdventureMusic, DoorContent } from '../types';
 const file = (name: string) => `/julljud/${name}.mp3`;
 export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
-/** Slottsmusiken är ingen fil utan räknas fram, se castleAudio. */
+/** Slottet har egen musik, vind och effekter, se castleAudio. */
 const CASTLE = 'castle:';
 const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE };
 const VOLUME = 0.3;

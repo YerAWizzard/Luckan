@@ -722,3 +722,16 @@
     max-height: 150px;
   }
 }
+/* CC BY kräver att upphovet syns där musiken spelas. */
+.gh-credit {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 0 1rem;
+  font-size: 0.75rem;
+  text-align: center;
+  opacity: 0.8;
+}
+.gh-credit a {
+  color: #ffe2a0;
+}

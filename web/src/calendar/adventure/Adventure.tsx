@@ -113,6 +113,14 @@ export function Adventure({ block, calendarId, preview }: Props) {
           {error && <p className="form-error">{error}</p>}
         </div>
       </div>
+      {haunted && index === 0 && (
+        <p className="gh-credit">
+          Musik: Graveyard Shift av Kevin MacLeod (incompetech.com),{' '}
+          <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+            CC BY 3.0
+          </a>
+        </p>
+      )}
       <nav className="adventure__nav" aria-label="Steg i äventyret">
         {Array.from({ length: view.total }, (_, i) => (
           <button

@@ -20,11 +20,28 @@ CC BY kräver att upphovet anges. Texten visas för mottagaren i kalendern, se `
 
 ## Temat Greveholm (lucka 2)
 
-Musiken, vinden, de knarrande dörrarna, spökläten, skratten, låset och fanfaren är egenkomponerade och syntetiseras i webbläsaren av `web/src/calendar/adventure/greveholm/castleAudio.ts`. Inga inspelningar eller samplingar används.
+Färdiga inspelningar, hämtade 2026-12-01 efter beställarens godkännande. Filerna är oförändrade (Freesounds MP3-version, Wikimedias MP3-version av vinden); `castleAudio.ts` spelar utvalda delar av dem.
+
+| Fil | Titel | Upphov | Licens |
+|---|---|---|---|
+| gh-musik.mp3 | [Graveyard Shift](https://commons.wikimedia.org/wiki/File:Graveyard_Shift_(ISRC_USUAN1700044).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| gh-vind.mp3 | [Howling wind](https://commons.wikimedia.org/wiki/File:Howling_wind.ogg) | Tvabutzku1234 | CC0 |
+| gh-roster.mp3 | [Comic Ghost Voice](https://freesound.org/people/Volvion/sounds/609783/) | Volvion | CC0 |
+| gh-spoke.mp3 | [Cartoony Ghost](https://freesound.org/people/LaurenPonder/sounds/639426/) | LaurenPonder | CC0 |
+| gh-wooo.mp3 | [Woooooo_TreasureIsland](https://freesound.org/people/sierra721/sounds/718952/) | sierra721 | CC0 |
+| gh-gubbskratt.mp3 | [Laugh_old_man_6](https://freesound.org/people/deleted_user_2104797/sounds/166150/) | deleted_user_2104797 | CC0 |
+| gh-fniss.mp3 | [laugh_giggle_man_witch_cartoon](https://freesound.org/people/3LMN_audio/sounds/754399/) | 3LMN_audio | CC0 |
+| gh-port.mp3 | [Door Opening In A Creepy Castle](https://freesound.org/people/gabemiller74/sounds/787804/) | gabemiller74 | CC0 |
+| gh-klocka.mp3 | [Grandfather clock](https://freesound.org/people/Ryding/sounds/125968/) | Ryding | CC0 |
+| gh-kistlock.mp3 | [Opening Antique Trunk - Latches and Opening](https://freesound.org/people/OverlookHotelRecords/sounds/271378/) | OverlookHotelRecords | CC0 |
+| gh-skatt.mp3 | [Treasure Chest Reveal](https://freesound.org/people/Qvantor/sounds/878615/) | Qvantor | CC0 |
+| gh-fanfar.mp3 | [Success Fanfare Trumpets](https://freesound.org/people/FunWithSound/sounds/456966/) | FunWithSound | CC0 |
+
+Upphovet till musiken visas för mottagaren på luckans första steg.
 
 Undersökt originalmaterial som **inte** används (2026-12-01):
 
 | Material | Rättighetsläge | Beslut |
 |---|---|---|
-| Musiken till Mysteriet på Greveholm (The Creeps, utgiven av Lund Records och Egmont Music) | Skyddad utgåva, ingen fri licens hittad | Ersatt av egen spökmenuett; ingen melodi är hämtad från originalet |
-| Jeans och Staffans repliker | Del av SVT:s program, ingen fri licens hittad | Ersatt av egna syntetiska läten. Originalljudet hörs bara i SVT:s inbäddade film |
+| Musiken till Mysteriet på Greveholm (The Creeps, utgiven av Lund Records och Egmont Music) | Skyddad utgåva, ingen fri licens hittad | Ersatt av Graveyard Shift |
+| Jeans och Staffans repliker | Del av SVT:s program, ingen fri licens hittad | Ersatt av fria spökröster. Originalljudet hörs bara i SVT:s inbäddade film |

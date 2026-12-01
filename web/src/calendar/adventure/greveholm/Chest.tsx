@@ -38,7 +38,7 @@ export function Chest({ step, digits, busy, last, act, onOpened }: Props) {
       const t = window.setTimeout(() => setPhase('opening'), reduced ? 300 : 1000);
       return () => window.clearTimeout(t);
     }
-    castle.effect('creak', 0.7);
+    castle.effect('lid');
     const horn = window.setTimeout(() => castle.effect('fanfare'), reduced ? 0 : 1300);
     const done = window.setTimeout(() => {
       setPhase('open');
