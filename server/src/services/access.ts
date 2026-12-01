@@ -48,13 +48,21 @@ export interface DoorWithState {
   state: DoorState;
   lockReason: 'date' | null;
   openedAt: string | null;
+  /** Framtida lucka som administratören låst upp i förväg för användaren. */
+  unlocked: boolean;
+}
+
+/** Luckor som låsts upp i förväg för användaren (oavsett datum). */
+export function unlockedDoorIds(db: DB, calendarId: string, userId: string | null): Set<string> {
+  if (!userId) return new Set();
+  return new Set(all<{ door_id: string }>(db, 'SELECT door_id FROM door_unlocks WHERE calendar_id = ? AND user_id = ?', calendarId, userId).map((r) => r.door_id));
 }
 
 /**
  * Öppningsregler (gäller per användare):
  * En lucka får öppnas när dess datum har inträffat i kalenderns tidszon, i valfri ordning.
- * Redan öppnade luckor kan öppnas igen, men en lucka med framtida datum är alltid låst.
- * Med allowFuture (administratörer och mottagare med early_access) gäller ingen datumspärr.
+ * Redan öppnade luckor kan öppnas igen, men en lucka med framtida datum är låst – om inte administratören
+ * låst upp just den luckan för användaren (door_unlocks). Med allowFuture (administratörens egen vy) gäller ingen datumspärr.
  */
 export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string | null, now: Date, allowFuture = false): DoorWithState[] {
   const doors = all<DoorRow>(db, 'SELECT * FROM doors WHERE calendar_id = ? ORDER BY seq, open_date, id', calendar.id);
@@ -69,12 +77,14 @@ export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string 
       opened.set(o.door_id, o.first_opened_at);
     }
   }
+  const unlocks = unlockedDoorIds(db, calendar.id, userId);
   const today = todayIn(now, calendar.timezone);
   return doors.map((door) => {
     const openedAt = opened.get(door.id) ?? null;
-    if (!allowFuture && door.open_date > today) return { door, state: 'locked', lockReason: 'date', openedAt: null };
-    if (openedAt) return { door, state: 'opened', lockReason: null, openedAt };
-    return { door, state: 'openable', lockReason: null, openedAt: null };
+    const unlocked = door.open_date > today && unlocks.has(door.id);
+    if (!allowFuture && !unlocked && door.open_date > today) return { door, state: 'locked', lockReason: 'date', openedAt: null, unlocked };
+    if (openedAt) return { door, state: 'opened', lockReason: null, openedAt, unlocked };
+    return { door, state: 'openable', lockReason: null, openedAt: null, unlocked };
   });
 }
 
@@ -82,7 +92,7 @@ export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string 
  * Får användaren hämta mediefilen? Administratörer (lösenordsinloggade) får se sin ägares filer
  * och det gemensamma biblioteket. Mottagare får endast se filer som faktiskt visas för dem:
  * bakgrund och luckframsidor i tilldelade kalendrar, samt bild bakom och innehåll i luckor de öppnat och vars datum har inträffat
- * (datumkravet gäller inte mottagare med early_access).
+ * eller som låsts upp i förväg för dem.
  */
 export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): boolean {
   if (auth.isAdmin && (media.owner_id === auth.user.ownerId || media.owner_id === null)) return true;
@@ -91,21 +101,21 @@ export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): bo
   const u = auth.user;
   const p = accessParams(auth);
   const cals = `SELECT id FROM (${ACCESSIBLE_CALENDARS_SQL})`;
-  const hits = all<{ openDate: string | null; tz: string | null }>(
+  const hits = all<{ openDate: string | null; tz: string | null; doorId: string | null }>(
     ctx.db,
-    `SELECT NULL AS openDate, NULL AS tz FROM calendars WHERE id IN (${cals}) AND ? IN (bg_desktop_media_id, bg_mobile_media_id, default_front_media_id)
+    `SELECT NULL AS openDate, NULL AS tz, NULL AS doorId FROM calendars WHERE id IN (${cals}) AND ? IN (bg_desktop_media_id, bg_mobile_media_id, default_front_media_id)
      UNION ALL
-     SELECT NULL, NULL FROM doors WHERE calendar_id IN (${cals}) AND front_media_id = ?
+     SELECT NULL, NULL, NULL FROM doors WHERE calendar_id IN (${cals}) AND front_media_id = ?
      UNION ALL
-     SELECT d.open_date, c.timezone FROM doors d JOIN calendars c ON c.id = d.calendar_id
+     SELECT d.open_date, c.timezone, d.id FROM doors d JOIN calendars c ON c.id = d.calendar_id
        JOIN door_openings o ON o.door_id = d.id AND o.user_id = ?
        WHERE d.calendar_id IN (${cals}) AND d.back_media_id = ?
      UNION ALL
-     SELECT d.open_date, c.timezone FROM calendars c JOIN doors d ON d.calendar_id = c.id AND d.back_media_id IS NULL
+     SELECT d.open_date, c.timezone, d.id FROM calendars c JOIN doors d ON d.calendar_id = c.id AND d.back_media_id IS NULL
        JOIN door_openings o ON o.door_id = d.id AND o.user_id = ?
        WHERE c.id IN (${cals}) AND c.default_back_media_id = ?
      UNION ALL
-     SELECT d.open_date, c.timezone FROM block_media bm JOIN content_blocks b ON b.id = bm.block_id
+     SELECT d.open_date, c.timezone, d.id FROM block_media bm JOIN content_blocks b ON b.id = bm.block_id
        JOIN doors d ON d.id = b.door_id JOIN calendars c ON c.id = d.calendar_id
        JOIN door_openings o ON o.door_id = d.id AND o.user_id = ?
        WHERE d.calendar_id IN (${cals}) AND bm.media_id = ?`,
@@ -115,7 +125,8 @@ export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): bo
     u.id, ...p, media.id,
     u.id, ...p, media.id,
   );
-  return hits.some((h) => !h.openDate || auth.canOpenEarly || h.openDate <= todayIn(ctx.now(), h.tz!));
+  const unlocked = (doorId: string) => !!one(ctx.db, 'SELECT 1 FROM door_unlocks WHERE user_id = ? AND door_id = ?', u.id, doorId);
+  return hits.some((h) => !h.openDate || h.openDate <= todayIn(ctx.now(), h.tz!) || unlocked(h.doorId!));
 }
 
 /** Hämtar en kalender som tillhör administratörens ägare (annars 404 – avslöja inte att den finns). */

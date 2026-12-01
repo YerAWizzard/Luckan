@@ -18,7 +18,6 @@ interface SessionRow {
   display_name: string;
   role: 'admin' | 'member';
   active: number;
-  early_access: number;
 }
 
 export function clientIp(req: Request): string {
@@ -64,7 +63,7 @@ export function sessionMiddleware(ctx: Ctx): RequestHandler {
     if (typeof token !== 'string' || token.length < 20 || token.length > 100) return next();
     const row = one<SessionRow>(
       ctx.db,
-      `SELECT s.id, s.user_id, s.auth_method, s.expires_at, s.last_seen_at, u.owner_id, u.username, u.display_name, u.role, u.active, u.early_access
+      `SELECT s.id, s.user_id, s.auth_method, s.expires_at, s.last_seen_at, u.owner_id, u.username, u.display_name, u.role, u.active
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`,
       sha256(token),
     );
@@ -77,12 +76,10 @@ export function sessionMiddleware(ctx: Ctx): RequestHandler {
       run(ctx.db, 'UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?', now.toISOString(), expires, row.id);
     }
 
-    const isAdmin = row.role === 'admin' && row.auth_method === 'password';
     const auth: AuthContext = {
       sessionId: row.id,
       method: row.auth_method,
-      isAdmin,
-      canOpenEarly: isAdmin || row.early_access === 1,
+      isAdmin: row.role === 'admin' && row.auth_method === 'password',
       user: { id: row.user_id, ownerId: row.owner_id, username: row.username, displayName: row.display_name, role: row.role },
     };
     req.auth = auth;

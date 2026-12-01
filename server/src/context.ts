@@ -22,8 +22,6 @@ export interface AuthContext {
   method: 'password' | 'code';
   /** Administratörsbehörighet kräver adminroll OCH inloggning med lösenord. */
   isAdmin: boolean;
-  /** Får öppna luckor före deras datum: administratörer och mottagare med early_access. */
-  canOpenEarly: boolean;
 }
 
 declare global {

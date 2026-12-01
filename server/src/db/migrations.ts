@@ -216,4 +216,25 @@ CREATE TABLE adventure_progress (
     // Mottagare som får öppna alla luckor oavsett datum (påverkar inte vilka kalendrar de ser).
     sql: `ALTER TABLE users ADD COLUMN early_access INTEGER NOT NULL DEFAULT 0;`,
   },
+  {
+    version: 4,
+    name: 'door_unlocks',
+    // Upplåsning per mottagare och lucka ersätter users.early_access (kolumnen finns kvar men används inte).
+    // Användare som hade early_access får alla befintliga luckor hos sin ägare upplåsta.
+    sql: `
+CREATE TABLE door_unlocks (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  door_id TEXT NOT NULL REFERENCES doors(id) ON DELETE CASCADE,
+  calendar_id TEXT NOT NULL REFERENCES calendars(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, door_id)
+);
+CREATE INDEX idx_door_unlocks_calendar ON door_unlocks(calendar_id, user_id);
+INSERT OR IGNORE INTO door_unlocks (user_id, door_id, calendar_id, created_at)
+  SELECT u.id, d.id, d.calendar_id, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+  FROM users u JOIN calendars c ON c.owner_id = u.owner_id JOIN doors d ON d.calendar_id = c.id
+  WHERE u.early_access = 1;
+UPDATE users SET early_access = 0;
+`,
+  },
 ];

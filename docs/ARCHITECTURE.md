@@ -77,7 +77,7 @@ Alla ändrande anrop kräver headern `X-Requested-With: adventskalendern` (CSRF-
 | GET | `/:id/doors/:doorId` | Innehåll för redan öppnad lucka |
 | POST | `/:id/blocks/:blockId/rebus/check`, `/rebus/reveal` | Rebus (facit lämnar aldrig servern i förväg) |
 | POST | `/:id/blocks/:blockId/quiz/check` | Rättar quiz |
-| PUT | `/api/admin/calendars/:id/progress/:userId/:doorId` | Ändra öppnad status (admin). Framtida lucka nekas |
+| POST | `/api/admin/calendars/:id/progress` | Ändra flera rutor samtidigt (admin): `unlock`, `lock`, `open`, `unopen` för `userIds` × `doorIds`. Framtida luckor låses upp vid `open` och markeras ej öppnade vid `lock` |
 | POST | `/:id/blocks/:blockId/adventure` | Nästa steg, svar eller ledtråd i en flerstegslucka. Bara upplåsta steg returneras |
 | PUT | `/:id/blocks/:blockId/redeemed` | Markera presentkort/kupong som använd |
 | GET | `/:id/history` | Egen öppningshistorik |

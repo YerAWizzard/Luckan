@@ -66,7 +66,7 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 
 ## 9. Öppningsregler
 ✅ Datum har inträffat (kalenderns tidszon, standard Europe/Stockholm) · ✅ valfri ordning bland passerade datum (ändrat av beställaren 2026-11-30, ersätter kravet på öppning i sekvens) ·
-✅ öppnade luckor kan öppnas igen, men framtida datum är alltid låst för mottagare (utom mottagare med `early_access`) · ✅ administratör öppnar alla luckor · ✅ alla kontroller på servern · ✅ framtida innehåll skickas aldrig till klienten
+✅ öppnade luckor kan öppnas igen, men framtida datum är alltid låst för mottagare (utom luckor som administratören låst upp i förväg för mottagaren) · ✅ administratör öppnar alla luckor · ✅ alla kontroller på servern · ✅ framtida innehåll skickas aldrig till klienten
 (kalendervyn innehåller inga block; bilder bakom luckor och blockbilder serveras först efter öppning) ·
 ✅ förhandsgranskning av alla luckor endast för inloggad administratör.
 

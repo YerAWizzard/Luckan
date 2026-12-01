@@ -468,20 +468,66 @@ tr.is-inactive,
   cursor: pointer;
 }
 .progress__cell:hover,
-.progress__cell.is-picked {
+.progress__head:hover {
   box-shadow: inset 0 0 0 2px var(--red);
 }
-.progress__edit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 1rem;
-  padding: 0.8rem 1rem;
+.progress__cell.is-selected,
+.progress__head.is-selected {
+  background: #fde2e2;
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.progress td.is-unlocked {
+  background: #fff4d6;
+}
+.progress__head {
+  width: 100%;
+  min-height: 30px;
+  padding: 0.2rem 0.35rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: inherit;
+  cursor: pointer;
+}
+.progress th:has(.progress__head) {
+  padding: 0;
+}
+.progress th.is-today .progress__head {
+  text-decoration: underline 2px var(--red);
+  text-underline-offset: 3px;
+}
+.progress__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+  padding: 0.7rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff8ec;
 }
+.progress__select,
+.progress__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.progress__count {
+  margin-left: 0.4rem;
+  font-weight: 600;
+}
+.progress__ok {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 600;
+}
+
 
 /* Grupper */
 .group-grid {

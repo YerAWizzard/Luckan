@@ -104,16 +104,11 @@ ssh onsdagsluffen 'docker ps --filter name=onsdagsluckan; docker logs --tail 50 
 6. Skapa DNS-posten i Cloudflare (avsnitt 2) och verifiera https://luckan.onsdags.se.
 7. Crontab för `deploy`: `30 3 * * * /home/deploy/onsdagsluckan/app/deploy/backup-prod.sh`.
 
-### Tidig åtkomst för en mottagare
+### Låsa upp luckor i förväg
 
-En mottagare med `early_access = 1` kan öppna alla luckor oavsett datum. Flaggan ger inga administratörsrättigheter.
-Den finns ännu inte i admin-gränssnittet. Sätt den (1) eller ta bort den (0) så här:
-
-```bash
-ssh onsdagsluffen "docker exec onsdagsluckan-prod node -e \"const {DatabaseSync}=require('node:sqlite');new DatabaseSync('/data/adventskalendern.sqlite').prepare('UPDATE users SET early_access = 1 WHERE username = ?').run('robin')\""
-```
-
-Robin har `early_access = 1` sedan 2026-12-01.
+Görs i admin under kalenderns flik **Öppningsstatus**: markera rutor, rader (mottagare) eller kolumner (luckor) och
+välj 🔓 Lås upp, 🔒 Lås, Markera som öppnad eller Markera som ej öppnad. Upplåsningar lagras i tabellen `door_unlocks`.
+Robins tidigare flagga `early_access` blev 2026-12-01 upplåsning av alla hens luckor (migration 4).
 
 ## 5. TEST
 

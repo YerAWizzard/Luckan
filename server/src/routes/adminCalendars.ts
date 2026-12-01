@@ -380,10 +380,9 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
     const asUser = typeof req.query.asUser === 'string' ? req.query.asUser : null;
-    const target = asUser ? one<{ early_access: number }>(ctx.db, 'SELECT early_access FROM users WHERE id = ? AND owner_id = ?', asUser, a.user.ownerId) : null;
-    if (asUser && !target) throw notFound('Användaren hittades inte');
+    if (asUser && !one(ctx.db, 'SELECT 1 FROM users WHERE id = ? AND owner_id = ?', asUser, a.user.ownerId)) throw notFound('Användaren hittades inte');
     const now = ctx.now();
-    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, asUser, now, target?.early_access === 1), now, { revealAllBacks: true }));
+    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, asUser, now), now, { revealAllBacks: true }));
   });
 
   r.get('/:id/preview/doors/:doorId', (req, res) => {
@@ -418,37 +417,70 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
       userId, ownerId, calendarId, calendarId,
     );
 
-  // Ändrar en mottagares öppningsstatus. En framtida lucka kan inte markeras som öppnad (innehållet skulle bli läsbart),
-  // utom för mottagare med early_access som ändå får öppna den.
-  r.put('/:id/progress/:userId/:doorId', (req, res) => {
+  /**
+   * Ändrar öppningsstatus för flera mottagare och luckor samtidigt.
+   * - unlock: låser upp framtida luckor i förväg (luckor vars datum passerat är redan öppningsbara).
+   * - lock:   tar bort förtida upplåsning. Framtida luckor markeras då också som ej öppnade.
+   * - open:   markerar som öppnad. Framtida luckor låses då upp, eftersom innehållet blir läsbart.
+   * - unopen: markerar som ej öppnad; med reset tas även äventyrsframsteg och "Använt" bort.
+   */
+  r.post('/:id/progress', (req, res) => {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
-    const door = getOwnedDoor(ctx.db, cal.id, param(req, 'doorId'));
-    const userId = param(req, 'userId');
-    const { opened, reset } = parseBody(z.object({ opened: z.boolean(), reset: z.boolean().default(false) }), req);
-    if (!isRecipient(cal.id, a.user.ownerId, userId)) throw notFound('Mottagaren hittades inte');
+    const b = parseBody(
+      z.object({
+        action: z.enum(['unlock', 'lock', 'open', 'unopen']),
+        userIds: z.array(z.string().max(64)).min(1).max(200),
+        doorIds: z.array(z.string().max(64)).min(1).max(200),
+        reset: z.boolean().default(false),
+      }),
+      req,
+    );
+    const userIds = [...new Set(b.userIds)];
+    const doors = [...new Set(b.doorIds)].map((id) => getOwnedDoor(ctx.db, cal.id, id));
+    for (const userId of userIds) if (!isRecipient(cal.id, a.user.ownerId, userId)) throw notFound('Mottagaren hittades inte');
     const now = ctx.now();
-    const early = one<{ early_access: number }>(ctx.db, 'SELECT early_access FROM users WHERE id = ?', userId)?.early_access === 1;
-    if (opened && !early && door.open_date > todayIn(now, cal.timezone)) throw badRequest('Luckan kan inte markeras som öppnad före sitt datum');
+    const at = now.toISOString();
+    const today = todayIn(now, cal.timezone);
+    const unlock = (userId: string, doorId: string) =>
+      run(ctx.db, 'INSERT OR IGNORE INTO door_unlocks (user_id, door_id, calendar_id, created_at) VALUES (?, ?, ?, ?)', userId, doorId, cal.id, at);
+    const unopen = (userId: string, doorId: string, reset: boolean) => {
+      run(ctx.db, 'DELETE FROM door_openings WHERE user_id = ? AND door_id = ?', userId, doorId);
+      if (reset) {
+        const blocks = 'SELECT id FROM content_blocks WHERE door_id = ?';
+        run(ctx.db, `DELETE FROM adventure_progress WHERE user_id = ? AND block_id IN (${blocks})`, userId, doorId);
+        run(ctx.db, `DELETE FROM redemptions WHERE user_id = ? AND block_id IN (${blocks})`, userId, doorId);
+      }
+    };
     tx(ctx.db, () => {
-      if (opened) {
-        const at = now.toISOString();
-        run(
-          ctx.db,
-          `INSERT OR IGNORE INTO door_openings (user_id, door_id, calendar_id, first_opened_at, last_opened_at, open_count)
-           VALUES (?, ?, ?, ?, ?, 1)`,
-          userId, door.id, cal.id, at, at,
-        );
-      } else {
-        run(ctx.db, 'DELETE FROM door_openings WHERE user_id = ? AND door_id = ?', userId, door.id);
-        if (reset) {
-          const blocks = 'SELECT id FROM content_blocks WHERE door_id = ?';
-          run(ctx.db, `DELETE FROM adventure_progress WHERE user_id = ? AND block_id IN (${blocks})`, userId, door.id);
-          run(ctx.db, `DELETE FROM redemptions WHERE user_id = ? AND block_id IN (${blocks})`, userId, door.id);
+      for (const userId of userIds) {
+        for (const door of doors) {
+          const future = door.open_date > today;
+          switch (b.action) {
+            case 'unlock':
+              if (future) unlock(userId, door.id);
+              break;
+            case 'lock':
+              run(ctx.db, 'DELETE FROM door_unlocks WHERE user_id = ? AND door_id = ?', userId, door.id);
+              if (future) unopen(userId, door.id, false);
+              break;
+            case 'open':
+              if (future) unlock(userId, door.id);
+              run(
+                ctx.db,
+                `INSERT OR IGNORE INTO door_openings (user_id, door_id, calendar_id, first_opened_at, last_opened_at, open_count)
+                 VALUES (?, ?, ?, ?, ?, 1)`,
+                userId, door.id, cal.id, at, at,
+              );
+              break;
+            case 'unopen':
+              unopen(userId, door.id, b.reset);
+              break;
+          }
         }
       }
     });
-    res.json({ opened });
+    res.json({ ok: true, changed: userIds.length * doors.length });
   });
 
   r.get('/:id/progress', (req, res) => {
@@ -467,6 +499,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
       'SELECT user_id, door_id, first_opened_at, open_count FROM door_openings WHERE calendar_id = ?',
       cal.id,
     );
+    const unlocks = all<{ user_id: string; door_id: string }>(ctx.db, 'SELECT user_id, door_id FROM door_unlocks WHERE calendar_id = ?', cal.id);
     const redemptions = all<{ user_id: string; block_id: string; redeemed_at: string; door_id: string }>(
       ctx.db,
       `SELECT r.user_id, r.block_id, r.redeemed_at, b.door_id FROM redemptions r JOIN content_blocks b ON b.id = r.block_id
@@ -480,6 +513,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
         displayName: u.display_name,
         active: !!u.active,
         openings: openings.filter((o) => o.user_id === u.id).map((o) => ({ doorId: o.door_id, firstOpenedAt: o.first_opened_at, openCount: o.open_count })),
+        unlocks: unlocks.filter((x) => x.user_id === u.id).map((x) => x.door_id),
         redemptions: redemptions.filter((x) => x.user_id === u.id).map((x) => ({ blockId: x.block_id, doorId: x.door_id, redeemedAt: x.redeemed_at })),
       })),
     });

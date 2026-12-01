@@ -4,7 +4,9 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
-- Mottagare kan få tidig åtkomst (`users.early_access`, migration 3) och öppna alla luckor oavsett datum, inklusive bilder och innehåll. Det ger inga administratörsrättigheter och påverkar inte vilka kalendrar mottagaren ser. Sätts än så länge direkt i databasen.
+- Jultåg på räls längst ner i kalendern, vid inloggning och i kalendervalet. Egenritad SVG; står stilla vid reducerad rörelse och när en lucka är öppen.
+- Fliken Öppningsstatus: markera en eller flera rutor (eller hela rader och kolumner) och lås upp, lås, markera som öppnad eller ej öppnad för flera mottagare och luckor samtidigt. Upplåsta framtida luckor (🔓) kan öppnas direkt av just den mottagaren, inklusive bilder och innehåll, utan administratörsrättigheter.
+- Upplåsning lagras per mottagare och lucka i `door_unlocks` (migration 4). Den tillfälliga flaggan `users.early_access` (migration 3) konverteras automatiskt till upplåsningar och används inte längre.
 
 ### Drift
 - PROD flyttad från planerad NAS till Contabo-VM:en: https://luckan.onsdags.se bakom Cloudflare (Full strict) och den delade Caddy. Ingen publicerad port, data i bind mount, nattlig backup via cron och `deploy/deploy-prod.sh` för uppdateringar. TEST nås bara via SSH-tunnel.

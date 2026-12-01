@@ -30,11 +30,12 @@ export function calendarRoutes(ctx: Ctx): Router {
           ctx.db,
           `SELECT COUNT(*) AS total,
              (SELECT COUNT(*) FROM door_openings o JOIN doors d ON d.id = o.door_id
-                WHERE o.calendar_id = ? AND o.user_id = ? AND (? = 1 OR d.open_date <= ?)) AS opened
+                WHERE o.calendar_id = ? AND o.user_id = ? AND (? = 1 OR d.open_date <= ?
+                  OR EXISTS (SELECT 1 FROM door_unlocks u WHERE u.user_id = o.user_id AND u.door_id = d.id))) AS opened
            FROM doors WHERE calendar_id = ?`,
           c.id,
           a.user.id,
-          a.canOpenEarly ? 1 : 0,
+          a.isAdmin ? 1 : 0,
           todayIn(ctx.now(), c.timezone),
           c.id,
         )!;
@@ -47,13 +48,13 @@ export function calendarRoutes(ctx: Ctx): Router {
     const a = auth(req);
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
     const now = ctx.now();
-    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, a.user.id, now, a.canOpenEarly), now));
+    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, a.user.id, now, a.isAdmin), now));
   });
 
   function openableDoor(req: Request, mode: 'open' | 'read') {
     const a = auth(req);
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
-    const states = computeDoorStates(ctx.db, cal, a.user.id, ctx.now(), a.canOpenEarly);
+    const states = computeDoorStates(ctx.db, cal, a.user.id, ctx.now(), a.isAdmin);
     const s = states.find((d) => d.door.id === req.params.doorId);
     if (!s) throw notFound('Luckan hittades inte');
     if (s.state === 'locked' || (mode === 'read' && s.state !== 'opened')) {
@@ -85,7 +86,7 @@ export function calendarRoutes(ctx: Ctx): Router {
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
     const block = findBlockInCalendar(ctx.db, cal.id, param(req, 'blockId'));
     if (!block || block.type !== type) throw notFound('Innehållet hittades inte');
-    const state = computeDoorStates(ctx.db, cal, a.user.id, ctx.now(), a.canOpenEarly).find((d) => d.door.id === block.door_id)?.state;
+    const state = computeDoorStates(ctx.db, cal, a.user.id, ctx.now(), a.isAdmin).find((d) => d.door.id === block.door_id)?.state;
     if (state !== 'opened') throw new HttpError(403, 'Luckan är inte öppnad');
     return { a, block, data: parseJson<Record<string, unknown>>(block.data, {}) };
   }
