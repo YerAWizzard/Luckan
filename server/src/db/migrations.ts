@@ -197,4 +197,17 @@ CREATE TABLE security_events (
 CREATE INDEX idx_security_events_owner ON security_events(owner_id, created_at);
 `,
   },
+  {
+    version: 2,
+    name: 'adventure_progress',
+    sql: `
+CREATE TABLE adventure_progress (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  block_id TEXT NOT NULL REFERENCES content_blocks(id) ON DELETE CASCADE,
+  progress TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, block_id)
+);
+`,
+  },
 ];

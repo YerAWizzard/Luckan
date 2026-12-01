@@ -1,29 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { errorText, mediaUrl, post, put } from '../api';
 import type { Block } from '../types';
+import { Adventure } from './adventure/Adventure';
+import { Paragraphs } from './Paragraphs';
 import { formatDate } from './stage';
 
 interface Ctx {
   calendarId: string;
   preview: boolean;
-}
-
-function Paragraphs({ text }: { text: string }) {
-  if (!text) return null;
-  return (
-    <>
-      {text.split(/\n{2,}/).map((p, i) => (
-        <p key={i}>
-          {p.split('\n').map((line, j, arr) => (
-            <span key={j}>
-              {line}
-              {j < arr.length - 1 && <br />}
-            </span>
-          ))}
-        </p>
-      ))}
-    </>
-  );
 }
 
 const norm = (v: string) => v.toLocaleLowerCase('sv-SE').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -58,6 +42,8 @@ export function BlockView({ block, calendarId, preview }: { block: Block } & Ctx
           {d.mediaId ? <audio controls preload="metadata" src={mediaUrl(d.mediaId)} /> : <p className="muted">Ingen ljudfil vald.</p>}
         </section>
       );
+    case 'adventure':
+      return <Adventure block={block} {...ctx} />;
     case 'quiz':
       return <QuizBlock block={block} {...ctx} />;
     case 'link':

@@ -28,7 +28,7 @@
 - `FAKE_NOW` (låtsasdatum) ignoreras alltid i PROD. `seed:demo` vägrar köras i PROD.
 
 ## Säkerhetsregler
-- All behörighet och alla datum-/sekvensregler kontrolleras på servern. Lita aldrig på klienten.
+- All behörighet och alla datumregler kontrolleras på servern. Lita aldrig på klienten.
 - Nya admin-frågor ska alltid filtrera på `owner_id` från sessionen (använd `getOwnedCalendar`, `assertUsableMedia` m.fl.).
 - Nya mottagar-endpoints ska gå via `getAccessibleCalendar` och `computeDoorStates`.
 - Skicka aldrig blockinnehåll, facit, presentkortskoder eller bild bakom för en lucka som användaren inte öppnat.
@@ -37,7 +37,7 @@
 - Hemligheter endast i `.env`/`deploy/*.env` (gitignorerade) eller i datakatalogen.
 
 ## Bilder och licenser
-- Inga AI-genererade bilder. Endast egna bilder eller bilder med kontrollerad licens.
+- AI-genererade bilder är tillåtna (beställarens beslut 2026-11-30). Ange "AI-genererad" som källa. Övriga bilder: egna eller med kontrollerad licens.
 - Ange alltid källa, upphov, licens och länk för biblioteksbilder. Bildfiler checkas aldrig in i Git.
 
 ## Publiceringsregler

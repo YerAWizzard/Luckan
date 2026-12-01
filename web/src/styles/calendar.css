@@ -145,7 +145,6 @@
 }
 .stage.no-image {
   border-radius: 14px;
-  overflow: hidden;
 }
 
 /* Bakgrunder när ingen bild valts – rena CSS-toningar */
@@ -235,10 +234,6 @@
   border-radius: inherit;
   transform-origin: 0% 50%;
   transform-style: preserve-3d;
-  transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1.05);
-}
-.door.is-open .door__leaf {
-  transform: rotateY(-112deg);
 }
 .door__front,
 .door__inside {
@@ -326,9 +321,6 @@
   pointer-events: none;
 }
 
-.door:not(.is-open):not(.is-locked):hover .door__leaf {
-  transform: rotateY(-12deg);
-}
 .door.is-locked:not(.is-open) .door__front {
   filter: saturate(0.85);
 }
@@ -341,13 +333,13 @@
     transform: rotateY(0);
   }
   25% {
-    transform: rotateY(-8deg);
+    transform: rotateY(calc(var(--dir) * 8deg));
   }
   50% {
-    transform: rotateY(-2deg);
+    transform: rotateY(calc(var(--dir) * 2deg));
   }
   75% {
-    transform: rotateY(-6deg);
+    transform: rotateY(calc(var(--dir) * 6deg));
   }
 }
 
@@ -785,4 +777,137 @@
 }
 .link-card small {
   color: var(--ink-soft);
+}
+
+/* ===== Siffran syns även när luckan är öppnad ===== */
+.door__hole {
+  display: grid;
+  place-items: center;
+}
+.door__hole .door__label {
+  color: #f1d58a;
+}
+.door__hole.has-image .door__label {
+  background: rgba(30, 10, 5, 0.55);
+  border-radius: 999px;
+  padding: 0.12em 0.45em;
+}
+
+/* ===== Tecknat utseende: papper, tuschlinjer och krita ===== */
+.backdrop-drawn {
+  --pen: #2b2a33;
+  --font-hand: 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Sans MS', cursive;
+}
+.experience.backdrop-drawn {
+  background: #cfe3ee;
+  color: var(--pen);
+}
+.backdrop-drawn .experience__bar {
+  background: none;
+}
+.backdrop-drawn .bar__title strong {
+  font-family: var(--font-hand);
+  text-shadow: none;
+}
+.backdrop-drawn .bar__btn,
+.backdrop-drawn .bar__select {
+  background: #fffaf0;
+  color: var(--pen);
+  border: 2px solid var(--pen);
+}
+.backdrop-drawn .stage.no-image,
+.stage.no-image.backdrop-drawn {
+  border-radius: 14px;
+  border: 0;
+  box-shadow: inset 0 0 0 3px var(--pen), 5px 7px 0 rgba(43, 42, 51, 0.22);
+  background: #a9cfe4 url('/motifs/drawn-desktop.svg') center / 100% 100% no-repeat;
+}
+.backdrop-drawn .stage.no-image.layout-mobile,
+.stage.no-image.backdrop-drawn.layout-mobile {
+  background-image: url('/motifs/drawn-mobile.svg');
+}
+
+.backdrop-drawn .door {
+  --door-color: #e2574c;
+  --label-color: #2b2a33;
+  --lean: -1.6deg;
+  rotate: var(--lean);
+}
+.backdrop-drawn .door:nth-child(5n + 2) {
+  --door-color: #f3c34e;
+  --lean: 1.8deg;
+}
+.backdrop-drawn .door:nth-child(5n + 3) {
+  --door-color: #7fb58a;
+  --lean: -2.4deg;
+}
+.backdrop-drawn .door:nth-child(5n + 4) {
+  --door-color: #f6efe0;
+  --lean: 2.2deg;
+}
+.backdrop-drawn .door:nth-child(5n) {
+  --door-color: #e98f5f;
+  --lean: 0.8deg;
+}
+/* Ojämna hörn ger en handritad kontur */
+.backdrop-drawn .door.shape-rect,
+.backdrop-drawn .door.shape-rounded {
+  border-radius: 12% 5% 14% 4% / 5% 13% 4% 12%;
+}
+.backdrop-drawn .door:nth-child(even).shape-rect,
+.backdrop-drawn .door:nth-child(even).shape-rounded {
+  border-radius: 4% 15% 6% 12% / 13% 4% 14% 5%;
+}
+.backdrop-drawn .door__front {
+  box-shadow: inset 0 0 0 2.5px var(--pen), 3px 4px 0 rgba(43, 42, 51, 0.3);
+}
+.backdrop-drawn .door__front:not(.has-image) {
+  background-image: repeating-linear-gradient(-42deg, rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 6px);
+}
+.backdrop-drawn .door__front::after {
+  inset: 7%;
+  border: 1.5px dashed rgba(43, 42, 51, 0.45);
+}
+.backdrop-drawn .door__label {
+  font-family: var(--font-hand);
+  text-shadow: none;
+}
+.backdrop-drawn .door__front:not(.has-image) .door__label {
+  color: var(--label-color);
+}
+.backdrop-drawn .has-image .door__label {
+  color: var(--pen);
+  background: #fffaf0;
+  border: 2px solid var(--pen);
+}
+.backdrop-drawn .door__hole {
+  background-color: #fffaf0;
+  box-shadow: inset 0 0 0 2.5px var(--pen), inset 5px 5px 0 rgba(43, 42, 51, 0.16);
+}
+.backdrop-drawn .door__hole:not(.has-image) .door__label {
+  color: #8b8578;
+}
+.backdrop-drawn .door__inside {
+  background: #f4e6c8;
+  box-shadow: inset 0 0 0 2px var(--pen);
+}
+.backdrop-drawn .door__badge {
+  border: 2px solid var(--pen);
+  box-shadow: none;
+}
+.backdrop-drawn .door.is-locked:not(.is-open) .door__front {
+  filter: saturate(0.45) brightness(1.04);
+}
+.backdrop-drawn .door:not(.is-open):not(.is-locked)::after {
+  inset: -7px;
+  border: 3px solid #d6331f;
+  box-shadow: 0 0 0 3px rgba(255, 250, 240, 0.9);
+}
+.backdrop-drawn .sheet,
+.backdrop-drawn .toast {
+  border: 3px solid var(--pen);
+}
+.backdrop-drawn .sheet__heading h2,
+.backdrop-drawn .block h3 {
+  font-family: var(--font-hand);
 }

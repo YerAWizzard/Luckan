@@ -3,6 +3,9 @@ import { errorText } from '../api';
 import type { CalendarView, DoorContent, ViewDoor } from '../types';
 import { Door } from './Door';
 import { DoorSheet } from './DoorSheet';
+import { captureScene, DoorOpening, FADE_MS, type OpeningScene, preloadImage, REVEAL_MS } from './opening';
+import { CALENDAR_MUSIC, doorTrack, sound } from './sound';
+import { SoundButton } from './SoundButton';
 import { aspectFor, backgroundFor, doorRect, effectiveLayout, fitStage, formatDate, useElementSize, usePrefersReducedMotion } from './stage';
 
 interface Props {
@@ -14,7 +17,8 @@ interface Props {
   toolbar: (doors: ViewDoor[]) => ReactNode;
 }
 
-const OPEN_ANIMATION_MS = 900;
+/** Luft ovanför och under motivet så att perspektivet inte beskärs på luckor vid kanten. */
+const STAGE_MARGIN = 16;
 
 export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -22,10 +26,13 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
   const size = useElementSize(wrapRef);
   const reducedMotion = usePrefersReducedMotion();
   const [doors, setDoors] = useState(view.doors);
-  const [animating, setAnimating] = useState<string | null>(null);
+  const [scene, setScene] = useState<OpeningScene | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const skip = useRef<(() => void) | null>(null);
   const [denied, setDenied] = useState<string | null>(null);
   const [sheet, setSheet] = useState<DoorContent | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
   const lastFocus = useRef<HTMLElement | null>(null);
 
@@ -36,11 +43,18 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Äventyr väljer sin egen musik steg för steg.
+  useEffect(() => {
+    if (!sheet) sound.play(CALENDAR_MUSIC);
+    else if (!sheet.blocks.some((b) => b.type === 'adventure')) sound.play(doorTrack(sheet));
+  }, [sheet]);
+  useEffect(() => () => sound.play(null), []);
+
   const bg = view.calendar.background;
   const layout = effectiveLayout(size.width, size.height, bg);
   const image = backgroundFor(layout, bg);
   const aspect = aspectFor(layout, image);
-  const stage = useMemo(() => fitStage(size.width, size.height, aspect), [size.width, size.height, aspect]);
+  const stage = useMemo(() => fitStage(size.width, Math.max(0, size.height - STAGE_MARGIN), aspect), [size.width, size.height, aspect]);
   const defaults = view.calendar.theme.doorStyle;
 
   // I panoreringsläge: centrera på första lucka som går att öppna.
@@ -54,11 +68,6 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
   }, [stage.pan, stage.width, layout]);
 
   function lockMessage(d: ViewDoor) {
-    if (d.lockReason === 'sequence') {
-      const idx = doors.findIndex((x) => x.id === d.id);
-      const prev = doors[idx - 1];
-      return prev ? `Öppna lucka ${prev.label} först` : 'Öppna föregående lucka först';
-    }
     return `Lucka ${d.label} öppnas ${formatDate(d.openDate)}`;
   }
 
@@ -77,22 +86,32 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
       const alreadyOpen = d.state === 'opened' || (mode === 'preview' && d.openedAt === 'preview');
       const content = alreadyOpen ? await read(d) : mode === 'preview' ? await read(d) : await open(d);
       if (!alreadyOpen) {
-        setDoors((list) => {
-          const idx = list.findIndex((x) => x.id === d.id);
-          return list.map((x, i) => {
-            if (x.id === d.id) return { ...x, state: 'opened', back: content.door.back, openedAt: mode === 'preview' ? 'preview' : new Date().toISOString() };
-            if (mode === 'live' && i === idx + 1 && x.state === 'locked' && x.lockReason === 'sequence' && x.openDate <= view.today) {
-              return { ...x, state: 'openable', lockReason: null };
-            }
-            return x;
+        const animate = !reducedMotion && !!el?.isConnected;
+        if (animate) {
+          await preloadImage(content.door.back?.url);
+          setLeaving(false);
+          sound.effect('riv');
+          setScene(captureScene(el, d, content.door.back));
+          await new Promise<void>((done) => {
+            const timer = setTimeout(done, REVEAL_MS);
+            skip.current = () => {
+              clearTimeout(timer);
+              done();
+            };
           });
-        });
-        if (!reducedMotion) {
-          setAnimating(d.id);
-          await new Promise((r) => setTimeout(r, OPEN_ANIMATION_MS));
-          setAnimating(null);
+          skip.current = null;
+          setLeaving(true);
+          setTimeout(() => setScene((cur) => (cur?.doorId === d.id ? null : cur)), FADE_MS);
         }
+        setDoors((list) =>
+          list.map((x) =>
+            x.id === d.id
+              ? { ...x, state: 'opened', back: content.door.back, openedAt: mode === 'preview' ? 'preview' : new Date().toISOString() }
+              : x,
+          ),
+        );
       }
+      setReveal(!alreadyOpen);
       setSheet(content);
     } catch (err) {
       setToast(errorText(err));
@@ -100,6 +119,16 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
       setBusy(false);
     }
   }
+
+  // Escape hoppar över öppningen, precis som ett klick.
+  useEffect(() => {
+    if (!scene) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') skip.current?.();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [scene]);
 
   const backdropClass = `backdrop-${view.calendar.theme.backdrop ?? 'night'}`;
 
@@ -110,7 +139,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
         {image && <div className="stage-blur" style={{ backgroundImage: `url(${image.url})` }} aria-hidden="true" />}
         <div ref={scrollRef} className={`stage-scroll ${stage.pan ? 'is-pan' : ''}`}>
           <div
-            className={`stage ${image ? 'has-image' : 'no-image'}`}
+            className={`stage ${image ? 'has-image' : 'no-image'} layout-${layout}`}
             style={{ width: stage.width, height: stage.height, backgroundImage: image ? `url(${image.url})` : undefined }}
             role="group"
             aria-label={`${view.calendar.name} – luckor`}
@@ -131,7 +160,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
                     defaults={defaults}
                     rect={doorRect(d.positions, layout)}
                     open={isOpen}
-                    animate={animating === d.id}
+                    lifted={scene?.doorId === d.id && !leaving}
                     denied={denied === d.id}
                     locked={d.state === 'locked'}
                     badge={mode === 'preview' && d.state === 'locked' ? '🔒' : d.isBonus && !isOpen ? '★' : undefined}
@@ -143,16 +172,21 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
           </div>
         </div>
       </div>
+      <SoundButton className="sound-button--calendar" />
+      <SoundCredits />
       {toast && (
         <div className="toast" role="status">
           {toast}
         </div>
       )}
+      {scene && <DoorOpening scene={scene} leaving={leaving} onSkip={() => skip.current?.()} />}
       {sheet && (
         <DoorSheet
+          village={image?.url}
           content={sheet}
           calendarId={view.calendar.id}
           preview={mode === 'preview'}
+          reveal={reveal}
           onClose={() => {
             setSheet(null);
             lastFocus.current?.focus();
@@ -160,5 +194,20 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
         />
       )}
     </div>
+  );
+}
+
+/** CC BY kräver att upphovet syns för mottagaren. */
+function SoundCredits() {
+  return (
+    <details className="sound-credits">
+      <summary aria-label="Om musiken och bilderna">©</summary>
+      <p>
+        Musik: Jingle Bells (Calm), We Wish You a Merry Christmas och Dance of the Sugar Plum Fairies av Kevin MacLeod (incompetech.com),{' '}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>. Sneaky Snitch och Circus Tent av Kevin MacLeod,{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Övrig musik: United States Air Force Band. Effekter: OpenGameArt (CC0). Animationer: LottieFiles,{' '}
+        <a href="https://lottiefiles.com/page/license" target="_blank" rel="noreferrer">Lottie Simple License</a>.
+      </p>
+    </details>
   );
 }

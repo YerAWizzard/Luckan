@@ -1,0 +1,109 @@
+import { useSyncExternalStore } from 'react';
+import { mediaUrl } from '../api';
+import type { AdventureMusic, DoorContent } from '../types';
+
+/** Färdiga inspelningar i /julljud. Källor och licenser: docs/SOUND-CREDITS.md. */
+const file = (name: string) => `/julljud/${name}.mp3`;
+export const CALENDAR_MUSIC = file('bjallerklang');
+const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
+const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus') };
+const VOLUME = 0.3;
+/** Cirkusmusiken är intensiv och ska ligga lågt i bakgrunden. */
+const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : VOLUME);
+const MUTE_KEY = 'adventure-muted';
+
+export type Effect = 'riv' | 'magi' | 'ratt' | 'fel';
+
+export function adventureTrack(music: AdventureMusic, audioId: string | null) {
+  return audioId ? mediaUrl(audioId) : ADVENTURE_MUSIC[music];
+}
+
+/** Musik i en vanlig lucka. Har luckan eget ljud eller film är det tyst i bakgrunden. */
+export function doorTrack({ door, blocks }: DoorContent) {
+  if (blocks.some((b) => b.type === 'youtube' || b.type === 'audio')) return null;
+  const n = /^\d+$/.test(door.label) ? Number(door.label) : door.label.length;
+  return DOOR_MUSIC[n % DOOR_MUSIC.length];
+}
+
+class Sound {
+  muted = readMuted();
+  private music: HTMLAudioElement | null = null;
+  private src: string | null = null;
+  private listeners = new Set<() => void>();
+
+  constructor() {
+    // Webbläsare släpper fram ljud först efter ett klick; då startar den väntande musiken.
+    const unlock = () => this.resume();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.music?.pause() : this.resume()));
+  }
+
+  play(src: string | null) {
+    if (src === this.src) return;
+    this.src = src;
+    this.fadeOut();
+    if (!src) return;
+    this.music = new Audio(src);
+    this.music.loop = true;
+    this.music.volume = volumeOf(src);
+    this.resume();
+  }
+
+  effect(name: Effect) {
+    if (this.muted) return;
+    const a = new Audio(file(name));
+    a.volume = 0.7;
+    void a.play().catch(() => undefined);
+  }
+
+  toggle = () => {
+    this.muted = !this.muted;
+    try {
+      localStorage.setItem(MUTE_KEY, this.muted ? '1' : '0');
+    } catch {
+      /* lagring kan vara avstängd */
+    }
+    if (this.muted) this.music?.pause();
+    else this.resume();
+    this.listeners.forEach((l) => l());
+  };
+
+  subscribe = (l: () => void) => {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  };
+
+  private resume() {
+    if (!this.muted && !document.hidden && this.music?.paused) void this.music.play().catch(() => undefined);
+  }
+
+  private fadeOut() {
+    const old = this.music;
+    this.music = null;
+    if (!old) return;
+    let steps = 8;
+    const step = old.volume / steps;
+    const fade = () => {
+      old.volume = Math.max(0, old.volume - step);
+      if (--steps > 0) window.setTimeout(fade, 50);
+      else {
+        old.pause();
+        old.removeAttribute('src');
+        old.load();
+      }
+    };
+    fade();
+  }
+}
+
+function readMuted() {
+  try {
+    return localStorage.getItem(MUTE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export const sound = new Sound();
+export const useMuted = () => useSyncExternalStore(sound.subscribe, () => sound.muted);

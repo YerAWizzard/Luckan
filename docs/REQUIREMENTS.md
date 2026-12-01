@@ -18,8 +18,8 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 | Node.js + TypeScript backend | ✅ Express 5 |
 | SQLite med migrationer | ✅ `node:sqlite`, `server/src/db/migrations.ts` |
 | Persistent fillagring utanför koden | ✅ `DATA_DIR` |
-| Docker Compose + Caddy | ✅ konfiguration och exempel (ej driftsatt) |
-| Installerbar PWA | ✅ |
+| Docker Compose + Caddy | 🟡 konfiguration och exempel (Docker-bygget ej provkört, ej driftsatt) |
+| Installerbar PWA | 🟡 installation ej testad |
 | Flera oberoende kalenderägare (egna kalendrar, användare, grupper, bilder, admin, historik) | ✅ datamodell + serverkontroller. UI för att skapa fler ägare ⬜ |
 
 ## 3. Miljöer
@@ -62,12 +62,11 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 ✅ status Utkast/Publicerad/Avpublicerad/Arkiverad · ✅ opublicerad är otillgänglig · ✅ duplicera (t.ex. till nästa år).
 
 ## 8. Bonusluckor
-✅ Eget namn, datum, innehåll, position och utseende · ✅ ingår i ordnad sekvens som administratören styr (↑/↓ samt sortera efter datum) ·
-✅ varning om sekvensen inte följer datumen.
+✅ Eget namn, datum, innehåll, position och utseende · ✅ ingår i en ordning som administratören styr (↑/↓ samt sortera efter datum).
 
 ## 9. Öppningsregler
-✅ Datum har inträffat (kalenderns tidszon, standard Europe/Stockholm) · ✅ föregående lucka öppnad av samma användare ·
-✅ öppnade luckor kan öppnas igen · ✅ alla kontroller på servern · ✅ framtida innehåll skickas aldrig till klienten
+✅ Datum har inträffat (kalenderns tidszon, standard Europe/Stockholm) · ✅ valfri ordning bland passerade datum (ändrat av beställaren 2026-11-30, ersätter kravet på öppning i sekvens) ·
+✅ öppnade luckor kan öppnas igen, men framtida datum är alltid låst för mottagare · ✅ administratör öppnar alla luckor · ✅ alla kontroller på servern · ✅ framtida innehåll skickas aldrig till klienten
 (kalendervyn innehåller inga block; bilder bakom luckor och blockbilder serveras först efter öppning) ·
 ✅ förhandsgranskning av alla luckor endast för inloggad administratör.
 
@@ -75,7 +74,7 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 ✅ Sammanhängande motiv med fritt placerade luckor (inget rutnät; rutnät finns som hjälpläge i editorn) ·
 ✅ dra, ändra storlek, exakt justering, återställ, standardplacering · ✅ relativa koordinater · ✅ separata layouter desktop/mobil ·
 ✅ A. huvudbild (desktop + mobil, byts utan att positioner påverkas, återanvändbar) · ✅ B. luckans framsida (egen eller standard, numret syns alltid) ·
-✅ C. bild bakom luckan (egen eller standard) · ✅ öppningsanimation (luckan fälls upp kring kanten) · ✅ reducerad rörelse respekteras ·
+✅ C. bild bakom luckan (egen eller standard) · ✅ öppningsanimation (helskärm, kartong som böjs i 3D, ljus och gnistor; kan hoppas över) – ej provad i Safari/iPhone · ✅ reducerad rörelse respekteras ·
 ✅ hela motivet är alltid åtkomligt (contain; vid mycket bred bild på stående mobil: panorering i sidled).
 
 ## 12. Bildbibliotek
@@ -86,7 +85,7 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 | Radera endast oanvända bilder (visar var bilden används) | ✅ |
 | Lokal lagring, inget beroende av externa bildservrar | ✅ |
 | Gemensamt bibliotek med licenskontrollerade bilder | 🟡 mekanismen finns (`npm run library:import`, kräver källa + licens). **Inga stockbilder medföljer ännu** – varje bild ska licenskontrolleras och laddas ned med godkännande. |
-| Inga AI-genererade bilder | ✅ appen innehåller inga; standardbakgrunder är rena CSS-toningar |
+| AI-genererade bilder tillåtna, med källa angiven | ✅ ändrat av beställaren 2026-11-30, ersätter tidigare förbud. Uppladdade bilder ligger i `DATA_DIR`, aldrig i Git |
 
 **Licenskontroll inför import** (gäller varje bild): tillåten lokal nedladdning och lagring, användning i webbapp,
 eventuell kommersiell användning, krav på attribuering (fyll i *Attribuering*), begränsningar för vidaredistribution
@@ -107,6 +106,7 @@ Alla typer använder samma blockarkitektur (`{ id, type, data }`, validerad per 
 | H. Kupong (beskrivning, giltighet, markera använd) | ✅ |
 | I. Extern länk | ✅ |
 | J. Kombinerade luckor | ✅ |
+| K. Juläventyr i flera steg (berättelse, bildrebus, belöning; steg och facit låses på servern; scener och egen musik) | ✅ servern testad automatiskt; flödet provat i Chromium (dator och mobilstorlek). Ej provat i Safari/iPhone, ljudet ej avlyssnat |
 
 ## 14. Administration
 ✅ Kalenderöversikt (namn, år, status, antal luckor, skapa, duplicera, arkivera) · ✅ kalenderredigerare (alla delar) ·
@@ -128,18 +128,18 @@ Alla typer använder samma blockarkitektur (`{ id, type, data }`, validerad per 
 ✅ säkerhetslogg utan hemligheter (`security_events`).
 
 ## 18–19. Databas, lagring, backup
-✅ Datamodell enligt kravlistan, migrationer · ✅ data separerat från kod · ✅ backup-skript och dokumenterad återställning ·
+✅ Datamodell enligt kravlistan, migrationer · ✅ data separerat från kod · 🟡 backup-skript och dokumenterad återställning (ej provkörda) ·
 ✅ nya containrar/uppdateringar raderar inte data (bind mount + additiva migrationer).
 
 ## 22. Definition av färdig 0.1.0
 | # | Steg | Status |
 | --- | --- | --- |
 | 1–3 | Starta lokalt, logga in som admin, välj Administration/Kalender | ✅ |
-| 4 | Skapa två användare och en grupp | ✅ |
+| 4 | Skapa två användare och en grupp | 🟡 implementerat, ej provat i webbläsaren |
 | 5–6 | Kalender med 25 luckor, bonusluckor | ✅ |
-| 7–10 | Ladda upp kalenderbild, placera luckor fritt, framsidor, bilder bakom | ✅ |
-| 11–13 | Innehåll, tilldela, publicera | ✅ |
+| 7–10 | Ladda upp kalenderbild, placera luckor fritt, framsidor, bilder bakom | 🟡 implementerat, uppladdning ej provad i webbläsaren |
+| 11–13 | Innehåll, tilldela, publicera | 🟡 implementerat, tilldelning och publicering ej provade i webbläsaren |
 | 14–16 | Logga in med kod / lösenord, se rätt kalender | ✅ |
-| 17–18 | Öppna enligt datum och sekvens, återbesöka | ✅ |
-| 19–20 | Mobil, installera som PWA | ✅ (PWA-installation kräver byggd version via HTTPS/localhost – se DEPLOYMENT) |
+| 17–18 | Öppna enligt datum i valfri ordning, återbesöka | ✅ |
+| 19–20 | Mobil, installera som PWA | 🟡 PWA-installation ej testad (kräver byggd version via HTTPS/localhost – se DEPLOYMENT) |
 | 21 | Andra användares privata data inte åtkomliga | ✅ automatiska tester |

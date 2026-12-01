@@ -32,7 +32,7 @@ export interface DoorStyle {
 
 export interface Theme {
   doorStyle?: DoorStyle;
-  backdrop?: 'night' | 'snow' | 'forest' | 'warm';
+  backdrop?: 'night' | 'snow' | 'forest' | 'warm' | 'drawn';
 }
 
 export type DoorState = 'opened' | 'openable' | 'locked';
@@ -48,7 +48,7 @@ export interface ViewDoor {
   back: MediaRef | null;
   positions: { desktop: Rect | null; mobile: Rect | null };
   state: DoorState;
-  lockReason: 'date' | 'sequence' | null;
+  lockReason: 'date' | null;
   openedAt: string | null;
 }
 
@@ -66,7 +66,49 @@ export interface CalendarView {
   doors: ViewDoor[];
 }
 
-export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link';
+export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
+
+export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus';
+
+/** Ett steg så som mottagaren får det. Fälten beror på kind. */
+export interface AdventureStepView {
+  id: string;
+  kind: 'story' | 'rebus' | 'reward';
+  title: string;
+  text: string;
+  scene: AdventureScene;
+  music: AdventureMusic;
+  mediaId: string | null;
+  audioId: string | null;
+  figureMediaId?: string | null;
+  done: boolean;
+  speaker?: string;
+  button?: string;
+  parts?: { picture: string; caption: string; pick: number; answer: string | null; letter: string | null }[];
+  hints?: string[];
+  hintCount?: number;
+  solution?: string | null;
+  kicker?: string;
+  value?: string;
+  code?: string;
+  footer?: string;
+  validUntil?: string | null;
+  giftMediaId?: string | null;
+  redeemed?: boolean;
+}
+
+export interface AdventureView {
+  title: string;
+  total: number;
+  current: number;
+  steps: AdventureStepView[];
+}
+
+export type AdventureAction =
+  | { type: 'next' | 'hint'; stepId: string }
+  | { type: 'part'; stepId: string; index: number; answer: string }
+  | { type: 'answer'; stepId: string; answer: string };
 
 export interface Block {
   id?: string;

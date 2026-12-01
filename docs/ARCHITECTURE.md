@@ -22,7 +22,7 @@ server/src/
   db/                 Öppning, transaktioner, migrationer
   auth/               Sessioner, inloggning (lösenord/kod), utloggning
   routes/             calendars (mottagare), admin*, media
-  services/           access (behörigheter + öppningsregler), calendars, blocks, media, layout, view
+  services/           access (behörigheter + öppningsregler), adventure (flerstegsluckor), calendars, blocks, media, layout, view
   lib/                crypto, datum, filtypskontroll, rate limit, HTTP-fel, säkerhetslogg
   scripts/            createAdmin, seedDemo, importLibraryImage
 server/test/          API-tester (Vitest + Supertest, in-memory SQLite)
@@ -47,12 +47,13 @@ scripts/              backup, ikongenerering
 | `media` | Bilder/ljud. `owner_id` NULL = installationens gemensamma bibliotek. Källa, upphov, licens, länk, attribuering, mått. |
 | `calendars` | Namn, beskrivning, år, period, tidszon, status, huvudbild desktop/mobil, standardframsida, standardbild bakom, tema (JSON). |
 | `calendar_assignments` | Tilldelning till användare **eller** grupp. |
-| `doors` | Lucka: `seq` (öppningssekvens), `label`, `open_date`, `is_bonus`, framsida, bild bakom, stil (JSON). |
+| `doors` | Lucka: `seq` (visningsordning), `label`, `open_date`, `is_bonus`, framsida, bild bakom, stil (JSON). |
 | `door_positions` | Relativa koordinater `x,y,w,h` (0–1) per lucka och layout (`desktop`/`mobile`). |
 | `content_blocks` | Innehållsblock: `door_id`, `position`, `type`, `data` (JSON, validerad per typ). |
 | `block_media` | Vilka media ett block refererar till (behörighet + "används av"). |
 | `door_openings` | Öppningshistorik per användare och lucka (första/senaste tid, antal). |
 | `redemptions` | Användningsstatus för presentkort/kuponger per användare (separat från öppning). |
+| `adventure_progress` | Hur långt varje användare kommit i en flerstegslucka (JSON: klara steg, delrebusar, ledtrådar). |
 | `sessions` | Sessioner: `token_hash` (SHA-256), metod (`password`/`code`), utgång. |
 | `security_events` | Säkerhetslogg (inloggningar, misslyckanden, kod-/användarändringar) – aldrig hemligheter. |
 | `schema_migrations` | Körda migrationer. |
@@ -72,10 +73,12 @@ Alla ändrande anrop kräver headern `X-Requested-With: adventskalendern` (CSRF-
 | --- | --- | --- |
 | GET | `/` | Mina kalendrar med antal öppnade luckor |
 | GET | `/:id` | Kalendervy: bakgrunder, luckor (position, framsida, status, låsorsak). **Inget innehåll.** |
-| POST | `/:id/doors/:doorId/open` | Kontrollerar datum + sekvens, registrerar öppning, returnerar innehåll |
+| POST | `/:id/doors/:doorId/open` | Kontrollerar datum, registrerar öppning, returnerar innehåll |
 | GET | `/:id/doors/:doorId` | Innehåll för redan öppnad lucka |
 | POST | `/:id/blocks/:blockId/rebus/check`, `/rebus/reveal` | Rebus (facit lämnar aldrig servern i förväg) |
 | POST | `/:id/blocks/:blockId/quiz/check` | Rättar quiz |
+| PUT | `/api/admin/calendars/:id/progress/:userId/:doorId` | Ändra öppnad status (admin). Framtida lucka nekas |
+| POST | `/:id/blocks/:blockId/adventure` | Nästa steg, svar eller ledtråd i en flerstegslucka. Bara upplåsta steg returneras |
 | PUT | `/:id/blocks/:blockId/redeemed` | Markera presentkort/kupong som använd |
 | GET | `/:id/history` | Egen öppningshistorik |
 
@@ -94,8 +97,7 @@ Alla ändrande anrop kräver headern `X-Requested-With: adventskalendern` (CSRF-
 Luckor sorteras på `seq`. För varje lucka och användare:
 1. Öppnad tidigare → `opened` (kan alltid öppnas igen).
 2. `open_date` > dagens datum i kalenderns tidszon → `locked` (orsak `date`).
-3. Föregående lucka i sekvensen inte öppnad → `locked` (orsak `sequence`).
-4. Annars `openable`.
+3. Annars `openable`.
 
 Samma funktion används vid visning och vid öppning, så klienten kan aldrig kringgå reglerna.
 

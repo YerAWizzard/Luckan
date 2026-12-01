@@ -4,15 +4,16 @@ import type { Ctx } from '../context.js';
 import { all, one, run, tx } from '../db/index.js';
 import { auth, requireAdmin } from '../auth/session.js';
 import { newId } from '../lib/crypto.js';
-import { DEFAULT_TIMEZONE, daysBetween, isDateStr, isValidTimezone } from '../lib/dates.js';
+import { DEFAULT_TIMEZONE, daysBetween, isDateStr, isValidTimezone, todayIn } from '../lib/dates.js';
 import { badRequest, notFound, param, parseBody } from '../lib/http.js';
 import { assertUsableMedia, computeDoorStates, getOwnedCalendar, getOwnedDoor } from '../services/access.js';
-import { blockForAdmin, blockInputSchema, blockMediaIds, parseBlock } from '../services/blocks.js';
+import { blockForAdmin, blockInputSchema, blockMedia, parseBlock } from '../services/blocks.js';
 import {
   MAX_DOORS,
   applyOrder,
   createCalendar,
   doorContent,
+  findBlockInCalendar,
   doorStyleSchema,
   duplicateCalendar,
   insertPosition,
@@ -21,6 +22,7 @@ import {
   themeSchema,
 } from '../services/calendars.js';
 import type { BlockRow, CalendarRow, DoorRow } from '../services/rows.js';
+import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, type AdventureData } from '../services/adventure.js';
 import { loadMediaRefs, parseJson, positionsByDoor, rect } from '../services/rows.js';
 import { buildCalendarView } from '../services/view.js';
 
@@ -133,7 +135,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
       cal.default_front_media_id,
       cal.default_back_media_id,
       ...doors.flatMap((d) => [d.front_media_id, d.back_media_id]),
-      ...blocks.flatMap((b) => blockMediaIds(b.type, parseJson(b.data, {}))),
+      ...blocks.flatMap((b) => blockMedia(b.type, parseJson(b.data, {})).map((m) => m.id)),
     ];
     const refs = loadMediaRefs(ctx.db, mediaIds);
     const assignments = all<{ user_id: string | null; group_id: string | null }>(
@@ -346,7 +348,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const { blocks } = parseBody(z.object({ blocks: z.array(blockInputSchema).max(40) }), req);
     const parsed = blocks.map(parseBlock);
     for (const b of parsed) {
-      for (const m of blockMediaIds(b.type, b.data)) assertUsableMedia(ctx.db, a.user.ownerId, m, b.type === 'audio' ? 'audio' : 'image');
+      for (const m of blockMedia(b.type, b.data)) assertUsableMedia(ctx.db, a.user.ownerId, m.id, m.kind);
     }
     // Block-id som inte hör till luckan behandlas som nya block.
     replaceBlocks(ctx.db, door.id, parsed);
@@ -391,7 +393,61 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     res.json({ ...content, preview: true });
   });
 
+  /** Provkör en flerstegslucka. Läget skickas fram och tillbaka och sparas aldrig. */
+  r.post('/:id/preview/blocks/:blockId/adventure', (req, res) => {
+    const a = auth(req);
+    const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
+    const b = parseBody(z.object({ progress: progressSchema.optional(), action: actionSchema.optional() }), req);
+    const block = findBlockInCalendar(ctx.db, cal.id, param(req, 'blockId'));
+    if (!block || block.type !== 'adventure') throw notFound('Innehållet hittades inte');
+    const data = parseJson(block.data, {}) as unknown as AdventureData;
+    const before = b.progress ?? emptyProgress();
+    const { progress, correct } = b.action ? applyAction(data, before, b.action) : { progress: before, correct: null };
+    res.json({ correct, progress, adventure: adventureView(data, progress, false) });
+  });
+
   /** Öppningsstatus per mottagare. */
+  /** Mottagare som tilldelats kalendern direkt eller via grupp. */
+  const isRecipient = (calendarId: string, ownerId: string, userId: string) =>
+    !!one(
+      ctx.db,
+      `SELECT 1 FROM users u WHERE u.id = ? AND u.owner_id = ? AND u.id IN (
+         SELECT user_id FROM calendar_assignments WHERE calendar_id = ? AND user_id IS NOT NULL
+         UNION SELECT gm.user_id FROM calendar_assignments x JOIN group_members gm ON gm.group_id = x.group_id WHERE x.calendar_id = ?)`,
+      userId, ownerId, calendarId, calendarId,
+    );
+
+  // Ändrar en mottagares öppningsstatus. En framtida lucka kan aldrig markeras som öppnad, eftersom innehållet då skulle bli läsbart.
+  r.put('/:id/progress/:userId/:doorId', (req, res) => {
+    const a = auth(req);
+    const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
+    const door = getOwnedDoor(ctx.db, cal.id, param(req, 'doorId'));
+    const userId = param(req, 'userId');
+    const { opened, reset } = parseBody(z.object({ opened: z.boolean(), reset: z.boolean().default(false) }), req);
+    if (!isRecipient(cal.id, a.user.ownerId, userId)) throw notFound('Mottagaren hittades inte');
+    const now = ctx.now();
+    if (opened && door.open_date > todayIn(now, cal.timezone)) throw badRequest('Luckan kan inte markeras som öppnad före sitt datum');
+    tx(ctx.db, () => {
+      if (opened) {
+        const at = now.toISOString();
+        run(
+          ctx.db,
+          `INSERT OR IGNORE INTO door_openings (user_id, door_id, calendar_id, first_opened_at, last_opened_at, open_count)
+           VALUES (?, ?, ?, ?, ?, 1)`,
+          userId, door.id, cal.id, at, at,
+        );
+      } else {
+        run(ctx.db, 'DELETE FROM door_openings WHERE user_id = ? AND door_id = ?', userId, door.id);
+        if (reset) {
+          const blocks = 'SELECT id FROM content_blocks WHERE door_id = ?';
+          run(ctx.db, `DELETE FROM adventure_progress WHERE user_id = ? AND block_id IN (${blocks})`, userId, door.id);
+          run(ctx.db, `DELETE FROM redemptions WHERE user_id = ? AND block_id IN (${blocks})`, userId, door.id);
+        }
+      }
+    });
+    res.json({ opened });
+  });
+
   r.get('/:id/progress', (req, res) => {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
@@ -415,6 +471,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
       cal.id,
     );
     res.json({
+      today: todayIn(ctx.now(), cal.timezone),
       recipients: recipients.map((u) => ({
         id: u.id,
         displayName: u.display_name,

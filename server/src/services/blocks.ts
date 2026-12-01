@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { badRequest } from '../lib/http.js';
+import { adventureMedia, adventureSchema, type AdventureData } from './adventure.js';
 
 /**
  * Innehållsblock bakom luckorna. Alla typer delar samma grundform: { id, type, data }.
  * data valideras per typ. För mottagare tas hemliga fält (t.ex. rebusens svar) bort.
  */
-export const BLOCK_TYPES = ['greeting', 'youtube', 'rebus', 'giftcard', 'gallery', 'audio', 'quiz', 'coupon', 'link'] as const;
+export const BLOCK_TYPES = ['greeting', 'youtube', 'rebus', 'giftcard', 'gallery', 'audio', 'quiz', 'coupon', 'link', 'adventure'] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
 
 const str = (max: number) => z.string().trim().max(max).default('');
@@ -67,6 +68,7 @@ export const blockDataSchemas = {
   }),
   coupon: z.object({ title: str(200), description: str(2000), validUntil: optDate }),
   link: z.object({ title: str(200), description: str(1000), url: httpUrl }),
+  adventure: adventureSchema,
 } satisfies Record<BlockType, z.ZodType>;
 
 export type BlockData = { [K in BlockType]: z.output<(typeof blockDataSchemas)[K]> };
@@ -101,7 +103,14 @@ export function blockMediaIds(type: string, data: Record<string, unknown>): stri
   if (type === 'gallery' && Array.isArray(data.items)) {
     for (const item of data.items as { mediaId?: unknown }[]) if (typeof item.mediaId === 'string') ids.push(item.mediaId);
   }
+  if (type === 'adventure') ids.push(...adventureMedia(data as unknown as AdventureData).map((m) => m.id));
   return [...new Set(ids)];
+}
+
+/** Media med förväntad typ, för behörighetskontrollen när block sparas. */
+export function blockMedia(type: string, data: Record<string, unknown>): { id: string; kind: 'image' | 'audio' }[] {
+  if (type === 'adventure') return adventureMedia(data as unknown as AdventureData);
+  return blockMediaIds(type, data).map((id) => ({ id, kind: type === 'audio' ? 'audio' : 'image' }));
 }
 
 /** Version av blocket som får skickas till en mottagare som öppnat luckan. */
@@ -120,6 +129,9 @@ export function blockForRecipient(type: string, data: Record<string, unknown>, r
     case 'giftcard':
     case 'coupon':
       return { ...data, redeemed };
+    case 'adventure':
+      // Innehållet beror på hur långt mottagaren kommit och byggs av adventureView i doorContent.
+      throw new Error('Äventyr ska skickas med adventureView');
     default:
       return data;
   }

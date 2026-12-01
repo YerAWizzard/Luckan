@@ -1,17 +1,23 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import type { DoorContent } from '../types';
 import { BlockView } from './BlockView';
+import { Festive, FestiveFigure } from './Festive';
+import { SoundButton } from './SoundButton';
 import { formatDate } from './stage';
 
 interface Props {
   content: DoorContent;
   calendarId: string;
   preview: boolean;
+  /** Mjukare övergång när luckan just har öppnats. */
+  reveal?: boolean;
+  /** Kalenderns egen bild, som bakgrund i popupen. */
+  village?: string;
   onClose: () => void;
 }
 
 /** Innehållet bakom luckan, som ett ark (helskärm på mobil, dialog på större skärmar). */
-export function DoorSheet({ content, calendarId, preview, onClose }: Props) {
+export function DoorSheet({ content, calendarId, preview, reveal, village, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,10 +47,11 @@ export function DoorSheet({ content, calendarId, preview, onClose }: Props) {
   }, [onClose]);
 
   const { door, blocks } = content;
+  const adventure = blocks.some((b) => b.type === 'adventure');
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className={`sheet-backdrop ${reveal ? 'is-reveal' : ''}`} style={village ? ({ '--village': `url("${village}")` } as CSSProperties) : undefined} onClick={onClose}>
       <div
-        className="sheet"
+        className={`sheet sheet--full ${adventure ? 'sheet--adventure' : 'sheet--festive'}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sheet-title"
@@ -52,16 +59,19 @@ export function DoorSheet({ content, calendarId, preview, onClose }: Props) {
         ref={ref}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sheet__hero" style={door.back ? { backgroundImage: `url(${door.back.url})` } : undefined}>
+        <SoundButton className="sound-button--sheet" />
+        <button className="sheet__close" onClick={onClose} aria-label="Stäng">
+          ✕
+        </button>
+        {!adventure && <Festive ownImage={door.back?.url} />}
+        <div className="sheet__hero">
           <div className="sheet__hero-shade" />
           <div className="sheet__heading">
             <span className="sheet__date">{formatDate(door.openDate)}</span>
             <h2 id="sheet-title">{door.isBonus ? door.label : `Lucka ${door.label}`}</h2>
           </div>
-          <button className="sheet__close" onClick={onClose} aria-label="Stäng">
-            ✕
-          </button>
         </div>
+        {!adventure && <FestiveFigure label={door.label} />}
         {preview && <div className="preview-note">Förhandsgranskning – ingen öppning registreras</div>}
         <div className="sheet__body">
           {blocks.length === 0 && <p className="muted center">Den här luckan är tom – men visst är bilden fin?</p>}

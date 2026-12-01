@@ -82,7 +82,7 @@ ordered.forEach((d, i) => run(db, 'UPDATE doors SET seq = ? WHERE id = ?', i + 1
 
 const doors = all<{ id: string; label: string }>(db, 'SELECT id, label FROM doors WHERE calendar_id = ? ORDER BY seq', calId);
 const content: Record<string, { type: string; data: unknown }[]> = {
-  'Första advent': [{ type: 'greeting', data: { title: 'Snart börjar det!', text: 'Välkommen till din adventskalender.\n\nVarje dag i december öppnas en ny lucka – men bara i rätt ordning.' } }],
+  'Första advent': [{ type: 'greeting', data: { title: 'Snart börjar det!', text: 'Välkommen till din adventskalender.\n\nVarje dag i december kan du öppna en ny lucka.' } }],
   '1': [
     { type: 'greeting', data: { title: 'God morgon, 1 december!', text: 'Här börjar adventsresan. Kom tillbaka i morgon för nästa lucka.' } },
     { type: 'rebus', data: { title: 'Dagens rebus', puzzle: '🎄 + 🌟 = ?', hint: 'Det sitter i toppen', answer: 'julgransstjärna' } },

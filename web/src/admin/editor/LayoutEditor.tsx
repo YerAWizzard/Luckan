@@ -176,7 +176,7 @@ export function LayoutEditor({ data, reload }: { data: AdminCalendar; reload: ()
       <div className="layout-editor__body">
         <div className={`layout-editor__canvas ${layout === 'mobile' ? 'is-mobile' : ''}`} ref={wrapRef}>
           <div
-            className={`stage editor-stage ${image ? 'has-image' : 'no-image'} backdrop-${c.theme.backdrop ?? 'night'} ${grid ? 'show-grid' : ''}`}
+            className={`stage editor-stage ${image ? 'has-image' : 'no-image'} layout-${layout} backdrop-${c.theme.backdrop ?? 'night'} ${grid ? 'show-grid' : ''}`}
             style={{ width: stage.width, height: stage.height, backgroundImage: image ? `url(${image.url})` : undefined }}
             onPointerDown={() => setSelected(null)}
           >

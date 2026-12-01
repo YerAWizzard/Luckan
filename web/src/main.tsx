@@ -5,6 +5,9 @@ import { AuthProvider } from './auth';
 import { App } from './App';
 import './styles/base.css';
 import './styles/calendar.css';
+import './styles/door-opening.css';
+import './styles/adventure.css';
+import './styles/festive.css';
 import './styles/admin.css';
 
 createRoot(document.getElementById('root')!).render(

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { DoorStyle, MediaRef, Rect } from '../types';
+import { hingeFor } from './opening';
 
 export interface DoorVisual {
   label: string;
@@ -13,7 +14,8 @@ interface Props {
   rect: Rect;
   defaults?: DoorStyle;
   open: boolean;
-  animate?: boolean;
+  /** Luckan visas just nu i helskärmsöppningen och döljs därför här. */
+  lifted?: boolean;
   denied?: boolean;
   locked?: boolean;
   badge?: string;
@@ -34,8 +36,8 @@ export function doorClasses(style: DoorStyle, defaults: DoorStyle = {}) {
   return `shape-${s.shape ?? 'rounded'} label-${s.labelSize ?? 'm'}`;
 }
 
-/** En fysisk lucka: framsidan fälls upp kring vänster kant och avslöjar bilden bakom. */
-export function Door({ door, rect, defaults, open, animate, denied, locked, badge, ariaLabel, onClick }: Props) {
+/** En fysisk lucka: framsidan fälls utåt kring sitt gångjärn och avslöjar bilden bakom. */
+export function Door({ door, rect, defaults, open, lifted, denied, locked, badge, ariaLabel, onClick }: Props) {
   const style: CSSProperties = {
     left: `${rect.x * 100}%`,
     top: `${rect.y * 100}%`,
@@ -48,12 +50,14 @@ export function Door({ door, rect, defaults, open, animate, denied, locked, badg
   return (
     <button
       type="button"
-      className={`door ${doorClasses(door.style, defaults)} ${open ? 'is-open' : ''} ${animate ? 'is-animating' : ''} ${denied ? 'is-denied' : ''} ${locked ? 'is-locked' : ''}`}
+      className={`door ${doorClasses(door.style, defaults)} ${open ? 'is-open' : ''} ${lifted ? 'is-lifted' : ''} ${denied ? 'is-denied' : ''} ${locked ? 'is-locked' : ''} hinge-${hingeFor(rect)}`}
       style={style}
       onClick={(e) => onClick?.(e.currentTarget)}
       aria-label={ariaLabel}
     >
-      <span className="door__hole" style={door.back ? { backgroundImage: `url(${door.back.url})` } : undefined} aria-hidden="true" />
+      <span className={`door__hole ${door.back ? 'has-image' : ''}`} style={door.back ? { backgroundImage: `url(${door.back.url})` } : undefined} aria-hidden="true">
+        {open && <span className="door__label">{door.label}</span>}
+      </span>
       <span className="door__leaf" aria-hidden="true">
         <span className={`door__front ${door.front ? 'has-image' : ''}`} style={door.front ? { backgroundImage: `url(${door.front.url})` } : undefined}>
           <span className="door__label">{door.label}</span>

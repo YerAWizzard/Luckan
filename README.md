@@ -4,7 +4,7 @@ Version **0.1.0** · Digital, personlig adventskalender för webb och PWA – f�
 
 Administratörer skapar kalendrar för enskilda personer och grupper. Varje kalender är ett sammanhängande
 motiv med fritt placerade luckor. Bakom luckorna finns hälsningar, YouTube-klipp, rebusar, presentkort,
-bildgallerier, ljud, quiz, kuponger och länkar. Luckorna öppnas per person, i rätt ordning och tidigast på
+bildgallerier, ljud, quiz, kuponger och länkar. Luckorna öppnas per person, i valfri ordning men tidigast på
 sitt datum – allt kontrolleras på servern.
 
 ## Teknik
@@ -83,7 +83,7 @@ Administratörer väljer mellan **Administration** och **Kalender**.
 | Kommando | Beskrivning |
 | --- | --- |
 | `npm run dev` | Lokal utveckling (API + webb) |
-| `npm test` | Automatiska tester (API, behörigheter, datum- och sekvensregler) |
+| `npm test` | Automatiska tester (API, behörigheter, datumregler) |
 | `npm run typecheck` | Typkontroll av server och webb |
 | `npm run build` / `npm start` | Bygg och kör produktionsversion lokalt (port 4274) |
 | `npm run admin:create` | Skapa administratör |

@@ -111,18 +111,19 @@ describe('Adventskalendern API', () => {
     expect(json).not.toContain('Julstjärna');
     const states = res.body.doors.map((d: { state: string }) => d.state);
     expect(states[0]).toBe('openable');
-    expect(states[1]).toBe('locked');
-    expect(res.body.doors[1].lockReason).toBe('sequence');
+    expect(states.slice(0, 5)).toEqual(Array(5).fill('openable'));
+    expect(states.slice(5)).toEqual(Array(20).fill('locked'));
     expect(res.body.doors[5].lockReason).toBe('date');
   });
 
-  it('kräver rätt ordning och datum', async () => {
-    expect((await frida.post(`/api/calendars/${calId}/doors/${doors[1].id}/open`).set(H)).status).toBe(403);
+  it('öppnar passerade luckor i valfri ordning men aldrig framtida', async () => {
+    // Dagens lucka direkt, utan att 1–4 är öppnade.
+    expect((await frida.post(`/api/calendars/${calId}/doors/${doors[4].id}/open`).set(H)).status).toBe(200);
     const first = await frida.post(`/api/calendars/${calId}/doors/${doors[0].id}/open`).set(H);
     expect(first.status).toBe(200);
     expect(JSON.stringify(first.body)).toContain('KOD-LUCKA-1');
     expect(JSON.stringify(first.body)).not.toContain('Julstjärna'); // rebusens facit skickas inte
-    for (let i = 1; i < 5; i++) {
+    for (let i = 3; i >= 1; i--) {
       expect((await frida.post(`/api/calendars/${calId}/doors/${doors[i].id}/open`).set(H)).status).toBe(200);
     }
     // Lucka 6 är låst till 6 december även om 1–5 är öppnade.
@@ -137,7 +138,7 @@ describe('Adventskalendern API', () => {
   it('har egen öppningshistorik per användare i gruppkalender', async () => {
     const view = await olle.get(`/api/calendars/${calId}`);
     expect(view.body.doors[0].state).toBe('openable');
-    expect(view.body.doors[1].state).toBe('locked');
+    expect(view.body.doors.some((d: { state: string }) => d.state === 'opened')).toBe(false);
     expect((await olle.get(`/api/calendars/${calId}/doors/${doors[0].id}`)).status).toBe(403);
   });
 
@@ -160,6 +161,65 @@ describe('Adventskalendern API', () => {
     await frida.put(`/api/calendars/${calId}/blocks/${gift.id}/redeemed`).set(H).send({ redeemed: true }).expect(200);
     const again = await frida.get(`/api/calendars/${calId}/doors/${doors[0].id}`);
     expect(again.body.blocks.find((b: { type: string }) => b.type === 'giftcard').data.redeemed).toBe(true);
+  });
+
+  it('flerstegslucka släpper ett steg i taget och läcker varken facit eller belöning', async () => {
+    const url = `/api/admin/calendars/${calId}/doors/${doors[1].id}/blocks`;
+    const steps = [
+      { id: 'intro', kind: 'story', title: 'Åh nej!' },
+      { id: 'r1', kind: 'rebus', title: 'Gåta', parts: [{ picture: '🦉', answer: 'Uggla', pick: 1 }], answers: ['HEMLIGTSVAR'], hints: ['HEMLIG-LEDTRÅD'] },
+      { id: 'mellan', kind: 'story', title: 'Inte illa', text: 'HEMLIG-MELLANTEXT' },
+      { id: 'gava', kind: 'reward', title: 'Middag', code: 'HEMLIG-BELÖNING' },
+    ];
+    await admin.put(url).set(H).send({ blocks: [{ type: 'adventure', data: { title: 'Äventyr', steps: [steps[0], steps[0]] } }] }).expect(400);
+    await admin.put(url).set(H).send({ blocks: [{ type: 'adventure', data: { title: 'Äventyr', steps } }] }).expect(200);
+    const doorUrl = `/api/calendars/${calId}/doors/${doors[1].id}`;
+    const read = async () => (await frida.get(doorUrl)).body.blocks[0];
+    const block = await read();
+    const act = (who: Agent, action: object) => who.post(`/api/calendars/${calId}/blocks/${block.id}/adventure`).set(H).send(action);
+    const secrets = /HEMLIG|Uggla/;
+    expect(block.data.steps).toHaveLength(1);
+    expect(JSON.stringify(block)).not.toMatch(secrets);
+
+    // Att hoppa framåt ger ingenting, och utan öppnad lucka nekas man helt.
+    expect((await act(frida, { type: 'answer', stepId: 'r1', answer: 'HEMLIGTSVAR' })).body.adventure.current).toBe(0);
+    expect((await act(frida, { type: 'next', stepId: 'mellan' })).body.adventure.current).toBe(0);
+    expect((await act(olle, { type: 'next', stepId: 'intro' })).status).toBe(403);
+
+    const atRebus = await act(frida, { type: 'next', stepId: 'intro' });
+    expect(atRebus.body.adventure.current).toBe(1);
+    expect(JSON.stringify(atRebus.body)).not.toMatch(secrets);
+    expect((await act(frida, { type: 'next', stepId: 'r1' })).body.adventure.current).toBe(1);
+    const part = await act(frida, { type: 'part', stepId: 'r1', index: 0, answer: ' uggla ' });
+    expect(part.body.correct).toBe(true);
+    expect(part.body.adventure.steps[1].parts[0].letter).toBe('U');
+    expect((await act(frida, { type: 'hint', stepId: 'r1' })).body.adventure.steps[1].hints).toEqual(['HEMLIG-LEDTRÅD']);
+    const wrong = await act(frida, { type: 'answer', stepId: 'r1', answer: 'fel' });
+    expect(wrong.body.correct).toBe(false);
+    expect(wrong.body.adventure.current).toBe(1);
+    const redeemUrl = `/api/calendars/${calId}/blocks/${block.id}/redeemed`;
+    expect((await frida.put(redeemUrl).set(H).send({ redeemed: true })).status).toBe(403);
+
+    const right = await act(frida, { type: 'answer', stepId: 'r1', answer: 'hemligt-svar' });
+    expect(right.body.correct).toBe(true);
+    expect(right.body.adventure.current).toBe(2);
+    expect(JSON.stringify(right.body)).not.toContain('HEMLIG-BELÖNING');
+    expect((await act(frida, { type: 'next', stepId: 'mellan' })).body.adventure.steps[3].code).toBe('HEMLIG-BELÖNING');
+    // Läget finns kvar vid nästa besök, och belöningen kan nu markeras använd.
+    expect((await read()).data.current).toBe(3);
+    expect((await frida.put(redeemUrl).set(H).send({ redeemed: true })).status).toBe(200);
+    expect((await read()).data.steps[3].redeemed).toBe(true);
+  });
+
+  it('förhandsgranskar en flerstegslucka utan att spara', async () => {
+    const full = await admin.get(`/api/admin/calendars/${calId}/preview/doors/${doors[1].id}`);
+    const url = `/api/admin/calendars/${calId}/preview/blocks/${full.body.blocks[0].id}/adventure`;
+    const start = await admin.post(url).set(H).send({});
+    expect(start.body.adventure.current).toBe(0);
+    const next = await admin.post(url).set(H).send({ progress: start.body.progress, action: { type: 'next', stepId: 'intro' } });
+    expect(next.body.adventure.current).toBe(1);
+    expect((await admin.post(url).set(H).send({})).body.adventure.current).toBe(0);
+    expect((await frida.post(url).set(H).send({})).status).toBe(403);
   });
 
   it('förhandsgranskning visar framtida innehåll men registrerar ingen öppning', async () => {
@@ -210,6 +270,69 @@ describe('Adventskalendern API', () => {
     const own = await otherAdmin.post('/api/admin/calendars').set(H).send({ name: 'B', year: 2026 });
     expect((await otherAdmin.put(`/api/admin/calendars/${own.body.id}/assignments`).set(H).send({ userIds: [fridaInfo.id], groupIds: [] })).status).toBe(404);
     expect((await otherAdmin.patch(`/api/admin/calendars/${own.body.id}`).set(H).send({ bgDesktopMediaId: someMedia })).status).toBe(404);
+  });
+
+  it('administratören kan ändra öppnad status men aldrig öppna framtida luckor', async () => {
+    const url = (u: string, d: number) => `/api/admin/calendars/${calId}/progress/${u}/${doors[d].id}`;
+    const stateOf = async (d: number) => (await frida.get(`/api/calendars/${calId}`)).body.doors.find((x: { id: string }) => x.id === doors[d].id).state;
+    await admin.put(url(fridaInfo.id, 3)).set(H).send({ opened: true }).expect(200);
+    expect(await stateOf(3)).toBe('opened');
+    await admin.put(url(fridaInfo.id, 3)).set(H).send({ opened: false, reset: true }).expect(200);
+    expect(await stateOf(3)).toBe('openable');
+    await admin.put(url(fridaInfo.id, 20)).set(H).send({ opened: true }).expect(400);
+    expect(await stateOf(20)).toBe('locked');
+    expect((await frida.get(`/api/calendars/${calId}/doors/${doors[3].id}`)).status).not.toBe(200);
+    // Behåll respektive nollställ använda presentkort.
+    const used = async () => (await admin.get(`/api/admin/calendars/${calId}/progress`)).body.recipients.find((x: { id: string }) => x.id === fridaInfo.id).redemptions.filter((x: { doorId: string }) => x.doorId === doors[5].id).length;
+    const full = await frida.get(`/api/calendars/${calId}/doors/${doors[5].id}`);
+    await frida.put(`/api/calendars/${calId}/blocks/${full.body.blocks[0].id}/redeemed`).set(H).send({ redeemed: true }).expect(200);
+    await admin.put(url(fridaInfo.id, 5)).set(H).send({ opened: false }).expect(200);
+    expect(await used()).toBe(1);
+    await admin.put(url(fridaInfo.id, 5)).set(H).send({ opened: false, reset: true }).expect(200);
+    expect(await used()).toBe(0);
+    await frida.put(url(fridaInfo.id, 3)).set(H).send({ opened: true }).expect(403);
+    const other = await t.login(await t.user(await t.owner('Familjen C'), 'admin-c', 'admin'));
+    await other.put(url(fridaInfo.id, 3)).set(H).send({ opened: true }).expect(404);
+    const stranger = await t.user(await t.owner('Familjen D'), 'frammande', 'member');
+    await admin.put(url(stranger.id, 3)).set(H).send({ opened: true }).expect(404);
+  });
+
+  it('administratören öppnar alla luckor, mottagaren aldrig framtida ens om de står som öppnade', async () => {
+    const door = (d: number) => `/api/calendars/${calId}/doors/${doors[d].id}`;
+    // Ej tilldelad, men ser och öppnar allt. Via personlig kod gäller mottagarens regler.
+    const own = await admin.get(`/api/calendars/${calId}`).expect(200);
+    expect(own.body.doors.some((d: { state: string }) => d.state === 'locked')).toBe(false);
+    await admin.post(`${door(5)}/open`).set(H).expect(200);
+    const full = await admin.get(door(5)).expect(200);
+    const viaCode = await t.loginCode(adminInfo.code);
+    expect((await viaCode.get(`/api/calendars/${calId}`)).status).toBe(404);
+    const other = await t.login(await t.user(await t.owner('Familjen E'), 'admin-e', 'admin'));
+    expect((await other.get(`/api/calendars/${calId}`)).status).toBe(404);
+    // En framtida lucka som står som öppnad sedan tidigare förblir låst.
+    const at = new Date().toISOString();
+    t.db.prepare('INSERT OR REPLACE INTO door_openings (user_id, door_id, calendar_id, first_opened_at, last_opened_at, open_count) VALUES (?, ?, ?, ?, ?, 1)').run(fridaInfo.id, doors[20].id, calId, at, at);
+    const up = await admin.post('/api/admin/media').set(H).attach('file', PNG_1x1, 'framtida.png');
+    expect(up.status).toBeLessThan(300);
+    const mediaId = up.body.media.id;
+    t.db.prepare('UPDATE doors SET back_media_id = ? WHERE id = ?').run(mediaId, doors[20].id);
+    const view = await frida.get(`/api/calendars/${calId}`);
+    const locked = view.body.doors.find((d: { id: string }) => d.id === doors[20].id);
+    expect(locked).toMatchObject({ state: 'locked', back: null });
+    expect((await frida.get(door(20))).status).toBe(403);
+    expect((await frida.get(`/api/media/${mediaId}/file`)).status).toBe(404);
+    t.db.prepare('UPDATE doors SET open_date = ? WHERE id = ?').run('2026-12-05', doors[20].id);
+    expect((await frida.get(`/api/media/${mediaId}/file`)).status).toBe(200);
+    t.db.prepare('UPDATE doors SET open_date = ?, back_media_id = NULL WHERE id = ?').run('2026-12-21', doors[20].id);
+    t.db.prepare('DELETE FROM door_openings WHERE door_id = ?').run(doors[20].id);
+    // Samma sak för själva innehållet.
+    const { open_date } = t.db.prepare('SELECT open_date FROM doors WHERE id = ?').get(doors[5].id) as { open_date: string };
+    if (full.body.blocks.length) {
+      t.db.prepare('INSERT OR REPLACE INTO door_openings (user_id, door_id, calendar_id, first_opened_at, last_opened_at, open_count) VALUES (?, ?, ?, ?, ?, 1)').run(fridaInfo.id, doors[5].id, calId, at, at);
+      t.db.prepare('UPDATE doors SET open_date = ? WHERE id = ?').run('2026-12-24', doors[5].id);
+      await frida.put(`/api/calendars/${calId}/blocks/${full.body.blocks[0].id}/redeemed`).set(H).send({ redeemed: true }).expect(403);
+      t.db.prepare('UPDATE doors SET open_date = ? WHERE id = ?').run(open_date, doors[5].id);
+    }
+    t.db.prepare('DELETE FROM door_openings WHERE door_id = ?').run(doors[5].id);
   });
 
   it('bonuslucka sorteras in efter datum', async () => {

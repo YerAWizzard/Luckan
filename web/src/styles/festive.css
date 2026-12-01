@@ -1,0 +1,91 @@
+/* ===== Juligt motiv i luckans popup ===== */
+.sheet--festive {
+  --sheet-h: 100dvh;
+  background: #1b1014;
+}
+@media (min-width: 641px) {
+  .sheet--festive {
+    --sheet-h: min(94dvh, 1100px);
+  }
+}
+.festive {
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: 100%;
+  height: var(--sheet-h);
+  margin-bottom: calc(-1 * var(--sheet-h));
+  overflow: hidden;
+  pointer-events: none;
+}
+.festive > * {
+  position: absolute;
+}
+.festive__photo,
+.festive__shade {
+  inset: 0;
+}
+.festive__photo {
+  background: var(--village, linear-gradient(#14244f, #4a3658)) center / cover no-repeat;
+  animation: adv-pan 26s ease-in-out infinite alternate;
+}
+.festive__shade {
+  background: linear-gradient(rgba(20, 6, 10, 0.3), rgba(20, 6, 10, 0.12) 25%, rgba(20, 6, 10, 0.55));
+}
+.sheet--festive .sheet__close {
+  z-index: 6;
+}
+.sheet--festive .sheet__hero:not([style]) {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  justify-content: center;
+  text-align: center;
+  background: none;
+}
+.sheet--festive .sheet__hero-shade {
+  display: none;
+}
+.sheet--festive .sheet__heading {
+  padding: 1.5rem 4.5rem 0.5rem;
+  text-shadow: 0 2px 4px #000, 0 0 26px rgba(0, 0, 0, 0.9);
+}
+.sheet--festive .sheet__heading h2 {
+  font-size: clamp(2.6rem, 8vw, 4.6rem);
+  text-shadow: inherit;
+}
+.sheet--festive .preview-note {
+  position: relative;
+  z-index: 2;
+}
+.festive__figure {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: min(760px, calc(100% - 2rem));
+  height: clamp(240px, 46vh, 480px);
+  margin: 0 auto -10px;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5));
+}
+/* Brevet med polkarandig kant */
+.sheet--festive .sheet__body {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: min(760px, calc(100% - 2rem));
+  margin: 0 auto 2rem;
+  border: 12px solid transparent;
+  border-radius: 24px;
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(45deg, #c1272d 0 14px, #fff8ec 14px 28px) border-box;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive * {
+    animation: none !important;
+  }
+  .festive .scene__flake {
+    display: none;
+  }
+}

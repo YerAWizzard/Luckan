@@ -22,6 +22,6 @@ Prioritet: **P1** nästa version · **P2** snart · **P3** senare. Status: Öppe
 | 16 | Flera språk (sv/en) | P3 | Öppen |
 
 ## Klart i 0.1.0
-Grundsystem, inloggning (kod + lösenord), användare/grupper, kalendrar med bonusluckor, datum- och sekvensregler,
+Grundsystem, inloggning (kod + lösenord), användare/grupper, kalendrar med bonusluckor, datumregler,
 fri placering med separata desktop/mobil-layouter, tre bildlager, öppningsanimation, alla nio blocktyper,
 förhandsgranskning, öppningsstatus, bildbibliotek med licensfält, PWA, Docker/Caddy-konfiguration, backup-skript, API-tester.

@@ -4,7 +4,7 @@ import type { MediaItem } from '../types';
 import { Feedback, IMAGE_CATEGORIES, Modal, uploadMedia, useAction, useLoad } from './common';
 
 const LICENSE_HELP =
-  'Ange källa och licens för bilder som inte är dina egna. Använd endast bilder med tydlig licens som tillåter lokal lagring och användning i en webbapp (t.ex. Pexels, Unsplash eller Pixabay – kontrollera villkoren för varje bild). Inga AI-genererade bilder och inga bilder med vattenstämpel.';
+  'Ange källa och licens för bilder som inte är dina egna. Använd endast bilder med tydlig licens som tillåter lokal lagring och användning i en webbapp (t.ex. Pexels, Unsplash eller Pixabay – kontrollera villkoren för varje bild). AI-genererade bilder är tillåtna – ange det som källa. Använd inga bilder med vattenstämpel.';
 
 export function MediaAdmin() {
   const { data, error, reload } = useLoad<{ media: MediaItem[] }>('/api/admin/media');

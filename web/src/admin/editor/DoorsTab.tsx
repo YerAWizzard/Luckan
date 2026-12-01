@@ -14,9 +14,6 @@ export function DoorsTab({ data, reload }: { data: AdminCalendar; reload: () => 
   const doors = data.doors;
   const selected = doors.find((d) => d.id === selectedId) ?? null;
 
-  // Sekvensen bör följa datumen – annars kan en lucka bli väntande på en senare lucka.
-  const outOfOrder = doors.some((d, i) => i > 0 && d.openDate < doors[i - 1].openDate);
-
   async function move(index: number, dir: -1 | 1) {
     const ids = doors.map((d) => d.id);
     const j = index + dir;
@@ -42,7 +39,7 @@ export function DoorsTab({ data, reload }: { data: AdminCalendar; reload: () => 
     <div className="doors-tab">
       <aside className="panel doors-list">
         <div className="row row--between">
-          <h2>Öppningsordning</h2>
+          <h2>Luckornas ordning</h2>
           <button
             className="btn btn--small btn--ghost"
             onClick={() =>
@@ -55,7 +52,7 @@ export function DoorsTab({ data, reload }: { data: AdminCalendar; reload: () => 
             Sortera efter datum
           </button>
         </div>
-        {outOfOrder && <p className="info small">Ordningen följer inte datumen. En lucka kan då behöva vänta på en lucka med senare datum.</p>}
+        <p className="muted small">Ordningen styr listan och tangentbordsordningen. Varje lucka går att öppna från sitt datum.</p>
         <ol className="door-seq">
           {doors.map((d, i) => (
             <li key={d.id} className={d.id === selectedId ? 'is-selected' : ''}>

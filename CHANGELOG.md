@@ -2,6 +2,24 @@
 
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
+## [Unreleased]
+### Ändrat
+- Luckor vars datum passerat kan öppnas i valfri ordning. Framtida luckor är fortfarande låsta.
+- Nytt utseende "Tecknad" med ett eget SVG-motiv (bred och stående version), valbart per kalender.
+- Ny lucköppning för alla kalendrar: luckan lyfts fram i helskärm, rivs upp och böjs som kartong, med ljus, gnistor och mjuk övergång till innehållet som visas nästan i helskärm. Klick eller Escape hoppar över.
+- Äventyrets steg kan ha en egen figurbild, och cirkusmusik på låg volym kan väljas.
+- Administratören kan öppna alla luckor i ägarens publicerade kalendrar, oavsett datum och tilldelning. För mottagare är luckor med framtida datum alltid låsta, även om de öppnats tidigare.
+- Administratören kan ändra öppnad status per mottagare och lucka. Framtida luckor kan inte markeras som öppnade.
+- `npm run start:lan` delar den byggda appen på det lokala nätverket.
+- Julmusik och ljudeffekter (färdiga fria inspelningar) i kalendern, luckorna och äventyret, med ljudknapp. Källor i docs/SOUND-CREDITS.md.
+- Luckans popup och äventyrets scener har färdiga Lottie-animationer och snöfall framför kalenderns egen bild, i stället för enfärgade ytor och ritade scener. Källor i docs/IMAGE-CREDITS.md.
+- AI-genererade bilder är tillåtna om källan anges.
+- Luckans nummer syns även när luckan är öppnad.
+- Flerstegsluckor ("juläventyr"): introduktion, rebus, mellansekvens och belöning byggs i administrationen, med scener, musik, ledtrådar och konfetti.
+### Rättat
+- En kalender som står öppen över midnatt uppdateras till den nya dagen.
+- Trasiga svenska tecken i mottagarnas felmeddelanden.
+
 ## [0.1.0] – 2026-11-04
 ### Tillagt
 - Första fungerande versionen av Adventskalendern.

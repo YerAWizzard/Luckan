@@ -4,6 +4,7 @@ import { all, one, run, tx } from '../db/index.js';
 import { newId } from '../lib/crypto.js';
 import { addDays, addYears, daysBetween } from '../lib/dates.js';
 import { blockForAdmin, blockForRecipient, blockMediaIds, type ParsedBlock } from './blocks.js';
+import { adventureView, emptyProgress, progressSchema, type AdventureData, type Progress } from './adventure.js';
 import { DEFAULT_ASPECT, defaultPositions } from './layout.js';
 import type { BlockRow, CalendarRow, DoorRow } from './rows.js';
 import { loadMediaRefs, parseJson } from './rows.js';
@@ -17,7 +18,7 @@ export const doorStyleSchema = z.object({
 });
 export const themeSchema = z.object({
   doorStyle: doorStyleSchema.optional(),
-  backdrop: z.enum(['night', 'snow', 'forest', 'warm']).optional(),
+  backdrop: z.enum(['night', 'snow', 'forest', 'warm', 'drawn']).optional(),
 });
 
 export const MAX_DOORS = 60;
@@ -146,6 +147,21 @@ export function duplicateCalendar(db: DB, source: CalendarRow, name: string, yea
   return id;
 }
 
+export function loadProgress(db: DB, userId: string, blockId: string): Progress {
+  const row = one<{ progress: string }>(db, 'SELECT progress FROM adventure_progress WHERE user_id = ? AND block_id = ?', userId, blockId);
+  const parsed = progressSchema.safeParse(row ? parseJson(row.progress, {}) : {});
+  return parsed.success ? parsed.data : emptyProgress();
+}
+
+export function saveProgress(db: DB, userId: string, blockId: string, progress: Progress) {
+  run(
+    db,
+    `INSERT INTO adventure_progress (user_id, block_id, progress, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT (user_id, block_id) DO UPDATE SET progress = excluded.progress, updated_at = excluded.updated_at`,
+    userId, blockId, JSON.stringify(progress), new Date().toISOString(),
+  );
+}
+
 /** Innehållet bakom en lucka. audience styr om hemliga fält tas bort. */
 export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audience: { userId: string } | 'admin') {
   const blocks = all<BlockRow>(db, 'SELECT * FROM content_blocks WHERE door_id = ? ORDER BY position', door.id);
@@ -169,7 +185,12 @@ export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audien
       return {
         id: b.id,
         type: b.type,
-        data: audience === 'admin' ? blockForAdmin(b.type, data) : blockForRecipient(b.type, data, redeemed.has(b.id)),
+        data:
+          audience === 'admin'
+            ? blockForAdmin(b.type, data)
+            : b.type === 'adventure'
+              ? adventureView(data as unknown as AdventureData, loadProgress(db, audience.userId, b.id), redeemed.has(b.id))
+              : blockForRecipient(b.type, data, redeemed.has(b.id)),
       };
     }),
   };

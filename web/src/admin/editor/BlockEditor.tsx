@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { mediaUrl, put } from '../../api';
 import type { AdminDoor, Block, BlockType } from '../../types';
 import { Feedback, MediaField, MediaPicker, useAction } from '../common';
+import { AdventureForm, cleanAdventure, emptyAdventure } from './AdventureForm';
+import { Text } from './fields';
 
 export const BLOCK_META: Record<BlockType, { label: string; icon: string; empty: () => Block['data'] }> = {
   greeting: { label: 'Hälsning', icon: '💌', empty: () => ({ title: '', text: '', mediaId: null }) },
@@ -13,6 +15,7 @@ export const BLOCK_META: Record<BlockType, { label: string; icon: string; empty:
   quiz: { label: 'Quiz', icon: '❓', empty: () => ({ title: '', questions: [{ question: '', options: ['', ''], correctIndex: 0, feedback: '' }] }) },
   coupon: { label: 'Kupong', icon: '🎟️', empty: () => ({ title: '', description: '', validUntil: null }) },
   link: { label: 'Extern länk', icon: '🔗', empty: () => ({ title: '', description: '', url: 'https://' }) },
+  adventure: { label: 'Juläventyr i flera steg', icon: '🗺️', empty: emptyAdventure },
 };
 
 export function BlockEditor({ calId, door, reload }: { calId: string; door: AdminDoor; reload: () => Promise<void> }) {
@@ -35,7 +38,7 @@ export function BlockEditor({ calId, door, reload }: { calId: string; door: Admi
 
   async function save() {
     await action.run(async () => {
-      await put(`/api/admin/calendars/${calId}/doors/${door.id}/blocks`, { blocks: blocks.map((b) => ({ id: b.id, type: b.type, data: b.data })) });
+      await put(`/api/admin/calendars/${calId}/doors/${door.id}/blocks`, { blocks: blocks.map((b) => ({ id: b.id, type: b.type, data: b.type === 'adventure' ? cleanAdventure(b.data) : b.data })) });
       setDirty(false);
       await reload();
     }, 'Innehållet är sparat');
@@ -84,19 +87,6 @@ export function BlockEditor({ calId, door, reload }: { calId: string; door: Admi
       </div>
       {dirty && <p className="info small">Du har osparade ändringar i innehållet.</p>}
     </section>
-  );
-}
-
-function Text({ label, value, onChange, multiline, placeholder, type }: { label: string; value: string; onChange: (v: string) => void; multiline?: boolean; placeholder?: string; type?: string }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {multiline ? (
-        <textarea rows={4} value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-      ) : (
-        <input type={type ?? 'text'} value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-      )}
-    </label>
   );
 }
 
@@ -177,6 +167,8 @@ function BlockForm({ block, onChange }: { block: Block; onChange: (data: Block['
       );
     case 'gallery':
       return <GalleryForm data={d} onChange={onChange} />;
+    case 'adventure':
+      return <AdventureForm data={d} onChange={onChange} />;
     case 'quiz':
       return <QuizForm data={d} onChange={onChange} />;
   }

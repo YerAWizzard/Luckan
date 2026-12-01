@@ -25,6 +25,26 @@ export function CalendarPage() {
       .catch((e) => setError(errorText(e)));
   }, [id]);
 
+  // En öppen kalender (t.ex. installerad PWA) ska få dagens lucka även när datumet byts.
+  useEffect(() => {
+    let active = true;
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      get<CalendarView>(`/api/calendars/${id}`)
+        .then((next) => {
+          if (active) setView((v) => (v && v.today !== next.today ? next : v));
+        })
+        .catch(() => undefined);
+    };
+    const timer = setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [id]);
+
   if (error)
     return (
       <div className="center-screen dark">

@@ -70,6 +70,7 @@ export function SettingsTab({ data, reload }: { data: AdminCalendar; reload: () 
             <option value="snow">Snövit</option>
             <option value="forest">Granskog</option>
             <option value="warm">Varmt röd</option>
+            <option value="drawn">Tecknad</option>
           </select>
         </label>
         <div className="span-all">

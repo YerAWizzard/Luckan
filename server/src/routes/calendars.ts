@@ -5,12 +5,14 @@ import { all, one, run } from '../db/index.js';
 import { auth, requireUser } from '../auth/session.js';
 import { HttpError, notFound, param, parseBody } from '../lib/http.js';
 import { computeDoorStates, getAccessibleCalendar, listAccessibleCalendars } from '../services/access.js';
-import { doorContent, findBlockInCalendar } from '../services/calendars.js';
+import { actionSchema, adventureView, applyAction, rewardReached, type AdventureData } from '../services/adventure.js';
+import { doorContent, findBlockInCalendar, loadProgress, saveProgress } from '../services/calendars.js';
 import { normalizeAnswer } from '../services/blocks.js';
 import { buildCalendarView } from '../services/view.js';
+import { todayIn } from '../lib/dates.js';
 import { parseJson } from '../services/rows.js';
 
-/** Mottagarens API. Alla kontroller av datum, sekvens och tilldelning gÃ¶rs hÃ¤r pÃ¥ servern. */
+/** Mottagarens API. Alla kontroller av datum och tilldelning görs här på servern. */
 export function calendarRoutes(ctx: Ctx): Router {
   const r = Router();
   r.use(requireUser);
@@ -27,10 +29,13 @@ export function calendarRoutes(ctx: Ctx): Router {
         const counts = one<{ total: number; opened: number }>(
           ctx.db,
           `SELECT COUNT(*) AS total,
-             (SELECT COUNT(*) FROM door_openings o WHERE o.calendar_id = ? AND o.user_id = ?) AS opened
+             (SELECT COUNT(*) FROM door_openings o JOIN doors d ON d.id = o.door_id
+                WHERE o.calendar_id = ? AND o.user_id = ? AND (? = 1 OR d.open_date <= ?)) AS opened
            FROM doors WHERE calendar_id = ?`,
           c.id,
           a.user.id,
+          a.isAdmin ? 1 : 0,
+          todayIn(ctx.now(), c.timezone),
           c.id,
         )!;
         return { id: c.id, name: c.name, description: c.description, year: c.year, doorCount: counts.total, openedCount: counts.opened };
@@ -42,18 +47,17 @@ export function calendarRoutes(ctx: Ctx): Router {
     const a = auth(req);
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
     const now = ctx.now();
-    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, a.user.id, now), now));
+    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, a.user.id, now, a.isAdmin), now));
   });
 
   function openableDoor(req: Request, mode: 'open' | 'read') {
     const a = auth(req);
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
-    const states = computeDoorStates(ctx.db, cal, a.user.id, ctx.now());
+    const states = computeDoorStates(ctx.db, cal, a.user.id, ctx.now(), a.isAdmin);
     const s = states.find((d) => d.door.id === req.params.doorId);
     if (!s) throw notFound('Luckan hittades inte');
     if (s.state === 'locked' || (mode === 'read' && s.state !== 'opened')) {
-      const msg = s.lockReason === 'sequence' ? 'Ã–ppna fÃ¶regÃ¥ende lucka fÃ¶rst' : 'Den hÃ¤r luckan Ã¤r inte Ã¶ppningsbar Ã¤nnu';
-      throw new HttpError(403, msg, { lockReason: s.lockReason ?? 'not-opened' });
+      throw new HttpError(403, s.state === 'locked' ? 'Den här luckan är inte öppningsbar ännu' : 'Luckan är inte öppnad', { lockReason: s.lockReason ?? 'not-opened' });
     }
     return { a, cal, s };
   }
@@ -75,14 +79,14 @@ export function calendarRoutes(ctx: Ctx): Router {
     res.json(doorContent(ctx.db, cal, s.door, { userId: a.user.id }));
   });
 
-  /** Block fÃ¥r bara anvÃ¤ndas om anvÃ¤ndaren har Ã¶ppnat luckan blocket ligger i. */
+  /** Block får bara användas om användaren har öppnat luckan blocket ligger i och dess datum har inträffat. */
   function openedBlock(req: Request, type: string) {
     const a = auth(req);
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
     const block = findBlockInCalendar(ctx.db, cal.id, param(req, 'blockId'));
-    if (!block || block.type !== type) throw notFound('InnehÃ¥llet hittades inte');
-    const opened = one(ctx.db, 'SELECT 1 FROM door_openings WHERE user_id = ? AND door_id = ?', a.user.id, block.door_id);
-    if (!opened) throw new HttpError(403, 'Luckan Ã¤r inte Ã¶ppnad');
+    if (!block || block.type !== type) throw notFound('Innehållet hittades inte');
+    const state = computeDoorStates(ctx.db, cal, a.user.id, ctx.now(), a.isAdmin).find((d) => d.door.id === block.door_id)?.state;
+    if (state !== 'opened') throw new HttpError(403, 'Luckan är inte öppnad');
     return { a, block, data: parseJson<Record<string, unknown>>(block.data, {}) };
   }
 
@@ -108,11 +112,25 @@ export function calendarRoutes(ctx: Ctx): Router {
     });
   });
 
+  /** Ett steg framåt, ett svar eller en ledtråd i en flerstegslucka. */
+  r.post('/:calendarId/blocks/:blockId/adventure', (req, res) => {
+    const action = parseBody(actionSchema, req);
+    const { a, block, data } = openedBlock(req, 'adventure');
+    const adventure = data as unknown as AdventureData;
+    const { progress, correct } = applyAction(adventure, loadProgress(ctx.db, a.user.id, block.id), action);
+    saveProgress(ctx.db, a.user.id, block.id, progress);
+    const redeemed = !!one(ctx.db, 'SELECT 1 FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
+    res.json({ correct, adventure: adventureView(adventure, progress, redeemed) });
+  });
+
   r.put('/:calendarId/blocks/:blockId/redeemed', (req, res) => {
     const { redeemed } = parseBody(z.object({ redeemed: z.boolean() }), req);
     const type = findBlockInCalendar(ctx.db, String(req.params.calendarId), String(req.params.blockId))?.type;
-    if (type !== 'giftcard' && type !== 'coupon') throw notFound('InnehÃ¥llet hittades inte');
-    const { a, block } = openedBlock(req, type);
+    if (type !== 'giftcard' && type !== 'coupon' && type !== 'adventure') throw notFound('Innehållet hittades inte');
+    const { a, block, data } = openedBlock(req, type);
+    if (type === 'adventure' && !rewardReached(data as unknown as AdventureData, loadProgress(ctx.db, a.user.id, block.id))) {
+      throw new HttpError(403, 'Belöningen är inte upplåst ännu');
+    }
     if (redeemed) {
       run(ctx.db, 'INSERT OR IGNORE INTO redemptions (user_id, block_id, redeemed_at) VALUES (?, ?, ?)', a.user.id, block.id, new Date().toISOString());
     } else {

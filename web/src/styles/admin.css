@@ -454,6 +454,35 @@ tr.is-inactive,
   font-weight: 700;
 }
 
+.progress td:has(.progress__cell) {
+  padding: 0;
+}
+.progress__cell {
+  width: 100%;
+  min-width: 34px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.progress__cell:hover,
+.progress__cell.is-picked {
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+.progress__edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff8ec;
+}
+
 /* Grupper */
 .group-grid {
   display: grid;
