@@ -54,7 +54,7 @@ export interface DoorWithState {
  * Öppningsregler (gäller per användare):
  * En lucka får öppnas när dess datum har inträffat i kalenderns tidszon, i valfri ordning.
  * Redan öppnade luckor kan öppnas igen, men en lucka med framtida datum är alltid låst.
- * Med allowFuture (administratörens egen vy) gäller ingen datumspärr.
+ * Med allowFuture (administratörer och mottagare med early_access) gäller ingen datumspärr.
  */
 export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string | null, now: Date, allowFuture = false): DoorWithState[] {
   const doors = all<DoorRow>(db, 'SELECT * FROM doors WHERE calendar_id = ? ORDER BY seq, open_date, id', calendar.id);
@@ -81,7 +81,8 @@ export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string 
 /**
  * Får användaren hämta mediefilen? Administratörer (lösenordsinloggade) får se sin ägares filer
  * och det gemensamma biblioteket. Mottagare får endast se filer som faktiskt visas för dem:
- * bakgrund och luckframsidor i tilldelade kalendrar, samt bild bakom och innehåll i luckor de öppnat och vars datum har inträffat.
+ * bakgrund och luckframsidor i tilldelade kalendrar, samt bild bakom och innehåll i luckor de öppnat och vars datum har inträffat
+ * (datumkravet gäller inte mottagare med early_access).
  */
 export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): boolean {
   if (auth.isAdmin && (media.owner_id === auth.user.ownerId || media.owner_id === null)) return true;
@@ -114,7 +115,7 @@ export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): bo
     u.id, ...p, media.id,
     u.id, ...p, media.id,
   );
-  return hits.some((h) => !h.openDate || h.openDate <= todayIn(ctx.now(), h.tz!));
+  return hits.some((h) => !h.openDate || auth.canOpenEarly || h.openDate <= todayIn(ctx.now(), h.tz!));
 }
 
 /** Hämtar en kalender som tillhör administratörens ägare (annars 404 – avslöja inte att den finns). */

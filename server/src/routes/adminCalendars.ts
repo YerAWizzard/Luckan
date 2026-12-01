@@ -380,9 +380,10 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
     const asUser = typeof req.query.asUser === 'string' ? req.query.asUser : null;
-    if (asUser && !one(ctx.db, 'SELECT 1 FROM users WHERE id = ? AND owner_id = ?', asUser, a.user.ownerId)) throw notFound('Användaren hittades inte');
+    const target = asUser ? one<{ early_access: number }>(ctx.db, 'SELECT early_access FROM users WHERE id = ? AND owner_id = ?', asUser, a.user.ownerId) : null;
+    if (asUser && !target) throw notFound('Användaren hittades inte');
     const now = ctx.now();
-    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, asUser, now), now, { revealAllBacks: true }));
+    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, asUser, now, target?.early_access === 1), now, { revealAllBacks: true }));
   });
 
   r.get('/:id/preview/doors/:doorId', (req, res) => {
@@ -417,7 +418,8 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
       userId, ownerId, calendarId, calendarId,
     );
 
-  // Ändrar en mottagares öppningsstatus. En framtida lucka kan aldrig markeras som öppnad, eftersom innehållet då skulle bli läsbart.
+  // Ändrar en mottagares öppningsstatus. En framtida lucka kan inte markeras som öppnad (innehållet skulle bli läsbart),
+  // utom för mottagare med early_access som ändå får öppna den.
   r.put('/:id/progress/:userId/:doorId', (req, res) => {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
@@ -426,7 +428,8 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const { opened, reset } = parseBody(z.object({ opened: z.boolean(), reset: z.boolean().default(false) }), req);
     if (!isRecipient(cal.id, a.user.ownerId, userId)) throw notFound('Mottagaren hittades inte');
     const now = ctx.now();
-    if (opened && door.open_date > todayIn(now, cal.timezone)) throw badRequest('Luckan kan inte markeras som öppnad före sitt datum');
+    const early = one<{ early_access: number }>(ctx.db, 'SELECT early_access FROM users WHERE id = ?', userId)?.early_access === 1;
+    if (opened && !early && door.open_date > todayIn(now, cal.timezone)) throw badRequest('Luckan kan inte markeras som öppnad före sitt datum');
     tx(ctx.db, () => {
       if (opened) {
         const at = now.toISOString();

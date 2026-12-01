@@ -3,6 +3,9 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+### Tillagt
+- Mottagare kan få tidig åtkomst (`users.early_access`, migration 3) och öppna alla luckor oavsett datum, inklusive bilder och innehåll. Det ger inga administratörsrättigheter och påverkar inte vilka kalendrar mottagaren ser. Sätts än så länge direkt i databasen.
+
 ### Drift
 - PROD flyttad från planerad NAS till Contabo-VM:en: https://luckan.onsdags.se bakom Cloudflare (Full strict) och den delade Caddy. Ingen publicerad port, data i bind mount, nattlig backup via cron och `deploy/deploy-prod.sh` för uppdateringar. TEST nås bara via SSH-tunnel.
 

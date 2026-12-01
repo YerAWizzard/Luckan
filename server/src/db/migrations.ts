@@ -210,4 +210,10 @@ CREATE TABLE adventure_progress (
 );
 `,
   },
+  {
+    version: 3,
+    name: 'users_early_access',
+    // Mottagare som får öppna alla luckor oavsett datum (påverkar inte vilka kalendrar de ser).
+    sql: `ALTER TABLE users ADD COLUMN early_access INTEGER NOT NULL DEFAULT 0;`,
+  },
 ];

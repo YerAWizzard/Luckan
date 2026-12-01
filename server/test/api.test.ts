@@ -335,6 +335,31 @@ describe('Adventskalendern API', () => {
     t.db.prepare('DELETE FROM door_openings WHERE door_id = ?').run(doors[5].id);
   });
 
+  it('mottagare med early_access öppnar framtida luckor, andra mottagare gör det inte', async () => {
+    const door = (d: number) => `/api/calendars/${calId}/doors/${doors[d].id}`;
+    const up = await admin.post('/api/admin/media').set(H).attach('file', PNG_1x1, 'tidig.png');
+    const mediaId = up.body.media.id;
+    t.db.prepare('UPDATE doors SET back_media_id = ? WHERE id = ?').run(mediaId, doors[22].id);
+    t.db.prepare('UPDATE users SET early_access = 1 WHERE id = ?').run(olleInfo.id);
+    try {
+      const view = await olle.get(`/api/calendars/${calId}`).expect(200);
+      expect(view.body.doors.some((d: { state: string }) => d.state === 'locked')).toBe(false);
+      await olle.post(`${door(22)}/open`).set(H).expect(200);
+      expect((await olle.get(door(22))).status).toBe(200);
+      expect((await olle.get(`/api/media/${mediaId}/file`)).status).toBe(200);
+      // Påverkar bara den användaren och ger ingen adminbehörighet.
+      expect((await frida.post(`${door(22)}/open`).set(H)).status).toBe(403);
+      expect((await frida.get(`/api/media/${mediaId}/file`)).status).toBe(404);
+      expect((await olle.get('/api/admin/users')).status).toBe(403);
+    } finally {
+      t.db.prepare('UPDATE users SET early_access = 0 WHERE id = ?').run(olleInfo.id);
+      t.db.prepare('UPDATE doors SET back_media_id = NULL WHERE id = ?').run(doors[22].id);
+      t.db.prepare('DELETE FROM door_openings WHERE door_id = ?').run(doors[22].id);
+    }
+    // Utan flaggan är luckan låst igen.
+    expect((await olle.get(door(22))).status).toBe(403);
+  });
+
   it('bonuslucka sorteras in efter datum', async () => {
     const res = await admin.post(`/api/admin/calendars/${calId}/doors`).set(H).send({ label: 'Första advent', openDate: '2026-11-29', isBonus: true });
     expect(res.status).toBe(201);
