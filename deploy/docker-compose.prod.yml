@@ -1,25 +1,48 @@
-# Adventskalendern – PROD på NAS.
-# Persistent data i en egen katalog på NAS (bind mount) – överlever uppdateringar och nya containrar.
-# Start (från projektroten):  docker compose -p adventskalendern-prod -f deploy/docker-compose.prod.yml --env-file deploy/prod.env up -d --build
-name: adventskalendern-prod
+# Onsdagsluckan (Adventskalendern) – PROD på Contabo-VM:en, https://luckan.onsdags.se
+#
+# Trafik: Cloudflare (proxy, Full strict) → delad Caddy (Onsdagsluffens compose, 80/443) → denna container.
+# Containern publicerar INGA portar på värden. Caddy når den via det externa nätverket onsdagsluckan_edge.
+# Persistent data i en egen katalog på värden (bind mount) – överlever uppdateringar och nya containrar.
+#
+# Start (från app-katalogen på servern):
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/prod.env up -d --build
+name: onsdagsluckan-prod
 
 services:
   app:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: adventskalendern:${APP_VERSION:-0.1.0}
-    container_name: adventskalendern-prod
+    image: onsdagsluckan:${APP_VERSION:-0.1.0}
+    container_name: onsdagsluckan-prod
     restart: unless-stopped
+    # Kör som deploy-användaren på värden så att datakatalogen kan ägas av den (inte root/uid 1000).
+    user: '${APP_UID:?Sätt APP_UID i deploy/prod.env}:${APP_GID:?Sätt APP_GID i deploy/prod.env}'
     environment:
       APP_ENV: prod
       PORT: 4274
       DATA_DIR: /data
+      BACKUP_DIR: /backups
       COOKIE_SECURE: 'true'
       TRUST_PROXY: 'true'
-      CODE_PEPPER: ${CODE_PEPPER:?Sätt CODE_PEPPER i deploy/prod.env}
+      # Tomt = hemligheten läses från secrets.json i datakatalogen (chmod 600). Sätts den här måste den vara
+      # samma värde som skapade de personliga koderna, annars slutar alla koder att fungera.
+      CODE_PEPPER: ${CODE_PEPPER:-}
     volumes:
       - ${PROD_DATA_PATH:?Sätt PROD_DATA_PATH i deploy/prod.env}:/data
-    ports:
-      # Exponeras endast mot Caddy på NAS:en (127.0.0.1). Ändra inte utan att uppdatera Caddy.
-      - '127.0.0.1:${PROD_HOST_PORT:-4276}:4274'
+      - ${PROD_BACKUP_PATH:?Sätt PROD_BACKUP_PATH i deploy/prod.env}:/backups
+    networks:
+      - edge
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+networks:
+  # Skapas en gång: docker network create onsdagsluckan_edge  (Caddy ansluts till samma nätverk).
+  edge:
+    name: onsdagsluckan_edge
+    external: true

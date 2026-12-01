@@ -1,25 +1,37 @@
-# Adventskalendern – TEST på NAS.
-# Egen container, egen volym och egen port. Delar ALDRIG databas eller uppladdningar med PROD.
-# Start (från projektroten):  docker compose -p adventskalendern-test -f deploy/docker-compose.test.yml --env-file deploy/test.env up -d --build
-name: adventskalendern-test
+# Onsdagsluckan (Adventskalendern) – TEST. Egen container, egen datakatalog, egen hemlighet och eget nätverk.
+# Delar ALDRIG databas, uppladdningar eller nätverk med PROD och är inte publicerad på internet.
+# Porten binds endast till 127.0.0.1 – nås från din dator via SSH-tunnel:
+#   ssh -L 4275:127.0.0.1:4275 onsdagsluffen   →   http://127.0.0.1:4275  (COOKIE_SECURE=false)
+#
+# Start (från app-katalogen på servern):
+#   docker compose -f deploy/docker-compose.test.yml --env-file deploy/test.env up -d --build
+name: onsdagsluckan-test
 
 services:
   app:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: adventskalendern:${APP_VERSION:-0.1.0}
-    container_name: adventskalendern-test
+    image: onsdagsluckan:${APP_VERSION:-0.1.0}
+    container_name: onsdagsluckan-test
     restart: unless-stopped
+    user: '${APP_UID:?Sätt APP_UID i deploy/test.env}:${APP_GID:?Sätt APP_GID i deploy/test.env}'
     environment:
       APP_ENV: test
       PORT: 4274
       DATA_DIR: /data
-      COOKIE_SECURE: ${COOKIE_SECURE:-true}
-      TRUST_PROXY: ${TRUST_PROXY:-true}
-      CODE_PEPPER: ${CODE_PEPPER:?Sätt CODE_PEPPER i deploy/test.env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      CODE_PEPPER: ${CODE_PEPPER:-}
       FAKE_NOW: ${FAKE_NOW:-}
     volumes:
       - ${TEST_DATA_PATH:?Sätt TEST_DATA_PATH i deploy/test.env}:/data
     ports:
-      - '${TEST_HOST_PORT:-4275}:4274'
+      - '127.0.0.1:${TEST_HOST_PORT:-4275}:4274'
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

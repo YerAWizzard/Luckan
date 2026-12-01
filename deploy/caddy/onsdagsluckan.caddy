@@ -1,0 +1,22 @@
+# Onsdagsluckan för den delade Caddy på Contabo. Kopieras till /opt/caddy-sites/onsdagsluckan.caddy; Onsdagsluffens
+# Caddyfile importerar alla *.caddy-filer där. Caddy måste vara anslutet till nätverket onsdagsluckan_edge.
+#
+# Cloudflare proxar (orange moln) med SSL-läge Full (strict). Caddy hämtar ett Let's Encrypt-certifikat via
+# HTTP-01 (port 80 släpps igenom av Cloudflare), vilket är ett giltigt origin-certifikat för Full (strict).
+luckan.onsdags.se {
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Strict-Transport-Security "max-age=31536000"
+	}
+	# Uppladdningar upp till 25 MB + multipart-overhead (Cloudflare Free tillåter 100 MB).
+	request_body {
+		max_size 30MB
+	}
+	reverse_proxy onsdagsluckan-prod:4274 {
+		# Besökarens riktiga IP (för inloggningsspärren) – annars ser appen bara Cloudflares IP.
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+	}
+}
