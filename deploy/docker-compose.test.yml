@@ -8,7 +8,9 @@
 name: onsdagsluckan-test
 
 services:
-  app:
+  # Tjänsten får INTE heta "app": den delade Caddy når Onsdagsluffen via namnet app, och tjänstnamnet blir ett
+  # DNS-alias på det delade nätverket onsdagsluckan_edge.
+  onsdagsluckan:
     build:
       context: ..
       dockerfile: Dockerfile
