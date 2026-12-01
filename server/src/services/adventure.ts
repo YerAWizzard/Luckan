@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { youtubeId } from '../lib/youtube.js';
+import { sameAnswer } from './answers.js';
 
 /**
  * Flerstegslucka ("äventyr"): en följd av steg av typen story (introduktion/mellansekvens), rebus och belöning.
@@ -122,12 +123,6 @@ export const actionSchema = z.discriminatedUnion('type', [
 ]);
 export type AdventureAction = z.output<typeof actionSchema>;
 
-/** Blanksteg, skiljetecken och versaler spelar ingen roll. */
-const same = (a: string, b: string) => {
-  const n = (v: string) => lettersOf(v.normalize('NFC').toLocaleLowerCase('sv-SE')).join('');
-  return n(a) !== '' && n(a) === n(b);
-};
-
 type Challenge = Extract<Step, { kind: 'rebus' | 'puzzle' | 'chest' }>;
 const isChallenge = (s: Step): s is Challenge => s.kind === 'rebus' || s.kind === 'puzzle' || s.kind === 'chest';
 
@@ -172,7 +167,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (step.kind !== 'rebus') return { progress: p, correct: null };
     const part = step.parts[action.index];
     if (!part) return { progress: p, correct: null };
-    const correct = same(action.answer, part.answer);
+    const correct = sameAnswer(action.answer, part.answer);
     const solved = p.parts[step.id] ?? [];
     if (correct && !solved.includes(action.index)) p.parts[step.id] = [...solved, action.index];
     return { progress: p, correct };
@@ -183,7 +178,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (correct) complete();
     return { progress: p, correct };
   }
-  const correct = step.answers.some((a) => same(a, action.answer));
+  const correct = step.answers.some((a) => sameAnswer(action.answer, a));
   if (correct) complete();
   return { progress: p, correct };
 }

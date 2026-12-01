@@ -360,7 +360,6 @@
   box-shadow: 0 0 0 3px #b98a3c;
   overflow: hidden;
 }
-.gh-tv iframe,
 .gh-tv__play {
   position: absolute;
   inset: 0;
@@ -398,6 +397,135 @@
 .adventure .gh-next {
   display: block;
   margin: 1rem auto 0;
+}
+
+/* Biografen: filmen så stor som möjligt, med knapparna utanför bilden. */
+.gh-cinema {
+  --bar: 52px;
+  --w: min(92vw, 1500px, (100dvh - var(--bar) - 56px) * 16 / 9);
+  box-sizing: border-box;
+  width: calc(var(--w) + 28px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff6e4;
+  overflow: hidden;
+}
+.gh-cinema::backdrop {
+  background: rgba(4, 3, 10, 0.92);
+}
+.gh-cinema__bar {
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.gh-cinema__bar button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid #b98a3c;
+  border-radius: 22px;
+  background: #2a1520;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gh-cinema__bar .gh-cinema__turn {
+  display: none;
+}
+.gh-cinema__screen {
+  position: relative;
+  height: calc(var(--w) * 9 / 16 + 20px);
+  box-sizing: border-box;
+  margin: 4px;
+  border: 10px solid #4a2510;
+  border-radius: 16px;
+  background: #000;
+  box-shadow: 0 0 0 3px #b98a3c;
+  overflow: hidden;
+}
+.gh-cinema__screen iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Telefon: hela skärmen. Knapparna ligger på långsidans ände, där filmen ändå inte når. */
+@media (max-width: 640px), (max-height: 520px) {
+  .gh-cinema {
+    --top: env(safe-area-inset-top, 0px);
+    --bottom: env(safe-area-inset-bottom, 0px);
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    background: #000;
+  }
+  .gh-cinema__screen {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .gh-cinema[open] {
+    --long: calc(100dvh - var(--bar) - var(--top) - var(--bottom));
+    display: flex;
+    flex-direction: column-reverse;
+    padding: var(--top) 0 var(--bottom);
+  }
+  .gh-cinema__bar {
+    flex: none;
+    justify-content: space-between;
+    padding: 0 0.75rem;
+  }
+  .gh-cinema__bar .gh-cinema__turn {
+    display: block;
+  }
+  .gh-cinema__screen {
+    flex: 1;
+    height: auto;
+  }
+  .gh-cinema:not(.is-upright) iframe {
+    inset: 0 auto auto 100vw;
+    width: var(--long);
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .gh-cinema[open] {
+    display: flex;
+    flex-direction: row-reverse;
+    padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  }
+  .gh-cinema__bar {
+    flex: none;
+    width: 56px;
+    height: auto;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 8px;
+  }
+  .gh-cinema__bar button {
+    width: 44px;
+    padding: 0;
+    font-size: 0;
+  }
+  .gh-cinema__bar button span {
+    font-size: 1.1rem;
+  }
+  .gh-cinema__screen {
+    flex: 1;
+    height: 100%;
+  }
 }
 
 /* Kistan */
