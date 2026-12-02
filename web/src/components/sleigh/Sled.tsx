@@ -32,10 +32,10 @@ export function SledDefs() {
   );
 }
 
-/** Stor, välfylld säck med julklappar som sticker upp. */
+/** Stor, välfylld säck (1,5 gånger) med julklappar som sticker upp bakom tomten. */
 function Sack() {
   return (
-    <g>
+    <g transform="translate(40 62) scale(1.5) translate(-40 -62)">
       <ellipse cx="47" cy="11" rx="29" ry="6.500" fill="#3b2414" />
       {SACK_GIFTS.map(([gift, x, y, r]) => (
         <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${r})`}>
@@ -140,10 +140,10 @@ function Runners() {
   );
 }
 
-/** Tomten i släden med säck och tömmar. Medarna står vid y ≈ 137 i slädens SVG. */
+/** Tomten i släden med säck och tömmar, 22 % större än renarnas skala: förstorad kring medarnas framkant (172, 137), så att medarna står kvar och släden växer bakåt och uppåt. */
 export function Sled() {
   return (
-    <g transform="translate(0 24)">
+    <g transform="translate(172 137) scale(1.22) translate(-172 -113)">
       <Sack />
       <Santa />
       <Body />

@@ -123,8 +123,8 @@ const Sleigh = memo(function Sleigh() {
       {DEER.slice(1).map(([x, y], i) => (
         <path key={x} d={`M${DEER[i][0] + 64} ${DEER[i][1] + 38}L${x + 17} ${y + 35}`} stroke="#5d3a20" strokeWidth="2.2" />
       ))}
-      <path d={`M156 112L${DEER[0][0] + 17} ${DEER[0][1] + 35}`} stroke="#5d3a20" strokeWidth="2.4" />
-      <path d={`M129 65L${reins}`} stroke={GOLD} strokeWidth="1.2" fill="none" />
+      <path d={`M152.5 106.5L${DEER[0][0] + 17} ${DEER[0][1] + 35}`} stroke="#5d3a20" strokeWidth="2.4" />
+      <path d={`M119.5 49L${reins}`} stroke={GOLD} strokeWidth="1.2" fill="none" />
       <Sled />
       {DEER.map(([x, y, gait]) => (
         <Reindeer key={x} x={x} y={y} gait={gait} />

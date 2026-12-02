@@ -9,9 +9,9 @@ export interface Gift {
   cross?: boolean;
 }
 
-const RED = '#b3202a';
-const GREEN = '#1d6a3e';
-const GOLD = '#e2b44f';
+const RED = '#d8232f';
+const GREEN = '#1f8c4a';
+const GOLD = '#ffcf4d';
 const CREAM = '#fff3d6';
 
 export function GiftDefs() {
@@ -23,26 +23,26 @@ export function GiftDefs() {
       </pattern>
       <pattern id="gift-stripes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
         <rect width="6" height="6" fill={GREEN} />
-        <rect width="1.600" height="6" fill="#d23a3f" />
+        <rect width="1.600" height="6" fill="#ff4a4f" />
         <rect x="3.200" width=".6" height="6" fill={GOLD} />
       </pattern>
       <pattern id="gift-candy" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
         <rect width="7" height="7" fill="#f7efe0" />
-        <rect width="3" height="7" fill="#c2263a" />
+        <rect width="3" height="7" fill="#e52a3d" />
       </pattern>
       <linearGradient id="gift-gold" x2="1" y2="1">
-        <stop stopColor="#f6dc8c" />
-        <stop offset=".55" stopColor="#d9a943" />
+        <stop stopColor="#ffe9a0" />
+        <stop offset=".55" stopColor="#f2bd3c" />
         <stop offset="1" stopColor="#b07f26" />
       </linearGradient>
       <pattern id="gift-plaid" width="8" height="8" patternUnits="userSpaceOnUse">
-        <rect width="8" height="8" fill="#a51d2c" />
-        <rect y="2.500" width="8" height="2.400" fill="#14522f" opacity=".75" />
-        <rect x="2.500" width="2.400" height="8" fill="#14522f" opacity=".6" />
+        <rect width="8" height="8" fill="#d0202f" />
+        <rect y="2.500" width="8" height="2.400" fill="#18753d" opacity=".8" />
+        <rect x="2.500" width="2.400" height="8" fill="#18753d" opacity=".65" />
         <rect y="6.200" width="8" height=".5" fill={GOLD} opacity=".8" />
       </pattern>
       <pattern id="gift-stars" width="7" height="7" patternUnits="userSpaceOnUse">
-        <rect width="7" height="7" fill="#17543a" />
+        <rect width="7" height="7" fill="#1d8048" />
         <path d="M3.500 1.400l.55 1.350 1.400.15-1.050.9.35 1.400-1.250-.75-1.250.75.35-1.400-1.050-.9 1.400-.15Z" fill={GOLD} />
       </pattern>
     </>
@@ -56,7 +56,7 @@ export function Present({ gift }: { gift: Gift }) {
   const { w, h, ribbon, cross } = gift;
   return (
     <g>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="1.400" fill={fill(gift.paper)} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="1.400" fill={fill(gift.paper)} stroke="#4a1f12" strokeOpacity=".45" strokeWidth=".7" />
       <rect x={-w / 2} y={-h / 2} width={w} height={h * 0.22} rx="1.400" fill="#fff" opacity=".14" />
       <rect x="-1.500" y={-h / 2} width="3" height={h} fill={ribbon} />
       {cross && <rect x={-w / 2} y="-1.500" width={w} height="3" fill={ribbon} />}
@@ -79,8 +79,8 @@ export const SACK_GIFTS: [Gift, number, number, number][] = [
 
 /** Paket som kan ramla ur säcken. */
 export const DROP_GIFTS: Gift[] = [
-  { paper: 'dots', ribbon: GOLD, w: 14, h: 12, cross: true },
-  { paper: 'stripes', ribbon: GOLD, w: 13, h: 13, cross: true },
-  { paper: 'candy', ribbon: GREEN, w: 13, h: 12 },
-  { paper: 'stars', ribbon: '#e2474b', w: 12, h: 14 },
+  { paper: 'dots', ribbon: GOLD, w: 16, h: 14, cross: true },
+  { paper: 'stripes', ribbon: GOLD, w: 15, h: 15, cross: true },
+  { paper: 'candy', ribbon: GREEN, w: 15, h: 14 },
+  { paper: 'stars', ribbon: '#ff4a4f', w: 14, h: 16 },
 ];

@@ -52,7 +52,7 @@ Riktiga inspelningar, hämtade 2026-12-02 efter beställarens godkännande. File
 
 | Fil | Titel | Upphov | Licens | Del som spelas |
 |---|---|---|---|---|
-| slade-bjallror.mp3 | [Sleigh Bells](https://freesound.org/people/Zott820/sounds/261006/) | Zott820 | CC0 | 16,4–23,3 s, i slinga medan släden syns |
+| slade-bjallror.mp3 | [Sleigh Bells](https://freesound.org/people/Zott820/sounds/261006/) | Zott820 | CC0 | korta sekvenser (0,9–2,2 s) ur delen 16,4–23,3 s, med pauser emellan |
 | slade-hohoho.mp3 | [SantaClaus_HoHoHo.wav](https://freesound.org/people/Bollenator/sounds/325180/) | Bollenator | CC0 | 15,05–16,55 s (bara ”Ho, ho, ho!”), vid ungefär 70 % av turerna |
 | slade-vind.mp3 | [wind 8](https://freesound.org/people/ZIP.Creates/sounds/726319/) | ZIP.Creates | CC0 | 0,5–12,3 s, svagt |
 

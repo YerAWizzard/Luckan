@@ -4,9 +4,14 @@ import { Glitter } from './glitter';
 import type { SleighAudio } from './sleighAudio';
 
 /** Slädens mått i SVG-enheter. tail = medarnas bakända, där glittret kommer ut. sack = säckens öppning, där paket kan ramla ur. */
-export const SLEIGH = { W: 560, H: 150, tailX: 10, tailY: 136, hoofX: 470, hoofY: 92, sackX: 48, sackY: 30 };
-/** Paketens SVG är GIFT_BOX enheter i fyrkant, i samma skala som släden. */
+/**
+ * Slädens mått i SVG-enheter. left = där släden börjar (den förstorade släden sticker ut till vänster om ritytan).
+ * tail = medarnas bakända, där glittret kommer ut. sack = säckens öppning, där paket kan ramla ur.
+ */
+export const SLEIGH = { W: 560, H: 150, left: -45, tailX: -26, tailY: 136, hoofX: 470, hoofY: 92, sackX: 30, sackY: -14 };
+/** Paketens SVG är GIFT_BOX enheter i fyrkant. De visas lika stora som paketen i säcken (släde 1,22 × säck 1,5). */
 export const GIFT_BOX = 22;
+const GIFT_SCALE = 1.8;
 /** Slädens höjd i förhållande till körfältet: mindre på smala skärmar, där remsan är hög i förhållande till bredden. */
 const scaleFor = (width: number) => (width < 640 ? 0.75 : 1.1);
 
@@ -139,7 +144,7 @@ export class SleighDriver {
     }
 
     // Ute när släden passerat högerkanten, paketen landat och glittret falnat.
-    if (!this.done && this.x > width + 20) this.done = true;
+    if (!this.done && this.x + SLEIGH.left * k > width + 20) this.done = true;
     if (this.done && this.glitter.empty && !this.falling.length) {
       this.exited = true;
       this.audio?.update(1, true);
@@ -151,7 +156,7 @@ export class SleighDriver {
   private drop(k: number, v: number) {
     const el = this.spare.pop();
     if (!el || this.x === null) return;
-    const size = GIFT_BOX * k;
+    const size = GIFT_BOX * GIFT_SCALE * k;
     el.style.width = el.style.height = `${size.toFixed(1)}px`;
     el.style.display = 'block';
     this.falling.push({
@@ -169,7 +174,7 @@ export class SleighDriver {
   /** Paketen faller och snurrar, och försvinner i ett litet glittermoln strax ovanför marken. */
   private fall(k: number, height: number, dt: number) {
     if (!this.falling.length) return;
-    const size = GIFT_BOX * k;
+    const size = GIFT_BOX * GIFT_SCALE * k;
     for (const f of this.falling) {
       f.age += dt;
       f.vx *= Math.exp(-1.1 * dt);

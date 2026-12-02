@@ -235,3 +235,7 @@
   transform-origin: 50% 50%;
   will-change: transform;
 }
+/* Ett varmt sken gör de tappade paketen lätta att upptäcka. */
+.sleigh__gift {
+  filter: drop-shadow(0 0 3px rgba(255, 226, 140, 0.75)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
