@@ -30,9 +30,17 @@ export interface DoorStyle {
   labelSize?: 's' | 'm' | 'l';
 }
 
+export type ParadeActId = 'train' | 'sleigh';
+export interface ParadeSettings {
+  mode?: 'mixed' | 'off' | ParadeActId;
+  enabled?: Partial<Record<ParadeActId, boolean>>;
+  frequency?: 'rare' | 'normal' | 'often';
+}
+
 export interface Theme {
   doorStyle?: DoorStyle;
   backdrop?: 'night' | 'snow' | 'forest' | 'warm' | 'drawn';
+  parade?: ParadeSettings;
 }
 
 export type DoorState = 'opened' | 'openable' | 'locked';

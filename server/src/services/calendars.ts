@@ -16,9 +16,19 @@ export const doorStyleSchema = z.object({
   labelColor: hex.optional(),
   labelSize: z.enum(['s', 'm', 'l']).optional(),
 });
+/** Animationerna längst ner på sidan. Ny animationstyp: lägg till id:t här och i web/src/components/parade/acts.tsx. */
+export const PARADE_ACTS = ['train', 'sleigh'] as const;
+export const paradeSchema = z.object({
+  /** mixed = slumpar bland aktiverade, ett act-id = endast den, off = inga animationer. */
+  mode: z.enum(['mixed', 'off', ...PARADE_ACTS]).optional(),
+  /** Avstängda animationer i blandat läge. Saknas = på. */
+  enabled: z.partialRecord(z.enum(PARADE_ACTS), z.boolean()).optional(),
+  frequency: z.enum(['rare', 'normal', 'often']).optional(),
+});
 export const themeSchema = z.object({
   doorStyle: doorStyleSchema.optional(),
   backdrop: z.enum(['night', 'snow', 'forest', 'warm', 'drawn']).optional(),
+  parade: paradeSchema.optional(),
 });
 
 export const MAX_DOORS = 60;

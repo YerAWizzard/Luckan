@@ -4,6 +4,8 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
+- Tomtesläde med fyra flygande renar (galopperande ben) och ett diskret glitterspår, som ny animation längst ner bredvid jultåget. Animationerna visas en åt gången med slumpade pauser och aldrig samma två gånger i rad, fångar aldrig klick, är mindre på mobil och står stilla vid reducerad rörelse.
+- Inställning under kalenderns utseende: Blandat (standard), Endast jultåg, Endast tomtesläde eller Avstängt, plus val av vilka animationer som ingår i blandat läge, hur ofta de visas och förhandsvisning av var och en. Sparas i kalenderns tema (ingen migration). Nya animationstyper läggs till i `web/src/components/parade/acts.ts`.
 - Jultåg på räls längst ner i kalendern, vid inloggning och i kalendervalet. Det stannar ibland för ett rådjur, en ekorre eller en tomte på spåret och väntar olika länge mellan turerna. Egenritad SVG med ånga på canvas; ligger ovanpå utan att minska kalendern eller luckan, åker även framför en öppen lucka och står stilla vid reducerad rörelse.
 - Fliken Öppningsstatus: markera en eller flera rutor (eller hela rader och kolumner) och lås upp, lås, markera som öppnad eller ej öppnad för flera mottagare och luckor samtidigt. Upplåsta framtida luckor (🔓) kan öppnas direkt av just den mottagaren, inklusive bilder och innehåll, utan administratörsrättigheter.
 - Upplåsning lagras per mottagare och lucka i `door_unlocks` (migration 4). Den tillfälliga flaggan `users.early_access` (migration 3) konverteras automatiskt till upplåsningar och används inte längre.

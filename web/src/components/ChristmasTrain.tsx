@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { useElementSize, usePrefersReducedMotion } from '../calendar/stage';
+import { startLoop, type ActProps } from './parade/loop';
 import { TRAIN, TrainDriver } from './trainDriver';
 import { Visitors } from './TrainVisitors';
 
@@ -253,44 +253,31 @@ const Train = memo(function Train() {
   );
 });
 
-/** Jultåg på räls längst ner på sidan. front = framför en öppen lucka, paused = fryst medan en lucka öppnas. Ren dekoration som aldrig fångar klick. Rörelsen sköts av TrainDriver. */
-export const ChristmasTrain = memo(function ChristmasTrain({ front = false, paused = false }: { front?: boolean; paused?: boolean }) {
+/** Jultåget som animation i Parade: en tur över skärmen, sedan onDone. Ren dekoration som aldrig fångar klick. Rörelsen sköts av TrainDriver. */
+export const TrainAct = memo(function TrainAct({ size, paused, still, onDone }: ActProps) {
   const root = useRef<HTMLDivElement>(null);
-  const lane = useRef<HTMLDivElement>(null);
-  const size = useElementSize(lane);
-  const reduced = usePrefersReducedMotion();
-  const live = useRef({ size, paused });
-  live.current = { size, paused };
+  const live = useRef({ size, paused, onDone });
+  live.current = { size, paused, onDone };
 
   useEffect(() => {
-    if (reduced || !root.current) return;
-    const driver = new TrainDriver(root.current);
-    let last = performance.now();
-    let id = requestAnimationFrame(function tick(now) {
-      id = requestAnimationFrame(tick);
-      // Högst omkring 60 steg per sekund, även på 120 Hz-skärmar.
-      if (now - last < 12) return;
-      // Kort steg efter en dold flik, så att tåget fortsätter där det var.
-      const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
-      last = now;
+    if (still || !root.current) return;
+    const driver = new TrainDriver(root.current, () => live.current.onDone());
+    const stop = startLoop((dt) => {
       if (!live.current.paused) driver.frame(live.current.size.width, live.current.size.height, dt);
     });
     return () => {
-      cancelAnimationFrame(id);
+      stop();
       driver.dispose();
     };
-  }, [reduced]);
+  }, [still]);
 
   return (
-    <div ref={root} className={`train ${front ? 'is-front' : ''} ${paused ? 'is-paused' : ''}`} aria-hidden="true">
-      <div className="train__track" />
-      <div className="train__lane" ref={lane}>
-        <div className="train__run">
-          <Train />
-        </div>
-        {!reduced && <canvas className="train__smoke" />}
-        {!reduced && <Visitors />}
+    <div ref={root} className="parade__act">
+      <div className="train__run">
+        <Train />
       </div>
+      {!still && <canvas className="train__smoke" />}
+      {!still && <Visitors />}
     </div>
   );
 });

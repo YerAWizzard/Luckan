@@ -1,0 +1,158 @@
+/* ===== Animationerna längst ner (Parade) ===== */
+.parade__act {
+  position: absolute;
+  inset: 0;
+}
+/* Bara snö, när ingen animation på räls kan komma. */
+.train__track--snow {
+  background: linear-gradient(#dfe8f2, #f7fafc);
+}
+
+/* ===== Tomtesläden ===== */
+.sleigh__run {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 110%; /* Sätts per skärmbredd i sleighDriver.ts */
+  aspect-ratio: 560 / 150;
+  transform: translateX(-110vw);
+  transform-origin: 30% 100%;
+  will-change: transform;
+}
+.sleigh__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(255, 226, 150, 0.35));
+}
+.sleigh__glitter {
+  position: absolute;
+  left: 0;
+  top: -120px; /* SMOKE_ROOM i trainDriver.ts. Storlek och läge sätts i sleighDriver.ts. */
+  will-change: transform;
+  pointer-events: none;
+}
+.sleigh__deer,
+.sleigh__leg,
+.sleigh__head,
+.sleigh__hat {
+  transform-box: fill-box;
+}
+/* Renarna gungar lätt, i otakt med varandra. */
+.sleigh__deer {
+  transform-origin: 50% 50%;
+  animation: sleigh-bob 0.56s ease-in-out infinite;
+}
+.sleigh__head {
+  transform-origin: 0% 100%;
+  animation: sleigh-nod 0.56s ease-in-out infinite;
+}
+.sleigh__leg {
+  transform-origin: 50% 0%;
+  animation: 0.56s ease-in-out infinite;
+}
+.sleigh__deer .sleigh__leg--front {
+  animation-name: sleigh-front;
+}
+.sleigh__deer .sleigh__leg--hind {
+  animation-name: sleigh-hind;
+}
+/* Benen på andra sidan rör sig lite annorlunda. */
+.sleigh__deer .sleigh__leg--front.is-back {
+  animation-name: sleigh-front-b;
+}
+.sleigh__deer .sleigh__leg--hind.is-back {
+  animation-name: sleigh-hind-b;
+}
+@keyframes sleigh-front-b {
+  0%,
+  100% {
+    transform: rotate(-44deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+@keyframes sleigh-hind-b {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(46deg);
+  }
+}
+.sleigh__hat {
+  transform-origin: 100% 50%;
+  animation: sleigh-hat 0.9s ease-in-out infinite alternate;
+}
+@keyframes sleigh-bob {
+  50% {
+    transform: translateY(-2.5px) rotate(-2deg);
+  }
+}
+@keyframes sleigh-nod {
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+/* Framben sträcks fram och viks in, bakben sparkar bakåt: flygande galopp. */
+@keyframes sleigh-front {
+  0%,
+  100% {
+    transform: rotate(-58deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+@keyframes sleigh-hind {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(56deg);
+  }
+}
+@keyframes sleigh-hat {
+  to {
+    transform: rotate(-12deg);
+  }
+}
+
+/* Reducerad rörelse: släden står stilla mitt på remsan. */
+.sleigh.is-still .sleigh__run {
+  left: 50%;
+  transform: translate(-50%, -12%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sleigh__run {
+    left: 50%;
+    transform: translate(-50%, -12%);
+  }
+}
+
+/* Förhandsvisning i administrationen */
+.parade-preview {
+  --train-strip: 96px;
+  --safe-bottom: 0px;
+  position: relative;
+  height: calc(var(--train-strip) + 130px);
+  margin-top: 0.6rem;
+  border-radius: var(--radius, 10px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, #26345e, #0b1024 70%);
+}
+.parade-preview > .train {
+  position: absolute;
+  inset: auto 0 0;
+}
+.parade-act-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.35rem 0;
+}

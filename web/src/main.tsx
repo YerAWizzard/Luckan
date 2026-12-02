@@ -10,6 +10,7 @@ import './styles/adventure.css';
 import './styles/greveholm.css';
 import './styles/festive.css';
 import './styles/train.css';
+import './styles/sleigh.css';
 import './styles/admin.css';
 
 createRoot(document.getElementById('root')!).render(
