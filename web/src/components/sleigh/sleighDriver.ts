@@ -12,8 +12,8 @@ export const SLEIGH = { W: 560, H: 150, left: -45, tailX: -26, tailY: 136, hoofX
 /** Paketens SVG är GIFT_BOX enheter i fyrkant. De visas lika stora som paketen i säcken (släde 1,22 × säck 1,5). */
 export const GIFT_BOX = 22;
 const GIFT_SCALE = 1.8;
-/** Slädens höjd i förhållande till körfältet: mindre på smala skärmar, där remsan är hög i förhållande till bredden. */
-const scaleFor = (width: number) => (width < 640 ? 0.75 : 1.1);
+/** Slädens höjd i förhållande till körfältet: 20 % större på dator, mindre på smala skärmar där remsan är hög i förhållande till bredden. Samma värden som i sleigh.css. */
+const scaleFor = (width: number) => (width < 640 ? 0.75 : 1.32);
 
 /** Allt som går att skruva på. Farter i körfältshöjder per sekund. */
 const TUNE = {
