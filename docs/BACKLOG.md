@@ -20,7 +20,7 @@ Prioritet: **P1** nästa version · **P2** snart · **P3** senare. Status: Öppe
 | 14 | Kopiera PROD-backuper från Contabo till annan plats (t.ex. NAS hemma) | P2 | Öppen |
 | 15 | E2E-tester i webbläsare (Playwright) för huvudflöden | P3 | Öppen |
 | 16 | Flera språk (sv/en) | P3 | Öppen |
-| 17 | Spraks förinspelade robotröst i lucka 3 (Ring en vän): Piper 1.8.0 och sv_SE-nst-medium är installerade lokalt i `%LOCALAPPDATA%dventskalendern-piper` (ej i repo). Kvar: kontrollera röstmodellens licens (NST-data, CC0 enligt modellkortet), ta fram ett provsamtal med retro robotkaraktär och komiska pauser, få det godkänt, generera alla 141 repliker (`npm run voice:lines`) till `web/public/julljud/rost/` och gör röstfunktionen återanvändbar. Tills dess: undertexter och webbläsarens talsyntes som reserv | P1 | Öppen |
+| 17 | Spraks förinspelade robotröst i lucka 3 (Ring en vän): Piper 1.8.0 och sv_SE-nst-medium är installerade lokalt i `%LOCALAPPDATA%dventskalendern-piper` (ej i repo). Kvar: kontrollera röstmodellens licens (NST-data, CC0 enligt modellkortet), ta fram ett provsamtal med retro robotkaraktär och komiska pauser, få det godkänt, generera alla 141 repliker (`npm run voice:lines`) till `web/public/julljud/rost/` och gör röstfunktionen återanvändbar. Tills dess: undertexter och webbläsarens talsyntes som reserv | P1 | Klar lokalt 2026-12-02 (ej driftsatt) |
 
 ## Klart i 0.1.0
 Grundsystem, inloggning (kod + lösenord), användare/grupper, kalendrar med bonusluckor, datumregler,

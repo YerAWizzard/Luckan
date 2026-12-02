@@ -1,17 +1,19 @@
 /**
- * Listar alla repliker som Sprak (Ring en vän) och Albert kan säga i en frågesportlucka och kan låta en extern
- * talsyntes läsa in dem som färdiga ljudfiler. Webbläsaren spelar filen vars namn är textens kontrollsumma
- * (voiceKey i web/src/calendar/adventure/albert/albertAudio.ts); saknas filen används talsyntesen som reserv.
+ * Listar alla repliker som Sprak (Ring en vän) och Albert kan säga i frågesportluckor och läser in dem som färdiga
+ * ljudfiler med Piper (offline, svensk röst sv_SE-nst-medium). Ingen talsyntes körs i PROD: webbläsaren spelar filen
+ * vars namn är textens kontrollsumma (voiceKey i albertAudio.ts). Saknas filen används webbläsarens talsyntes.
  *
- *   npm run voice:lines -- --file data/lucka3-albert.json            visar replikerna och antalet tecken
- *   npm run voice:lines -- --file data/lucka3-albert.json --generate läser in de filer som saknas
+ *   npm run voice:lines -- --file data/lucka3-albert.json             visar replikerna
+ *   npm run voice:lines -- --file data/lucka3-albert.json --generate  läser in de filer som saknas
  *
- * --generate kräver ELEVENLABS_API_KEY och ELEVENLABS_VOICE_ID i .env (ELEVENLABS_ALBERT_VOICE_ID valfritt).
- * Filerna hamnar i web/public/julljud/rost/ tillsammans med index.json. Ändras en fråga behöver bara den
- * frågans repliker läsas in på nytt.
+ * --generate kräver Piper i PIPER_HOME (standard %LOCALAPPDATA%/adventskalendern-piper: venv/ och model/), se
+ * docs/SOUND-CREDITS.md. Filerna hamnar i web/public/julljud/rost/ med index.json. Samma text ger samma fil, så
+ * repliker återanvänds mellan luckor; ändras en fråga läses bara de nya replikerna in.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { questionSchema, phoneCall, SCRIPT_COUNT, OPTION_COUNT, type Question } from '../services/quiz.js';
@@ -44,55 +46,42 @@ const questions: Question[] = input.blocks
   .filter((s) => s.kind === 'quiz')
   .flatMap((s) => (s.questions ?? []).map((q) => questionSchema.parse(q)));
 
-const lines = new Map<string, { text: string; who: 'sprak' | 'albert' }>();
+type Line = { text: string; who: 'sprak' | 'albert'; sfx?: 'hello' | 'happy' };
+const lines = new Map<string, Line>();
 for (const q of questions) {
   for (let script = 0; script < SCRIPT_COUNT; script++) {
     for (let decoy = 0; decoy < OPTION_COUNT; decoy++) {
       if (decoy === q.correct) continue;
-      for (const l of phoneCall(q, { script, decoy })) lines.set(voiceKey(l.text), { text: l.text, who: 'sprak' });
+      const call = phoneCall(q, { script, decoy });
+      // Bip-bop när Sprak svarar, glada pip efter det slutgiltiga svaret.
+      call.forEach((l, i) => lines.set(voiceKey(l.text), { text: l.text, who: 'sprak', sfx: i === 0 ? 'hello' : i === call.length - 1 ? 'happy' : undefined }));
     }
   }
 }
 for (const text of ALBERT_LINES) lines.set(voiceKey(text), { text, who: 'albert' });
 
-const chars = [...lines.values()].reduce((n, l) => n + l.text.length, 0);
-console.log(`${lines.size} repliker, ${chars} tecken, ${questions.length} frågor.`);
-
+console.log(`${lines.size} repliker, ${questions.length} frågor.`);
 if (!values.generate) {
   for (const [key, l] of lines) console.log(`${key}  ${l.who.padEnd(6)} ${l.text}`);
   process.exit(0);
 }
 
-const apiKey = process.env.ELEVENLABS_API_KEY;
-const voices = { sprak: process.env.ELEVENLABS_VOICE_ID, albert: process.env.ELEVENLABS_ALBERT_VOICE_ID ?? process.env.ELEVENLABS_VOICE_ID };
-if (!apiKey || !voices.sprak) {
-  console.error('ELEVENLABS_API_KEY och ELEVENLABS_VOICE_ID saknas i .env.');
+const home = process.env.PIPER_HOME ?? path.join(process.env.LOCALAPPDATA ?? '', 'adventskalendern-piper');
+const python = path.join(home, 'venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+const model = path.join(home, 'model', 'sv_SE-nst-medium.onnx');
+if (!fs.existsSync(python) || !fs.existsSync(model)) {
+  console.error(`Piper saknas i ${home} (venv/ och model/sv_SE-nst-medium.onnx).`);
   process.exit(1);
 }
 fs.mkdirSync(OUT, { recursive: true });
-
-// Sprak: jämn och mekanisk, med pauser där texten har tre punkter. Albert: varmare och mer levande.
-const SETTINGS = {
-  sprak: { stability: 0.9, similarity_boost: 0.6, style: 0, use_speaker_boost: false, speed: 0.9 },
-  albert: { stability: 0.45, similarity_boost: 0.75, style: 0.35, use_speaker_boost: true, speed: 0.95 },
-};
-let made = 0;
-for (const [key, l] of lines) {
-  const file = path.join(OUT, `${key}.mp3`);
-  if (fs.existsSync(file)) continue;
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voices[l.who]}?output_format=mp3_44100_128`, {
-    method: 'POST',
-    headers: { 'xi-api-key': apiKey, 'content-type': 'application/json', accept: 'audio/mpeg' },
-    body: JSON.stringify({ text: l.text, model_id: 'eleven_multilingual_v2', voice_settings: SETTINGS[l.who] }),
-  });
-  if (!res.ok) {
-    console.error(`Misslyckades (${res.status}) för "${l.text}": ${(await res.text()).slice(0, 300)}`);
-    process.exit(1);
-  }
-  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  made++;
-  console.log(`${key}  ${l.text}`);
+const missing = [...lines].filter(([key]) => !fs.existsSync(path.join(OUT, `${key}.wav`))).map(([key, l]) => ({ key, ...l }));
+if (missing.length) {
+  const job = path.join(os.tmpdir(), `robot-voice-${process.pid}.json`);
+  fs.writeFileSync(job, JSON.stringify({ model, out: OUT, lines: missing }));
+  const run = spawnSync(python, ['-I', path.resolve('scripts/robot-voice.py'), job], { stdio: 'inherit' });
+  fs.rmSync(job, { force: true });
+  if (run.status !== 0) process.exit(run.status ?? 1);
 }
-const present = [...lines.keys()].filter((k) => fs.existsSync(path.join(OUT, `${k}.mp3`)));
-fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(present) + '\n');
-console.log(`${made} nya filer, ${present.length} av ${lines.size} finns.`);
+const files = fs.readdirSync(OUT).filter((f) => /^[0-9a-f]{8}\.(wav|mp3)$/.test(f)).sort();
+fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(files) + '\n');
+console.log(`${missing.length} nya filer, ${files.length} filer i ${OUT}.`);

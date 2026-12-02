@@ -3,6 +3,7 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+- Sprak pratar: 141 förinspelade repliker med ljus, lekfull robotröst (Piper, svensk röst sv_SE-nst-medium, CC0-data), bip-bop och tankevisslingar. Undertexten följer talet. Ingen talsyntes körs i PROD.
 ### Tillagt
 - Frågesporten är nu återanvändbar för alla luckor: gemensam komponent, teman, gemensam stil (quiz.css) och slumpade kommentarer (globala, temats och luckans egna, aldrig samma två gånger i rad). Luckans egna kommentarer kan skrivas i admin.
 - Lucka 3: första sidan har en halvgenomskinlig ruta med Albert och Herbert på var sida på bred skärm. Frågesporten är julig (mörkrött, grangrönt, guld, ljusslinga, granar och snö) och cirka 28 % större på dator. Däcket mellan stegen är ett slitet skrotdäck som skumpar långsammare längs underkanten. Sprak och Albert kan spela inspelade repliker (`npm run voice:lines`), med talsyntes som reserv. Film 2 är nu YouTube-vinjetten i stället för Dailymotion-klippet. All egenkomponerad musik är borttagen; bara quizet har bakgrundsmusik (O Tannenbaum), övriga sidor är tysta. Frågesporten utspelar sig i en tomteverkstad (handkolorerat julkort från ca 1909) med dansande granar bredvid rutan, och vouchern ligger på ett foto av Haga Nygata i julbelysning. Telefonsignal, uppkoppling, upptagetton, trumvirvel och cymbal är riktiga inspelningar.

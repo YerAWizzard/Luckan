@@ -18,12 +18,13 @@ export function voiceKey(text: string) {
   }
   return h.toString(16).padStart(8, '0');
 }
-let clipList: Promise<Set<string>> | null = null;
+/** index.json listar filerna, t.ex. 9465f62a.wav. Nyckeln är filnamnet utan ändelse. */
+let clipList: Promise<Map<string, string>> | null = null;
 function voiceClips() {
   clipList ??= fetch(VOICE_DIR + 'index.json')
     .then((r) => (r.ok ? r.json() : []))
-    .then((keys: unknown) => new Set(Array.isArray(keys) ? keys.map(String) : []))
-    .catch(() => new Set<string>());
+    .then((files: unknown) => new Map((Array.isArray(files) ? files.map(String) : []).map((f) => [f.replace(/\.\w+$/, ''), f])))
+    .catch(() => new Map<string, string>());
   return clipList;
 }
 
@@ -250,49 +251,22 @@ class AlbertAudio {
 
   /**
    * Inspelad replik ur /julljud/rost (se docs/SOUND-CREDITS.md), annars webbläsarens talsyntes som reserv.
-   * Sprak går genom ett telefon- och plåtfilter. Löftet löses först när repliken är slut, så sista svaret hinns alltid med.
+   * Robotkaraktären är inbakad i filerna (scripts/robot-voice.py). Löftet löses först när repliken är slut, så sista svaret hinns alltid med.
    * Svarar true om en inspelning spelades.
    */
   async speak(text: string, who: 'sprak' | 'albert'): Promise<boolean> {
     if (!this.audible) return false;
     const key = voiceKey(text);
-    const clips = await voiceClips();
-    if (!clips.has(key)) {
+    const file = (await voiceClips()).get(key);
+    if (!file) {
       await this.say(text, who);
       return false;
     }
     if (!this.audible) return false;
     this.hush();
-    const audio = new Audio(`${VOICE_DIR}${key}.mp3`);
+    const audio = new Audio(VOICE_DIR + file);
     this.clip = audio;
-    if (who === 'sprak' && this.create()) {
-      const ctx = this.ctx!;
-      void ctx.resume().catch(() => undefined);
-      this.ramp(this.master.gain, 1, 0.2);
-      const src = ctx.createMediaElementSource(audio);
-      const low = ctx.createBiquadFilter();
-      low.type = 'highpass';
-      low.frequency.value = 280;
-      const high = ctx.createBiquadFilter();
-      high.type = 'lowpass';
-      high.frequency.value = 3600;
-      const dry = ctx.createGain();
-      dry.gain.value = 0.75;
-      const ring = ctx.createGain();
-      ring.gain.value = 0;
-      const osc = ctx.createOscillator();
-      osc.frequency.value = 42;
-      const depth = ctx.createGain();
-      depth.gain.value = 0.55;
-      osc.connect(depth).connect(ring.gain);
-      osc.start();
-      src.connect(low).connect(high);
-      high.connect(dry).connect(this.master);
-      high.connect(ring).connect(this.master);
-      const off = () => osc.stop();
-      audio.addEventListener('ended', off, { once: true });
-      audio.addEventListener('pause', off, { once: true });
-    }
+    audio.volume = 0.9;
     await new Promise<void>((resolve) => {
       const done = () => {
         window.clearTimeout(guard);
