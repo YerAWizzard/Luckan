@@ -175,7 +175,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
           </div>
         </div>
       </div>
-      <Parade settings={view.calendar.theme.parade} front={!!sheet} paused={!!scene} />
+      <Parade settings={view.calendar.theme.parade} front={!!sheet} paused={!!scene} audible />
       <SoundButton className="sound-button--calendar" />
       <SoundCredits />
       {toast && (
@@ -209,7 +209,7 @@ function SoundCredits() {
       <p>
         Musik: Jingle Bells (Calm), We Wish You a Merry Christmas och Dance of the Sugar Plum Fairies av Kevin MacLeod (incompetech.com),{' '}
         <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a>. Sneaky Snitch och Circus Tent av Kevin MacLeod,{' '}
-        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Övrig musik: United States Air Force Band. Effekter: OpenGameArt (CC0). Animationer: LottieFiles,{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Övrig musik: United States Air Force Band. Effekter: OpenGameArt (CC0). Slädljud: Zott820, Bollenator och ZIP.Creates via Freesound (CC0). Animationer: LottieFiles,{' '}
         <a href="https://lottiefiles.com/page/license" target="_blank" rel="noreferrer">Lottie Simple License</a>.
       </p>
     </details>

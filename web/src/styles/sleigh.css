@@ -224,3 +224,14 @@
   gap: 0.75rem;
   margin: 0.35rem 0;
 }
+
+/* Tappade paket. Läge, storlek och vridning sätts i sleighDriver.ts. */
+.sleigh__gift {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: none;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}

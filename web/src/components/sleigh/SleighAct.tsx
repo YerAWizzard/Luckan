@@ -1,10 +1,12 @@
 import { memo, useEffect, useRef, type CSSProperties } from 'react';
 import { startLoop, type ActProps } from '../parade/loop';
-import { SLEIGH, SleighDriver } from './sleighDriver';
+import { DROP_GIFTS, GiftDefs, Present } from './gifts';
+import { Sled, SledDefs } from './Sled';
+import { SleighAudio } from './sleighAudio';
+import { GIFT_BOX, SLEIGH, SleighDriver } from './sleighDriver';
 
 /* Samma palett som jultåget. */
 const GOLD = '#d9ad4a';
-const SNOW = '#f7fafc';
 const FUR = '#a9673a';
 const FUR_DARK = '#7d4a28';
 const ANTLER = '#6b4526';
@@ -101,43 +103,6 @@ function Reindeer({ x, y, gait }: { x: number; y: number; gait: Gait }) {
   );
 }
 
-/** Tomten i släden med säck och tömmar. Medarna står vid y ≈ 136. */
-function Sled() {
-  return (
-    <g transform="translate(0 24)">
-      {/* Säck med paket */}
-      <path d="M26 62Q18 30 38 20Q54 14 64 26Q74 42 68 62Z" fill="#6d4a2a" />
-      <path d="M34 22q10 6 24 0" stroke="#4b2f1f" strokeWidth="3" fill="none" />
-      <rect x="40" y="6" width="18" height="18" rx="1.5" fill="#1f6a43" transform="rotate(-12 49 15)" />
-      <path d="M49 6V24M40 15H58" stroke="#ffe2a0" strokeWidth="2.6" transform="rotate(-12 49 15)" />
-      <rect x="24" y="12" width="16" height="14" rx="1.5" fill="#e8d3a2" transform="rotate(10 32 19)" />
-      <path d="M32 12V26M24 19H40" stroke="#b3202a" strokeWidth="2.4" transform="rotate(10 32 19)" />
-      {/* Tomten */}
-      <path d="M74 64Q72 36 92 33Q112 35 112 64Z" fill="#b3202a" />
-      <path d="M74 52H112" stroke={INK} strokeWidth="5" />
-      <rect x="89" y="49" width="7" height="6" fill={GOLD} />
-      <circle cx="96" cy="24" r="8.500" fill="#f0c3a0" />
-      <path d="M87 24Q90 42 99 42Q108 40 106 25Q100 30 94 28Q90 28 87 24Z" fill="#fff" />
-      <circle cx="101" cy="22" r="1.3" fill={INK} />
-      <path d="M86 21Q88 8 100 10Q106 12 105 19Z" fill="#b3202a" />
-      <path className="sleigh__hat" d="M88 13Q78 10 72 18" stroke="#b3202a" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <circle className="sleigh__hat" cx="71" cy="19" r="3.600" fill="#fff" />
-      <path d="M85 20H106" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M102 44Q116 48 128 42" stroke="#b3202a" strokeWidth="7" strokeLinecap="round" fill="none" />
-      <circle cx="129" cy="41" r="4.200" fill="#1f6a43" />
-      {/* Släden */}
-      <path d="M12 104H138Q152 104 154 90L158 56Q144 64 130 64H66Q54 64 48 46L42 32Q26 30 20 42Q10 62 12 104Z" fill="url(#sleigh-red)" />
-      <path d="M20 42Q26 32 42 34L48 48Q54 66 66 66H130Q144 66 157 58" stroke={GOLD} strokeWidth="2.6" fill="none" />
-      <path d="M26 92q16-16 32 0q16-16 32 0q16-16 32 0" stroke={GOLD} strokeWidth="1.6" fill="none" />
-      <path d="M14 104H154" stroke={GOLD} strokeWidth="2.4" />
-      <path d="M18 42q8-8 18-6q4-4 8 2" stroke={SNOW} strokeWidth="4" strokeLinecap="round" fill="none" />
-      {/* Medar */}
-      <path d="M32 104V112M126 104V112" stroke={GOLD} strokeWidth="3" />
-      <path d="M2 112H142Q164 112 166 98Q167 88 158 88" stroke={GOLD} strokeWidth="3.600" strokeLinecap="round" fill="none" />
-    </g>
-  );
-}
-
 /** Renarna bakifrån och fram: läge och egen takt, så att de aldrig galopperar exakt i fas. */
 const DEER: [number, number, Gait][] = [
   [180, 66, { gallop: 0.64, phase: 0, float: 2.6, floatPhase: 0 }],
@@ -151,10 +116,8 @@ const Sleigh = memo(function Sleigh() {
   return (
     <svg className="sleigh__svg" viewBox={`0 0 ${SLEIGH.W} ${SLEIGH.H}`}>
       <defs>
-        <linearGradient id="sleigh-red" x2="0" y2="1">
-          <stop stopColor="#c2263a" />
-          <stop offset="1" stopColor="#5f0f20" />
-        </linearGradient>
+        <SledDefs />
+        <GiftDefs />
       </defs>
       {/* Selen mellan renarna och tömmarna från tomtens hand */}
       {DEER.slice(1).map(([x, y], i) => (
@@ -171,26 +134,33 @@ const Sleigh = memo(function Sleigh() {
 });
 
 /** Tomtesläde som flyger över remsan. Ren dekoration som aldrig fångar klick. */
-export const SleighAct = memo(function SleighAct({ size, paused, still, onDone }: ActProps) {
+export const SleighAct = memo(function SleighAct({ size, paused, still, audible, onDone }: ActProps) {
   const root = useRef<HTMLDivElement>(null);
   const live = useRef({ size, paused, onDone });
   live.current = { size, paused, onDone };
 
   useEffect(() => {
     if (still || !root.current) return;
-    const driver = new SleighDriver(root.current, () => live.current.onDone());
+    const driver = new SleighDriver(root.current, () => live.current.onDone(), audible ? new SleighAudio() : null);
     const stop = startLoop((dt) => {
-      if (!live.current.paused) driver.frame(live.current.size.width, live.current.size.height, dt);
+      if (live.current.paused) driver.hold();
+      else driver.frame(live.current.size.width, live.current.size.height, dt);
     });
     return () => {
       stop();
       driver.dispose();
     };
-  }, [still]);
+  }, [still, audible]);
 
   return (
     <div ref={root} className={`parade__act sleigh ${still ? 'is-still' : ''}`}>
       {!still && <canvas className="sleigh__glitter" />}
+      {!still &&
+        DROP_GIFTS.map((gift, i) => (
+          <svg key={i} className="sleigh__gift" viewBox={`${-GIFT_BOX / 2} ${-GIFT_BOX / 2 - 2} ${GIFT_BOX} ${GIFT_BOX}`}>
+            <Present gift={gift} />
+          </svg>
+        ))}
       <div className="sleigh__run">
         <Sleigh />
       </div>

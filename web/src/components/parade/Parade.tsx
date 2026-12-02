@@ -12,13 +12,15 @@ interface Props {
   paused?: boolean;
   /** Förhandsvisning i administrationen: bara den här, om och om igen med kort paus. */
   preview?: ParadeActId;
+  /** Animationerna får spela ljud. */
+  audible?: boolean;
 }
 
 /**
  * Remsan längst ner på sidan där animationerna passerar, en åt gången. Ren dekoration som aldrig fångar klick.
  * Väljer slumpvis bland tillåtna animationer (aldrig samma två gånger i rad) med slumpad paus emellan.
  */
-export const Parade = memo(function Parade({ settings, front = false, paused = false, preview }: Props) {
+export const Parade = memo(function Parade({ settings, front = false, paused = false, preview, audible = false }: Props) {
   const lane = useRef<HTMLDivElement>(null);
   const size = useElementSize(lane);
   const reduced = usePrefersReducedMotion();
@@ -76,7 +78,7 @@ export const Parade = memo(function Parade({ settings, front = false, paused = f
     <div className={`train parade ${front ? 'is-front' : ''} ${paused ? 'is-paused' : ''}`} aria-hidden="true" data-act={shown ?? ''}>
       <div className={`train__track ${rails ? '' : 'train__track--snow'}`} />
       <div className="train__lane" ref={lane}>
-        {Act && <Act key={`${shown}-${run}-${reduced}`} size={size} paused={paused} still={reduced} onDone={onDone} />}
+        {Act && <Act key={`${shown}-${run}-${reduced}`} size={size} paused={paused} still={reduced} audible={audible} onDone={onDone} />}
       </div>
     </div>
   );

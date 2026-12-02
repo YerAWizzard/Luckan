@@ -64,7 +64,7 @@ export function ParadeFields({ value, onChange }: { value: ParadeSettings; onCha
         </p>
         {preview && (
           <div className="parade-preview">
-            <Parade preview={preview} />
+            <Parade preview={preview} audible />
           </div>
         )}
       </div>

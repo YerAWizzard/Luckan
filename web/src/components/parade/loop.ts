@@ -5,6 +5,8 @@ export interface ActProps {
   paused: boolean;
   /** Reducerad rörelse: stå stilla mitt på remsan och anropa aldrig onDone. */
   still: boolean;
+  /** Får spela ljud (bara i kalendern och i förhandsvisningen). Kalenderns ljudknapp gäller ändå. */
+  audible?: boolean;
   /** Anropas en gång när animationen har lämnat skärmen. */
   onDone: () => void;
 }

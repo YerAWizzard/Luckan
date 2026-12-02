@@ -45,3 +45,17 @@ Undersökt originalmaterial som **inte** används (2026-12-01):
 |---|---|---|
 | Musiken till Mysteriet på Greveholm (The Creeps, utgiven av Lund Records och Egmont Music) | Skyddad utgåva, ingen fri licens hittad | Ersatt av Graveyard Shift |
 | Jeans och Staffans repliker | Del av SVT:s program, ingen fri licens hittad | Ersatt av fria spökröster. Originalljudet hörs bara i SVT:s inbäddade film |
+
+## Tomtesläden (animationen längst ner)
+
+Riktiga inspelningar, hämtade 2026-12-02 efter beställarens godkännande. Filerna är Freesounds MP3-versioner och i övrigt oförändrade; `web/src/components/sleigh/sleighAudio.ts` spelar utvalda delar av dem och tonar in och ut med slädens läge.
+
+| Fil | Titel | Upphov | Licens | Del som spelas |
+|---|---|---|---|---|
+| slade-bjallror.mp3 | [Sleigh Bells](https://freesound.org/people/Zott820/sounds/261006/) | Zott820 | CC0 | 16,4–23,3 s, i slinga medan släden syns |
+| slade-hohoho.mp3 | [SantaClaus_HoHoHo.wav](https://freesound.org/people/Bollenator/sounds/325180/) | Bollenator | CC0 | 15,05–16,55 s (bara ”Ho, ho, ho!”), vid ungefär 70 % av turerna |
+| slade-vind.mp3 | [wind 8](https://freesound.org/people/ZIP.Creates/sounds/726319/) | ZIP.Creates | CC0 | 0,5–12,3 s, svagt |
+
+CC0 kräver ingen kreditering, men källan nämns ändå i kalenderns ©-ruta.
+
+Valda bort (2026-12-02): flera ”Ho ho ho”-ljud på Freesound (bl.a. 172302, 331333, 536245, 610308) eftersom de ligger i kategorin *Processed / Synthetic*.
