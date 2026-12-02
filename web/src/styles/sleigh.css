@@ -33,88 +33,156 @@
   will-change: transform;
   pointer-events: none;
 }
-.sleigh__deer,
-.sleigh__leg,
-.sleigh__head,
-.sleigh__hat {
-  transform-box: fill-box;
+/*
+ * Renarna. Varje ren har egen takt (--gallop) och fas (--phase), satta i SleighAct.tsx, så att de aldrig går i takt.
+ * Lederna ligger i gruppernas origo, så benen vrids kring höft/bog och knä/has (transform-box: view-box, origo 0 0).
+ */
+.deer__float,
+.deer__body,
+.deer__head,
+.deer__upper,
+.deer__lower {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation-iteration-count: infinite;
+  animation-duration: var(--gallop, 0.62s);
+  animation-delay: var(--phase, 0s);
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 }
-/* Renarna gungar lätt, i otakt med varandra. */
-.sleigh__deer {
-  transform-origin: 50% 50%;
-  animation: sleigh-bob 0.56s ease-in-out infinite;
+/* Långsam svävning ovanpå galoppen: lite upp och ner, lite lutning. */
+.deer__float {
+  animation-name: deer-float;
+  animation-duration: var(--float, 2.7s);
+  animation-delay: var(--float-phase, 0s);
+  animation-direction: alternate;
 }
-.sleigh__head {
-  transform-origin: 0% 100%;
-  animation: sleigh-nod 0.56s ease-in-out infinite;
+/* Kroppen lyfter och tippar fram i takt med benen. */
+.deer__body {
+  animation-name: deer-body;
 }
-.sleigh__leg {
-  transform-origin: 50% 0%;
-  animation: 0.56s ease-in-out infinite;
+/* Huvudet parerar kroppens tippning, så att blicken hålls stadig. */
+.deer__head {
+  transform-origin: 62px 30px;
+  animation-name: deer-head;
 }
-.sleigh__deer .sleigh__leg--front {
-  animation-name: sleigh-front;
+.deer__upper--front {
+  animation-name: deer-front-upper;
 }
-.sleigh__deer .sleigh__leg--hind {
-  animation-name: sleigh-hind;
+.deer__lower--front {
+  animation-name: deer-front-lower;
 }
-/* Benen på andra sidan rör sig lite annorlunda. */
-.sleigh__deer .sleigh__leg--front.is-back {
-  animation-name: sleigh-front-b;
+/* Bakbenen ligger en aning före frambenen, som i en riktig galopp. */
+.deer__upper--hind,
+.deer__lower--hind {
+  animation-delay: calc(var(--phase, 0s) - var(--gallop, 0.62s) * 0.07);
 }
-.sleigh__deer .sleigh__leg--hind.is-back {
-  animation-name: sleigh-hind-b;
+.deer__upper--hind {
+  animation-name: deer-hind-upper;
 }
-@keyframes sleigh-front-b {
+.deer__lower--hind {
+  animation-name: deer-hind-lower;
+}
+/* Benen på andra sidan är en bit före i takten. */
+.deer__upper--front.is-back,
+.deer__lower--front.is-back {
+  animation-delay: calc(var(--phase, 0s) - var(--gallop, 0.62s) * 0.11);
+}
+.deer__upper--hind.is-back,
+.deer__lower--hind.is-back {
+  animation-delay: calc(var(--phase, 0s) - var(--gallop, 0.62s) * 0.18);
+}
+
+/* Utsträckt (0 %) → svänger in (30 %) → samlad under kroppen (55 %) → sträcker ut igen (80 %). */
+@keyframes deer-front-upper {
   0%,
   100% {
-    transform: rotate(-44deg);
+    transform: rotate(-60deg);
   }
-  50% {
-    transform: rotate(28deg);
-  }
-}
-@keyframes sleigh-hind-b {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(46deg);
-  }
-}
-.sleigh__hat {
-  transform-origin: 100% 50%;
-  animation: sleigh-hat 0.9s ease-in-out infinite alternate;
-}
-@keyframes sleigh-bob {
-  50% {
-    transform: translateY(-2.5px) rotate(-2deg);
-  }
-}
-@keyframes sleigh-nod {
-  50% {
-    transform: rotate(-6deg);
-  }
-}
-/* Framben sträcks fram och viks in, bakben sparkar bakåt: flygande galopp. */
-@keyframes sleigh-front {
-  0%,
-  100% {
-    transform: rotate(-58deg);
-  }
-  50% {
-    transform: rotate(18deg);
-  }
-}
-@keyframes sleigh-hind {
-  0%,
-  100% {
+  30% {
     transform: rotate(-12deg);
   }
-  50% {
+  55% {
+    transform: rotate(26deg);
+  }
+  80% {
+    transform: rotate(-38deg);
+  }
+}
+@keyframes deer-front-lower {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  30% {
+    transform: rotate(38deg);
+  }
+  55% {
+    transform: rotate(92deg);
+  }
+  80% {
+    transform: rotate(22deg);
+  }
+}
+@keyframes deer-hind-upper {
+  0%,
+  100% {
     transform: rotate(56deg);
   }
+  30% {
+    transform: rotate(18deg);
+  }
+  55% {
+    transform: rotate(-30deg);
+  }
+  80% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes deer-hind-lower {
+  0%,
+  100% {
+    transform: rotate(10deg);
+  }
+  30% {
+    transform: rotate(34deg);
+  }
+  55% {
+    transform: rotate(58deg);
+  }
+  80% {
+    transform: rotate(24deg);
+  }
+}
+@keyframes deer-body {
+  0%,
+  100% {
+    transform: translateY(0.6px) rotate(-2.5deg);
+  }
+  55% {
+    transform: translateY(-2.4px) rotate(2deg);
+  }
+}
+@keyframes deer-head {
+  0%,
+  100% {
+    transform: rotate(3deg);
+  }
+  55% {
+    transform: rotate(-3.5deg);
+  }
+}
+@keyframes deer-float {
+  from {
+    transform: translateY(1.5px) rotate(0.8deg);
+  }
+  to {
+    transform: translateY(-2.5px) rotate(-1.2deg);
+  }
+}
+.sleigh__hat {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: sleigh-hat 0.9s ease-in-out infinite alternate;
 }
 @keyframes sleigh-hat {
   to {
