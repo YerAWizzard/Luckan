@@ -416,19 +416,49 @@
   }
 }
 
-/* ===== Innehållet: en stor popup, helskärm på mobil ===== */
+/* ===== Innehållet: en stor popup, helskärm på mobil =====
+   --sheet-gap är luften runt popupen på större skärmar, --sheet-h dess höjd. Bakgrunder som ska fylla
+   popupen (festive, scen i flerstegsluckor) använder samma --sheet-h. */
+.sheet-backdrop:has(.sheet--full) {
+  --sheet-gap: clamp(0.35rem, 1.2vh, 0.75rem);
+  padding: var(--sheet-gap);
+  overscroll-behavior: contain;
+}
 .sheet--full {
-  width: min(1180px, 100%);
-  height: min(94dvh, 1100px);
+  --sheet-h: calc(100dvh - 2 * var(--sheet-gap, 1rem));
+  /* Ungefär 27 % bredare än förut (1180 px). Kalendern syns alltid längs sidorna: minst 4 % av bredden på var
+     sida, mer på riktigt breda skärmar. Innehållsrutan har kvar sin egen bredd och ligger centrerad. */
+  width: min(1500px, 92vw, 100%);
+  height: var(--sheet-h);
   max-height: none;
   display: flex;
   flex-direction: column;
+  /* Skrollning med mushjul, rullist, tangentbord och touch, utan att sidan bakom följer med. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y pinch-zoom;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 226, 160, 0.55) transparent;
+}
+.sheet--full::-webkit-scrollbar {
+  width: 10px;
+}
+.sheet--full::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 226, 160, 0.55) padding-box;
 }
 .sheet--full .sheet__hero,
 .sheet--full .sheet__hero[style] {
   flex: none;
   position: relative;
-  min-height: clamp(200px, 40vh, 460px);
+  min-height: clamp(150px, 30vh, 380px);
+}
+/* Stäng och ljud ligger kvar högst upp och ovanför allt innehåll, även när man skrollar. */
+.sheet--full .sheet__close,
+.sheet--full .sound-button--sheet {
+  z-index: 20;
 }
 .sheet--full .sheet__hero:not([style]) {
   background: radial-gradient(circle at 50% 35%, #fff3c4 0%, #ffcf63 30%, #e98f1c 68%, #8a3d08 100%);
@@ -438,24 +468,29 @@
 }
 .sheet--full .sheet__close {
   position: sticky;
-  z-index: 3;
-  top: calc(1rem + var(--safe-top));
+  top: calc(0.6rem + var(--safe-top));
   right: auto;
   flex: none;
   align-self: flex-end;
   width: 48px;
   height: 48px;
-  margin: 1rem 1rem -4rem 0;
+  margin: 0.6rem 0.6rem calc(-48px - 0.6rem) 0;
 }
 .sheet--full .sheet__body {
   flex: 1 0 auto;
-  width: min(820px, 100%);
+  width: min(980px, 100%);
   margin: 0 auto;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  gap: 1rem;
   font-size: 1.1rem;
 }
 @media (max-width: 640px) {
+  .sheet-backdrop:has(.sheet--full) {
+    --sheet-gap: 0px;
+  }
   .sheet--full {
+    --sheet-h: 100dvh;
+    width: 100%;
     height: 100dvh;
     border-radius: 0;
   }

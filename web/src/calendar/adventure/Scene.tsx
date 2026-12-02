@@ -3,6 +3,7 @@ import { mediaUrl } from '../../api';
 import type { AdventureScene } from '../../types';
 import { Lottie } from '../Lottie';
 import { CastleScene } from './greveholm/Art';
+import { AlbertScene } from './albert/Art';
 
 const flakes = Array.from({ length: 26 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`,
@@ -12,9 +13,10 @@ const flakes = Array.from({ length: 26 }, (_, i) => ({
 }) as CSSProperties);
 
 /** Vilken animation varje scen spelar. Bakgrunden är kalenderns egen målning. */
-const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null };
+const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null };
 
 export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: string | null }) {
+  if (!mediaId && (scene === 'haga' || scene === 'studio')) return <AlbertScene scene={scene} />;
   if (!mediaId && (scene === 'castle' || scene === 'corridor' || scene === 'cellar')) return <CastleScene scene={scene} />;
   return (
     <div className={`scene scene--${scene}`} aria-hidden="true">

@@ -30,7 +30,7 @@ export function createApp(ctx: Ctx) {
           'style-src': ["'self'", "'unsafe-inline'"],
           'img-src': ["'self'", 'data:', 'blob:', 'https://i.ytimg.com'],
           'media-src': ["'self'", 'blob:'],
-          'frame-src': ['https://www.youtube-nocookie.com', 'https://www.youtube.com'],
+          'frame-src': ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://www.dailymotion.com', 'https://geo.dailymotion.com'],
           'connect-src': ["'self'"],
           'worker-src': ["'self'"],
           'manifest-src': ["'self'"],

@@ -136,17 +136,8 @@
 .experience > .toast {
   bottom: calc(1rem + var(--train-strip) + var(--safe-bottom));
 }
-/* Öppen lucka i full storlek: tåget åker framför den, längst ner på sidan. */
-.experience > .train.is-front {
-  z-index: 31;
-}
-/* Det sista i luckan går att skrolla fram ovanför tåget. */
-.experience .sheet--festive .sheet__body {
-  margin-bottom: calc(1rem + var(--train-strip) + var(--safe-bottom));
-}
-.experience .adventure__nav {
-  padding-bottom: calc(0.75rem + var(--train-strip) + var(--safe-bottom));
-}
+/* En öppen lucka ligger alltid framför tåget och släden (z-index 19 under popupens 30), så luckan
+   behöver ingen extra plats längst ner. Klassen is-front används bara för tågets egen logik. */
 
 /* Inloggning och kalenderval */
 .login {

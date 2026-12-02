@@ -1,0 +1,807 @@
+/* ===== Temat Albert & Herberts jul. Göteborgsnostalgi, 80-tals-TV och frågesport. Allt som rörs är transform eller opacity. ===== */
+.adventure--albert {
+  background: #0d1433;
+  --ah-gold: #f2c14e;
+  --ah-navy: #0d1640;
+  --ah-blue: #1f3fa8;
+}
+.ah-scene {
+  contain: strict;
+}
+.ah-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ah-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(5, 6, 22, 0.6));
+}
+.ah-bulb {
+  animation: ah-twinkle 2s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes ah-twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ah-window {
+  animation: ah-flicker 5s ease-in-out infinite alternate;
+}
+@keyframes ah-flicker {
+  50% {
+    opacity: 0.86;
+  }
+}
+.ah-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ah-flame 0.9s ease-in-out infinite alternate;
+}
+@keyframes ah-flame {
+  to {
+    transform: scale(0.8, 1.15);
+  }
+}
+.ah-smoke {
+  animation: ah-smoke 6s ease-in-out infinite alternate;
+}
+@keyframes ah-smoke {
+  to {
+    transform: translate(14px, -10px);
+    opacity: 0.6;
+  }
+}
+/* Tomteverkstaden bakom frågesporten: ett handkolorerat julkort från ca 1909 (docs/IMAGE-CREDITS.md), varmt
+   belyst som i skenet från en brasa, med fladdrande eldsken nere till vänster. */
+.ah-workshop {
+  position: absolute;
+  inset: 0;
+  background: url('/albert/tomteverkstad-1909.jpg') 50% 45% / cover no-repeat, #3a2414;
+  filter: sepia(0.35) saturate(1.15) brightness(0.78) contrast(1.05);
+}
+.ah-workshop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(30, 10, 2, 0.55) 100%),
+    linear-gradient(rgba(255, 150, 60, 0.18), rgba(120, 50, 10, 0.25));
+  mix-blend-mode: multiply;
+}
+.ah-workshop__fire {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 40% at 6% 85%, rgba(255, 150, 50, 0.5), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(255, 120, 40, 0.18), transparent 75%);
+  mix-blend-mode: screen;
+  animation: ah-fire 0.9s steps(2, jump-none) infinite alternate;
+}
+@keyframes ah-fire {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ah-scene--studio .ah-shade {
+  background: radial-gradient(ellipse at 50% 45%, rgba(40, 14, 6, 0.25) 30%, rgba(20, 8, 4, 0.7));
+}
+
+/* Rutan: halvgenomskinlig med varm guldkant, så att gården i Haga syns igenom och rutan smälter in i kvällen. */
+.adventure--albert .adventure__step {
+  width: min(760px, 100%);
+  border: 2px solid rgba(242, 193, 78, 0.75);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(22, 20, 44, 0.74), rgba(12, 10, 28, 0.86));
+  -webkit-backdrop-filter: blur(6px) saturate(1.15);
+  backdrop-filter: blur(6px) saturate(1.15);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 28px 70px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 236, 190, 0.25);
+}
+.adventure--albert .adventure__step--story {
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 4vw, 3rem);
+  line-height: 1.6;
+}
+.adventure--albert .adventure__step--story p {
+  max-width: 58ch;
+  margin-inline: auto;
+}
+.adventure--albert .adventure__step h3 {
+  color: #ffe08a;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.adventure--albert .adventure__speaker {
+  background: var(--ah-gold);
+  color: #2a1a05;
+}
+/* Vouchern ligger på ett foto av Haga Nygata i julbelysning (docs/IMAGE-CREDITS.md). */
+.adventure--albert .adventure__step--reward {
+  border: 3px solid var(--ah-gold);
+  background:
+    linear-gradient(rgba(12, 8, 6, 0.15), rgba(12, 8, 6, 0.55)),
+    url('/albert/haga-jul.jpg') center 38% / cover no-repeat,
+    #1a120c;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  padding-block: clamp(2rem, 6vh, 4rem) 0.75rem;
+}
+.ah-photo-credit {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  color: rgba(255, 246, 228, 0.85);
+  text-shadow: 0 1px 3px #000;
+}
+.ah-photo-credit a {
+  color: inherit;
+}
+.adventure--albert .gh-tv {
+  border: 14px solid #6b3f1d;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 3px #3b220f,
+    inset 0 0 0 4px #1a1a1a,
+    0 12px 30px rgba(0, 0, 0, 0.5);
+  background: repeating-linear-gradient(90deg, #7a4a24 0 6px, #6b3f1d 6px 12px);
+}
+.adventure--albert .gh-tv__play {
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 40px / 30px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 4px),
+    radial-gradient(circle, #3a4f9a, #0b0d22);
+}
+.adventure--albert .gh-tv__play span {
+  background: var(--ah-gold);
+}
+
+/* Albert och Herbert ovanför rutan (mobil och smal skärm). På bred skärm står de på var sida om rutan, se längre ner. */
+.ah-duo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.25rem, 3vw, 2rem);
+  margin-bottom: -8px;
+}
+/* Albert och Herbert, cirka 25 % större än förut. På mobil behålls de tidigare storlekarna (se längre ner). */
+.ah-figure {
+  display: block;
+  height: clamp(162px, 31vh, 275px);
+  width: auto;
+}
+.ah-duo--small .ah-figure {
+  height: clamp(100px, 16vh, 156px);
+}
+.ah-duo__one {
+  transform-origin: 50% 100%;
+  animation: ah-bob 2.6s ease-in-out infinite alternate;
+}
+.ah-duo__one--herbert {
+  animation-duration: 3.2s;
+  animation-direction: alternate-reverse;
+}
+.ah-duo__one.is-quiet {
+  opacity: 0.6;
+}
+@keyframes ah-bob {
+  from {
+    transform: translateY(2px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-5px) rotate(1.5deg);
+  }
+}
+.ah-arm {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+  animation: ah-wave 1.4s ease-in-out infinite alternate;
+}
+@keyframes ah-wave {
+  to {
+    transform: rotate(-14deg);
+  }
+}
+.ah-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.ah-steam {
+  animation: ah-steam 2s ease-in-out infinite alternate;
+}
+@keyframes ah-steam {
+  to {
+    transform: translateY(-4px);
+    opacity: 0.3;
+  }
+}
+
+/* Vinjetten och däcket mellan stegen. */
+.ah-intro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+}
+.ah-intro__tyre {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #9aa3b2 0 18%, #2f2f37 19% 33%, transparent 34%),
+    repeating-conic-gradient(#1b1b20 0 12deg, #2f2f37 12deg 24deg);
+  box-shadow: inset 0 0 0 5px #121216;
+}
+.ah-intro__tyre {
+  animation: ah-roll-in 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes ah-roll-in {
+  from {
+    transform: translateX(-60vw) rotate(-720deg);
+  }
+  80% {
+    transform: translateX(6px) rotate(8deg);
+  }
+}
+.ah-intro__logo {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 6vw, 2.8rem);
+  font-weight: 800;
+  font-style: italic;
+  color: #ffe08a;
+  text-shadow:
+    0 3px 0 #b0281c,
+    0 6px 16px rgba(0, 0, 0, 0.6);
+}
+.ah-intro__logo span {
+  display: inline-block;
+  animation: ah-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(1.1s + var(--i) * 0.04s);
+}
+@keyframes ah-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.4);
+  }
+}
+.ah-intro__sub {
+  padding: 0.2rem 0.9rem;
+  border-radius: 6px;
+  background: #b0281c;
+  color: #fff6e4;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transform: rotate(-2deg);
+  animation: ah-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 2s both;
+}
+/* Skrotdäcket rullar långsamt och skumpigt längs underkanten, med en dammsky efter sig. */
+.ah-wipe {
+  position: absolute;
+  z-index: 6;
+  top: auto;
+  bottom: 4%;
+  left: 0;
+  width: 24vmin;
+  height: 24vmin;
+  pointer-events: none;
+  animation: ah-wipe 2.6s cubic-bezier(0.35, 0.05, 0.6, 1) both;
+}
+.ah-wipe__bounce {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ah-wipe-bump 0.52s ease-in-out 5 alternate;
+}
+.ah-wipe__tyre {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.45)) saturate(0.8);
+  animation: ah-wipe-spin 2.6s cubic-bezier(0.35, 0.05, 0.6, 1) both;
+}
+.ah-wipe__dust {
+  position: absolute;
+  right: 55%;
+  bottom: -6%;
+  width: 90%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(150, 125, 95, 0.55), rgba(150, 125, 95, 0) 100%);
+  filter: blur(4px);
+  animation: ah-wipe-dust 0.65s ease-out 4;
+}
+@keyframes ah-wipe {
+  from {
+    transform: translateX(-30vmin);
+  }
+  to {
+    transform: translateX(calc(100vw + 30vmin));
+  }
+}
+@keyframes ah-wipe-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(560deg);
+  }
+}
+@keyframes ah-wipe-bump {
+  from {
+    transform: translateY(0) rotate(-2deg);
+  }
+  to {
+    transform: translateY(-7%) rotate(3deg);
+  }
+}
+@keyframes ah-wipe-dust {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-30%) scale(1.3);
+  }
+}
+
+/* Bred skärm: Albert och Herbert står i snön på var sida om rutan, i stället för ovanpå den. */
+@media (min-width: 1200px) {
+  .adventure--albert .ah-duo:not(.ah-duo--small) {
+    position: absolute;
+    left: 50%;
+    bottom: 0.5rem;
+    z-index: 1;
+    width: min(1320px, 100%);
+    justify-content: space-between;
+    margin: 0;
+    padding-inline: 1.5rem;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .adventure--albert .ah-duo:not(.ah-duo--small) .ah-figure {
+    height: clamp(240px, 46vh, 400px);
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+  }
+  .adventure--albert .ah-duo:not(.ah-duo--small) ~ .adventure__step {
+    position: relative;
+    z-index: 2;
+    align-self: end;
+    margin-bottom: clamp(1rem, 6vh, 3.5rem);
+  }
+}
+
+/* Ring en vän: Sprak i luren. */
+.ah-phone {
+  max-width: min(560px, 94vw);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff6e4;
+}
+.ah-phone::backdrop {
+  background: rgba(4, 6, 20, 0.78);
+}
+.ah-phone__card {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 1.4rem;
+  border: 3px solid #7bf0ff;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #13283a, #081521);
+  box-shadow: 0 0 40px rgba(123, 240, 255, 0.25);
+  text-align: center;
+}
+.ah-phone__status {
+  margin: 0;
+  font-weight: 700;
+  color: #7bf0ff;
+  letter-spacing: 0.04em;
+}
+.ah-phone__sprak {
+  position: relative;
+  height: 170px;
+  display: grid;
+  place-items: center;
+}
+.ah-phone__sprak .gh-ghost {
+  height: 160px;
+  width: auto;
+}
+.ah-phone__ring {
+  font-size: 4rem;
+  animation: ah-shake 0.12s linear infinite alternate;
+}
+@keyframes ah-shake {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+.ah-phone__lamps {
+  position: absolute;
+  top: 8px;
+  right: -26px;
+  display: grid;
+  gap: 6px;
+}
+.ah-phone__lamps i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5c4d;
+  opacity: 0.25;
+}
+.ah-phone__lamps i:nth-child(2) {
+  background: #ffd24a;
+}
+.ah-phone__lamps i:nth-child(3) {
+  background: #6ee08a;
+}
+.ah-phone__sprak.is-speaking .ah-phone__lamps i {
+  animation: ah-lamp 0.3s steps(2) infinite;
+}
+.ah-phone__sprak.is-speaking .ah-phone__lamps i:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.ah-phone__sprak.is-speaking .ah-phone__lamps i:nth-child(3) {
+  animation-delay: 0.2s;
+}
+@keyframes ah-lamp {
+  to {
+    opacity: 1;
+  }
+}
+/* Spraks mun (den streckade linjen) och ögon blinkar när han pratar. */
+.ah-phone__sprak.is-speaking .gh-ghost path[stroke-dasharray] {
+  animation: ah-robot-mouth 0.15s steps(2) infinite;
+}
+.ah-phone__sprak.is-speaking .gh-ghost circle[fill='#7bf0ff'] {
+  animation: ah-lamp 0.4s steps(2) infinite reverse;
+}
+@keyframes ah-robot-mouth {
+  to {
+    stroke: #7bf0ff;
+  }
+}
+.ah-phone__question {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.ah-phone__lines {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.ah-phone__lines li {
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(123, 240, 255, 0.08);
+  animation: adv-in 0.35s ease both;
+}
+.ah-phone__lines li.is-final {
+  background: rgba(242, 193, 78, 0.2);
+  border: 2px solid var(--ah-gold);
+  font-weight: 700;
+}
+.ah-phone__lines strong {
+  color: #7bf0ff;
+}
+
+/* Resultatet. */
+.ah-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.4rem auto 0.6rem;
+  padding: 0.6rem 1.6rem;
+  border-radius: 16px;
+  border: 3px solid var(--ah-gold);
+  background: #0c1650;
+}
+.ah-score b {
+  font-size: clamp(3rem, 12vw, 5rem);
+  line-height: 1;
+  color: var(--ah-gold);
+  font-variant-numeric: tabular-nums;
+}
+.ah-score.is-pass {
+  border-color: #3fcf72;
+  animation: ah-right 0.4s ease 3;
+}
+.ah-score.is-fail {
+  border-color: #e0402f;
+}
+.ah-score__verdict {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+/* Julklappen: brunt papper, rött snöre och gyllene ljus. */
+.ah-gift {
+  position: relative;
+  display: block;
+  width: min(240px, 60vw);
+  aspect-ratio: 1 / 1;
+  margin: 1.2rem auto 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: ah-wobble 2.4s ease-in-out infinite;
+}
+.ah-gift:disabled {
+  cursor: default;
+}
+.ah-gift:focus-visible {
+  outline: 3px solid var(--ah-gold);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+@keyframes ah-wobble {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-4deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+  92% {
+    transform: rotate(-2deg);
+  }
+}
+.ah-gift.is-snap,
+.ah-gift.is-open {
+  animation: none;
+}
+.ah-gift__box,
+.ah-gift__lid,
+.ah-gift__flap {
+  position: absolute;
+  background:
+    repeating-linear-gradient(35deg, rgba(90, 55, 20, 0.12) 0 3px, transparent 3px 9px),
+    linear-gradient(160deg, #c79a62, #9c6b36);
+}
+.ah-gift__box {
+  left: 8%;
+  right: 8%;
+  top: 30%;
+  bottom: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 -12px 20px rgba(60, 30, 5, 0.35);
+}
+.ah-gift__lid {
+  left: 3%;
+  right: 3%;
+  top: 18%;
+  height: 16%;
+  border-radius: 6px;
+  box-shadow: 0 6px 10px rgba(60, 30, 5, 0.35);
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.6s ease 0.6s;
+}
+.ah-gift__flap {
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transition: transform 1s cubic-bezier(0.3, 1.2, 0.5, 1) 0.2s;
+}
+.ah-gift__flap--l {
+  left: 0;
+  transform-origin: 0 100%;
+  border-radius: 6px 0 0 6px;
+}
+.ah-gift__flap--r {
+  right: 0;
+  transform-origin: 100% 100%;
+  border-radius: 0 6px 6px 0;
+}
+.ah-gift__string {
+  position: absolute;
+  background: #c8231c;
+  box-shadow: inset 0 0 0 2px #8f1410;
+  transition: transform 0.5s ease, opacity 0.5s ease;
+}
+.ah-gift__string--v {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 6px);
+  width: 12px;
+}
+.ah-gift__string--h {
+  left: 0;
+  right: 0;
+  top: calc(45% - 6px);
+  height: 12px;
+}
+.ah-gift__string--lid {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 6px);
+  width: 12px;
+}
+.ah-gift__tag {
+  position: absolute;
+  right: 10%;
+  bottom: 14%;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: #f6ecd2;
+  color: #6b3c1e;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  transform: rotate(-8deg);
+}
+.ah-gift__bow {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 0;
+  height: 0;
+  transition: transform 0.6s cubic-bezier(0.5, -0.4, 0.6, 1), opacity 0.4s ease 0.3s;
+}
+.ah-gift__bow i {
+  position: absolute;
+  top: 0;
+  width: 46px;
+  height: 30px;
+  border: 8px solid #c8231c;
+  border-radius: 50%;
+}
+.ah-gift__bow i:first-child {
+  right: 0;
+  transform: rotate(-20deg);
+}
+.ah-gift__bow i:last-child {
+  left: 0;
+  transform: rotate(20deg);
+}
+.ah-gift__light {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 214, 110, 0.55) 0 10deg, transparent 10deg 24deg);
+  mask: radial-gradient(circle, #000 15%, transparent 65%);
+  opacity: 0;
+  transform: scale(0.2);
+  transition: opacity 0.6s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+.ah-gift.is-snap .ah-gift__bow,
+.ah-gift.is-open .ah-gift__bow {
+  transform: translateY(-80px) rotate(160deg) scale(0.6);
+  opacity: 0;
+}
+.ah-gift.is-snap .ah-gift__string,
+.ah-gift.is-open .ah-gift__string {
+  opacity: 0;
+  transform: scaleY(0.2);
+}
+.ah-gift.is-snap .ah-gift__string--h,
+.ah-gift.is-open .ah-gift__string--h {
+  transform: scaleX(0.2);
+}
+.ah-gift.is-open .ah-gift__lid {
+  transform: translateY(-140%) rotate(-18deg);
+  opacity: 0;
+}
+.ah-gift.is-open .ah-gift__flap--l {
+  transform: rotate(-80deg);
+}
+.ah-gift.is-open .ah-gift__flap--r {
+  transform: rotate(80deg);
+}
+.ah-gift.is-open .ah-gift__tag {
+  opacity: 0;
+}
+.ah-gift.is-open .ah-gift__light {
+  opacity: 1;
+  transform: scale(1) rotate(40deg);
+}
+.ah-gift.is-open .ah-gift__box {
+  background: radial-gradient(circle at 50% 20%, #fff3c4, #f2c14e 40%, #9c6b36);
+}
+.ah-gift__hint {
+  font-weight: 700;
+  color: #ffe08a;
+}
+
+/* Vouchern. */
+.adventure--albert .voucher {
+  animation: ah-reveal 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.adventure--albert .voucher h3 {
+  color: #a4161a;
+  text-shadow: 0 2px 0 rgba(215, 166, 54, 0.35);
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.04em;
+}
+@keyframes ah-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-4deg);
+    filter: brightness(2.2);
+  }
+}
+
+@media (max-width: 640px) {
+  .ah-figure {
+    height: clamp(130px, 25vh, 220px);
+  }
+  .ah-duo--small .ah-figure {
+    height: clamp(80px, 13vh, 125px);
+  }
+  .ah-albert__face .ah-figure {
+    height: 96px;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-bulb,
+  .ah-xmas *,
+  .ah-wipe *,
+  .ah-window,
+  .ah-flame,
+  .ah-smoke,
+  .ah-workshop__fire,
+  .ah-duo__one,
+  .ah-arm,
+  .ah-steam,
+  .ah-intro__tyre,
+  .ah-intro__logo span,
+  .ah-intro__sub,
+  .ah-question,
+  .ah-option,
+  .ah-option.is-locked,
+  .ah-option.is-right,
+  .ah-phone__ring,
+  .ah-phone__lamps i,
+  .ah-score.is-pass,
+  .ah-gift,
+  .adventure--albert .voucher,
+  .ah-albert .ah-mouth {
+    animation: none !important;
+  }
+  .ah-wipe {
+    display: none;
+  }
+  .ah-gift__lid,
+  .ah-gift__flap,
+  .ah-gift__string,
+  .ah-gift__bow,
+  .ah-gift__light {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

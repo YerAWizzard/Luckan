@@ -4,7 +4,12 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
-- Jultåg på räls längst ner i kalendern, vid inloggning och i kalendervalet. Det stannar ibland för ett rådjur, en ekorre eller en tomte på spåret och väntar olika länge mellan turerna. Egenritad SVG med ånga på canvas; ligger ovanpå utan att minska kalendern eller luckan, åker även framför en öppen lucka och står stilla vid reducerad rörelse.
+- Frågesporten är nu återanvändbar för alla luckor: gemensam komponent, teman, gemensam stil (quiz.css) och slumpade kommentarer (globala, temats och luckans egna, aldrig samma två gånger i rad). Luckans egna kommentarer kan skrivas i admin.
+- Lucka 3: första sidan har en halvgenomskinlig ruta med Albert och Herbert på var sida på bred skärm. Frågesporten är julig (mörkrött, grangrönt, guld, ljusslinga, granar och snö) och cirka 28 % större på dator. Däcket mellan stegen är ett slitet skrotdäck som skumpar långsammare längs underkanten. Sprak och Albert kan spela inspelade repliker (`npm run voice:lines`), med talsyntes som reserv. Film 2 är nu YouTube-vinjetten i stället för Dailymotion-klippet. All egenkomponerad musik är borttagen; bara quizet har bakgrundsmusik (O Tannenbaum), övriga sidor är tysta. Frågesporten utspelar sig i en tomteverkstad (handkolorerat julkort från ca 1909) med dansande granar bredvid rutan, och vouchern ligger på ett foto av Haga Nygata i julbelysning. Telefonsignal, uppkoppling, upptagetton, trumvirvel och cymbal är riktiga inspelningar.
+- Temat Albert & Herberts jul för lucka 3: frågesport i två rundor med fyra alternativ, livlinorna 50/50, Ring en vän (Sprak från lucka 2 svarar med robotröst och undertext) och Fråga Albert, resultat med gräns för godkänt och nytt försök, ett julpaket som öppnas och en voucher med Haga Nygata. Facit, ledtrådar, samtal och livlinor hanteras på servern och sparas i mottagarens framsteg. Egna teckningar, syntetiserad dragspels- och spänningsmusik.
+- Flerstegsluckor har nya steg: quizrunda, quizresultat och julklapp att öppna. Frågor, ledtrådar, kommentarer, gräns och antal livlinor redigeras i admin.
+- Film i flerstegsluckor kan komma från Dailymotion som alternativ till YouTube.
+- Jultåg på räls längst ner i kalendern, vid inloggning och i kalendervalet. Det stannar ibland för ett rådjur, en ekorre eller en tomte på spåret och väntar olika länge mellan turerna. Egenritad SVG med ånga på canvas; ligger ovanpå kalendern utan att minska den och står stilla vid reducerad rörelse.
 - Fliken Öppningsstatus: markera en eller flera rutor (eller hela rader och kolumner) och lås upp, lås, markera som öppnad eller ej öppnad för flera mottagare och luckor samtidigt. Upplåsta framtida luckor (🔓) kan öppnas direkt av just den mottagaren, inklusive bilder och innehåll, utan administratörsrättigheter.
 - Upplåsning lagras per mottagare och lucka i `door_unlocks` (migration 4). Den tillfälliga flaggan `users.early_access` (migration 3) konverteras automatiskt till upplåsningar och används inte längre.
 
@@ -12,6 +17,7 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 - PROD flyttad från planerad NAS till Contabo-VM:en: https://luckan.onsdags.se bakom Cloudflare (Full strict) och den delade Caddy. Ingen publicerad port, data i bind mount, nattlig backup via cron och `deploy/deploy-prod.sh` för uppdateringar. TEST nås bara via SSH-tunnel.
 
 ### Ändrat
+- Luckornas popup använder nästan hela skärmhöjden och är cirka 27 % bredare på dator (högst 1500 px eller 92 % av fönstret), med en cirka 20 % bredare centrerad innehållsruta: mindre luft ovanför och nedanför, mindre utfyllnad och mellanrum. Innehållet skrollar med mushjul, rullist och touch, stäng- och ljudknappen ligger alltid kvar överst, och jultåget och tomtesläden ligger bakom popupen.
 - Luckor vars datum passerat kan öppnas i valfri ordning. Framtida luckor är fortfarande låsta.
 - Nytt utseende "Tecknad" med ett eget SVG-motiv (bred och stående version), valbart per kalender.
 - Ny lucköppning för alla kalendrar: luckan lyfts fram i helskärm, rivs upp och böjs som kartong, med ljus, gnistor och mjuk övergång till innehållet som visas nästan i helskärm. Klick eller Escape hoppar över.

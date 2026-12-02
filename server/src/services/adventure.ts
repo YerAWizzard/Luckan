@@ -1,16 +1,18 @@
 import { z } from 'zod';
-import { youtubeId } from '../lib/youtube.js';
+import { videoSource } from '../lib/youtube.js';
 import { sameAnswer } from './answers.js';
+import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelinesLeft, questionSchema, questionView, quizProgressSchema, secureRandom, useLifeline, type LifelineConfig, type Random } from './quiz.js';
 
 /**
  * Flerstegslucka ("äventyr"): en följd av steg av typen story (introduktion/mellansekvens), rebus och belöning.
  * Servern håller reda på hur långt varje mottagare kommit. Ett steg skickas aldrig till klienten
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
-export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle'] as const;
+export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert'] as const;
+const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
 
@@ -67,8 +69,25 @@ const stepSchema = z.discriminatedUnion('kind', [
     ...base,
     kind: z.literal('video'),
     button: str(60),
-    url: z.string().trim().max(500).refine((v) => youtubeId(v) !== null, 'Ogiltig YouTube-länk'),
+    url: z.string().trim().max(500).refine((v) => videoSource(v) !== null, 'Ogiltig länk till YouTube eller Dailymotion'),
   }),
+  z.object({
+    ...base,
+    kind: z.literal('quiz'),
+    questions: z.array(questionSchema).min(1, 'quizrundan behöver minst en fråga').max(15),
+  }),
+  z.object({
+    ...base,
+    kind: z.literal('score'),
+    /** Minsta antal rätt i alla rundor för att gå vidare. */
+    pass: z.number().int().min(1).max(100).default(6),
+    passText: str(2000),
+    failText: str(2000),
+    button: str(60),
+    retryButton: str(60),
+  }),
+  /** Ett inslaget paket. Det som kommer efter skickas först när paketet öppnats. */
+  z.object({ ...base, kind: z.literal('gift'), button: str(60) }),
   z.object({
     ...base,
     kind: z.literal('reward'),
@@ -91,6 +110,10 @@ const stepSchema = z.discriminatedUnion('kind', [
 export const adventureSchema = z.object({
   title: str(200),
   theme: z.enum(THEMES).default('standard'),
+  /** Hur många gånger varje livlina får användas, sammanlagt i alla quizrundor. */
+  lifelines: lifelineConfigSchema,
+  /** Egna kommentarer för quizet i den här luckan (valfritt). */
+  comments: quizCommentsSchema,
   steps: z
     .array(stepSchema)
     .min(1)
@@ -102,6 +125,18 @@ export const adventureSchema = z.object({
       const places = s.flatMap((x, i) => ((x.kind === 'rebus' || x.kind === 'puzzle') && x.digit !== null ? [i] : []));
       return chest < 0 || (places.length === CHEST_DIGITS && places.every((i) => i < chest));
     }, 'Kistan behöver exakt tre utmaningar med siffra före sig'),
+}).superRefine((data, ctx) => {
+  const ids = data.steps.flatMap((s) => (s.kind === 'quiz' ? s.questions.map((q) => q.id) : []));
+  if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'Två quizfrågor har samma id', path: ['steps'] });
+  const scores = data.steps.filter((s) => s.kind === 'score');
+  if (scores.length > 1) ctx.addIssue({ code: 'custom', message: 'Det kan bara finnas ett resultat', path: ['steps'] });
+  const score = scores[0];
+  if (score) {
+    const at = data.steps.indexOf(score);
+    if (data.steps.slice(at + 1).some((s) => s.kind === 'quiz')) ctx.addIssue({ code: 'custom', message: 'Alla quizrundor ska ligga före resultatet', path: ['steps'] });
+    if (!ids.length) ctx.addIssue({ code: 'custom', message: 'Resultatet behöver minst en quizrunda före sig', path: ['steps'] });
+    else if (score.pass > ids.length) ctx.addIssue({ code: 'custom', message: `Gränsen för godkänt (${score.pass}) är högre än antalet frågor (${ids.length})`, path: ['steps'] });
+  }
 });
 
 export type AdventureData = z.output<typeof adventureSchema>;
@@ -112,9 +147,11 @@ export const progressSchema = z.object({
   hints: z.record(z.string().max(40), z.number().int().min(0).max(10)).default({}),
   /** Lösta delrebusar per steg. */
   parts: z.record(z.string().max(40), z.array(z.number().int().min(0).max(19)).max(20)).default({}),
+  /** Svar och livlinor i quizet. Äldre sparade framsteg saknar fältet. */
+  quiz: quizProgressSchema.default(emptyQuiz),
 });
 export type Progress = z.output<typeof progressSchema>;
-export const emptyProgress = (): Progress => ({ done: [], hints: {}, parts: {} });
+export const emptyProgress = (): Progress => ({ done: [], hints: {}, parts: {}, quiz: emptyQuiz() });
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('next'), stepId: z.string().max(40) }),
@@ -122,6 +159,9 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('part'), stepId: z.string().max(40), index: z.number().int().min(0).max(19), answer: z.string().max(200) }),
   z.object({ type: z.literal('arrange'), stepId: z.string().max(40), order: z.array(z.string().max(80)).max(8) }),
   z.object({ type: z.literal('answer'), stepId: z.string().max(40), answer: z.string().max(200) }),
+  z.object({ type: z.literal('pick'), stepId: z.string().max(40), questionId: z.string().max(40), option: z.number().int().min(0).max(3) }),
+  z.object({ type: z.literal('lifeline'), stepId: z.string().max(40), questionId: z.string().max(40), lifeline: z.enum(LIFELINES) }),
+  z.object({ type: z.literal('retry'), stepId: z.string().max(40) }),
 ]);
 export type AdventureAction = z.output<typeof actionSchema>;
 
@@ -130,6 +170,30 @@ const isChallenge = (s: Step): s is Challenge => s.kind === 'rebus' || s.kind ==
 
 /** Stegen som ger en siffra, i den ordning de bildar koden. Äldre sparade steg saknar fältet. */
 const digitSteps = (data: AdventureData) => data.steps.flatMap((s) => ((s.kind === 'rebus' || s.kind === 'puzzle') && typeof s.digit === 'number' ? [s] : []));
+
+type QuizStep = Extract<Step, { kind: 'quiz' }>;
+const quizSteps = (data: AdventureData) => data.steps.filter((s): s is QuizStep => s.kind === 'quiz');
+const allQuestions = (data: AdventureData) => quizSteps(data).flatMap((s) => s.questions);
+const scoreStep = (data: AdventureData) => data.steps.find((s): s is Extract<Step, { kind: 'score' }> => s.kind === 'score');
+const lifelineConfig = (data: AdventureData) => data.lifelines ?? DEFAULT_LIFELINES;
+
+export function quizScore(data: AdventureData, progress: Progress) {
+  const questions = allQuestions(data);
+  const answers = progress.quiz.answers;
+  return {
+    score: questions.filter((q) => answers[q.id] === q.correct).length,
+    answered: questions.filter((q) => answers[q.id] !== undefined).length,
+    total: questions.length,
+  };
+}
+
+export function quizPassed(data: AdventureData, progress: Progress) {
+  const s = quizScore(data, progress);
+  return s.total > 0 && s.answered === s.total && s.score >= (scoreStep(data)?.pass ?? s.total);
+}
+
+/** Frågan som står på tur i rundan. */
+const nextQuestion = (step: QuizStep, progress: Progress) => step.questions.find((q) => progress.quiz.answers[q.id] === undefined);
 
 function currentIndex(data: AdventureData, progress: Progress) {
   const i = data.steps.findIndex((s) => !progress.done.includes(s.id));
@@ -146,7 +210,7 @@ export function rewardRedeemable(data: AdventureData) {
 }
 
 /** Utför en handling på det aktuella steget. correct är null när inget svar prövades. */
-export function applyAction(data: AdventureData, progress: Progress, action: AdventureAction): { progress: Progress; correct: boolean | null } {
+export function applyAction(data: AdventureData, progress: Progress, action: AdventureAction, random: Random = secureRandom): { progress: Progress; correct: boolean | null } {
   const index = currentIndex(data, progress);
   const step = data.steps[index];
   const p = structuredClone(progress);
@@ -155,6 +219,29 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   const complete = () => {
     if (!p.done.includes(step.id)) p.done.push(step.id);
   };
+  if (step.kind === 'quiz') {
+    const q = nextQuestion(step, p);
+    if (!q || (action.type !== 'pick' && action.type !== 'lifeline') || action.questionId !== q.id) return { progress: p, correct: null };
+    if (action.type === 'lifeline') {
+      useLifeline(q, p.quiz, action.lifeline, lifelineConfig(data), random);
+      return { progress: p, correct: null };
+    }
+    // Ett alternativ som 50/50 tagit bort går inte att välja.
+    if ((p.quiz.removed[q.id] ?? []).includes(action.option)) return { progress: p, correct: null };
+    p.quiz.answers[q.id] = action.option;
+    if (!nextQuestion(step, p)) complete();
+    return { progress: p, correct: action.option === q.correct };
+  }
+  if (step.kind === 'score') {
+    if (action.type === 'next' && quizPassed(data, p) && index < data.steps.length - 1) complete();
+    if (action.type === 'retry' && !quizPassed(data, p)) {
+      // Nytt försök: alla rundor och livlinor från början. Filmer och berättelser behöver inte ses igen.
+      const reset = new Set([...quizSteps(data).map((s) => s.id), step.id]);
+      p.done = p.done.filter((d) => !reset.has(d));
+      p.quiz = emptyQuiz(p.quiz.attempt + 1);
+    }
+    return { progress: p, correct: null };
+  }
   if (action.type === 'next') {
     if (!isChallenge(step) && index < data.steps.length - 1) complete();
     return { progress: p, correct: null };
@@ -179,7 +266,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (correct && !solved.includes(action.index)) p.parts[step.id] = [...solved, action.index];
     return { progress: p, correct };
   }
-  if (step.kind === 'puzzle') return { progress: p, correct: null };
+  if (step.kind === 'puzzle' || action.type !== 'answer') return { progress: p, correct: null };
   if (step.kind === 'chest') {
     const correct = action.answer === digitSteps(data).map((s) => s.digit).join('');
     if (correct) complete();
@@ -190,13 +277,36 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   return { progress: p, correct };
 }
 
-function stepView(step: Step, progress: Progress, redeemed: boolean) {
+function stepView(data: AdventureData, step: Step, progress: Progress, redeemed: boolean) {
   const done = progress.done.includes(step.id);
   if (step.kind === 'reward') return { ...step, done, redeemed: redeemed && step.redeemable !== false };
-  if (step.kind === 'story') return { ...step, done };
+  if (step.kind === 'story' || step.kind === 'gift') return { ...step, done };
   if (step.kind === 'video') {
     const { url, ...rest } = step;
-    return { ...rest, done, videoId: youtubeId(url) };
+    const source = videoSource(url);
+    return { ...rest, done, videoId: source?.id ?? null, provider: source?.provider ?? 'youtube' };
+  }
+  if (step.kind === 'quiz') {
+    const { questions, ...rest } = step;
+    const upcoming = nextQuestion(step, progress);
+    // Besvarade frågor och den som står på tur, aldrig de som kommer sedan.
+    const shown = upcoming ? questions.slice(0, questions.indexOf(upcoming) + 1) : questions;
+    const rounds = quizSteps(data);
+    return {
+      ...rest,
+      done,
+      count: questions.length,
+      /** Frågor i tidigare rundor, för "Fråga 5 av 8". */
+      offset: rounds.slice(0, rounds.indexOf(step)).reduce((n, s) => n + s.questions.length, 0),
+      round: rounds.indexOf(step) + 1,
+      questions: shown.map((q) => questionView(q, progress.quiz)),
+    };
+  }
+  if (step.kind === 'score') {
+    const passed = quizPassed(data, progress);
+    const { passText, failText, ...rest } = step;
+    // Texten vid godkänt kan säga något om det som väntar och skickas därför bara vid godkänt.
+    return { ...rest, done, ...quizScore(data, progress), passed, resultText: passed ? passText : failText };
   }
   const shownHints = { hintCount: step.hints.length, hints: step.hints.slice(0, progress.hints[step.id] ?? 0) };
   if (step.kind === 'chest') return { ...step, ...shownHints, done };
@@ -244,7 +354,10 @@ export function adventureView(data: AdventureData, progress: Progress, redeemed:
     digits: digitSteps(data).map((s) => (progress.done.includes(s.id) ? s.digit : null)),
     total: data.steps.length,
     current: index,
-    steps: data.steps.slice(0, index + 1).map((s) => stepView(s, progress, redeemed)),
+    steps: data.steps.slice(0, index + 1).map((s) => stepView(data, s, progress, redeemed)),
+    quiz: quizSteps(data).length
+      ? { ...quizScore(data, progress), pass: scoreStep(data)?.pass ?? null, attempt: progress.quiz.attempt, lifelines: lifelinesLeft(progress.quiz, lifelineConfig(data)), comments: data.comments ?? null }
+      : null,
   };
 }
 

@@ -1,12 +1,7 @@
 /* ===== Juligt motiv i luckans popup ===== */
+/* Höjden (--sheet-h) sätts för alla luckor i door-opening.css. */
 .sheet--festive {
-  --sheet-h: 100dvh;
   background: #1b1014;
-}
-@media (min-width: 641px) {
-  .sheet--festive {
-    --sheet-h: min(94dvh, 1100px);
-  }
 }
 .festive {
   position: sticky;
@@ -33,9 +28,6 @@
 .festive__shade {
   background: linear-gradient(rgba(20, 6, 10, 0.3), rgba(20, 6, 10, 0.12) 25%, rgba(20, 6, 10, 0.55));
 }
-.sheet--festive .sheet__close {
-  z-index: 6;
-}
 .sheet--festive .sheet__hero:not([style]) {
   position: relative;
   z-index: 2;
@@ -48,7 +40,7 @@
   display: none;
 }
 .sheet--festive .sheet__heading {
-  padding: 1.5rem 4.5rem 0.5rem;
+  padding: 0.9rem 4.25rem 0.25rem;
   text-shadow: 0 2px 4px #000, 0 0 26px rgba(0, 0, 0, 0.9);
 }
 .sheet--festive .sheet__heading h2 {
@@ -64,7 +56,7 @@
   z-index: 2;
   flex: none;
   width: min(760px, calc(100% - 2rem));
-  height: clamp(240px, 46vh, 480px);
+  height: clamp(180px, 38vh, 440px);
   margin: 0 auto -10px;
   filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5));
 }
@@ -76,8 +68,8 @@
   position: relative;
   z-index: 2;
   flex: none;
-  width: min(760px, calc(100% - 2rem));
-  margin: 0 auto 2rem;
+  width: min(910px, calc(100% - 2rem));
+  margin: 0 auto 1rem;
   border: 12px solid transparent;
   border-radius: 24px;
   background:

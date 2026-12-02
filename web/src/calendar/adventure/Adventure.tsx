@@ -11,6 +11,11 @@ import { Video } from './greveholm/Video';
 import { castle } from './greveholm/castleAudio';
 import { Actor, Confetti, Scene } from './Scene';
 import { adventureTrack, sound } from '../sound';
+import { albert } from './albert/albertAudio';
+import { Duo } from './albert/Art';
+import { DancingFirs, Quiz } from './quiz/Quiz';
+import { quizTheme } from './quiz/themes';
+import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 
 interface Props {
   block: Block;
@@ -43,8 +48,13 @@ export function Adventure({ block, calendarId, preview }: Props) {
     if (!step) return;
     sound.play(adventureTrack(step.music, step.audioId));
     if (step.kind === 'reward') sound.effect('magi');
+    if (step.kind === 'reward' && view?.theme === 'albert') albert.effect('fanfare');
   }, [step?.id, step?.music, step?.audioId]); // eslint-disable-line react-hooks/exhaustive-deps
   const haunted = view?.theme === 'greveholm';
+  const showtime = view?.theme === 'albert';
+  useEffect(() => {
+    if (showtime) albert.warmUp();
+  }, [showtime]);
   // Luckan öppnas: porten knarrar.
   useEffect(() => {
     if (haunted) castle.effect('creak', 0.8);
@@ -58,12 +68,13 @@ export function Adventure({ block, calendarId, preview }: Props) {
         ? await post<{ correct: boolean | null; progress: unknown; adventure: AdventureView }>(previewUrl, { progress: progress.current, action })
         : await post<{ correct: boolean | null; progress?: unknown; adventure: AdventureView }>(`/api/calendars/${calendarId}/blocks/${block.id}/adventure`, action);
       progress.current = r.progress;
-      if (r.correct !== null && step?.kind !== 'chest') sound.effect(r.correct ? 'ratt' : 'fel');
+      // Quizet spelar sitt eget ljud när svaret avslöjas.
+      if (r.correct !== null && step?.kind !== 'chest' && step?.kind !== 'quiz') sound.effect(r.correct ? 'ratt' : 'fel');
       if (haunted && r.correct === false && action.type !== 'part') castle.effect(Math.random() < 0.5 ? 'laugh' : 'boo', 0.8);
       const moved = r.adventure.current !== view?.current;
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
-      const stay = step?.kind === 'chest' || r.adventure.digits.filter((d) => d !== null).length > (view?.digits ?? []).filter((d) => d !== null).length;
+      const stay = step?.kind === 'chest' || step?.kind === 'quiz' || r.adventure.digits.filter((d) => d !== null).length > (view?.digits ?? []).filter((d) => d !== null).length;
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
@@ -84,18 +95,26 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const last = index >= view.steps.length - 1;
 
   return (
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''}`} aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene scene={step.scene} mediaId={step.mediaId} />
       {haunted && <Haunting />}
       {step.kind === 'reward' && <Confetti key={step.id} />}
+      {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
       <div className="adventure__stage" ref={top} tabIndex={-1}>
         {view.digits.length > 0 && step.kind !== 'reward' && <DigitBar digits={view.digits} />}
         {step.figureMediaId ? (
           <img key={`figur-${step.id}`} className={`scene__figure scene__figure--${step.kind}`} src={mediaUrl(step.figureMediaId)} alt="" />
+        ) : showtime ? (
+          (step.kind === 'story' || step.kind === 'score' || step.kind === 'gift') && <Duo speaker={step.speaker} small={step.kind !== 'story'} />
         ) : (
           haunted ? step.kind !== 'reward' && step.kind !== 'chest' && <GhostPair speaker={step.speaker} small={step.kind !== 'story'} /> : !step.mediaId && <Actor key={step.scene} scene={step.scene} />
         )}
+        {step.kind === 'quiz' && <DancingFirs />}
         <div key={step.id} className={`adventure__step adventure__step--${step.kind}`}>
+          {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
+          {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
+          {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
+          {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
           {step.kind === 'story' && <Story step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
           {step.kind === 'video' && <Video step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
           {step.kind === 'puzzle' && <Puzzle step={step} busy={busy} act={act} onNext={() => go(index + 1)} last={view.total === index + 1} />}
@@ -111,6 +130,14 @@ export function Adventure({ block, calendarId, preview }: Props) {
             />
           )}
           {error && <p className="form-error">{error}</p>}
+          {showtime && step.kind === 'reward' && (
+            <p className="ah-photo-credit">
+              Foto: Haga Nygata i julbelysning, Andrzej Otrębski,{' '}
+              <a href="https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg" target="_blank" rel="noreferrer">
+                CC BY-SA 4.0
+              </a>
+            </p>
+          )}
         </div>
       </div>
       {haunted && index === 0 && (
@@ -260,7 +287,7 @@ function Reward({ step, onRedeem, next }: { step: AdventureStepView; onRedeem: (
   return (
     <>
       <article className={`voucher ${redeemed ? 'is-redeemed' : ''}`}>
-        {step.giftMediaId && <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" />}
+        {step.giftMediaId ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
         {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
         <h3>{step.title}</h3>
         {step.value && <p className="voucher__value">{step.value}</p>}

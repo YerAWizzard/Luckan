@@ -1,0 +1,75 @@
+import { sound } from '../../sound';
+import { albert } from '../albert/albertAudio';
+import { AlbertFigure } from '../albert/Art';
+import { Phone } from '../albert/Phone';
+import type { AdventureTheme } from '../../../types';
+import { ChristmasDecor } from './Quiz';
+import type { QuizTheme, QuizThemes } from './theme';
+
+/** Ljuden är riktiga inspelningar där sådana finns (docs/SOUND-CREDITS.md) och fungerar i alla teman. */
+const sounds: QuizTheme['sounds'] = {
+  lock: () => albert.effect('drum'),
+  reveal: (correct) => {
+    sound.effect(correct ? 'ratt' : 'fel');
+    if (correct) albert.effect('sparkle');
+  },
+  fifty: () => albert.effect('fifty'),
+};
+
+/** Programledarens ledtråd utan egen figur. */
+function HostHint({ text }: { text: string }) {
+  return (
+    <div className="ah-albert" role="status">
+      <span className="ah-albert__face ah-albert__face--icon" aria-hidden="true">
+        💡
+      </span>
+      <p className="ah-bubble">
+        <strong>Programledaren:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
+function AlbertHint({ text }: { text: string }) {
+  return (
+    <div className="ah-albert" role="status">
+      <span className="ah-albert__face" aria-hidden="true">
+        <AlbertFigure />
+      </span>
+      <p className="ah-bubble">
+        <strong>Albert:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
+/** Standard för alla luckor utan eget quiztema. Telefonvännen är Sprak, vars samtalsmanus finns på servern. */
+const standard: QuizTheme = {
+  lifelines: {
+    fifty: { icon: '50:50', label: 'Halvera' },
+    phone: { icon: '📞', label: 'Ring en vän' },
+    albert: { icon: '💡', label: 'Fråga programledaren' },
+  },
+  Hint: HostHint,
+  Call: Phone,
+  friend: 'Sprak',
+  Decor: ChristmasDecor,
+  sounds,
+};
+
+const albertTheme: QuizTheme = {
+  ...standard,
+  lifelines: { ...standard.lifelines, albert: { icon: '🧓', label: 'Fråga Albert' } },
+  comments: {
+    suspense: ['Hebbe lille, nu håller vi i kepsen!', 'Herbert vågar inte ens titta...', 'Hjulen snurrar... vart stannar de?'],
+    right: ['Hebbe lille, du är ju ett geni!', 'Rätt! Det här firar vi med en kopp glögg.', 'Hjulen snurrar, du har rätt!', 'Klockrent! Inte ens Herbert hade klarat den så fort.'],
+    wrong: ['Aj aj aj, Hebbe lille... Den satt inte.', 'Nä du. Där rullade hjulet åt fel håll.', 'Ojdå! Vi skyller på glöggen.'],
+  },
+  Hint: AlbertHint,
+  onHint: () => void albert.speak('Hebbe lille!', 'albert'),
+};
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme };
+
+/** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
+export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

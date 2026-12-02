@@ -68,14 +68,60 @@ export interface CalendarView {
 
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
-export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle';
-export type AdventureTheme = 'standard' | 'greveholm';
+export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert';
+export type Lifeline = 'fifty' | 'phone' | 'albert';
+
+export interface PhoneLine {
+  text: string;
+  pause: number;
+  sound: 'compute' | 'glitch' | 'beep' | null;
+}
+
+/** En quizfråga. Facit och kommentar kommer först med svaret. */
+export interface QuizQuestionView {
+  id: string;
+  question: string;
+  /** null = borttaget av 50/50. */
+  options: (string | null)[];
+  removed: number[];
+  picked: number | null;
+  correct: number | null;
+  comment: string | null;
+  albert: string | null;
+  phone: PhoneLine[] | null;
+}
+
+export interface QuizSummary {
+  score: number;
+  answered: number;
+  total: number;
+  pass: number | null;
+  attempt: number;
+  lifelines: Record<Lifeline, { left: number; total: number }>;
+  /** Luckans egna kommentarer, om några. */
+  comments: QuizComments | null;
+}
+
+export type QuizCommentKind = 'suspense' | 'right' | 'wrong';
+export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'reward';
+  kind: 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift';
+  provider?: 'youtube' | 'dailymotion';
+  questions?: QuizQuestionView[];
+  count?: number;
+  offset?: number;
+  round?: number;
+  score?: number;
+  total?: number;
+  pass?: number;
+  passed?: boolean;
+  resultText?: string;
+  retryButton?: string;
   title: string;
   text: string;
   scene: AdventureScene;
@@ -113,10 +159,13 @@ export interface AdventureView {
   total: number;
   current: number;
   steps: AdventureStepView[];
+  quiz?: QuizSummary | null;
 }
 
 export type AdventureAction =
-  | { type: 'next' | 'hint'; stepId: string }
+  | { type: 'next' | 'hint' | 'retry'; stepId: string }
+  | { type: 'pick'; stepId: string; questionId: string; option: number }
+  | { type: 'lifeline'; stepId: string; questionId: string; lifeline: Lifeline }
   | { type: 'part'; stepId: string; index: number; answer: string }
   | { type: 'arrange'; stepId: string; order: string[] }
   | { type: 'answer'; stepId: string; answer: string };

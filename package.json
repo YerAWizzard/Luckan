@@ -23,7 +23,8 @@
     "door:import": "tsx --env-file-if-exists=.env server/src/scripts/importDoor.ts",
     "library:import": "tsx --env-file-if-exists=.env server/src/scripts/importLibraryImage.ts",
     "backup": "node --env-file-if-exists=.env scripts/backup.mjs",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "voice:lines": "tsx --env-file-if-exists=.env server/src/scripts/voiceLines.ts"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

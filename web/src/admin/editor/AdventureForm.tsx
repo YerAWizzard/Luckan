@@ -2,7 +2,16 @@ import type { AdventureMusic, AdventureScene, Block } from '../../types';
 import { MediaField } from '../common';
 import { Redeemable, Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'reward';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'quiz' | 'score' | 'gift' | 'reward';
+interface Question {
+  id: string;
+  question: string;
+  options: string[];
+  correct: number;
+  albert: string;
+  right: string;
+  wrong: string;
+}
 interface Part {
   picture: string;
   caption: string;
@@ -35,13 +44,20 @@ interface Step {
   validUntil?: string | null;
   giftMediaId?: string | null;
   redeemable?: boolean;
+  questions?: Question[];
+  pass?: number;
+  passText?: string;
+  failText?: string;
+  retryButton?: string;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', video: '🎬 YouTube-film', chest: '🔒 Skattkista med kodlås', reward: '🎁 Belöning' };
-const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren' };
-const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
+const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården' };
+const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)' };
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+const newQuestion = (): Question => ({ id: newId(), question: '', options: ['', '', '', ''], correct: 0, albert: '', right: '', wrong: '' });
 
 function newStep(kind: Kind): Step {
   const base = { id: newId(), kind, title: '', text: '', mediaId: null, audioId: null };
@@ -50,6 +66,9 @@ function newStep(kind: Kind): Step {
   if (kind === 'puzzle') return { ...base, scene: 'corridor', music: 'castle', pairs: [{ slot: '', item: '' }, { slot: '', item: '' }], clues: [], hints: [], digit: null };
   if (kind === 'video') return { ...base, scene: 'corridor', music: 'castle', url: '', button: '' };
   if (kind === 'chest') return { ...base, scene: 'cellar', music: 'castle', button: '', hints: [] };
+  if (kind === 'quiz') return { ...base, scene: 'studio', music: 'tension', button: '', questions: [newQuestion()] };
+  if (kind === 'score') return { ...base, scene: 'studio', music: 'accordion', pass: 1, passText: '', failText: '', button: '', retryButton: '' };
+  if (kind === 'gift') return { ...base, scene: 'haga', music: 'accordion', button: '' };
   return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null };
 }
 
@@ -77,8 +96,11 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
         <select value={data.theme ?? 'standard'} onChange={(e) => onChange({ ...data, theme: e.target.value })}>
           <option value="standard">Julmagi</option>
           <option value="greveholm">Spökslottet Greveholm</option>
+          <option value="albert">Albert &amp; Herberts jul</option>
         </select>
       </label>
+      {steps.some((s) => s.kind === 'quiz') && <LifelineFields value={data.lifelines} onChange={(lifelines) => onChange({ ...data, lifelines })} />}
+      {steps.some((s) => s.kind === 'quiz') && <CommentFields value={data.comments} onChange={(comments) => onChange({ ...data, comments })} />}
       <p className="muted small">Tre steg med siffra före kistan bildar koden, i den ordning de ligger.</p>
       <p className="muted small">Stegen visas ett i taget. Nästa steg, facit och belöning lämnar aldrig servern förrän steget före är klart.</p>
       {steps.map((s, i) => (
@@ -137,9 +159,11 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
       <div className="span-all">
         <Text label="Text (tom rad = nytt stycke)" value={step.text} onChange={(v) => set({ text: v })} multiline />
       </div>
-      {step.kind === 'video' && <Text label="YouTube-länk" value={step.url ?? ''} onChange={(v) => set({ url: v })} />}
-      {(step.kind === 'video' || step.kind === 'chest') && <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
+      {step.kind === 'video' && <Text label="Länk till YouTube eller Dailymotion" value={step.url ?? ''} onChange={(v) => set({ url: v })} />}
+      {(step.kind === 'video' || step.kind === 'chest' || step.kind === 'quiz' || step.kind === 'score' || step.kind === 'gift') && <Text label={step.kind === 'gift' ? 'Uppmaning under paketet' : step.kind === 'quiz' ? 'Knappen efter sista frågan' : 'Knappens text'} value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
       {step.kind === 'rebus' && <RebusFields step={step} set={set} />}
+      {step.kind === 'quiz' && <QuizFields step={step} set={set} />}
+      {step.kind === 'score' && <ScoreFields step={step} set={set} />}
       {step.kind === 'puzzle' && <PuzzleFields step={step} set={set} />}
       {step.kind === 'chest' && (
         <div className="span-all">
@@ -238,6 +262,113 @@ function PuzzleFields({ step, set }: { step: Step; set: (p: Partial<Step>) => vo
   );
 }
 
+function QuizFields({ step, set }: { step: Step; set: (p: Partial<Step>) => void }) {
+  const questions = step.questions ?? [];
+  const setQ = (i: number, p: Partial<Question>) => set({ questions: questions.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  const swap = (i: number) => set({ questions: questions.map((x, j) => (j === i - 1 ? questions[i] : j === i ? questions[i - 1] : x)) });
+  return (
+    <div className="span-all">
+      <strong>Frågor</strong>
+      <p className="muted small">
+        Fyra alternativ per fråga. Facit, Alberts ledtråd och kommentarerna skickas först när de behövs. Ring en vän (Sprak) bygger sitt samtal kring rätt alternativ
+        automatiskt.
+      </p>
+      {questions.map((q, i) => (
+        <fieldset key={q.id} className="adv-step">
+          <legend>Fråga {i + 1}</legend>
+          <div className="form-grid">
+            <div className="span-all">
+              <Text label="Fråga" value={q.question} onChange={(v) => setQ(i, { question: v })} />
+            </div>
+            {q.options.map((o, k) => (
+              <Text key={k} label={`Alternativ ${'ABCD'[k]}`} value={o} onChange={(v) => setQ(i, { options: q.options.map((x, j) => (j === k ? v : x)) })} />
+            ))}
+            <label className="field">
+              <span>Rätt svar</span>
+              <select value={q.correct} onChange={(e) => setQ(i, { correct: Number(e.target.value) })}>
+                {['A', 'B', 'C', 'D'].map((l, k) => (
+                  <option key={l} value={k}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="span-all">
+              <Text label="Alberts ledtråd (hjälper utan att säga svaret)" value={q.albert} onChange={(v) => setQ(i, { albert: v })} multiline />
+            </div>
+            <Text label="Kommentar vid rätt svar (valfri)" value={q.right} onChange={(v) => setQ(i, { right: v })} />
+            <Text label="Kommentar vid fel svar (valfri)" value={q.wrong} onChange={(v) => setQ(i, { wrong: v })} />
+          </div>
+          <div className="row">
+            <button type="button" className="icon-btn" disabled={i === 0} onClick={() => swap(i)} aria-label={`Flytta upp fråga ${i + 1}`}>
+              ↑
+            </button>
+            <button type="button" className="icon-btn danger" disabled={questions.length === 1} onClick={() => confirm('Ta bort frågan?') && set({ questions: questions.filter((_, j) => j !== i) })} aria-label={`Ta bort fråga ${i + 1}`}>
+              ✕
+            </button>
+          </div>
+        </fieldset>
+      ))}
+      <button type="button" className="btn btn--small" disabled={questions.length >= 15} onClick={() => set({ questions: [...questions, newQuestion()] })}>
+        + Fråga
+      </button>
+    </div>
+  );
+}
+
+function ScoreFields({ step, set }: { step: Step; set: (p: Partial<Step>) => void }) {
+  return (
+    <>
+      <Text label="Minst antal rätt (alla rundor)" type="number" value={String(step.pass ?? 1)} onChange={(v) => set({ pass: Math.max(1, Number(v) || 1) })} />
+      <Text label="Knappen för nytt försök" value={step.retryButton ?? ''} onChange={(v) => set({ retryButton: v })} placeholder="Försök igen" />
+      <div className="span-all">
+        <Text label="Text vid godkänt (visas bara då)" value={step.passText ?? ''} onChange={(v) => set({ passText: v })} multiline />
+      </div>
+      <div className="span-all">
+        <Text label="Text vid för få rätt" value={step.failText ?? ''} onChange={(v) => set({ failText: v })} multiline />
+      </div>
+    </>
+  );
+}
+
+interface LifelineConfig {
+  fifty: number;
+  phone: number;
+  albert: number;
+}
+
+function LifelineFields({ value, onChange }: { value?: LifelineConfig; onChange: (v: LifelineConfig) => void }) {
+  const v = value ?? { fifty: 2, phone: 1, albert: 2 };
+  const num = (s: string) => Math.min(5, Math.max(0, Number(s) || 0));
+  return (
+    <fieldset className="adv-step">
+      <legend>Livlinor i quizet (sammanlagt i alla rundor)</legend>
+      <div className="form-grid">
+        <Text label="50/50" type="number" value={String(v.fifty)} onChange={(s) => onChange({ ...v, fifty: num(s) })} />
+        <Text label="Ring en vän (Sprak)" type="number" value={String(v.phone)} onChange={(s) => onChange({ ...v, phone: num(s) })} />
+        <Text label="Fråga Albert" type="number" value={String(v.albert)} onChange={(s) => onChange({ ...v, albert: num(s) })} />
+      </div>
+      <p className="muted small">Livlinorna fylls på när mottagaren gör ett nytt försök efter för få rätt.</p>
+    </fieldset>
+  );
+}
+
+type QuizComments = { suspense?: string[]; right?: string[]; wrong?: string[] };
+
+/** Luckans egna kommentarer. De blandas med temats och de globala standardkommentarerna. */
+function CommentFields({ value, onChange }: { value?: QuizComments; onChange: (v: QuizComments) => void }) {
+  const v = value ?? {};
+  return (
+    <fieldset className="adv-step">
+      <legend>Egna kommentarer i quizet (valfritt)</legend>
+      <Lines label="När svaret är låst, en per rad" value={v.suspense ?? []} onChange={(suspense) => onChange({ ...v, suspense })} />
+      <Lines label="Efter rätt svar, en per rad" value={v.right ?? []} onChange={(right) => onChange({ ...v, right })} />
+      <Lines label="Efter fel svar, en per rad" value={v.wrong ?? []} onChange={(wrong) => onChange({ ...v, wrong })} />
+      <p className="muted small">Kommentarerna slumpas tillsammans med temats och de globala, och samma kommentar visas aldrig två gånger i rad. En kommentar skriven på själva frågan går före.</p>
+    </fieldset>
+  );
+}
+
 function Lines({ label, value, onChange }: { label: string; value: string[]; onChange: (v: string[]) => void }) {
   return <Text label={label} multiline value={value.join('\n')} onChange={(v) => onChange(v.split('\n'))} />;
 }
@@ -253,4 +384,7 @@ export const cleanAdventure = (data: Block['data']): Block['data'] => ({
       ...(s.clues && { clues: s.clues.filter((x) => x.trim()) }),
     }),
   ),
+  ...(data.comments && {
+    comments: Object.fromEntries(Object.entries(data.comments as QuizComments).map(([k, list]) => [k, (list ?? []).filter((x) => x.trim())])),
+  }),
 });

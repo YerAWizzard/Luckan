@@ -1,0 +1,498 @@
+/* ===== Frågesporten, gemensam för alla luckor (web/src/calendar/adventure/quiz). Ett tema kan ändra färger och pynt i sin egen fil. =====
+   Klassnamnen började med ah- (Albert & Herbert) och behålls så. Laddas efter temafilerna så att frågesportsrutan vinner över temats vanliga ruta. */
+.ah-albert__face--icon {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+/* Frågestegen och livlinorna. */
+.ah-quiz {
+  display: grid;
+  gap: 0.9rem;
+}
+.ah-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+}
+.ah-ladder__score b {
+  font-size: 1.4rem;
+  color: var(--ah-gold);
+}
+.ah-ladder ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ah-ladder li {
+  width: 1.7rem;
+  height: 1.7rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 193, 78, 0.45);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.ah-ladder li.is-now {
+  background: var(--ah-gold);
+  color: #1b1405;
+  border-color: var(--ah-gold);
+}
+.ah-ladder li.is-pass {
+  box-shadow: 0 0 0 3px #4be08a;
+}
+.ah-ladder__pass {
+  opacity: 0.8;
+}
+.ah-lifelines {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.ah-lifeline {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 6.6rem;
+  padding: 0.5rem 0.7rem 0.45rem;
+  border: 2px solid var(--ah-gold);
+  border-radius: 999px / 70%;
+  background: radial-gradient(circle at 50% 30%, #2f7a45, #0e2c18);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.ah-lifeline:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.ah-lifeline:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.ah-lifeline.is-empty::after {
+  content: '';
+  position: absolute;
+  inset: 45% 10% auto;
+  border-top: 3px solid #e0402f;
+  transform: rotate(-14deg);
+}
+.ah-lifeline.is-fresh {
+  animation: ah-used 0.6s ease;
+}
+@keyframes ah-used {
+  40% {
+    transform: scale(1.12);
+  }
+}
+.ah-lifeline__icon {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+.ah-lifeline__label {
+  font-size: 0.78rem;
+}
+.ah-lifeline__left {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.2rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--ah-gold);
+  color: #1b1405;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* Frågan och alternativen, som i en klassisk frågesport. */
+.ah-question {
+  position: relative;
+  padding: 1rem 1.6rem;
+  clip-path: polygon(3% 0, 97% 0, 100% 50%, 97% 100%, 3% 100%, 0 50%);
+  background: linear-gradient(180deg, #a3262a, #5b0c11);
+  animation: ah-slide 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ah-question h3 {
+  margin: 0.2em 0 0;
+  font-size: clamp(1.2rem, 3.4vw, 1.6rem) !important;
+  outline: none;
+}
+.ah-question__number {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd98a;
+}
+@keyframes ah-slide {
+  from {
+    opacity: 0;
+    transform: scaleX(0.7);
+  }
+}
+.ah-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.ah-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.2rem;
+  padding: 0.55rem 1.4rem;
+  border: 0;
+  clip-path: polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%);
+  background: linear-gradient(180deg, #22603a, #0c2a17);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.3s ease;
+  animation: ah-slide 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ah-option:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.ah-option:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.ah-option:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.ah-option:hover:not(:disabled) {
+  filter: brightness(1.35);
+}
+.ah-option:focus-visible {
+  outline: 3px solid var(--ah-gold);
+  outline-offset: 2px;
+}
+.ah-option:disabled {
+  cursor: default;
+}
+.ah-option__letter {
+  color: var(--ah-gold);
+  font-weight: 800;
+}
+.ah-option.is-locked {
+  background: linear-gradient(180deg, #f6a623, #b86a07);
+  color: #1b1405;
+  animation: ah-pulse 0.5s ease-in-out infinite alternate;
+}
+.ah-option.is-locked .ah-option__letter {
+  color: #fff;
+}
+@keyframes ah-pulse {
+  to {
+    filter: brightness(1.25);
+  }
+}
+.ah-option.is-right {
+  background: linear-gradient(180deg, #3fcf72, #157a3b);
+  animation: ah-right 0.35s ease 3;
+}
+@keyframes ah-right {
+  50% {
+    filter: brightness(1.6);
+  }
+}
+.ah-option.is-wrong {
+  background: linear-gradient(180deg, #e0402f, #7c140c);
+}
+.ah-option.is-dim {
+  opacity: 0.55;
+}
+.ah-option.is-gone {
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+  animation: ah-gone 0.5s ease both;
+}
+@keyframes ah-gone {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.ah-locked {
+  margin: 0;
+  font-weight: 700;
+  color: #ffd27a;
+}
+.ah-verdict {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: rgba(21, 122, 59, 0.3);
+  border: 2px solid #3fcf72;
+  animation: adv-in 0.5s ease both;
+}
+.ah-verdict.is-wrong {
+  background: rgba(124, 20, 12, 0.35);
+  border-color: #e0402f;
+}
+.ah-verdict strong {
+  font-size: 1.2rem;
+}
+.ah-verdict p {
+  margin: 0.4rem 0 0.8rem;
+}
+.ah-albert {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  text-align: left;
+  animation: adv-in 0.5s ease both;
+}
+.ah-albert__face {
+  flex: 0 0 auto;
+}
+.ah-albert__face .ah-figure {
+  height: 120px;
+}
+.ah-albert .ah-mouth {
+  animation: ah-talk 0.18s ease-in-out 12 alternate;
+}
+@keyframes ah-talk {
+  to {
+    transform: scaleY(2.2);
+  }
+}
+.ah-bubble {
+  position: relative;
+  margin: 0 0 1.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 16px;
+  background: #fff6e4;
+  color: #2a1a05;
+}
+.ah-bubble::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  bottom: 14px;
+  border: 8px solid transparent;
+  border-right: 12px solid #fff6e4;
+  border-left: 0;
+}
+.ah-phone-note {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* Julig frågesport: mörkrött och grangrönt med guldkant, ljusslinga, granar och snö. */
+.adventure .adventure__step--quiz,
+.adventure .adventure__step--score {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(242, 193, 78, 0.18), transparent 55%),
+    linear-gradient(170deg, rgba(92, 14, 20, 0.95), rgba(38, 8, 12, 0.95) 55%, rgba(12, 40, 24, 0.95));
+  box-shadow:
+    0 0 0 6px rgba(60, 10, 14, 0.85),
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 50px rgba(242, 193, 78, 0.12);
+}
+.adventure .adventure__step--quiz {
+  padding-top: clamp(2.4rem, 5vw, 3.2rem);
+}
+.ah-quiz {
+  position: relative;
+}
+.ah-quiz > :not(.ah-xmas) {
+  position: relative;
+  z-index: 1;
+}
+.ah-xmas {
+  position: absolute;
+  inset: calc(-1 * clamp(2.4rem, 5vw, 3.2rem)) calc(-1 * clamp(1rem, 3vw, 2rem)) calc(-1 * clamp(1rem, 3vw, 2rem));
+  z-index: 0;
+  pointer-events: none;
+}
+.ah-xmas__lights {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 44px;
+}
+.ah-xmas__bulbs {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+}
+.ah-xmas__bulbs i {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  border-radius: 50% 50% 45% 45%;
+  box-shadow: 0 0 10px 3px currentColor;
+  animation: ah-bulb 1.8s ease-in-out infinite alternate;
+}
+.ah-xmas__bulbs i::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 6px;
+  height: 5px;
+  border-radius: 2px;
+  background: #4a4a3a;
+}
+@keyframes ah-bulb {
+  to {
+    opacity: 0.45;
+    box-shadow: 0 0 3px 1px currentColor;
+  }
+}
+/* Dansande granar på var sida om rutan. Rutan lämnar alltid plats åt dem, så att hela granarna syns. */
+.adventure__stage:has(.ah-firs) {
+  --fir-w: clamp(150px, 15vw, 300px);
+}
+.ah-firs {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ah-firs__fir {
+  position: absolute;
+  bottom: 0;
+  width: var(--fir-w);
+  height: min(calc(var(--fir-w) * 1.6), 72vh);
+  filter: drop-shadow(0 0 22px rgba(255, 200, 110, 0.35)) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.5));
+}
+.ah-firs__fir--left {
+  left: 0.5rem;
+}
+.ah-firs__fir--right {
+  right: 0.5rem;
+  transform: scaleX(-1);
+}
+@media (min-width: 1100px) {
+  .ah-firs {
+    display: block;
+  }
+  .adventure__stage:has(.ah-firs) .adventure__step--quiz {
+    width: min(1050px, calc(100% - 2 * var(--fir-w) - 1.5rem));
+  }
+}
+.ah-scene--studio .scene__flake {
+  display: none;
+}
+.ah-xmas__snow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+    radial-gradient(2px 2px at 90px 120px, #fff, transparent),
+    radial-gradient(3px 3px at 160px 70px, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(2px 2px at 230px 160px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 60px 190px, #fff, transparent);
+  background-size: 260px 220px;
+  animation: ah-snow 14s linear infinite;
+}
+@keyframes ah-snow {
+  to {
+    background-position: 40px 220px;
+  }
+}
+.ah-question {
+  box-shadow: inset 0 3px 0 rgba(242, 193, 78, 0.8), inset 0 -3px 0 rgba(242, 193, 78, 0.8);
+}
+.ah-option {
+  box-shadow: inset 0 2px 0 rgba(242, 193, 78, 0.55), inset 0 -2px 0 rgba(242, 193, 78, 0.55);
+}
+
+/* Större frågesport på dator, ca 28 %. Mobilen behåller sina mått. */
+@media (min-width: 900px) {
+  .adventure .adventure__step--quiz {
+    width: min(1050px, 100%);
+  }
+  .ah-quiz {
+    gap: 1.15rem;
+  }
+  .ah-ladder {
+    font-size: 1.05rem;
+  }
+  .ah-ladder__score b {
+    font-size: 1.8rem;
+  }
+  .ah-ladder li {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 0.95rem;
+  }
+  .ah-lifelines {
+    gap: 0.9rem;
+  }
+  .ah-lifeline {
+    min-width: 8.6rem;
+    padding: 0.7rem 1rem 0.6rem;
+  }
+  .ah-lifeline__icon {
+    font-size: 1.35rem;
+  }
+  .ah-lifeline__label {
+    font-size: 1rem;
+  }
+  .ah-lifeline__left {
+    font-size: 0.9rem;
+  }
+  .ah-question {
+    padding: 1.3rem 2.4rem;
+  }
+  .ah-question h3 {
+    font-size: clamp(1.55rem, 2.4vw, 2.1rem) !important;
+  }
+  .ah-question__number {
+    font-size: 1rem;
+  }
+  .ah-options {
+    gap: 0.8rem;
+  }
+  .ah-option {
+    min-height: 4.2rem;
+    padding: 0.75rem 2rem;
+    font-size: 1.25rem;
+  }
+  .ah-locked,
+  .ah-verdict,
+  .ah-phone-note,
+  .ah-bubble {
+    font-size: 1.15rem;
+  }
+  .ah-verdict strong {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .ah-options {
+    grid-template-columns: 1fr;
+  }
+  .ah-lifeline {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 0.4rem;
+  }
+  .ah-ladder li {
+    width: 1.45rem;
+    height: 1.45rem;
+  }
+  .ah-question {
+    padding: 0.9rem 1.1rem;
+  }
+}

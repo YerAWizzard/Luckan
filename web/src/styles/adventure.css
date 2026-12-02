@@ -5,16 +5,13 @@
 .sheet--adventure .sheet__hero {
   display: none;
 }
-.sheet--adventure .sheet__close {
-  z-index: 6;
-}
 .sheet--adventure .sheet__body {
   width: 100%;
   padding: 0;
   gap: 0;
 }
 .sheet--adventure .sheet__body > .block {
-  width: min(820px, 100%);
+  width: min(980px, 100%);
   margin: 0 auto;
   padding: 1.25rem;
   background: var(--paper);
@@ -43,9 +40,9 @@
 .sound-button--sheet {
   position: sticky;
   z-index: 6;
-  top: calc(1rem + var(--safe-top));
+  top: calc(0.6rem + var(--safe-top));
   flex: none;
-  margin: 1rem 0 -4rem 1rem;
+  margin: 0.6rem 0 calc(-48px - 0.6rem) 0.6rem;
 }
 .sound-credits {
   position: fixed;
@@ -90,12 +87,12 @@
   width: 100%;
   display: grid;
   place-items: center;
-  padding: calc(5rem + var(--safe-top)) 1rem 1rem;
+  padding: calc(4rem + var(--safe-top)) 0.75rem 0.75rem;
   outline: none;
 }
 .adventure__step {
-  width: min(680px, 100%);
-  padding: clamp(1.25rem, 4vw, 2.5rem);
+  width: min(820px, 100%);
+  padding: clamp(1rem, 3vw, 2rem);
   border-radius: 22px;
   border: 2px solid rgba(255, 214, 120, 0.55);
   background: rgba(30, 12, 14, 0.82);
@@ -493,11 +490,6 @@
   height: var(--sheet-h, 100dvh);
   margin-bottom: calc(-1 * var(--sheet-h, 100dvh));
 }
-@media (min-width: 641px) {
-  .sheet--adventure {
-    --sheet-h: min(94dvh, 1100px);
-  }
-}
 
 .scene__photo {
   position: absolute;
@@ -519,7 +511,8 @@
 .adventure__stage {
   grid-template-rows: auto auto;
   align-content: center;
-  padding-top: calc(3.5rem + var(--safe-top));
+  /* Plats för stäng- och ljudknappen, som ligger kvar överst. */
+  padding-top: calc(3.75rem + var(--safe-top));
 }
 .scene__actor {
   width: min(460px, 100%);

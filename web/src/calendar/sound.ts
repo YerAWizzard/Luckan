@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { mediaUrl } from '../api';
 import { castle } from './adventure/greveholm/castleAudio';
+import { albert } from './adventure/albert/albertAudio';
 import type { AdventureMusic, DoorContent } from '../types';
 
 /** Färdiga inspelningar i /julljud. Källor och licenser: docs/SOUND-CREDITS.md. */
@@ -9,8 +10,9 @@ export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
 /** Slottet har egen musik, vind och effekter, se castleAudio. */
 const CASTLE = 'castle:';
-const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE };
+const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE, accordion: file('bjallerklang'), tension: file('o-tannenbaum') };
 const VOLUME = 0.3;
+const DUCK = 0.2;
 /** Cirkusmusiken är intensiv och ska ligga lågt i bakgrunden. */
 const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : VOLUME);
 const MUTE_KEY = 'adventure-muted';
@@ -33,10 +35,12 @@ class Sound {
   private music: HTMLAudioElement | null = null;
   private src: string | null = null;
   private held = false;
+  private ducked = false;
   private listeners = new Set<() => void>();
 
   constructor() {
     // Webbläsare släpper fram ljud först efter ett klick; då startar den väntande musiken.
+    albert.setAudible(!this.muted && !document.hidden);
     const unlock = () => this.resume();
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
@@ -53,8 +57,15 @@ class Sound {
     if (src === CASTLE) return this.resume();
     this.music = new Audio(src);
     this.music.loop = true;
-    this.music.volume = volumeOf(src);
+    this.music.volume = volumeOf(src) * (this.ducked ? DUCK : 1);
     this.resume();
+  }
+
+  /** Musiken sänks medan någon pratar, t.ex. Sprak i telefonen. */
+  duck(on: boolean) {
+    if (this.ducked === on) return;
+    this.ducked = on;
+    if (this.music && this.src) this.music.volume = volumeOf(this.src) * (on ? DUCK : 1);
   }
 
   effect(name: Effect) {
@@ -92,11 +103,16 @@ class Sound {
   private silence() {
     this.music?.pause();
     castle.setAudible(false);
+    albert.setAudible(false);
   }
 
   private resume() {
-    if (this.muted || this.held || document.hidden) return castle.setAudible(false);
+    if (this.muted || this.held || document.hidden) {
+      albert.setAudible(false);
+      return castle.setAudible(false);
+    }
     castle.setAudible(true);
+    albert.setAudible(true);
     if (this.music?.paused) void this.music.play().catch(() => undefined);
   }
 

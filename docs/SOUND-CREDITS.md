@@ -45,3 +45,36 @@ Undersökt originalmaterial som **inte** används (2026-12-01):
 |---|---|---|
 | Musiken till Mysteriet på Greveholm (The Creeps, utgiven av Lund Records och Egmont Music) | Skyddad utgåva, ingen fri licens hittad | Ersatt av Graveyard Shift |
 | Jeans och Staffans repliker | Del av SVT:s program, ingen fri licens hittad | Ersatt av fria spökröster. Originalljudet hörs bara i SVT:s inbäddade film |
+
+## Temat Albert & Herberts jul (lucka 3)
+
+| Fil | Källa | Upphov | Licens |
+|---|---|---|---|
+| o-tannenbaum.mp3 (musiken "tension" i frågesporten) | Samma fil som i tabellen ovan | United States Air Force Heartland of America Band | Public domain |
+| ah-ring.mp3 (Ring en vän: signal) | [Model 500 Telephone British ring](https://commons.wikimedia.org/wiki/File:Model_500_Telephone_British_ring.ogg), MP3 från Commons | CianMcCann | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| ah-connect.mp3 (uppkoppling och Spraks räknande) | [Dial up connection (short)](https://commons.wikimedia.org/wiki/File:Dial_up_connection_(short).oga), MP3 från Commons | Ezwa (PDsounds) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| ah-busy.mp3 (Sprak lägger på) | [Toy phone line busy](https://commons.wikimedia.org/wiki/File:Toy_phone_line_busy.ogg), MP3 från Commons | stephan (PDsounds) | Public domain |
+| ah-drum.mp3 (trumvirvel vid låst svar) | [Assorted rimshots – 4-second roll](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_assorted_rimshots_-_4-second_roll.wav), MP3 från Commons | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| ah-crash.mp3 (50/50) | [Crash cymbal](https://commons.wikimedia.org/wiki/File:Crash_cymbal.ogg), MP3 från Commons | Clngre | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttagen. Haga-sidorna, filmerna, resultatet och paketet är utan bakgrundsmusik; bara quizet har musik (O Tannenbaum). Telefonsignalen spelas på låg volym. Ingen instrumental inspelning av Nu är det jul igen eller Räven raskar över isen med fri licens hittades (bara sjungna arkivinspelningar). Ringsignal, uppkoppling, räknande, upptagetton, trumvirvel och cymbal är inspelningar; bara en bit av varje spelas. Korta pip, glitch, snäpp och glitter är fortfarande syntetiska (ingen fri inspelning hittades). Vinstljudet är godkänt och behålls.
+
+Inspelade repliker: `npm run voice:lines -- --file data/lucka3-albert.json` listar alla 141 repliker (cirka 10 200 tecken). Med `--generate` och ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID i .env läses de som saknas in som mp3. Tjänst, röst och licens ska antecknas här när filerna finns.
+
+Inga inspelningar används. All musik och alla effekter skapas i webbläsaren med Web Audio i `web/src/calendar/adventure/albert/albertAudio.ts`:
+
+| Ljud | Ursprung |
+|---|---|
+| Dragspelspolka i bakgrunden | Egen komposition (gjord med hjälp av AI), spelad av en syntetisk dragspelsstämma |
+| Spänningsmusik under frågorna | Egen komposition, syntetiserad |
+| Telefonklocka, uppkoppling, upptagetton, robotpip, 50/50, trumvirvel, snöre och fanfar | Syntetiserade |
+| Spraks robotröst och Alberts "Hebbe lille!" | Färdiga ljudfiler i web/public/julljud/rost/ från en extern talsyntes (inte inlästa ännu, se nedan). Sprak spelas genom ett telefon- och plåtfilter i webbläsaren. Saknas en fil används webbläsarens talsyntes som reserv. Ingen kopia av originalrösterna |
+| Rätt, fel, papper som rivs och triumfmusik på vouchern | Befintliga filer `ratt.mp3`, `fel.mp3`, `riv.mp3`, `jubel.mp3` (se tabellen ovan) |
+
+Undersökt originalmaterial som **inte** används (2026-12-02):
+
+| Material | Rättighetsläge | Beslut |
+|---|---|---|
+| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Ersatt av egen dragspelspolka |
+| Alberts repliker, t.ex. "Hebbe lille!" (Sten-Åke Cederhök) | Del av SVT:s program, ingen fri licens | Text och talsyntes i stället. Originalrösten hörs bara i de inbäddade filmerna |
+| Spraks röst från Mysteriet på Greveholm | Del av SVT:s program | Egen syntetisk robotröst |

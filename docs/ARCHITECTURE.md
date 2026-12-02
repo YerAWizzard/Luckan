@@ -101,6 +101,18 @@ Luckor sorteras på `seq`. För varje lucka och användare:
 
 Samma funktion används vid visning och vid öppning, så klienten kan aldrig kringgå reglerna.
 
+## Frågesport i flerstegsluckor (återanvändbar)
+
+Quizet byggs en gång och används av alla luckor; ett tema byter bara utseende och röster.
+
+- **Server** (`server/src/services/quiz.ts`, `adventure.ts`): stegen `quiz`, `score` och `gift`, facit, poäng, livlinor (50/50, Ring en vän, Fråga programledaren), nytt försök och luckans egna kommentarer (`comments`). Facit och livlinor lämnar aldrig servern i förväg.
+- **Komponent** (`web/src/calendar/adventure/quiz/Quiz.tsx`): frågestege, livlinor, låst svar med spänning, facit, julpynt (`ChristmasDecor`) och dansande granar (`DancingFirs`).
+- **Kommentarer** (`quiz/comments.ts`): globala standardkommentarer för spänning, rätt och fel. `pickComment` blandar luckans, temats och de globala och visar aldrig samma två gånger i rad. En kommentar på själva frågan går före.
+- **Teman** (`quiz/theme.ts`, `quiz/themes.tsx`): namn och ikoner på livlinor, ledtrådens figur, telefonvännen, ljud, pynt och temats kommentarer. Ett nytt tema läggs i `QUIZ_THEMES`; teman utan eget quiz får standardtemat.
+- **Ljud och röster** (`albert/albertAudio.ts`): inspelade effekter (telefon, trumvirvel, cymbal) och inspelade repliker ur `/julljud/rost` (`npm run voice:lines`), med talsyntes som reserv.
+- **Resultat, julklapp och voucher** (`albert/Show.tsx`, `Reward` i `Adventure.tsx`) visas för alla teman.
+- **Stil**: `web/src/styles/quiz.css` (gemensam), temats egen fil för scen och figurer.
+
 ## Lagring
 
 - `DATA_DIR` (LOCAL: `data/local`, container: `/data`) innehåller `adventskalendern.sqlite` (+ WAL), `uploads/<ägare|library>/<slumpat-id>.<ext>`
