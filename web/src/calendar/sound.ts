@@ -92,6 +92,11 @@ class Sound {
     return () => this.listeners.delete(l);
   };
 
+  /** Sant när inga ljud ska höras: avstängt, film spelas eller dold flik. Används av ljudeffekter som styr sig själva. */
+  get quiet() {
+    return this.muted || this.held || document.hidden;
+  }
+
   /** Tyst så länge en film spelas. */
   hold(on: boolean) {
     if (this.held === on) return;

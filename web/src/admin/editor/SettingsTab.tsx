@@ -3,6 +3,7 @@ import { patch } from '../../api';
 import type { AdminCalendar, Theme } from '../../types';
 import { Feedback, MediaField, useAction } from '../common';
 import { DoorStyleFields } from './DoorStyleFields';
+import { ParadeFields } from './ParadeFields';
 
 export function SettingsTab({ data, reload }: { data: AdminCalendar; reload: () => Promise<void> }) {
   const c = data.calendar;
@@ -77,6 +78,7 @@ export function SettingsTab({ data, reload }: { data: AdminCalendar; reload: () 
           <span className="media-field__label">Standardutseende för luckor</span>
           <DoorStyleFields value={form.theme.doorStyle ?? {}} onChange={(doorStyle) => set('theme', { ...form.theme, doorStyle })} />
         </div>
+        <ParadeFields value={form.theme.parade ?? {}} onChange={(parade) => set('theme', { ...form.theme, parade })} />
       </div>
 
       <div className="panel">

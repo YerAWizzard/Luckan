@@ -12,9 +12,6 @@ const TUNE = {
   accel: 0.3, // tåghöjder per sekund²
   visitChance: 0.65,
   visitStay: [2.5, 5],
-  rest: [4, 9],
-  longRestChance: 0.35,
-  longRest: [18, 40],
   jump: 0.75,
   gapAhead: 26, // luft mellan plog och figur, SVG-enheter
 };
@@ -41,7 +38,8 @@ export class TrainDriver {
   /** Var nosen ska stanna, eller null när ingen är på väg upp på spåret. */
   private stopAt: number | null = null;
   private started = false;
-  private trips = 0;
+  /** Räknas över alla turer, så att bara sidans första tur alltid får besök. */
+  private static trips = 0;
   private smoke = new Smoke();
   private run: HTMLElement;
   private canvas: HTMLCanvasElement;
@@ -49,7 +47,11 @@ export class TrainDriver {
   private rod: SVGElement | null;
   private figures: Map<string, SVGElement>;
 
-  constructor(private root: HTMLElement) {
+  /** onExit anropas en gång när hela tåget har lämnat skärmen. Pausen till nästa tur sköts av Parade. */
+  constructor(
+    private root: HTMLElement,
+    private onExit: () => void,
+  ) {
     this.run = root.querySelector<HTMLElement>('.train__run')!;
     this.canvas = root.querySelector<HTMLCanvasElement>('.train__smoke')!;
     this.wheels = [...root.querySelectorAll<SVGElement>('.train__wheel')].map((el) => ({ el, r: Number(el.dataset.r) }));
@@ -84,7 +86,7 @@ export class TrainDriver {
     this.v = TUNE.speed * height;
     this.stopAt = null;
     // Första turen får alltid besök, därefter avgör slumpen. Aldrig samma figur två gånger i rad.
-    if (this.trips++ === 0 || Math.random() < TUNE.visitChance) {
+    if (TrainDriver.trips++ === 0 || Math.random() < TUNE.visitChance) {
       const others = VISITORS.filter((v) => v !== this.visitor);
       this.visitor = others[Math.floor(Math.random() * others.length)];
       const room = width - height; // figuren ska få plats framför nosen
@@ -131,7 +133,8 @@ export class TrainDriver {
     if (this.nose - TRAIN.W * (height / TRAIN.H) > width + 20) {
       this.phase = 'rest';
       this.v = 0;
-      this.timer = between(Math.random() < TUNE.longRestChance ? TUNE.longRest : TUNE.rest);
+      this.timer = Infinity;
+      this.onExit();
     }
   }
 

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
-import { ChristmasTrain } from '../components/ChristmasTrain';
+import { Parade } from '../components/parade/Parade';
 import { Snowfall } from '../components/Snowfall';
 
 export function ChooserPage() {
@@ -34,7 +34,7 @@ export function ChooserPage() {
           Logga ut
         </button>
       </div>
-      <ChristmasTrain />
+      <Parade />
     </main>
   );
 }

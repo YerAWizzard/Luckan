@@ -61,20 +61,24 @@ Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttag
 
 Inspelade repliker: `npm run voice:lines -- --file data/lucka3-albert.json` listar alla 141 repliker (cirka 10 200 tecken). Med `--generate` och ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID i .env läses de som saknas in som mp3. Tjänst, röst och licens ska antecknas här när filerna finns.
 
-Inga inspelningar används. All musik och alla effekter skapas i webbläsaren med Web Audio i `web/src/calendar/adventure/albert/albertAudio.ts`:
-
-| Ljud | Ursprung |
-|---|---|
-| Dragspelspolka i bakgrunden | Egen komposition (gjord med hjälp av AI), spelad av en syntetisk dragspelsstämma |
-| Spänningsmusik under frågorna | Egen komposition, syntetiserad |
-| Telefonklocka, uppkoppling, upptagetton, robotpip, 50/50, trumvirvel, snöre och fanfar | Syntetiserade |
-| Spraks robotröst och Alberts "Hebbe lille!" | Färdiga ljudfiler i web/public/julljud/rost/ från en extern talsyntes (inte inlästa ännu, se nedan). Sprak spelas genom ett telefon- och plåtfilter i webbläsaren. Saknas en fil används webbläsarens talsyntes som reserv. Ingen kopia av originalrösterna |
-| Rätt, fel, papper som rivs och triumfmusik på vouchern | Befintliga filer `ratt.mp3`, `fel.mp3`, `riv.mp3`, `jubel.mp3` (se tabellen ovan) |
-
 Undersökt originalmaterial som **inte** används (2026-12-02):
 
 | Material | Rättighetsläge | Beslut |
 |---|---|---|
-| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Ersatt av egen dragspelspolka |
+| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Används inte. Ingen bakgrundsmusik på Haga-sidorna |
 | Alberts repliker, t.ex. "Hebbe lille!" (Sten-Åke Cederhök) | Del av SVT:s program, ingen fri licens | Text och talsyntes i stället. Originalrösten hörs bara i de inbäddade filmerna |
-| Spraks röst från Mysteriet på Greveholm | Del av SVT:s program | Egen syntetisk robotröst |
+| Spraks röst från Mysteriet på Greveholm | Del av SVT:s program | Används inte. Undertexter tills Spraks förinspelade röst finns (BACKLOG #17) |
+
+## Tomtesläden (animationen längst ner)
+
+Riktiga inspelningar, hämtade 2026-12-02 efter beställarens godkännande. Filerna är Freesounds MP3-versioner och i övrigt oförändrade; `web/src/components/sleigh/sleighAudio.ts` spelar utvalda delar av dem och tonar in och ut med slädens läge.
+
+| Fil | Titel | Upphov | Licens | Del som spelas |
+|---|---|---|---|---|
+| slade-bjallror.mp3 | [Sleigh Bells](https://freesound.org/people/Zott820/sounds/261006/) | Zott820 | CC0 | korta sekvenser (0,9–2,2 s) ur delen 16,4–23,3 s, med pauser emellan |
+| slade-hohoho.mp3 | [SantaClaus_HoHoHo.wav](https://freesound.org/people/Bollenator/sounds/325180/) | Bollenator | CC0 | 15,05–16,55 s (bara ”Ho, ho, ho!”), vid ungefär 70 % av turerna |
+| slade-vind.mp3 | [wind 8](https://freesound.org/people/ZIP.Creates/sounds/726319/) | ZIP.Creates | CC0 | 0,5–12,3 s, svagt |
+
+CC0 kräver ingen kreditering, men källan nämns ändå i kalenderns ©-ruta.
+
+Valda bort (2026-12-02): flera ”Ho ho ho”-ljud på Freesound (bl.a. 172302, 331333, 536245, 610308) eftersom de ligger i kategorin *Processed / Synthetic*.

@@ -116,6 +116,15 @@ describe('Adventskalendern API', () => {
     expect(res.body.doors[5].lockReason).toBe('date');
   });
 
+  it('sparar animationsinställningar i temat och nekar okända animationer', async () => {
+    const parade = { mode: 'mixed', enabled: { train: true, sleigh: false }, frequency: 'often' };
+    await admin.patch(`/api/admin/calendars/${calId}`).set(H).send({ theme: { backdrop: 'night', parade } }).expect(200);
+    expect((await frida.get(`/api/calendars/${calId}`)).body.calendar.theme.parade).toEqual(parade);
+    expect((await admin.patch(`/api/admin/calendars/${calId}`).set(H).send({ theme: { parade: { mode: 'ufo' } } })).status).toBe(400);
+    expect((await admin.patch(`/api/admin/calendars/${calId}`).set(H).send({ theme: { parade: { enabled: { ufo: true } } } })).status).toBe(400);
+    await admin.patch(`/api/admin/calendars/${calId}`).set(H).send({ theme: { backdrop: 'night' } }).expect(200);
+  });
+
   it('öppnar passerade luckor i valfri ordning men aldrig framtida', async () => {
     // Dagens lucka direkt, utan att 1–4 är öppnade.
     expect((await frida.post(`/api/calendars/${calId}/doors/${doors[4].id}/open`).set(H)).status).toBe(200);

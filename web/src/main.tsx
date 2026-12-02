@@ -12,6 +12,7 @@ import './styles/albert.css';
 import './styles/quiz.css';
 import './styles/festive.css';
 import './styles/train.css';
+import './styles/sleigh.css';
 import './styles/admin.css';
 
 createRoot(document.getElementById('root')!).render(
