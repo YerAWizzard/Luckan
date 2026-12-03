@@ -1,0 +1,530 @@
+/* ===== Återanvändbara pusseldelar: symboler, bildrebus, logikrutnät, symbollås ===== */
+
+/* Symboler */
+.symbol {
+  width: 1em;
+  height: 1em;
+  color: #f3c64f;
+  filter: drop-shadow(0 1px 1px rgba(60, 30, 0, 0.6));
+}
+.symbol--text {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+}
+.symbol-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(10, 6, 18, 0.75);
+}
+.symbol-bar > span {
+  min-width: 2.4rem;
+  height: 2.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(255, 226, 160, 0.6);
+  font-size: 1.6rem;
+}
+.symbol-bar > span.is-found {
+  border: 1.5px solid #f3c64f;
+  background: rgba(70, 12, 24, 0.85);
+  padding-right: 0.7rem;
+}
+.symbol-bar b {
+  font-size: 1rem;
+  color: rgba(255, 226, 160, 0.8);
+}
+.symbol-bar small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffe2a0;
+}
+.symbol-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.symbol-found__icon {
+  width: 5.2rem;
+  height: 5.2rem;
+  padding: 0.7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7d1a2b, #3b0812 70%);
+  box-shadow: 0 0 0 3px #f3c64f, 0 0 40px rgba(255, 210, 100, 0.65);
+  animation: sym-appear 1s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.symbol-found strong {
+  color: #ffe2a0;
+  font-size: 1.15rem;
+}
+@keyframes sym-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-200deg);
+  }
+}
+
+/* Bildrebus */
+.rebus-glyphs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.4rem clamp(0.4rem, 2vw, 1rem);
+  margin: 0.4rem auto 1.2rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255, 248, 232, 0.95);
+  box-shadow: inset 0 0 0 2px #e6c67a;
+  color: #3b1a10;
+}
+.rebus-glyph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.2rem;
+}
+.rebus-glyph__main {
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  line-height: 1.15;
+}
+.rebus-glyph--text .rebus-glyph__main {
+  font: 800 clamp(1.8rem, 6vw, 2.8rem) / 1.6 var(--font-display);
+}
+.rebus-glyph__mark {
+  margin-top: 0.1rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 6px;
+  background: #7a1420;
+  color: #fff6e4;
+  font: 800 1rem/1.4 var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* Logikrutnät */
+.logic-clues {
+  margin: 0 auto 0.8rem;
+  padding: 0;
+  max-width: 640px;
+  list-style: none;
+  counter-reset: clue;
+  text-align: left;
+}
+.logic-clues li {
+  counter-increment: clue;
+}
+.logic-clues button {
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.logic-clues button::before {
+  content: counter(clue);
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3c64f;
+  color: #3b0812;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.logic-clues button:hover {
+  background: rgba(255, 226, 160, 0.1);
+}
+.logic-clues button.is-used {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.logic-clues button.is-used::before {
+  content: '✓';
+}
+.logic-clues button:disabled {
+  cursor: default;
+}
+.adventure .logic-help {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.logic-grids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 0.4rem 0 1rem;
+}
+.logic-grid {
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.logic-grid caption {
+  padding-bottom: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffe2a0;
+}
+.logic-grid thead th {
+  height: 7.4rem;
+  vertical-align: bottom;
+  padding: 0 0 0.3rem;
+}
+.logic-grid thead th span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.logic-grid tbody th {
+  padding-right: 0.4rem;
+  text-align: right;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.logic-cell {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 248, 232, 0.92);
+  color: #7a1420;
+  font: 800 1.35rem/1 var(--font-display);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s;
+}
+.logic-cell:active {
+  transform: scale(0.92);
+}
+.logic-cell.is-yes {
+  background: #2f8f5b;
+  color: #fff;
+}
+.logic-cell.is-no {
+  color: #7a1420;
+}
+.logic-cell.is-auto {
+  color: rgba(122, 20, 32, 0.35);
+}
+.logic-answer {
+  margin: 0 auto 0.6rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.logic-answer caption {
+  padding-bottom: 0.3rem;
+  font-weight: 700;
+  color: #ffe2a0;
+}
+.logic-answer th,
+.logic-answer td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid rgba(255, 226, 160, 0.3);
+  text-align: left;
+}
+.logic-answer thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffe2a0;
+}
+.logic-answer select {
+  min-height: 40px;
+  max-width: 11rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 8px;
+  font: inherit;
+}
+.logic-answer.is-solved td {
+  font-weight: 700;
+  color: #a5e8b8;
+}
+.logic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+}
+.logic-actions .btn--ghost {
+  margin-top: 0.75rem;
+}
+@media (max-width: 560px) {
+  .logic-cell {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+  .logic-grid thead th {
+    height: 6.6rem;
+  }
+  .logic-grid tbody th,
+  .logic-grid thead th span {
+    font-size: 0.78rem;
+  }
+  .logic-answer {
+    font-size: 0.85rem;
+  }
+  .logic-answer select {
+    max-width: 8.5rem;
+  }
+}
+
+/* Symbollås */
+.symbol-dials {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 16px;
+  background: linear-gradient(#e7c35a, #7b5617);
+  box-shadow: inset 0 0 0 2px #f8e3a0, 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.symbol-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.symbol-dial__label {
+  max-width: 7rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(59, 8, 18, 0.85);
+  color: #ffe2a0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.symbol-dial button {
+  width: 72px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: #35200a;
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.symbol-dial__window {
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, #7d1a2b, #2e0610);
+  box-shadow: inset 0 0 0 2px #35200a, inset 0 6px 12px rgba(0, 0, 0, 0.6);
+}
+.symbol-dial__window:focus-visible {
+  outline: 3px solid #fff;
+}
+.symbol-dial__strip {
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.symbol-dial__strip span {
+  height: 72px;
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .symbol-dial__strip {
+    transition: none;
+  }
+  .symbol-found__icon {
+    animation: none;
+  }
+}
+
+/* ===== Kompaktare pusseldelar och läsbara listor (gäller alla luckor) ===== */
+.rebus-glyphs {
+  margin: 0.3rem auto 0.8rem;
+  padding: clamp(0.5rem, 1.6dvh, 0.9rem) 0.8rem;
+}
+.rebus-glyph__main {
+  font-size: clamp(2.3rem, min(9vw, 8dvh), 4rem);
+}
+/* Egen illustration i stället för emoji, lika stor som en emoji. */
+.rebus-glyph__img {
+  display: block;
+  width: auto;
+  height: 1.15em;
+  max-width: 1.6em;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+/* Listorna: mörk botten och ljus text, även i webbläsarens och mobilens egna listor. */
+.adventure select,
+.logic-answer select {
+  color-scheme: dark;
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 42px;
+  padding: 0.3rem 2rem 0.3rem 0.6rem;
+  border: 1.5px solid #f3c64f;
+  border-radius: 10px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f3c64f' stroke-width='2'/%3E%3C/svg%3E") right 0.6rem center / 0.75rem no-repeat,
+    linear-gradient(#5a0b1c, #3b0812);
+  color: #ffe6a6;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.adventure select:focus-visible {
+  outline: 3px solid #ffe6a6;
+  outline-offset: 2px;
+}
+.adventure select option {
+  background: #2a0510;
+  color: #ffe6a6;
+}
+.adventure select option[value=''] {
+  color: #d9b77a;
+}
+.adventure .logic-help {
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+}
+.logic-clues button {
+  padding: 0.3rem 0.5rem;
+  line-height: 1.35;
+}
+.logic-grids {
+  gap: 0.6rem 1rem;
+  margin: 0.3rem 0 0.7rem;
+}
+.logic-grid thead th {
+  height: 6.4rem;
+}
+@media (max-width: 560px) {
+  .logic-clues button {
+    gap: 0.45rem;
+    padding: 0.25rem 0.2rem;
+    font-size: 0.93rem;
+  }
+  .logic-clues button::before {
+    width: 1.4rem;
+    height: 1.4rem;
+    font-size: 0.8rem;
+  }
+  .logic-cell {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .logic-grid thead th {
+    height: 5.8rem;
+  }
+  .logic-answer th,
+  .logic-answer td {
+    padding: 0.25rem 0.2rem;
+  }
+  .adventure .logic-answer select {
+    max-width: 8.4rem;
+    min-height: 40px;
+    padding-right: 1.6rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Påminnelse om märkena ovanför symbollåset */
+.symbol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffe2a0;
+}
+.symbol-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.35rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.symbol-legend .symbol {
+  font-size: 1.3rem;
+}
+.chest-solution {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  font-weight: 700;
+}
+.chest-solution span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.chest-solution .symbol {
+  font-size: 1.6rem;
+}
+.chest-solution small {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+/* Kistan och låset krymper efter tillgänglig höjd. */
+.adventure .gh-chest {
+  width: min(320px, 72%, calc(30dvh * 400 / 360));
+  margin-bottom: 0.3rem;
+}
+.symbol-dial__window,
+.symbol-dial button {
+  width: clamp(56px, 9dvh, 72px);
+}
+.symbol-dial__window {
+  height: clamp(56px, 9dvh, 72px);
+}
+.symbol-dial__strip span {
+  height: clamp(56px, 9dvh, 72px);
+  font-size: clamp(34px, 6dvh, 46px);
+}
+.symbol-dial button {
+  height: 34px;
+}
+
+/* Extra ledtrådar i logikrutnätet */
+.hints--extra {
+  margin: 0.9rem auto 0;
+  max-width: 640px;
+}
+.hints--extra .hint__label {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a1420;
+}
+.adventure .hints__none {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

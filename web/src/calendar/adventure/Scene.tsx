@@ -4,6 +4,7 @@ import type { AdventureScene } from '../../types';
 import { Lottie } from '../Lottie';
 import { CastleScene } from './greveholm/Art';
 import { AlbertScene } from './albert/Art';
+import { isRoyalScene, royalImage, RoyalScene } from './royal/RoyalScene';
 
 const flakes = Array.from({ length: 26 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`,
@@ -13,10 +14,11 @@ const flakes = Array.from({ length: 26 }, (_, i) => ({
 }) as CSSProperties);
 
 /** Vilken animation varje scen spelar. Bakgrunden är kalenderns egen målning. */
-const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null };
+const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null, palace: null, moonlight: 'slade', santashop: null, ballroom: null, salon: null, treasury: null, bedchamber: null };
 
 export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: string | null }) {
   if (!mediaId && (scene === 'haga' || scene === 'studio')) return <AlbertScene scene={scene} />;
+  if (!mediaId && isRoyalScene(scene)) return <RoyalScene scene={scene} />;
   if (!mediaId && (scene === 'castle' || scene === 'corridor' || scene === 'cellar')) return <CastleScene scene={scene} />;
   return (
     <div className={`scene scene--${scene}`} aria-hidden="true">
@@ -29,6 +31,29 @@ export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: stri
     </div>
   );
 }
+
+/**
+ * Bildram överst i steget (återanvändbar): scenens bild eller egen bakgrund, tydligt synlig, med en stor animation
+ * som flyger över. Tar en bestämd höjd så att resten av steget inte trycks undan.
+ */
+export function Banner({ scene, mediaId, name, large = false }: { scene: AdventureScene; mediaId: string | null; name: string; large?: boolean }) {
+  const image = mediaId ? mediaUrl(mediaId) : royalImage(scene);
+  return (
+    <div className={`adv-banner adv-banner--${scene} ${large ? 'adv-banner--large' : ''}`} aria-hidden="true">
+      <div className="adv-banner__photo" style={image ? { backgroundImage: `url(${image})` } : undefined} />
+      <div className="adv-banner__glow" />
+      {flakes.slice(0, 14).map((s, i) => (
+        <span key={i} className="scene__flake" style={s} />
+      ))}
+      <div className="adv-banner__flight">
+        <Lottie name={name} className="adv-banner__actor" />
+      </div>
+    </div>
+  );
+}
+
+/** Om scenen har en animerad figur (för upphovet). */
+export const hasActor = (scene: AdventureScene) => !!ACTOR[scene];
 
 /** Figuren ovanför rutan. Vid egen bakgrundsbild visas bara bilden. */
 export function Actor({ scene }: { scene: AdventureScene }) {

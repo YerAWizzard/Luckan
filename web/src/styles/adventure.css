@@ -564,3 +564,489 @@
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* ===== Kompakt layout för alla flerstegsluckor (bredd och höjd, mobil först) =====
+   Popupens ytterdimensioner är oförändrade. Innehållet krymper efter både bredd och tillgänglig höjd (dvh),
+   tomma ytor är mindre och figurer ligger in i rutans överkant i stället för att ta egen plats.
+   Bara när innehållet verkligen är längre än skärmen rullar popupen inuti. */
+.adventure {
+  --adv-top: calc(3.5rem + var(--safe-top));
+}
+.adventure__stage {
+  padding: var(--adv-top) clamp(0.4rem, 2vw, 0.9rem) 0.4rem;
+  min-width: 0;
+}
+.adventure__step {
+  max-width: 100%;
+  min-width: 0;
+  padding: clamp(0.8rem, min(2.6vw, 2.4dvh), 1.6rem);
+  overflow-wrap: anywhere;
+}
+.adventure__step h3 {
+  margin-bottom: 0.4em;
+  font-size: clamp(1.35rem, min(4.6vw, 4.6dvh), 2.3rem);
+}
+.adventure__step p {
+  margin-bottom: 0.65em;
+  line-height: 1.45;
+}
+.adventure__step--story p {
+  font-size: clamp(1rem, min(2.5vw, 2.4dvh), 1.25rem);
+}
+.adventure .btn--big {
+  margin-top: 0.4rem;
+  padding: 0.75rem 1.6rem;
+  font-size: 1.08rem;
+}
+.adventure .hints {
+  margin-top: 0.3rem;
+}
+.adventure .hint {
+  margin: 0.35rem 0;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.95rem;
+}
+.adventure__speaker {
+  margin-bottom: 0.5rem;
+}
+/* Figurer och animationer: mindre, och nederdelen ligger in bakom rutans överkant. */
+.scene__actor {
+  --actor-h: clamp(96px, 22dvh, 280px);
+  position: relative;
+  z-index: 0;
+  height: var(--actor-h);
+  width: min(var(--actor-h) * 1.3, 100%);
+  margin-bottom: calc(var(--actor-h) * -0.22);
+}
+.scene__actor--night {
+  --actor-h: clamp(80px, 15dvh, 170px);
+}
+.scene__actor--celebration {
+  --actor-h: clamp(90px, 18dvh, 230px);
+}
+.scene__actor + .adventure__step,
+.scene__actor ~ .adventure__step {
+  position: relative;
+  z-index: 1;
+}
+.scene__figure {
+  height: clamp(110px, 26dvh, 320px);
+  margin-bottom: 0.5rem;
+}
+.scene__figure--rebus {
+  height: clamp(80px, 16dvh, 180px);
+}
+/* Filmrutan tar aldrig mer än drygt halva höjden. */
+.adventure .gh-tv {
+  width: min(100%, calc(48dvh * 16 / 9));
+  margin-inline: auto;
+}
+.adventure .voucher {
+  padding: clamp(1rem, min(4vw, 3.5dvh), 2.4rem);
+}
+/* Navigeringen ligger kvar längst ner även när steget är långt. */
+.adventure__nav {
+  position: sticky;
+  bottom: 0;
+  justify-content: center;
+  width: 100%;
+  padding: 0.35rem 0 calc(0.35rem + var(--safe-bottom));
+  background: linear-gradient(transparent, rgba(10, 4, 8, 0.6) 45%);
+}
+.adventure__nav button {
+  width: 34px;
+  height: 34px;
+  padding: 10px;
+}
+/* Siffror och symboler i toppraden, mellan ljud-/infoknapparna och stängknappen. */
+.adventure__top {
+  position: absolute;
+  z-index: 4;
+  top: calc(0.6rem + var(--safe-top));
+  left: 6.6rem;
+  right: 4.2rem;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+.adventure__top > * {
+  margin: 0;
+  pointer-events: auto;
+}
+@media (max-width: 900px) {
+  .adventure__top .symbol-bar small {
+    display: none;
+  }
+  .adventure__top .symbol-bar > span.is-found {
+    padding-right: 0.4rem;
+  }
+}
+@media (max-width: 560px) {
+  .adventure {
+    --adv-top: calc(3.3rem + var(--safe-top));
+  }
+  .adventure__step {
+    padding: 0.8rem 0.65rem;
+    border-radius: 16px;
+  }
+  .adventure .btn--big {
+    width: 100%;
+    max-width: 22rem;
+  }
+  .adventure__top {
+    left: 6.2rem;
+    right: 3.8rem;
+  }
+  .adventure__top .symbol-bar,
+  .adventure__top .gh-digits {
+    padding: 0.2rem 0.4rem;
+    gap: 0.25rem;
+  }
+  .adventure__top .symbol-bar > span {
+    min-width: 2rem;
+    height: 2rem;
+    font-size: 1.3rem;
+  }
+}
+@media (max-height: 640px) {
+  .scene__actor {
+    --actor-h: clamp(70px, 16dvh, 140px);
+  }
+}
+
+/* ===== Upphov: informationsknapp i popupens hörn ===== */
+.credits-info {
+  position: sticky;
+  z-index: 21;
+  top: calc(0.6rem + var(--safe-top) + 4px);
+  align-self: flex-start;
+  height: 40px;
+  margin: calc(0.6rem + 4px) 0 calc(-40px - 0.6rem - 4px) calc(0.6rem + 48px + 0.4rem);
+}
+.credits-info__button {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 226, 160, 0.55);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffe2a0;
+  font: italic 700 1.15rem/1 Georgia, var(--font-display), serif;
+  cursor: pointer;
+}
+.credits-info__button[aria-expanded='true'] {
+  background: #ffe2a0;
+  color: #2a0a10;
+}
+.credits-info__panel {
+  position: absolute;
+  top: 46px;
+  left: calc(-48px - 0.4rem);
+  width: min(380px, calc(100vw - 1.4rem));
+  max-height: min(70dvh, 520px);
+  overflow-y: auto;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 226, 160, 0.45);
+  background: rgba(20, 8, 12, 0.96);
+  color: #fff6e4;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+.credits-info__panel > strong {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #ffe2a0;
+  font-size: 0.9rem;
+}
+.credits-info__panel dl {
+  margin: 0;
+}
+.credits-info__panel dl > div + div {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 226, 160, 0.2);
+}
+.credits-info__panel dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 226, 160, 0.8);
+}
+.credits-info__panel dd {
+  margin: 0.1rem 0 0;
+}
+.credits-info__panel a {
+  color: #ffe2a0;
+}
+
+/* ===== Återbesök av klarade utmaningar ===== */
+.revisit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+.adventure .revisit__done {
+  margin: 0;
+  color: #a5e8b8;
+  font-weight: 700;
+}
+.revisit__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.3rem;
+}
+.revisit__actions .btn {
+  min-height: 46px;
+  padding: 0.6rem 1.2rem;
+}
+.adventure .revisit__note {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.revisit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.6rem;
+  margin: -0.2rem 0 0.7rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffe2a0;
+}
+.revisit-bar .btn--small {
+  min-height: 34px;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+/* ===== Observationsfråga till filmklipp ===== */
+.observe {
+  margin: 0.8rem auto 0;
+  max-width: 560px;
+}
+.adventure .observe__question {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: #ffe2a0;
+}
+.observe__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.45rem;
+}
+.observe__option {
+  min-height: 46px;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid rgba(255, 226, 160, 0.6);
+  border-radius: 12px;
+  background: rgba(255, 248, 232, 0.95);
+  color: #3b1a10;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.observe__option.is-right {
+  border-color: #2f8f5b;
+  background: #2f8f5b;
+  color: #fff;
+}
+.observe__option.is-wrong {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.observe__option:disabled {
+  cursor: default;
+}
+.observe .feedback {
+  margin: 0.5rem 0 0;
+}
+
+/* ===== Bildram överst i steget (banner): bild + stor animation, t.ex. slottet med tomtens släde ===== */
+.adv-banner {
+  position: relative;
+  z-index: 1;
+  width: min(820px, 100%);
+  height: clamp(170px, 32dvh, 330px);
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  border: 2px solid rgba(255, 214, 120, 0.55);
+  border-bottom: 0;
+  background: #14244f;
+  animation: adv-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.adv-banner__photo {
+  position: absolute;
+  inset: -3%;
+  background: center 58% / cover no-repeat;
+  animation: adv-pan 26s ease-in-out infinite alternate;
+}
+.adv-banner--palace .adv-banner__photo {
+  background-position: 40% 62%;
+}
+.adv-banner__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 78% 22%, rgba(255, 236, 180, 0.35), transparent 45%),
+    linear-gradient(transparent 55%, rgba(30, 6, 14, 0.85));
+}
+/* Släden flyger fram över himlen till höger om slottet och guppar lätt. */
+.adv-banner__flight {
+  position: absolute;
+  z-index: 2;
+  right: -2%;
+  top: -6%;
+  height: 112%;
+  aspect-ratio: 1;
+  animation: adv-banner-fly 7s ease-in-out infinite;
+}
+.adv-banner__actor {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
+}
+@keyframes adv-banner-fly {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate(-9%, -5%) rotate(2deg);
+  }
+}
+.adv-banner + .adventure__step.has-banner,
+.adventure__step.has-banner {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: 0;
+}
+@media (max-width: 560px) {
+  .adv-banner {
+    height: clamp(160px, 30dvh, 240px);
+    border-radius: 16px 16px 0 0;
+  }
+  .adv-banner__flight {
+    right: -12%;
+    height: 118%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adv-banner__flight,
+  .adv-banner__photo {
+    animation: none;
+  }
+}
+
+/* ===== Filmsektionen: egen ruta under berättelsen ===== */
+.video-card {
+  margin: 1rem auto 0;
+  padding: 0.75rem 0.75rem 0.4rem;
+  max-width: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 226, 160, 0.35);
+  background: rgba(0, 0, 0, 0.28);
+}
+.video-card::before {
+  content: '🎬 Filmklipp';
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffe2a0;
+}
+.video-card .gh-tv {
+  margin: 0 auto;
+}
+.video-card .small-link {
+  margin-top: 0.4rem;
+}
+.adventure__step--video .observe {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 226, 160, 0.25);
+}
+.adventure .gh-next {
+  margin-top: 1.1rem;
+}
+/* Luft mellan innehållet och stegräknaren. */
+.adventure__stage {
+  padding-bottom: 1rem;
+}
+.adventure__nav {
+  margin-top: 0.4rem;
+  padding-top: 0.7rem;
+}
+@media (max-width: 560px) {
+  .video-card {
+    margin-top: 0.8rem;
+    padding: 0.55rem 0.5rem 0.3rem;
+  }
+  .adventure__stage {
+    padding-bottom: 0.8rem;
+  }
+}
+
+/* Stor bildram på en berättelsesida: animationen är sidans huvudsak och fyller bredden. */
+.adv-banner--large {
+  width: min(1100px, 100%);
+  height: clamp(240px, 50dvh, 580px);
+}
+.adventure__step.has-banner--large {
+  width: min(1100px, 100%);
+}
+.adv-banner--large .adv-banner__flight {
+  right: 4%;
+  top: -2%;
+  height: 104%;
+  animation: adv-banner-soar 11s ease-in-out infinite;
+}
+/* Släden svävar fram och tillbaka över hela himlen. */
+@keyframes adv-banner-soar {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+  25% {
+    transform: translate(-22%, -7%) rotate(1deg);
+  }
+  50% {
+    transform: translate(-48%, -2%) rotate(-1deg);
+  }
+  75% {
+    transform: translate(-24%, 4%) rotate(2deg);
+  }
+}
+@media (max-width: 560px) {
+  .adv-banner--large {
+    height: clamp(230px, 46dvh, 420px);
+  }
+  .adv-banner--large .adv-banner__flight {
+    right: -8%;
+    height: 100%;
+  }
+  @keyframes adv-banner-soar {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-2deg);
+    }
+    50% {
+      transform: translate(-30%, -5%) rotate(2deg);
+    }
+  }
+}

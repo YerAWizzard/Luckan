@@ -10,11 +10,11 @@ export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
 /** Slottet har egen musik, vind och effekter, se castleAudio. */
 const CASTLE = 'castle:';
-const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE, accordion: file('bjallerklang'), tension: file('o-tannenbaum') };
+const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE, accordion: file('bjallerklang'), tension: file('o-tannenbaum'), waltz: file('kv-blomstervals'), oratorio: file('kv-jauchzet') };
 const VOLUME = 0.3;
 const DUCK = 0.2;
 /** Cirkusmusiken är intensiv och ska ligga lågt i bakgrunden. */
-const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : VOLUME);
+const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : src === file('kv-jauchzet') ? 0.22 : VOLUME);
 const MUTE_KEY = 'adventure-muted';
 
 export type Effect = 'riv' | 'magi' | 'ratt' | 'fel';

@@ -37,7 +37,7 @@ Färdiga inspelningar, hämtade 2026-12-01 efter beställarens godkännande. Fil
 | gh-skatt.mp3 | [Treasure Chest Reveal](https://freesound.org/people/Qvantor/sounds/878615/) | Qvantor | CC0 |
 | gh-fanfar.mp3 | [Success Fanfare Trumpets](https://freesound.org/people/FunWithSound/sounds/456966/) | FunWithSound | CC0 |
 
-Upphovet till musiken visas för mottagaren på luckans första steg.
+Upphovet till musiken visas för mottagaren i informationsrutan (i-knappen) på varje steg där musiken spelas.
 
 Undersökt originalmaterial som **inte** används (2026-12-01):
 
@@ -68,6 +68,23 @@ Undersökt originalmaterial som **inte** används (2026-12-02):
 | Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Används inte. Ingen bakgrundsmusik på Haga-sidorna |
 | Alberts repliker, t.ex. "Hebbe lille!" (Sten-Åke Cederhök) | Del av SVT:s program, ingen fri licens | Text och talsyntes i stället. Originalrösten hörs bara i de inbäddade filmerna |
 | Spraks röst från Mysteriet på Greveholm | Del av SVT:s program | Används inte. Undertexter tills Spraks förinspelade röst finns (BACKLOG #17) |
+
+## Temat En kunglig julförväxling (lucka 4)
+
+Riktiga inspelningar, hämtade 2026-12-03 från Wikimedia Commons och oförändrade. Ingen egenkomponerad eller syntetisk musik.
+
+| Fil | Används till | Titel | Upphov | Licens |
+|---|---|---|---|---|
+| kv-blomstervals.mp3 (musiken `waltz`) | Prinsessorna och logikpusslet | [P.I. Tchaikovsky's Waltz of the Flowers Performed by The U.S. Army Band, c. 2019](https://commons.wikimedia.org/wiki/File:P.I._Tchaikovsky%27s_Waltz_of_the_Flowers_Performed_by_The_U.S._Army_Band,_c._2019.mp3) | The U.S. Army Band "Pershing's Own" | Public domain (amerikanska statens verk) |
+| kv-jauchzet.mp3 (musiken `oratorio`, lägre volym) | Skattkammaren | [Jauchzet, frohlocket! – Stellar Brass – United States Air Force Academy Band](https://commons.wikimedia.org/wiki/File:Jauchzet,_frohlocket!_-_Stellar_Brass_-_United_States_Air_Force_Academy_Band.mp3) (J.S. Bach, Juloratoriet) | United States Air Force Academy Band | Public domain (amerikanska statens verk) |
+
+Återanvända, redan godkända ljud: Jingle Bells (bjallerklang.mp3) till tomtens trailersida, Sockerféns dans (sockerfen.mp3) till introduktionen, rebusarna och belöningen, kistans klick, upplåsning, lock och fanfar från lucka 2 (gh-kistlock.mp3, gh-port.mp3, gh-skatt.mp3, gh-fanfar.mp3), samt ratt.mp3, fel.mp3 och magi.mp3.
+
+Undersökt originalmaterial som **inte** används (2026-12-03):
+
+| Material | Rättighetsläge | Beslut |
+|---|---|---|
+| Musiken ur The Christmas Chronicles och The Princess Switch (Netflix) | Skyddad, ingen fri licens | Används inte. Originalljudet hörs bara i de inbäddade trailerna |
 
 ## Tomtesläden (animationen längst ner)
 

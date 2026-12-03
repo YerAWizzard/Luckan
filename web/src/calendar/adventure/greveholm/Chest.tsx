@@ -1,9 +1,11 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import type { AdventureStepView } from '../../../types';
+import type { AdventureStepView, AdventureSymbol } from '../../../types';
+import { useSaved } from '../progress/Saved';
 import { Paragraphs } from '../../Paragraphs';
 import { usePrefersReducedMotion } from '../../stage';
 import { Hints, type Act } from '../Hints';
 import { castle } from './castleAudio';
+import { SymbolIcon, symbolLabel } from '../symbols/Symbols';
 
 interface Props {
   step: AdventureStepView;
@@ -12,9 +14,18 @@ interface Props {
   last: boolean;
   act: Act;
   onOpened: () => void;
+  /** Utseende: träkista med järnbeslag (standard) eller kunglig kista i sammet och guld. */
+  look?: 'wood' | 'royal';
+  /** Hittade symboler, visas som påminnelse ovanför symbollåset. */
+  symbols?: (AdventureSymbol | null)[];
+  /** Var hjulens lägen sparas, så att de finns kvar om man går därifrån. */
+  storageKey?: string;
 }
 
 type Phase = 'locked' | 'unlocking' | 'opening' | 'open';
+
+/** Svaret från symbollåset skickas som hjulens symboler i ordning, se LOCK_SEPARATOR på servern. */
+const LOCK_SEPARATOR = '|';
 
 const sparks = Array.from({ length: 34 }, (_, i) => ({
   left: `${18 + ((i * 38.2) % 64)}%`,
@@ -24,10 +35,27 @@ const sparks = Array.from({ length: 34 }, (_, i) => ({
   '--size': `${5 + (i % 4) * 3}px`,
 }) as CSSProperties);
 
-/** Skattkistan med trehjuligt kodlås. Servern avgör om koden är rätt. */
-export function Chest({ step, digits, busy, last, act, onOpened }: Props) {
+/** Julstoft som virvlar upp ur en kunglig kista. */
+const dust = Array.from({ length: 46 }, (_, i) => ({
+  left: `${10 + ((i * 61.8) % 80)}%`,
+  '--x': `${((i * 97) % 300) - 150}px`,
+  '--y': `${-120 - ((i * 53) % 260)}px`,
+  '--delay': `${0.4 + ((i * 29) % 30) / 10}s`,
+  '--size': `${2 + (i % 3) * 2}px`,
+}) as CSSProperties);
+
+/**
+ * Skattkistan. Utan symbollås har den ett kodlås med en siffra per hjul (siffrorna man hittat).
+ * Med symbollås (step.lock) har den ett hjul per etikett med samma symboler på varje. Servern avgör om koden är rätt.
+ */
+export function Chest({ step, digits, busy, last, act, onOpened, look = 'wood', symbols = [], storageKey }: Props) {
   const reduced = usePrefersReducedMotion();
-  const [code, setCode] = useState(() => digits.map(() => 0));
+  const lock = step.lock ?? null;
+  const size = lock ? lock.options.length : 10;
+  const wheels = lock ? lock.labels.length : digits.length;
+  const [saved, setCode] = useSaved<number[]>(storageKey ?? `lock:tillfälligt:${step.id}`, []);
+  // Ett sparat läge från en ändrad kista ignoreras.
+  const code = saved.length === wheels && saved.every((d) => d >= 0 && d < size) ? saved : Array.from({ length: wheels }, () => 0);
   const [wrong, setWrong] = useState(0);
   const [phase, setPhase] = useState<Phase>(step.done ? 'open' : 'locked');
 
@@ -53,19 +81,20 @@ export function Chest({ step, digits, busy, last, act, onOpened }: Props) {
 
   const turn = (i: number, by: number) => {
     castle.effect('dial');
-    setCode((c) => c.map((d, j) => (j === i ? (d + by + 10) % 10 : d)));
+    setCode(code.map((d, j) => (j === i ? (d + by + size * 10) % size : d)));
   };
 
   function onKey(e: KeyboardEvent, i: number) {
     if (e.key === 'ArrowUp') turn(i, 1);
     else if (e.key === 'ArrowDown') turn(i, -1);
-    else if (/^\d$/.test(e.key)) turn(i, Number(e.key) - code[i]);
+    else if (!lock && /^\d$/.test(e.key)) turn(i, Number(e.key) - code[i]);
     else return;
     e.preventDefault();
   }
 
   async function tryCode() {
-    const ok = await act({ type: 'answer', stepId: step.id, answer: code.join('') });
+    const answer = lock ? code.map((c) => lock.options[c]).join(LOCK_SEPARATOR) : code.join('');
+    const ok = await act({ type: 'answer', stepId: step.id, answer });
     if (ok) setPhase('unlocking');
     else if (ok === false) {
       castle.effect('rattle');
@@ -77,7 +106,7 @@ export function Chest({ step, digits, busy, last, act, onOpened }: Props) {
     <>
       {step.title && <h3>{step.title}</h3>}
       <Paragraphs text={step.text} />
-      <div className={`gh-chest is-${phase}`}>
+      <div className={`gh-chest gh-chest--${look} is-${phase}`}>
         <div className="gh-chest__rays" />
         <div className="gh-chest__glow" />
         <div key={wrong} className={wrong && phase === 'locked' ? 'gh-chest__box is-shaking' : 'gh-chest__box'}>
@@ -89,8 +118,64 @@ export function Chest({ step, digits, busy, last, act, onOpened }: Props) {
           <Padlock />
         </div>
         {(phase === 'opening' || phase === 'open') && sparks.map((s, i) => <span key={i} className="gh-chest__spark" style={s} />)}
+        {look === 'royal' && (phase === 'opening' || phase === 'open') && dust.map((s, i) => <span key={`d${i}`} className="gh-chest__dust" style={s} />)}
       </div>
-      {phase === 'locked' ? (
+      {phase === 'locked' && lock ? (
+        <>
+          {symbols.some(Boolean) && (
+            <ul className="symbol-legend" aria-label="Märkena du har hittat">
+              {symbols.map((s, i) =>
+                s ? (
+                  <li key={i}>
+                    <SymbolIcon symbol={s.icon} /> {s.name || symbolLabel(s.icon)}
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          )}
+          <div className="symbol-dials" role="group" aria-label={`Symbollås med ${lock.labels.length} hjul`}>
+            {code.map((d, i) => (
+              <div key={i} className="symbol-dial">
+                <span className="symbol-dial__label">{lock.labels[i]}</span>
+                <button type="button" onClick={() => turn(i, -1)} aria-label={`Föregående symbol, ${lock.labels[i]}`}>
+                  ▲
+                </button>
+                <div
+                  className="symbol-dial__window"
+                  role="spinbutton"
+                  tabIndex={0}
+                  aria-label={lock.labels[i]}
+                  aria-valuenow={d}
+                  aria-valuemin={0}
+                  aria-valuemax={size - 1}
+                  aria-valuetext={symbolLabel(lock.options[d])}
+                  onKeyDown={(e) => onKey(e, i)}
+                >
+                  <div className="symbol-dial__strip" style={{ transform: `translateY(${(-d * 100) / size}%)` }}>
+                    {lock.options.map((o) => (
+                      <span key={o}>
+                        <SymbolIcon symbol={o} />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <button type="button" onClick={() => turn(i, 1)} aria-label={`Nästa symbol, ${lock.labels[i]}`}>
+                  ▼
+                </button>
+              </div>
+            ))}
+          </div>
+          <button className="btn btn--primary btn--big" disabled={busy} onClick={() => void tryCode()}>
+            {step.button || 'Öppna kistan'}
+          </button>
+          {wrong > 0 && (
+            <p key={wrong} className="feedback no" role="status">
+              {['Låset glöder till … och slocknar. Inte rätt symboler.', 'Kistan rör sig inte en millimeter. Försök igen!', 'Nästan kungligt, men inte riktigt.'][(wrong - 1) % 3]}
+            </p>
+          )}
+          <Hints step={step} busy={busy} act={act} />
+        </>
+      ) : phase === 'locked' ? (
         <>
           <div className="gh-dials" role="group" aria-label="Kodlås med tre siffror">
             {code.map((d, i) => (
@@ -126,6 +211,18 @@ export function Chest({ step, digits, busy, last, act, onOpened }: Props) {
           <p className="feedback ok" role="status">
             {phase === 'unlocking' ? 'Klick …' : 'Kistan är öppen!'}
           </p>
+          {phase === 'open' && typeof step.solution === 'string' && step.solution && (
+            <p className="chest-solution">
+              Koden:{' '}
+              {lock
+                ? step.solution.split(LOCK_SEPARATOR).map((o, i) => (
+                    <span key={i}>
+                      <small>{lock.labels[i]}</small> <SymbolIcon symbol={o} />
+                    </span>
+                  ))
+                : <strong>{step.solution}</strong>}
+            </p>
+          )}
           {phase === 'open' && !last && (
             <button className="btn btn--primary btn--big" onClick={onOpened}>
               Se vad som ligger i kistan

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+  <!-- Röd ara (Ara macao) på en gren. Egen illustration för lucka 4 (ARA i TIARA-rebusen). -->
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2392b"/>
+      <stop offset="1" stop-color="#b3120f"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7be0"/>
+      <stop offset="1" stop-color="#173f9e"/>
+    </linearGradient>
+  </defs>
+  <!-- stjärten: långa röda fjädrar med blå spetsar -->
+  <path d="M62 98 C70 118 80 134 96 148 C90 130 84 112 76 96 Z" fill="url(#red)"/>
+  <path d="M68 100 C78 118 90 132 108 144 C98 126 88 110 80 96 Z" fill="#c8191a"/>
+  <path d="M90 134 C96 140 102 144 108 144 C102 138 98 132 94 126 Z" fill="url(#blue)"/>
+  <path d="M84 136 C88 142 92 146 96 148 C93 141 90 135 88 130 Z" fill="url(#blue)"/>
+  <!-- kroppen -->
+  <path d="M40 38 C24 50 26 86 44 100 C56 110 74 106 78 90 C82 70 72 46 56 38 Z" fill="url(#red)"/>
+  <!-- vingen: gula täckfjädrar, gröna spetsar, blå vingpennor -->
+  <path d="M54 54 C70 56 82 74 82 102 C72 96 62 84 56 70 Z" fill="url(#blue)"/>
+  <path d="M54 54 C66 55 76 64 79 78 C70 76 61 70 56 62 Z" fill="#ffc21a"/>
+  <path d="M58 64 C66 68 73 72 79 78" stroke="#3aa34a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M57 58 C63 60 68 63 72 67M60 70 C66 74 71 80 74 88M62 78 C68 84 72 92 76 98" stroke="#0f2f7a" stroke-width="1.5" fill="none" opacity=".6"/>
+  <path d="M55 55 C62 56 68 59 72 63" stroke="#d99a00" stroke-width="1.4" fill="none"/>
+  <!-- huvudet -->
+  <circle cx="44" cy="34" r="19" fill="url(#red)"/>
+  <!-- vita ansiktet -->
+  <path d="M33 26 C40 22 50 26 52 34 C52 42 44 46 36 44 C32 40 30 32 33 26 Z" fill="#fff8f2"/>
+  <path d="M38 29 C41 28 44 28 47 30M37 37 C40 38 44 38 47 37M38 41 C41 42 44 42 46 41" stroke="#e7c9be" stroke-width="1" fill="none"/>
+  <!-- ögat -->
+  <circle cx="45" cy="32" r="4.2" fill="#f4d64a" stroke="#6b4b10" stroke-width="1"/>
+  <circle cx="45.3" cy="32" r="2.2" fill="#111"/>
+  <circle cx="44.4" cy="31" r="0.8" fill="#fff"/>
+  <!-- näbben: ljus överkäke med krok, svart underkäke -->
+  <path d="M34 26 C22 24 14 34 17 46 C18 51 21 54 23 55 C22 48 25 42 32 40 C34 36 35 31 34 26 Z" fill="#f1e6d2" stroke="#6e5a3a" stroke-width="1.4"/>
+  <path d="M32 40 C26 42 24 48 26 53 C30 54 35 50 37 44 Z" fill="#26221e"/>
+  <path d="M30 30 C26 32 23 37 22 42" stroke="#cbb795" stroke-width="1.4" fill="none"/>
+  <!-- grenen och fötterna -->
+  <path d="M6 110 C30 104 70 106 116 112" stroke="#6b4222" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M10 109 C34 104 70 105 112 110" stroke="#8d5a31" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M46 99 C44 104 42 107 40 110M50 100 C50 104 50 107 51 111M58 102 C58 105 60 108 62 111" stroke="#55606a" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>

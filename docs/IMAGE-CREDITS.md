@@ -34,6 +34,35 @@ Undersökt material som **inte** används (2026-12-01):
 | Foton av Hjularöds slott på [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hjular%C3%B6ds_slott_2021.jpg) (Icodense, CC BY-SA 4.0; Jorchr, CC BY-SA 3.0) | Får användas med namn, licens och dela lika | Inte nedladdade, kräver beställarens godkännande. Kan läggas in som egen bakgrundsbild i luckan |
 | [Introt](https://www.youtube.com/watch?v=egFqytPHOa8) och scenklipp på YouTube | Uppladdade av privatpersoner, rätten att sprida dem är oklar | SVT:s eget klipp valt i stället |
 
+## Temat En kunglig julförväxling (lucka 4)
+
+Bakgrunderna är riktiga målningar och foton från Wikimedia Commons, hämtade 2026-12-03 i 1920 px bredd och i övrigt oförändrade. Ljus, snö och glitter läggs på med CSS. Upphovet visas under varje steg (`RoyalCredit` i `web/src/calendar/adventure/royal/RoyalScene.tsx`).
+
+| Fil (web/public/…) | Steg | Verk | Upphov | Licens |
+|---|---|---|---|---|
+| kunglig/slott-vinter.jpg | Introduktion | [Schloss Neuschwanstein im Winter](https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_im_Winter.jpg), foto 2011 | Gliwi | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) – namn och licens anges |
+| kunglig/vintermansken.jpg | The Christmas Chronicles | [Vintermånsken](https://commons.wikimedia.org/wiki/File:Gustaf_Fj%C3%A6stad_-_Winter_Moonlight_-_NM_1628_-_Nationalmuseum.jpg), olja 1895, Nationalmuseum | Gustaf Fjæstad (död 1948) | Public domain |
+| albert/tomteverkstad-1909.jpg | Tomtens rebusar | Samma färgvykort som i lucka 3 (se nedan) | Anonym, ca 1909 | Public domain |
+| kunglig/julhall.jpg | The Princess Switch | [2019 Christmas Decorations at the White House](https://commons.wikimedia.org/wiki/File:2019_Christmas_Decorations_at_the_White_House.jpg) | Vita huset (Trump White House Archived) | Public domain (amerikanska statens verk) |
+| kunglig/julsalong.jpg | Logikpusslet | [White House Christmas 2018 (46062087801)](https://commons.wikimedia.org/wiki/File:White_House_Christmas_2018_(46062087801).jpg) | Vita huset | Public domain (amerikanska statens verk) |
+| kunglig/skattkammare.jpg | Skattkammaren | [Throne room, Neuschwanstein Castle](https://commons.wikimedia.org/wiki/File:Throne_room,_Neuschwanstein_Castle,_Upper_Bavaria,_Germany-LCCN2002696256.jpg), fotokrom ca 1890–1900 | Photochrom Print Collection, Library of Congress | Public domain |
+| kunglig/sangkammare.jpg | Belöningen | [Hampton Court, Queen Mary's State Bedchamber](https://commons.wikimedia.org/wiki/File:Hampton_Court,_Queen_Mary%27s_State_Bedchamber,_by_Richard_Cattermole,_1816_-_royal_coll_922134_313706_ORI_2.jpg), akvarell 1816, Royal Collection | Richard Cattermole | Public domain |
+
+Släden över vintermånskenet är kalenderns egen animation slade.json (se tabellen överst). Symbolerna (ängel, krona, tiara m.fl.), kistans sammet och guld och voucherns krona är egna vektorteckningar i koden. Rebusbilderna `kunglig/rebus-el.svg` (vägguttag med stickkontakt) och `kunglig/rebus-ara.svg` (röd ara) är egna illustrationer.
+
+Upphovet visas för mottagaren i informationsrutan (i-knappen bredvid ljudknappen i popupens hörn), med titel och källa, upphovsperson och licens för stegets bakgrund, musik, animation och filmklipp (`web/src/calendar/adventure/credits/Credits.tsx`). Rutan finns på varje steg, vilket uppfyller CC BY/CC BY-SA:s krav på attribution på ett rimligt sätt för mediet.
+
+Vita husets salar är inget kungligt slott, men de enda fritt licensierade foton av pampiga, julpyntade salar som hittades. Ingen fritt licensierad bild av ett julpyntat kungligt sovrum med frukostbricka hittades; akvarellen visar ett kungligt sovrum utan julpynt. En egen (t.ex. AI-genererad) bild kan läggas in som egen bakgrundsbild på steget i admin.
+
+Filmerna bäddas in från youtube-nocookie.com först när mottagaren trycker på spela; inget laddas ner. Kontrollerade 2026-12-03 med YouTubes oEmbed (uppladdare och att inbäddning är tillåten):
+
+| Steg | Film | Uppladdare | Inbäddning | Rättighetsläge |
+|---|---|---|---|---|
+| Film 1 | [The Christmas Chronicles – Official Trailer](https://www.youtube.com/watch?v=YaeDa_Uempk) | Netflix (@Netflix) | Tillåten | Officiell |
+| Film 2 | [The Princess Switch 2: Switched Again – Official Trailer](https://www.youtube.com/watch?v=f9OVdmIxkso) | Netflix (@Netflix) | Tillåten | Officiell. Vald före första filmens trailer eftersom den visar alla tre: Stacy, Margaret och Fiona. Ingen trailer för första filmen (2018) från Netflix egen kanal hittades, bara kopior från andra kanaler |
+
+Alternativ från Netflix egen kanal: [The Princess Switch 3: Romancing the Star – Official Trailer](https://www.youtube.com/watch?v=CfXzd8fgy6Q).
+
 ## Temat Albert & Herberts jul (lucka 3)
 
 Vouchern ligger på fotot web/public/albert/haga-jul.jpg: [Goteborg Haga Nygata noc](https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg) av Andrzej Otrębski, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), nedladdad i 1920 px bredd utan ändringar. Fotografen anges under vouchern och i ©-rutan.

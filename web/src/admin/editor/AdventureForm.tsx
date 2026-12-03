@@ -1,8 +1,17 @@
-import type { AdventureMusic, AdventureScene, Block } from '../../types';
+import type { AdventureMusic, AdventureScene, AdventureSymbol, Block, RebusGlyph } from '../../types';
 import { MediaField } from '../common';
 import { Redeemable, Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'quiz' | 'score' | 'gift' | 'reward';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'gift' | 'reward';
+interface Category {
+  name: string;
+  items: string[];
+}
+interface Lock {
+  labels: string[];
+  options: string[];
+  answer: string[];
+}
 interface Question {
   id: string;
   question: string;
@@ -28,15 +37,25 @@ interface Step {
   mediaId: string | null;
   audioId: string | null;
   figureMediaId?: string | null;
+  banner?: string;
   speaker?: string;
   button?: string;
   parts?: Part[];
   answers?: string[];
   hints?: string[];
   digit?: number | null;
+  symbol?: AdventureSymbol | null;
+  glyphs?: RebusGlyph[];
+  categories?: Category[];
+  solution?: string[][];
+  lock?: Lock | null;
   pairs?: { slot: string; item: string }[];
   clues?: string[];
   url?: string;
+  /** Filmklippets observationsfråga. */
+  question?: string;
+  options?: string[];
+  correct?: number | null;
   kicker?: string;
   value?: string;
   code?: string;
@@ -51,9 +70,10 @@ interface Step {
   retryButton?: string;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
-const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården' };
-const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
+const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården', palace: 'Slottet i snö (kunglig)', moonlight: 'Vintermånsken med släde (kunglig)', santashop: 'Tomtens verkstad (kunglig)', ballroom: 'Julpyntad pelarhall (kunglig)', salon: 'Julpyntad salong (kunglig)', treasury: 'Skattkammaren (kunglig)', bedchamber: 'Kungliga sängkammaren (kunglig)' };
+const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)' };
+const ICONS = ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake', 'tree', 'key', 'candle', 'heart'];
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -64,6 +84,21 @@ function newStep(kind: Kind): Step {
   if (kind === 'story') return { ...base, scene: 'workshop', music: 'magic', speaker: '', button: '' };
   if (kind === 'rebus') return { ...base, scene: 'night', music: 'magic', parts: [], answers: [''], hints: [] };
   if (kind === 'puzzle') return { ...base, scene: 'corridor', music: 'castle', pairs: [{ slot: '', item: '' }, { slot: '', item: '' }], clues: [], hints: [], digit: null };
+  if (kind === 'logic')
+    return {
+      ...base,
+      scene: 'salon',
+      music: 'waltz',
+      categories: [
+        { name: 'Person', items: ['', '', ''] },
+        { name: 'Sak', items: ['', '', ''] },
+      ],
+      solution: [[''], [''], ['']],
+      clues: [],
+      hints: [],
+      digit: null,
+      symbol: null,
+    };
   if (kind === 'video') return { ...base, scene: 'corridor', music: 'castle', url: '', button: '' };
   if (kind === 'chest') return { ...base, scene: 'cellar', music: 'castle', button: '', hints: [] };
   if (kind === 'quiz') return { ...base, scene: 'studio', music: 'tension', button: '', questions: [newQuestion()] };
@@ -97,11 +132,12 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
           <option value="standard">Julmagi</option>
           <option value="greveholm">Spökslottet Greveholm</option>
           <option value="albert">Albert &amp; Herberts jul</option>
+          <option value="royal">En kunglig jul (sammet och guld)</option>
         </select>
       </label>
       {steps.some((s) => s.kind === 'quiz') && <LifelineFields value={data.lifelines} onChange={(lifelines) => onChange({ ...data, lifelines })} />}
       {steps.some((s) => s.kind === 'quiz') && <CommentFields value={data.comments} onChange={(comments) => onChange({ ...data, comments })} />}
-      <p className="muted small">Tre steg med siffra före kistan bildar koden, i den ordning de ligger.</p>
+      <p className="muted small">Tre steg med siffra före kistan bildar koden, i den ordning de ligger. En kista med symbollås har i stället ett eget facit, och stegen före kan ge symboler.</p>
       <p className="muted small">Stegen visas ett i taget. Nästa steg, facit och belöning lämnar aldrig servern förrän steget före är klart.</p>
       {steps.map((s, i) => (
         <fieldset key={s.id} className="adv-step">
@@ -160,17 +196,37 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
         <Text label="Text (tom rad = nytt stycke)" value={step.text} onChange={(v) => set({ text: v })} multiline />
       </div>
       {step.kind === 'video' && <Text label="Länk till YouTube eller Dailymotion" value={step.url ?? ''} onChange={(v) => set({ url: v })} />}
+      {step.kind === 'video' && (
+        <>
+          <Text label="Observationsfråga om klippet (valfri, måste besvaras rätt för att gå vidare)" value={step.question ?? ''} onChange={(v) => set({ question: v })} />
+          {!!step.question && (
+            <Text
+              label="Svar, ett per rad (2–4). Skriv * först på det rätta"
+              multiline
+              value={(step.options ?? []).map((o, i) => (i === step.correct ? `*${o}` : o)).join('\n')}
+              onChange={(v) => {
+                const lines = v.split('\n').slice(0, 4);
+                const star = lines.findIndex((l) => l.trim().startsWith('*'));
+                set({ options: lines.map((l) => l.replace(/^\s*\*\s*/, '')), correct: star < 0 ? null : star });
+              }}
+            />
+          )}
+        </>
+      )}
       {(step.kind === 'video' || step.kind === 'chest' || step.kind === 'quiz' || step.kind === 'score' || step.kind === 'gift') && <Text label={step.kind === 'gift' ? 'Uppmaning under paketet' : step.kind === 'quiz' ? 'Knappen efter sista frågan' : 'Knappens text'} value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
       {step.kind === 'rebus' && <RebusFields step={step} set={set} />}
       {step.kind === 'quiz' && <QuizFields step={step} set={set} />}
       {step.kind === 'score' && <ScoreFields step={step} set={set} />}
       {step.kind === 'puzzle' && <PuzzleFields step={step} set={set} />}
+      {step.kind === 'logic' && <LogicFields step={step} set={set} />}
       {step.kind === 'chest' && (
         <div className="span-all">
+          <LockFields value={step.lock ?? null} onChange={(lock) => set({ lock })} />
           <Lines label="Ledtrådar som kan begäras (en per rad, i ordning)" value={step.hints ?? []} onChange={(hints) => set({ hints })} />
         </div>
       )}
-      {(step.kind === 'rebus' || step.kind === 'puzzle') && (
+      {(step.kind === 'rebus' || step.kind === 'puzzle' || step.kind === 'logic') && <SymbolField value={step.symbol ?? null} onChange={(symbol) => set({ symbol })} />}
+      {(step.kind === 'rebus' || step.kind === 'puzzle' || step.kind === 'logic') && (
         <label className="field">
           <span>Siffra till kistan</span>
           <select value={step.digit ?? ''} onChange={(e) => set({ digit: e.target.value === '' ? null : Number(e.target.value) })}>
@@ -203,7 +259,110 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
       </label>
       <MediaField label="Egen bakgrundsbild (valfri)" value={step.mediaId} onChange={(v) => set({ mediaId: v })} defaultCategory="innehåll" />
       <MediaField label="Egen figur ovanför rutan (valfri)" value={step.figureMediaId ?? null} onChange={(v) => set({ figureMediaId: v })} defaultCategory="innehåll" />
+      <Text label="Animation i bildram överst (valfri, namn i /julmotiv, t.ex. slade). Visas över scenens bild" value={step.banner ?? ''} onChange={(v) => set({ banner: v.trim().toLowerCase() })} />
       <MediaField label="Egen musik (valfri)" kind="audio" value={step.audioId} onChange={(v) => set({ audioId: v })} defaultCategory="ljud" />
+    </div>
+  );
+}
+
+/**
+ * Rader som "bild | anvisning | beskrivning", t.ex. "🛏️ | −S" eller "/kunglig/rebus-ara.svg | | röd ara".
+ * Bilden är en emoji eller en sökväg till en bild i public. Text utan bild skrivs med ett T: först, t.ex. "T:+".
+ */
+const glyphsToText = (g: RebusGlyph[]) =>
+  g.map((x) => [x.pic || (x.text ? `T:${x.text}` : ''), x.mark, x.alt ?? ''].join(' | ').replace(/(\s*\|\s*)+$/, '')).join('\n');
+const textToGlyphs = (v: string): RebusGlyph[] =>
+  v.split('\n').map((line) => {
+    const [main = '', mark = '', alt = ''] = line.split('|').map((x) => x.trim());
+    return main.startsWith('T:') ? { pic: '', text: main.slice(2).trim(), mark, alt } : { pic: main, text: '', mark, alt };
+  });
+
+function SymbolField({ value, onChange }: { value: AdventureSymbol | null; onChange: (v: AdventureSymbol | null) => void }) {
+  return (
+    <>
+      <label className="field">
+        <span>Symbol till symbollåset</span>
+        <input list="adv-symbols" value={value?.icon ?? ''} placeholder="Ingen (t.ex. crown eller 🎄)" onChange={(e) => onChange(e.target.value.trim() ? { icon: e.target.value.trim(), name: value?.name ?? '' } : null)} />
+        <datalist id="adv-symbols">
+          {ICONS.map((i) => (
+            <option key={i} value={i} />
+          ))}
+        </datalist>
+      </label>
+      {value && <Text label="Symbolens namn (visas när den hittas)" value={value.name} onChange={(name) => onChange({ ...value, name })} placeholder="Kronan · Margaret" />}
+    </>
+  );
+}
+
+function LockFields({ value, onChange }: { value: Lock | null; onChange: (v: Lock | null) => void }) {
+  const csv = (v: string) => v.split(',').map((x) => x.trim());
+  return (
+    <fieldset className="adv-step">
+      <legend>Symbollås (valfritt, ersätter sifferlåset)</legend>
+      <label className="check">
+        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked ? { labels: ['', '', ''], options: ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake'], answer: ['', '', ''] } : null)} />
+        <span>Kistan har symbollås</span>
+      </label>
+      {value && (
+        <div className="form-grid">
+          <Text label="Hjulens etiketter (kommaseparerade, i ordning)" value={value.labels.join(', ')} onChange={(v) => onChange({ ...value, labels: csv(v) })} />
+          <Text label={`Symboler på hjulen (kommaseparerade). Ikoner: ${ICONS.join(', ')} eller emoji`} value={value.options.join(', ')} onChange={(v) => onChange({ ...value, options: csv(v) })} />
+          <Text label="Rätt symbol per hjul (kommaseparerade, visas aldrig för mottagaren)" value={value.answer.join(', ')} onChange={(v) => onChange({ ...value, answer: csv(v) })} />
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+function LogicFields({ step, set }: { step: Step; set: (p: Partial<Step>) => void }) {
+  const categories = step.categories ?? [];
+  const solution = step.solution ?? [];
+  const csv = (v: string) => v.split(',').map((x) => x.trim());
+  const setCategory = (i: number, c: Partial<Category>) => set({ categories: categories.map((x, j) => (j === i ? { ...x, ...c } : x)) });
+  return (
+    <div className="span-all">
+      <strong>Kategorier</strong>
+      <p className="muted small">2–4 kategorier med lika många saker (2–6). Första kategorin blir raderna. Mottagaren markerar ✓ och ✗ i rutnät och väljer sin lösning; facit skickas först när pusslet är löst.</p>
+      {categories.map((c, i) => (
+        <div key={i} className="adv-part">
+          <Text label={`Kategori ${i + 1}`} value={c.name} onChange={(name) => setCategory(i, { name })} />
+          <Text label="Saker (kommaseparerade)" value={c.items.join(', ')} onChange={(v) => setCategory(i, { items: csv(v) })} />
+          <button type="button" className="icon-btn danger" disabled={categories.length <= 2} onClick={() => set({ categories: categories.filter((_, j) => j !== i), solution: solution.map((r) => r.filter((_, k) => k !== i - 1)) })} aria-label={`Ta bort kategori ${i + 1}`}>
+            ✕
+          </button>
+        </div>
+      ))}
+      <button type="button" className="btn btn--small" disabled={categories.length >= 4} onClick={() => set({ categories: [...categories, { name: '', items: categories[0]?.items.map(() => '') ?? [] }], solution: solution.map((r) => [...r, '']) })}>
+        + Kategori
+      </button>
+      <strong>Facit</strong>
+      {(categories[0]?.items ?? []).map((item, x) => (
+        <div key={x} className="adv-part">
+          <span className="field">
+            <span>{item || `Rad ${x + 1}`}</span>
+          </span>
+          {categories.slice(1).map((c, k) => (
+            <label key={k} className="field">
+              <span>{c.name || `Kategori ${k + 2}`}</span>
+              <select
+                value={solution[x]?.[k] ?? ''}
+                onChange={(e) => {
+                  const rows = (categories[0]?.items ?? []).map((_, r) => categories.slice(1).map((__, kk) => solution[r]?.[kk] ?? ''));
+                  rows[x][k] = e.target.value;
+                  set({ solution: rows });
+                }}
+              >
+                <option value="">Välj</option>
+                {c.items.map((it) => (
+                  <option key={it}>{it}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      ))}
+      <Lines label="Ledtrådar som visas direkt (en per rad)" value={step.clues ?? []} onChange={(clues) => set({ clues })} />
+      <Lines label="Extra ledtrådar som kan begäras (en per rad, i ordning)" value={step.hints ?? []} onChange={(hints) => set({ hints })} />
     </div>
   );
 }
@@ -214,6 +373,12 @@ function RebusFields({ step, set }: { step: Step; set: (p: Partial<Step>) => voi
   const letters = parts.map((p) => [...p.answer].filter((c) => /[\p{L}\p{N}]/u.test(c))[p.pick - 1]?.toLocaleUpperCase('sv-SE') ?? '?').join(' ');
   return (
     <div className="span-all">
+      <Text
+        label="Bildrebus på en rad (valfri). En del per rad: bild | anvisning, t.ex. 🛏️ | −S. Text i stället för bild: T:+"
+        multiline
+        value={glyphsToText(step.glyphs ?? [])}
+        onChange={(v) => set({ glyphs: textToGlyphs(v) })}
+      />
       <strong>Bildledtrådar</strong>
       <p className="muted small">Varje bild har ett eget svar som ger en bokstav till lösningen. Bokstäverna får ligga i blandad ordning.</p>
       {parts.map((p, i) => (
@@ -373,6 +538,13 @@ function Lines({ label, value, onChange }: { label: string; value: string[]; onC
   return <Text label={label} multiline value={value.join('\n')} onChange={(v) => onChange(v.split('\n'))} />;
 }
 
+/** Svaren till en observationsfråga utan tomma rader; det rätta svarets plats följer med. */
+function optionsOf(options: string[], correct: number | null) {
+  const keep = options.map((o, i) => ({ o: o.trim(), i })).filter((x) => x.o);
+  const at = keep.findIndex((x) => x.i === correct);
+  return { options: keep.map((x) => x.o), correct: at < 0 ? null : at };
+}
+
 /** Tomma rader får finnas medan man skriver men sparas inte. */
 export const cleanAdventure = (data: Block['data']): Block['data'] => ({
   ...data,
@@ -382,6 +554,9 @@ export const cleanAdventure = (data: Block['data']): Block['data'] => ({
       ...(s.answers && { answers: s.answers.filter((x) => x.trim()) }),
       ...(s.hints && { hints: s.hints.filter((x) => x.trim()) }),
       ...(s.clues && { clues: s.clues.filter((x) => x.trim()) }),
+      ...(s.glyphs && { glyphs: s.glyphs.filter((g) => g.pic || g.text) }),
+      ...(s.lock && { lock: { ...s.lock, options: s.lock.options.filter(Boolean) } }),
+      ...(s.options && optionsOf(s.options, s.correct ?? null)),
     }),
   ),
   ...(data.comments && {

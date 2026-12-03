@@ -113,6 +113,20 @@ Quizet byggs en gång och används av alla luckor; ett tema byter bara utseende 
 - **Resultat, julklapp och voucher** (`albert/Show.tsx`, `Reward` i `Adventure.tsx`) visas för alla teman.
 - **Stil**: `web/src/styles/quiz.css` (gemensam), temats egen fil för scen och figurer.
 
+## Pusseldelar i flerstegsluckor (återanvändbara)
+
+- **Symboler** (`symbol: { icon, name }` på rebus, puzzle och logic): ger en symbol till kistans symbollås i stället för, eller utöver, en siffra. Skickas först när utmaningen är löst och visas i `SymbolBar`. Ikoner ritas i `web/src/calendar/adventure/symbols/Symbols.tsx` (angel, crown, tiara, star, bell, snowflake, tree, key, candle, heart); annan text, t.ex. en emoji, visas som den är.
+- **Bildrebus** (`glyphs` på rebus): rad med bilder och anvisningar ("−S", "+"), `RebusGlyphs.tsx`. Bara utseende; facit i `answers`.
+- **Logikrutnät** (`kind: 'logic'`): 2–4 kategorier med lika många saker, `solution` med en rad per sak i första kategorin. Klienten (`logic/LogicGrid.tsx`) visar ett rutnät per kategoripar med ✓/✗ och automatisk uteslutning, sparar markeringarna i `localStorage` och skickar `{ type: 'logic', rows }`. Facit lämnar servern först när pusslet är löst.
+- **Symbollås** (`lock: { labels, options, answer }` på chest): ett hjul per etikett, samma symboler på varje. `answer` stannar på servern; svaret skickas som symbolerna i ordning, åtskilda med `|`. Utan `lock` gäller sifferlåset (tre siffror). `Chest` har utseendena `wood` och `royal`.
+- **Temat royal** (`royal/RoyalScene.tsx`, `styles/royal.css`): scener med riktiga bilder i `web/public/kunglig`. Gemensam stil för pusseldelarna i `styles/puzzles.css`.
+- **Bildrebus med egna bilder**: `pic` som börjar med `/` visas som bild ur `web/public` (t.ex. `/kunglig/rebus-ara.svg`), `alt` beskriver den för skärmläsare.
+- **Bildram** (`banner` på alla steg, namn på en animation i `/julmotiv`): `Banner` i `Scene.tsx` visar scenens bild med animationen över, i bestämd höjd överst i steget. Ersätter figuren ovanför rutan.
+- **Observationsfråga på film** (`question`, `options`, `correct` på video): måste besvaras rätt för att gå vidare; `correct` skickas först när frågan är besvarad.
+- **Upphov** (`credits/Credits.tsx`): i-knapp i popupens hörn med bild, musik, animation och film för steget. Nya scener och musik får sina uppgifter där.
+- **Sparade framsteg och återbesök** (`progress/Saved.tsx`): `useSaved` sparar klientläget (rebussvar, rutnät, låsets hjul) i `localStorage` per kalender, block och steg. En klarad utmaning (rebus, puzzle, logic, chest, film med fråga) visar Fortsätt, Visa lösningen och Spela igen. Spela igen visar steget olöst (`asUnsolved`); servern prövar svar på klarade steg utan att ändra framstegen (`judge` i `services/adventure.ts`).
+- **Layout**: flerstegsluckor anpassas efter bredd och höjd (`dvh`) i `styles/adventure.css` (avsnittet Kompakt layout). Popupens ytterdimensioner styrs fortfarande av `door-opening.css`.
+
 ## Lagring
 
 - `DATA_DIR` (LOCAL: `data/local`, container: `/data`) innehåller `adventskalendern.sqlite` (+ WAL), `uploads/<ägare|library>/<slumpat-id>.<ext>`

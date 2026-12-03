@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { sound } from '../../sound';
+import type { Act } from '../Hints';
 
 const HOST = 'https://www.youtube-nocookie.com';
 const DAILYMOTION = 'https://www.dailymotion.com';
@@ -14,10 +15,12 @@ interface Props {
   busy: boolean;
   last: boolean;
   onNext: () => void;
+  /** Behövs för filmklippets observationsfråga. */
+  act?: Act;
 }
 
 /** Spelaren laddas först när man trycker på spela. Filmen visas då i en biograf över hela sidan. */
-export function Video({ step, busy, last, onNext }: Props) {
+export function Video({ step, busy, last, onNext, act }: Props) {
   const dm = step.provider === 'dailymotion';
   const site = dm ? 'Dailymotion' : 'YouTube';
   const page = dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
@@ -29,23 +32,67 @@ export function Video({ step, busy, last, onNext }: Props) {
     <>
       {step.title && <h3>{step.title}</h3>}
       <Paragraphs text={step.text} />
-      <div className="gh-tv">
-        <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
-          <span aria-hidden="true">▶</span>
-          Spela filmen
-          <small>Filmen visas från {site}</small>
-        </button>
-      </div>
+      {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
+      <section className="video-card" aria-label="Filmklipp">
+        <div className="gh-tv">
+          <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
+            <span aria-hidden="true">▶</span>
+            Spela filmen
+            <small>Filmen visas från {site}</small>
+          </button>
+        </div>
+        <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
+          Fungerar inte filmen? Öppna den på {site} ↗
+        </a>
+      </section>
       {open && <Cinema step={step} at={at} onClose={() => setOpen(false)} />}
-      <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
-        Fungerar inte filmen? Öppna den på {site} ↗
-      </a>
-      {!last && (
+      {step.question && act && <Observation step={step} busy={busy} act={act} />}
+      {!last && (!step.question || step.done) && (
         <button className="btn btn--primary btn--big gh-next" disabled={busy} onClick={onNext}>
           {step.button || 'Fortsätt'}
         </button>
       )}
     </>
+  );
+}
+
+/** Observationsfråga om filmklippet (återanvändbar). Svaret finns i klippet; servern rättar. */
+function Observation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
+  const [wrong, setWrong] = useState<number[]>([]);
+  const right = step.done ? (step.correct ?? null) : null;
+  return (
+    <div className="observe">
+      <p className="observe__question">
+        <span aria-hidden="true">🔎 </span>
+        {step.question}
+      </p>
+      <div className="observe__options">
+        {(step.options ?? []).map((o, i) => (
+          <button
+            key={i}
+            type="button"
+            className={`observe__option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''}`}
+            disabled={busy || step.done || wrong.includes(i)}
+            onClick={async () => {
+              if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
+            }}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+      {step.done ? (
+        <p className="feedback ok" role="status">
+          Precis så! 🎉
+        </p>
+      ) : (
+        wrong.length > 0 && (
+          <p key={wrong.length} className="feedback no adventure__shake" role="status">
+            Inte riktigt. Titta på klippet en gång till!
+          </p>
+        )
+      )}
+    </div>
   );
 }
 

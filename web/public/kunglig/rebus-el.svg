@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
+  <!-- Vägguttag med en stickkontakt i, sett snett framifrån. Egen illustration för lucka 4 (EL i ÄNGEL-rebusen). -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe3e8"/>
+    </linearGradient>
+    <radialGradient id="cup" cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="1" stop-color="#c9cfd6"/>
+    </radialGradient>
+    <linearGradient id="plug" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a616b"/>
+      <stop offset=".45" stop-color="#2c3138"/>
+      <stop offset="1" stop-color="#14171b"/>
+    </linearGradient>
+  </defs>
+  <!-- vägg -->
+  <rect x="0" y="0" width="140" height="120" rx="14" fill="#f3e3c4"/>
+  <!-- uttagets platta -->
+  <rect x="10" y="14" width="80" height="92" rx="14" fill="url(#plate)" stroke="#a9b1ba" stroke-width="2.5"/>
+  <rect x="14" y="18" width="72" height="84" rx="11" fill="none" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+  <!-- skruv -->
+  <circle cx="50" cy="26" r="3" fill="#c3c9d1" stroke="#9aa3ad"/>
+  <path d="M48 26h4" stroke="#8a939d" stroke-width="1.2"/>
+  <!-- uttagets skål -->
+  <circle cx="50" cy="64" r="29" fill="url(#cup)" stroke="#a9b1ba" stroke-width="2"/>
+  <!-- jordklämmor -->
+  <rect x="47" y="35" width="6" height="7" rx="1.5" fill="#c08a2a"/>
+  <rect x="47" y="86" width="6" height="7" rx="1.5" fill="#c08a2a"/>
+  <!-- stickkontakten: rund front i uttaget och kroppen som sticker ut åt höger -->
+  <path d="M50 44 H104 Q116 44 116 56 V72 Q116 84 104 84 H50 Z" fill="url(#plug)"/>
+  <ellipse cx="50" cy="64" rx="13" ry="20" fill="#3a4048" stroke="#1a1d21" stroke-width="2"/>
+  <path d="M74 46v36M82 46v36M90 46v36M98 46v36" stroke="#0e1013" stroke-width="2.5" opacity=".55"/>
+  <path d="M56 48 H104 Q110 48 112 54" stroke="#8b939e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- sladden -->
+  <path d="M116 64 C128 64 132 74 128 88 C124 102 112 108 104 118" stroke="#1d2126" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M117 61 C127 62 130 70 129 78" stroke="#6b737d" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+</svg>

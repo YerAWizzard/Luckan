@@ -9,13 +9,18 @@ import { Hints } from './Hints';
 import { Puzzle } from './greveholm/Puzzle';
 import { Video } from './greveholm/Video';
 import { castle } from './greveholm/castleAudio';
-import { Actor, Confetti, Scene } from './Scene';
+import { Actor, Banner, Confetti, hasActor, Scene } from './Scene';
 import { adventureTrack, sound } from '../sound';
 import { albert } from './albert/albertAudio';
 import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
 import { quizTheme } from './quiz/themes';
 import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
+import { LogicGrid } from './logic/LogicGrid';
+import { SymbolBar, SymbolFound } from './symbols/Symbols';
+import { RebusGlyphs } from './RebusGlyphs';
+import { CreditsInfo, stepCredits } from './credits/Credits';
+import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 
 interface Props {
   block: Block;
@@ -31,6 +36,11 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const [busy, setBusy] = useState(false);
   const progress = useRef<unknown>(undefined);
   const top = useRef<HTMLDivElement>(null);
+  /** Klarade utmaningar man återvänder till: välj Fortsätt, Visa lösningen eller Spela igen. */
+  const [mode, setMode] = useState<RevisitMode | 'play'>('play');
+  const [replays, setReplays] = useState(0);
+  const [praise, setPraise] = useState(false);
+  const key = (what: string, stepId: string) => savedKey(what, calendarId, block.id, stepId);
 
   const previewUrl = `/api/admin/calendars/${calendarId}/preview/blocks/${block.id}/adventure`;
   useEffect(() => {
@@ -52,6 +62,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   }, [step?.id, step?.music, step?.audioId]); // eslint-disable-line react-hooks/exhaustive-deps
   const haunted = view?.theme === 'greveholm';
   const showtime = view?.theme === 'albert';
+  const royal = view?.theme === 'royal';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -74,7 +85,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
       const moved = r.adventure.current !== view?.current;
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
-      const stay = step?.kind === 'chest' || step?.kind === 'quiz' || r.adventure.digits.filter((d) => d !== null).length > (view?.digits ?? []).filter((d) => d !== null).length;
+      const found = (v?: AdventureView | null) => (v?.digits ?? []).filter((d) => d !== null).length + (v?.symbols ?? []).filter(Boolean).length;
+      const stay = step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'video' || found(r.adventure) > found(view);
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
@@ -86,6 +98,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
   }
 
   function go(i: number) {
+    const target = view?.steps[i];
+    setMode(target?.done && replayable(target) ? 'menu' : 'play');
+    setPraise(false);
     setIndex(i);
     top.current?.closest('.sheet')?.scrollTo({ top: 0 });
     top.current?.focus({ preventScroll: true });
@@ -93,16 +108,48 @@ export function Adventure({ block, calendarId, preview }: Props) {
 
   if (!view || !step) return <section className="adventure">{error ? <p className="form-error">{error}</p> : <div className="spinner" />}</section>;
   const last = index >= view.steps.length - 1;
+  const revisiting = mode !== 'play' && step.done && replayable(step);
+  /** I övningsläget visas steget som olöst; ett rätt svar ändrar ingenting på servern. */
+  const shown = revisiting && mode === 'replay' ? asUnsolved(step) : step;
+  const continueOn = () => go(Math.min(index + 1, view.steps.length - 1));
+  const stepAct: typeof act = revisiting
+    ? async (a) => {
+        const ok = await act(a);
+        if (ok && a.type !== 'hint' && shown.kind !== 'chest') {
+          setPraise(true);
+          setMode('solution');
+        }
+        return ok;
+      }
+    : act;
+  const replay = () => {
+    // Bara den här utmaningens sparade läge nollställs; klarade steg och andra utmaningar påverkas inte.
+    for (const what of ['rebus', 'logic', 'lock']) writeSaved(key(what, step.id), undefined);
+    setReplays((n) => n + 1);
+    setPraise(false);
+    setMode('replay');
+  };
+  const animated = !!step.banner || (!haunted && !showtime && !step.mediaId && !step.figureMediaId && hasActor(step.scene));
+  // Symbolraden visas först när det finns något att samla: från första utmaningen eller första hittade symbolen.
+  const showSymbols = !!view.symbols?.length && (view.symbols.some(Boolean) || (step.kind !== 'story' && step.kind !== 'video'));
 
   return (
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''}`} aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene scene={step.scene} mediaId={step.mediaId} />
       {haunted && <Haunting />}
       {step.kind === 'reward' && <Confetti key={step.id} />}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
+      <CreditsInfo key={step.id} credits={stepCredits(step, view.theme, animated)} />
       <div className="adventure__stage" ref={top} tabIndex={-1}>
-        {view.digits.length > 0 && step.kind !== 'reward' && <DigitBar digits={view.digits} />}
-        {step.figureMediaId ? (
+        {step.kind !== 'reward' && (view.digits.length > 0 || showSymbols) && (
+          <div className="adventure__top">
+            {view.digits.length > 0 && <DigitBar digits={view.digits} />}
+            {showSymbols && <SymbolBar symbols={view.symbols ?? []} />}
+          </div>
+        )}
+        {step.banner ? (
+          <Banner key={`banner-${step.id}`} scene={step.scene} mediaId={step.mediaId} name={step.banner} large={step.kind === 'story'} />
+        ) : step.figureMediaId ? (
           <img key={`figur-${step.id}`} className={`scene__figure scene__figure--${step.kind}`} src={mediaUrl(step.figureMediaId)} alt="" />
         ) : showtime ? (
           (step.kind === 'story' || step.kind === 'score' || step.kind === 'gift') && <Duo speaker={step.speaker} small={step.kind !== 'story'} />
@@ -110,44 +157,48 @@ export function Adventure({ block, calendarId, preview }: Props) {
           haunted ? step.kind !== 'reward' && step.kind !== 'chest' && <GhostPair speaker={step.speaker} small={step.kind !== 'story'} /> : !step.mediaId && <Actor key={step.scene} scene={step.scene} />
         )}
         {step.kind === 'quiz' && <DancingFirs />}
-        <div key={step.id} className={`adventure__step adventure__step--${step.kind}`}>
-          {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
-          {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
-          {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
-          {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
-          {step.kind === 'story' && <Story step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
-          {step.kind === 'video' && <Video step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
-          {step.kind === 'puzzle' && <Puzzle step={step} busy={busy} act={act} onNext={() => go(index + 1)} last={view.total === index + 1} />}
-          {step.kind === 'chest' && <Chest step={step} digits={view.digits} busy={busy} act={act} onOpened={() => go(Math.min(index + 1, view.total - 1))} last={view.total === index + 1} />}
-          {step.kind === 'rebus' && <RebusStep step={step} busy={busy} act={act} onNext={() => go(index + 1)} />}
-          {step.kind === 'reward' && (
-            <Reward
-              step={step}
-              onRedeem={async (redeemed) => {
-                if (!preview) await put(`/api/calendars/${calendarId}/blocks/${block.id}/redeemed`, { redeemed });
-              }}
-              next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null}
-            />
+        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''}`}>
+          {revisiting && mode === 'menu' ? (
+            <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
+          ) : (
+            <>
+              {revisiting && <RevisitBar mode={mode as RevisitMode} praise={praise} onMenu={() => setMode('menu')} onContinue={continueOn} />}
+              {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
+              {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
+              {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
+              {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
+              {step.kind === 'story' && <Story step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'logic' && <LogicGrid step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
+              {step.kind === 'puzzle' && <Puzzle step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
+              {step.kind === 'chest' && (
+                <Chest
+                  step={shown}
+                  digits={view.digits}
+                  symbols={view.symbols ?? []}
+                  busy={busy}
+                  act={stepAct}
+                  onOpened={mode === 'replay' && revisiting ? () => setMode('solution') : () => go(Math.min(index + 1, view.total - 1))}
+                  last={view.total === index + 1}
+                  look={royal ? 'royal' : 'wood'}
+                  storageKey={key('lock', step.id)}
+                />
+              )}
+              {step.kind === 'rebus' && <RebusStep step={shown} busy={busy} act={stepAct} onNext={continueOn} storageKey={key('rebus', step.id)} />}
+              {step.kind === 'reward' && (
+                <Reward
+                  step={step}
+                  onRedeem={async (redeemed) => {
+                    if (!preview) await put(`/api/calendars/${calendarId}/blocks/${block.id}/redeemed`, { redeemed });
+                  }}
+                  next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null}
+                />
+              )}
+            </>
           )}
           {error && <p className="form-error">{error}</p>}
-          {showtime && step.kind === 'reward' && (
-            <p className="ah-photo-credit">
-              Foto: Haga Nygata i julbelysning, Andrzej Otrębski,{' '}
-              <a href="https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg" target="_blank" rel="noreferrer">
-                CC BY-SA 4.0
-              </a>
-            </p>
-          )}
         </div>
       </div>
-      {haunted && index === 0 && (
-        <p className="gh-credit">
-          Musik: Graveyard Shift av Kevin MacLeod (incompetech.com),{' '}
-          <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
-            CC BY 3.0
-          </a>
-        </p>
-      )}
       <nav className="adventure__nav" aria-label="Steg i äventyret">
         {Array.from({ length: view.total }, (_, i) => (
           <button
@@ -179,9 +230,10 @@ function Story({ step, busy, last, onNext }: { step: AdventureStepView; busy: bo
   );
 }
 
-function RebusStep({ step, busy, act, onNext }: { step: AdventureStepView; busy: boolean; act: (a: AdventureAction) => Promise<boolean | null>; onNext: () => void }) {
+function RebusStep({ step, busy, act, onNext, storageKey }: { step: AdventureStepView; busy: boolean; act: (a: AdventureAction) => Promise<boolean | null>; onNext: () => void; storageKey: string }) {
   const parts = step.parts ?? [];
-  const [answer, setAnswer] = useState('');
+  /** Det man skrivit finns kvar om man går till ett annat steg eller stänger luckan. */
+  const [answer, setAnswer] = useSaved(storageKey, '');
   const [wrong, setWrong] = useState(0);
 
   async function submit(e: FormEvent) {
@@ -193,6 +245,7 @@ function RebusStep({ step, busy, act, onNext }: { step: AdventureStepView; busy:
     <>
       {step.title && <h3>{step.title}</h3>}
       <Paragraphs text={step.text} />
+      {!!step.glyphs?.length && <RebusGlyphs glyphs={step.glyphs} />}
       {parts.length > 0 && (
         <ol className="clues">
           {parts.map((p, i) => (
@@ -212,9 +265,10 @@ function RebusStep({ step, busy, act, onNext }: { step: AdventureStepView; busy:
       {step.done ? (
         <>
           <p className="feedback ok">
-            Löst: <strong>{step.solution}</strong> 🎉
+            Löst: <strong>{String(step.solution ?? '')}</strong> 🎉
           </p>
           <DigitFound digit={step.digit} />
+          <SymbolFound symbol={step.symbol} />
           <button className="btn btn--primary btn--big" onClick={onNext}>
             Fortsätt
           </button>

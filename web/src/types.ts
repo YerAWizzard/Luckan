@@ -76,9 +76,25 @@ export interface CalendarView {
 
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
-export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert';
+export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal';
+
+/** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
+export interface AdventureSymbol {
+  icon: string;
+  name: string;
+}
+
+/** En del av en bildrebus: bild eller tecken, med en liten anvisning under (t.ex. "−S"). */
+export interface RebusGlyph {
+  /** Emoji, eller en bild i public (sökväg som börjar med /). */
+  pic: string;
+  text: string;
+  mark: string;
+  /** Beskrivning av en bild, för skärmläsare. */
+  alt?: string;
+}
 export type Lifeline = 'fifty' | 'phone' | 'albert';
 
 export interface PhoneLine {
@@ -118,7 +134,7 @@ export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift';
   provider?: 'youtube' | 'dailymotion';
   questions?: QuizQuestionView[];
   count?: number;
@@ -137,6 +153,8 @@ export interface AdventureStepView {
   mediaId: string | null;
   audioId: string | null;
   figureMediaId?: string | null;
+  /** Animation i en bildram med scenens bild överst i steget. */
+  banner?: string;
   done: boolean;
   speaker?: string;
   button?: string;
@@ -144,12 +162,23 @@ export interface AdventureStepView {
   hints?: string[];
   hintCount?: number;
   digit?: number | null;
+  symbol?: AdventureSymbol | null;
+  glyphs?: RebusGlyph[];
+  /** Logikrutnät: kategorierna, och facit (en rad per sak i första kategorin) när pusslet är löst. */
+  categories?: { name: string; items: string[] }[];
+  /** Symbollås på kistan: en etikett per hjul och symbolerna på hjulen. */
+  lock?: { labels: string[]; options: string[] } | null;
   clues?: string[];
   slots?: string[];
   items?: string[];
   order?: string[] | null;
   videoId?: string | null;
-  solution?: string | null;
+  /** Filmklippets observationsfråga. correct (index) skickas först när den är besvarad. */
+  question?: string;
+  options?: string[];
+  correct?: number | null;
+  /** Rebus: lösningen. Logikpussel: facit per rad. Kista: koden (symbollås: symbolerna med |). Först när steget är löst. */
+  solution?: string | string[][] | null;
   kicker?: string;
   value?: string;
   code?: string;
@@ -164,6 +193,8 @@ export interface AdventureView {
   title: string;
   theme: AdventureTheme;
   digits: (number | null)[];
+  /** Symboler till symbollåset; null tills de hittats. Äldre svar saknar fältet. */
+  symbols?: (AdventureSymbol | null)[];
   total: number;
   current: number;
   steps: AdventureStepView[];
@@ -176,6 +207,7 @@ export type AdventureAction =
   | { type: 'lifeline'; stepId: string; questionId: string; lifeline: Lifeline }
   | { type: 'part'; stepId: string; index: number; answer: string }
   | { type: 'arrange'; stepId: string; order: string[] }
+  | { type: 'logic'; stepId: string; rows: string[][] }
   | { type: 'answer'; stepId: string; answer: string };
 
 export interface Block {
