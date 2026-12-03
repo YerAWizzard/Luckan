@@ -323,7 +323,7 @@ export const actionSchema = z.discriminatedUnion('type', [
 export type AdventureAction = z.output<typeof actionSchema>;
 
 type Challenge = Extract<Step, { kind: 'rebus' | 'puzzle' | 'logic' | 'chest' | 'potion' | 'spells' | 'map' }>;
-const isChallenge = (s: Step): s is Challenge => isDigitKind(s) || s.kind === 'chest' || s.kind === 'potion' || s.kind === 'spells' || s.kind === 'map';
+const isChallenge = (s: Step): s is Challenge => isDigitKind(s) || s.kind === 'chest';
 /** Hur många ingredienser som ligger på rätt plats. */
 const potionHits = (answer: string[], order: string[]) => answer.filter((a, i) => order[i] === a).length;
 /** Filmklipp med observationsfråga: måste besvaras rätt för att gå vidare. */
