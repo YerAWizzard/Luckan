@@ -99,3 +99,36 @@ Riktiga inspelningar, hämtade 2026-12-02 efter beställarens godkännande. File
 CC0 kräver ingen kreditering, men källan nämns ändå i kalenderns ©-ruta.
 
 Valda bort (2026-12-02): flera ”Ho ho ho”-ljud på Freesound (bl.a. 172302, 331333, 536245, 610308) eftersom de ligger i kategorin *Processed / Synthetic*.
+
+## Temat Jul på Hogwarts (lucka 5)
+
+Hämtade 2026-12-04 på beställarens begäran. Filerna är oförändrade (Freesounds MP3-förhandsversion i hög kvalitet, Wikimedias MP3-version). `hogwarts/hogwartsAudio.ts` spelar effekterna, med högst två samtidigt; musiken väljs per steg i `sound.ts` och tonas in och ut.
+
+### Musik per scen
+
+| Fil | Används till | Titel | Upphov | Licens |
+|---|---|---|---|---|
+| hw-trollkarl.mp3 | Brevet, pergamentet (`wizard`) | [Wizardtorium](https://commons.wikimedia.org/wiki/File:Wizardtorium_(ISRC_USUAN1100007).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| hw-klockor.mp3 | Filmen, sorteringshatten (`bells`) | [Carol of the Bells](https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3) | United States Air Force Band of the Rockies | Public domain |
+| hw-dalen.mp3 | Trollformlerna (`valley`) | [Enchanted Valley](https://commons.wikimedia.org/wiki/File:Enchanted_Valley_(ISRC_USUAN1200093).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| hw-vessla.mp3 | Kartan (`weasel`) | [Scheming Weasel (slower version)](https://commons.wikimedia.org/wiki/File:Scheming_Weasel_(slower_version)_(Kevin_MacLeod)_(ISRC_USUAN1100084).oga) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| smygande.mp3, sockerfen.mp3, jubel.mp3 | Trolldrycken, paketet, belöningen | se tabellen överst | | |
+
+### Ljudeffekter (alla CC0, Freesound)
+
+| Fil | Används till | Ljud | Upphov |
+|---|---|---|---|
+| hw-uggla.mp3 | Ugglan hoar | [Owl-4](https://freesound.org/people/SyntaxSeed/sounds/871240/) | SyntaxSeed |
+| hw-vingar.mp3 | Vingslag | [bird wings flapping](https://freesound.org/people/21100495/sounds/655322/) | 21100495 |
+| hw-swoosh.mp3 | Brevet swooshar fram | [Magic Vortex Swirl](https://freesound.org/people/Qvantor/sounds/880777/) | Qvantor |
+| hw-pergament.mp3 | Pergament, kartan vaknar | [Paper Unfolding Quickly](https://freesound.org/people/coolernow123/sounds/547980/) | coolernow123 |
+| hw-sigill.mp3 | Vaxsigillet bryts | [Wax seal](https://freesound.org/people/Cerise_Virtuelle/sounds/759526/) | Cerise_Virtuelle |
+| hw-gnistor.mp3 | Magiska gnistor | [Sparkle Burst](https://freesound.org/people/Qvantor/sounds/880771/) | Qvantor |
+| hw-celesta.mp3 | Brevet öppnas, kartan | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) | Qvantor |
+| hw-trollstav.mp3 | Trollstaven | [Soft Magic Spell Cast Whoosh](https://freesound.org/people/Assetsmith/sounds/876167/) | Assetsmith |
+| hw-trumvirvel.mp3 | Sorteringshatten funderar | [Drum Roll Please](https://freesound.org/people/Scheffler/sounds/201211/) | Scheffler |
+| hw-fanfar.mp3 | Elevhemmet ropas ut, belöningen | [WinFantasia](https://freesound.org/people/Fupicat/sounds/521645/) | Fupicat |
+
+### Originalmusik från filmerna (inte inlagd)
+
+Hedwig's Theme, "Christmas at Hogwarts" och övrig filmmusik av John Williams m.fl. är upphovsrättsskyddad (Warner Bros. / WaterTower Music) och finns inte fritt att ladda ner. Den har **inte** lagts in, eftersom det skulle kräva en olovlig kopia eller att kringgå skyddet i strömningstjänster. Har ni en egen, lagligt köpt fil kan den laddas upp i admin som **Egen musik** på respektive steg; den ersätter då temamusiken. Sådant material ska **markeras och ersättas** före en eventuell offentlig eller kommersiell lansering.

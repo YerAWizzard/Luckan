@@ -105,7 +105,7 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
     if ((await act({ type: 'logic', stepId: step.id, rows: answer })) === false) setWrong((w) => w + 1);
   }
 
-  const solution = Array.isArray(step.solution) ? step.solution : null;
+  const solution = Array.isArray(step.solution) ? (step.solution as string[][]) : null;
 
   return (
     <>

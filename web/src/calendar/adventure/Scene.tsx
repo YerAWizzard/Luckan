@@ -5,6 +5,7 @@ import { Lottie } from '../Lottie';
 import { CastleScene } from './greveholm/Art';
 import { AlbertScene } from './albert/Art';
 import { isRoyalScene, royalImage, RoyalScene } from './royal/RoyalScene';
+import { HogwartsScene, hogwartsImage, isHogwartsScene } from './hogwarts/HogwartsScene';
 
 const flakes = Array.from({ length: 26 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`,
@@ -14,11 +15,12 @@ const flakes = Array.from({ length: 26 }, (_, i) => ({
 }) as CSSProperties);
 
 /** Vilken animation varje scen spelar. Bakgrunden är kalenderns egen målning. */
-const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null, palace: null, moonlight: 'slade', santashop: null, ballroom: null, salon: null, treasury: null, bedchamber: null };
+const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null, palace: null, moonlight: 'slade', santashop: null, ballroom: null, salon: null, treasury: null, bedchamber: null, hogwarts: null, greathall: null, potions: null, library: null, 'corridor-hw': null, christmastree: null, sortinghall: null };
 
 export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: string | null }) {
   if (!mediaId && (scene === 'haga' || scene === 'studio')) return <AlbertScene scene={scene} />;
   if (!mediaId && isRoyalScene(scene)) return <RoyalScene scene={scene} />;
+  if (!mediaId && isHogwartsScene(scene)) return <HogwartsScene scene={scene} />;
   if (!mediaId && (scene === 'castle' || scene === 'corridor' || scene === 'cellar')) return <CastleScene scene={scene} />;
   return (
     <div className={`scene scene--${scene}`} aria-hidden="true">
@@ -37,7 +39,7 @@ export function Scene({ scene, mediaId }: { scene: AdventureScene; mediaId: stri
  * som flyger över. Tar en bestämd höjd så att resten av steget inte trycks undan.
  */
 export function Banner({ scene, mediaId, name, large = false }: { scene: AdventureScene; mediaId: string | null; name: string; large?: boolean }) {
-  const image = mediaId ? mediaUrl(mediaId) : royalImage(scene);
+  const image = mediaId ? mediaUrl(mediaId) : (royalImage(scene) ?? hogwartsImage(scene));
   return (
     <div className={`adv-banner adv-banner--${scene} ${large ? 'adv-banner--large' : ''}`} aria-hidden="true">
       <div className="adv-banner__photo" style={image ? { backgroundImage: `url(${image})` } : undefined} />

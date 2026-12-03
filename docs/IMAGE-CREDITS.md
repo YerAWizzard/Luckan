@@ -63,6 +63,36 @@ Filmerna bäddas in från youtube-nocookie.com först när mottagaren trycker p�
 
 Alternativ från Netflix egen kanal: [The Princess Switch 3: Romancing the Star – Official Trailer](https://www.youtube.com/watch?v=CfXzd8fgy6Q).
 
+## Temat Jul på Hogwarts (lucka 5)
+
+Bakgrunderna är riktiga foton och målningar från Wikimedia Commons, hämtade 2026-12-03 och i övrigt oförändrade. Ingen bild föreställer Hogwarts eller kommer från filmerna; snö, flytande ljus, ånga och gnistor läggs på med CSS. Upphovet visas i informationsrutan (i-knappen) på varje steg (`HOGWARTS` i `web/src/calendar/adventure/credits/Credits.tsx`).
+
+| Fil (web/public/…) | Steg | Verk | Upphov | Licens |
+|---|---|---|---|---|
+| hogwarts/slott-sno.jpg | Brevet | [Burg Hohenzollern im Winter](https://commons.wikimedia.org/wiki/File:Burg-Hohenzollern-Winter.jpg) | Björn Appel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| hogwarts/stora-salen.jpg | Filmen | [Hall of Christ Church, Oxford 2025-05-04](https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg) | Andy Li | CC0 |
+| hogwarts/stora-salen-studio.jpg | Sorteringshatten | [Hogwart‘s Great Hall, Warner Bros Harry Potter Studio, London 03](https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg), foto 2013 av filmkulissen i Warner Bros. Studio Tour London | Ank Kumar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| hogwarts/trolldryck.jpg | Trolldrycken | [Warming Room, Lacock Abbey (DSC00888)](https://commons.wikimedia.org/wiki/File:Warming_Room_-_Lacock_Abbey_-_Wiltshire,_England_-_DSC00888.jpg) | Daderot | Public domain |
+| hogwarts/bibliotek.jpg | Trollformlerna | [Duke Humfrey's Library Interior 3, Bodleian Library](https://commons.wikimedia.org/wiki/File:Duke_Humfrey%27s_Library_Interior_3,_Bodleian_Library,_Oxford,_UK_-_Diliff.jpg) | David Iliff | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| hogwarts/korridor.jpg | Pergamentet, kartan | [Gloucester Cathedral Cloister](https://commons.wikimedia.org/wiki/File:Gloucester_Cathedral_Cloister,_Gloucestershire,_UK_-_Diliff.jpg) | David Iliff | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| hogwarts/julgran.jpg | Paketet, belöningen | [Queen Victoria's Christmas Tree (RCIN 402566)](https://commons.wikimedia.org/wiki/File:William_Corden_the_Younger_(1819-1900)_-_Queen_Victoria%27s_Christmas_Tree_-_RCIN_402566_-_Royal_Collection.jpg), Royal Collection | William Corden d.y. | Public domain |
+
+| hogwarts/vapen.svg | Brevhuvudet | [Coat of arms Hogwart with motto](https://commons.wikimedia.org/wiki/File:Coat_of_arms_Hogwart_with_motto.svg) | Jmh2o (Wikimedia Commons) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ⚠ |
+
+⚠ **Flaggat för granskning:** vapnet och fotot från Warner Bros. Studio Tour (`stora-salen-studio.jpg`) har fria licenser på Commons, men motiven (Hogwarts vapen, filmkulissen) är Warner Bros. varumärken och upphovsrättsskyddade verk. Det fungerar för ett privat, icke-kommersiellt familjeprojekt men ska granskas eller ersättas före en offentlig eller kommersiell lansering. Detsamma gäller namn och figurer ur Harry Potter i texterna.
+
+Handskriften på kuvertet är [Pinyon Script](https://github.com/google/fonts/tree/main/ofl/pinyonscript) (Nicole Fally, SIL Open Font License 1.1, i `web/public/fonts`). Typsnitten ligger i `web/public/fonts` med licenstexterna bredvid: [Cinzel Decorative](https://github.com/google/fonts/tree/main/ofl/cinzeldecorative) (Natanael Gama) för rubriker och [IM FELL English](https://github.com/google/fonts/tree/main/ofl/imfellenglish) (Igino Marini) för brev och pratbubblor, båda under SIL Open Font License 1.1. De laddas lokalt, utan anrop till Google.
+
+Snöugglan, kuvertet, vaxsigillet och pergamentet i Uggleposten, sorteringshatten, kitteln, trollstaven och den magiska kartan är egna vektorteckningar i koden (`web/src/calendar/adventure/hogwarts/`).
+
+Filmen bäddas in från youtube-nocookie.com först när mottagaren trycker på spela. Kontrollerad 2026-12-03 med YouTubes oEmbed:
+
+| Steg | Film | Uppladdare | Inbäddning | Rättighetsläge |
+|---|---|---|---|---|
+| Film | [Christmas at Hogwarts \| Wizarding World](https://www.youtube.com/watch?v=PC6OfTOAwPA) | Harry Potter (@harrypotter) | Tillåten | Officiell |
+
+Alternativ från officiella kanaler: [Harry Potter: The Ultimate Christmas Scenes](https://www.youtube.com/watch?v=-wCowWShpB8) (@harrypotter) och samma sammanställning hos @WizardingWorld ([XF6GrRLW7qE](https://www.youtube.com/watch?v=XF6GrRLW7qE)).
+
 ## Temat Albert & Herberts jul (lucka 3)
 
 Vouchern ligger på fotot web/public/albert/haga-jul.jpg: [Goteborg Haga Nygata noc](https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg) av Andrzej Otrębski, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), nedladdad i 1920 px bredd utan ändringar. Fotografen anges under vouchern och i ©-rutan.

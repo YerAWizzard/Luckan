@@ -34,6 +34,17 @@ const SCENES: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
   bedchamber: { title: "Queen Mary's State Bedchamber, Hampton Court (1816, Royal Collection)", author: 'Richard Cattermole', source: 'https://commons.wikimedia.org/wiki/File:Hampton_Court,_Queen_Mary%27s_State_Bedchamber,_by_Richard_Cattermole,_1816_-_royal_coll_922134_313706_ORI_2.jpg', license: PD },
 };
 
+const CC_BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
+const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
+  hogwarts: { title: 'Burg Hohenzollern im Winter', author: 'Björn Appel', source: 'https://commons.wikimedia.org/wiki/File:Burg-Hohenzollern-Winter.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
+  greathall: { title: 'Hall of Christ Church, Oxford (2025)', author: 'Andy Li', source: 'https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg', license: 'CC0' },
+  potions: { title: 'Warming Room, Lacock Abbey, Wiltshire', author: 'Daderot', source: 'https://commons.wikimedia.org/wiki/File:Warming_Room_-_Lacock_Abbey_-_Wiltshire,_England_-_DSC00888.jpg', license: PD },
+  library: { title: "Duke Humfrey's Library, Bodleian Library, Oxford", author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Duke_Humfrey%27s_Library_Interior_3,_Bodleian_Library,_Oxford,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
+  'corridor-hw': { title: 'Gloucester Cathedral Cloister', author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Gloucester_Cathedral_Cloister,_Gloucestershire,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
+  sortinghall: { title: 'Hogwarts Great Hall, Warner Bros. Studio Tour London', author: 'Ank Kumar', source: 'https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 },
+  christmastree: { title: "Queen Victoria's Christmas Tree (Royal Collection)", author: 'William Corden d.y.', source: 'https://commons.wikimedia.org/wiki/File:William_Corden_the_Younger_(1819-1900)_-_Queen_Victoria%27s_Christmas_Tree_-_RCIN_402566_-_Royal_Collection.jpg', license: PD },
+};
+
 const HAGA: Omit<Credit, 'kind'> = { title: 'Haga Nygata i julbelysning', author: 'Andrzej Otrębski', source: 'https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 };
 
 const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
@@ -45,19 +56,26 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   accordion: { title: 'Jingle Bells (Calm)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Jingle_Bells_%28Calm%29_%28ISRC_USUAN1100188%29.mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   tension: { title: 'Oh Christmas Tree', author: 'United States Air Force Heartland of America Band', source: 'https://commons.wikimedia.org/wiki/File:Oh_Christmas_Tree_-_Raptor_-_United_States_Air_Force_Heartland_of_America_Band.mp3', license: PD },
   waltz: { title: 'Blomstervalsen (Tjajkovskij)', author: 'The U.S. Army Band "Pershing\'s Own"', source: 'https://commons.wikimedia.org/wiki/File:P.I._Tchaikovsky%27s_Waltz_of_the_Flowers_Performed_by_The_U.S._Army_Band,_c._2019.mp3', license: PD },
+  wizard: { title: 'Wizardtorium', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Wizardtorium_(ISRC_USUAN1100007).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  bells: { title: 'Carol of the Bells', author: 'United States Air Force Band of the Rockies', source: 'https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3', license: PD },
+  valley: { title: 'Enchanted Valley', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Enchanted_Valley_(ISRC_USUAN1200093).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  weasel: { title: 'Scheming Weasel (slower version)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Scheming_Weasel_(slower_version)_(Kevin_MacLeod)_(ISRC_USUAN1100084).oga', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   oratorio: { title: 'Jauchzet, frohlocket! (Bach, Juloratoriet)', author: 'United States Air Force Academy Band', source: 'https://commons.wikimedia.org/wiki/File:Jauchzet,_frohlocket!_-_Stellar_Brass_-_United_States_Air_Force_Academy_Band.mp3', license: PD },
 };
 
+const CREST: Credit = { kind: 'Bild', title: 'Coat of arms Hogwart with motto (Hogwarts vapen)', author: 'Jmh2o, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Coat_of_arms_Hogwart_with_motto.svg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
+const OWLPOST_SOUNDS: Credit = { kind: 'Ljudeffekter', title: 'Uggla, vingslag, swoosh, pergament, vaxsigill, celesta och gnistor', author: 'SyntaxSeed, 21100495, Qvantor, coolernow123, Cerise_Virtuelle (Freesound)', source: 'https://freesound.org/', license: 'CC0' };
 const LOTTIE: Credit = { kind: 'Animation', title: 'Animerad figur', author: 'LottieFiles', source: 'https://lottiefiles.com/', license: 'Lottie Simple License', licenseUrl: 'https://lottiefiles.com/page/license' };
 
 /** Upphovet till det som syns och hörs i steget. Egen bild eller egen musik från biblioteket har sina uppgifter där. */
 export function stepCredits(step: AdventureStepView, theme: AdventureTheme, animated: boolean): Credit[] {
   const out: Credit[] = [];
-  const scene = step.mediaId ? null : theme === 'albert' && step.kind === 'reward' ? HAGA : SCENES[step.scene];
+  const scene = step.mediaId ? null : theme === 'albert' && step.kind === 'reward' ? HAGA : (SCENES[step.scene] ?? HOGWARTS[step.scene]);
   if (scene && (theme !== 'albert' || step.kind === 'reward' || step.scene === 'studio')) out.push({ kind: 'Bakgrund', ...scene });
   const music = step.audioId ? null : MUSIC[step.music];
   if (music) out.push({ kind: 'Musik', ...music });
   if (animated && !step.figureMediaId) out.push(LOTTIE);
+  if (theme === 'hogwarts' && step.look === 'letter') out.push(CREST, OWLPOST_SOUNDS);
   if (step.kind === 'video' && step.videoId)
     out.push({ kind: 'Filmklipp', title: step.title || 'Filmklipp', author: 'Rättighetsinnehavaren, inbäddat från YouTube', source: `https://www.youtube.com/watch?v=${step.videoId}`, license: 'Visas via YouTubes inbäddning' });
   return out;

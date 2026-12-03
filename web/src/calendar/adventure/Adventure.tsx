@@ -20,6 +20,13 @@ import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
 import { RebusGlyphs } from './RebusGlyphs';
 import { CreditsInfo, stepCredits } from './credits/Credits';
+import { SortingHat } from './hogwarts/SortingHat';
+import { Potion } from './hogwarts/Potion';
+import { Spells } from './hogwarts/Spells';
+import { MagicMap } from './hogwarts/MagicMap';
+import { LetterHead, OwlPostGate } from './hogwarts/Letter';
+import { hogwarts as hwAudio } from './hogwarts/hogwartsAudio';
+import { useAuth } from '../../auth';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 
 interface Props {
@@ -40,6 +47,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const [mode, setMode] = useState<RevisitMode | 'play'>('play');
   const [replays, setReplays] = useState(0);
   const [praise, setPraise] = useState(false);
+  const { me } = useAuth();
   const key = (what: string, stepId: string) => savedKey(what, calendarId, block.id, stepId);
 
   const previewUrl = `/api/admin/calendars/${calendarId}/preview/blocks/${block.id}/adventure`;
@@ -59,10 +67,12 @@ export function Adventure({ block, calendarId, preview }: Props) {
     sound.play(adventureTrack(step.music, step.audioId));
     if (step.kind === 'reward') sound.effect('magi');
     if (step.kind === 'reward' && view?.theme === 'albert') albert.effect('fanfare');
+    if (step.kind === 'reward' && view?.theme === 'hogwarts') hwAudio.effect('fanfare');
   }, [step?.id, step?.music, step?.audioId]); // eslint-disable-line react-hooks/exhaustive-deps
   const haunted = view?.theme === 'greveholm';
   const showtime = view?.theme === 'albert';
   const royal = view?.theme === 'royal';
+  const hogwarts = view?.theme === 'hogwarts';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -86,7 +96,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
       const found = (v?: AdventureView | null) => (v?.digits ?? []).filter((d) => d !== null).length + (v?.symbols ?? []).filter(Boolean).length;
-      const stay = step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'video' || found(r.adventure) > found(view);
+      const stay = step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'video' || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
@@ -115,7 +125,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const stepAct: typeof act = revisiting
     ? async (a) => {
         const ok = await act(a);
-        if (ok && a.type !== 'hint' && shown.kind !== 'chest') {
+        // Trollformler och kartans lösenord är delsteg; hela utmaningen är klar först när allt är löst.
+        if (ok && a.type !== 'hint' && shown.kind !== 'chest' && shown.kind !== 'spells' && !(shown.kind === 'map' && a.type === 'part')) {
           setPraise(true);
           setMode('solution');
         }
@@ -124,7 +135,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     : act;
   const replay = () => {
     // Bara den här utmaningens sparade läge nollställs; klarade steg och andra utmaningar påverkas inte.
-    for (const what of ['rebus', 'logic', 'lock']) writeSaved(key(what, step.id), undefined);
+    for (const what of ['rebus', 'logic', 'lock', 'potion']) writeSaved(key(what, step.id), undefined);
     setReplays((n) => n + 1);
     setPraise(false);
     setMode('replay');
@@ -134,7 +145,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const showSymbols = !!view.symbols?.length && (view.symbols.some(Boolean) || (step.kind !== 'story' && step.kind !== 'video'));
 
   return (
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''}`} aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene scene={step.scene} mediaId={step.mediaId} />
       {haunted && <Haunting />}
       {step.kind === 'reward' && <Confetti key={step.id} />}
@@ -157,13 +168,31 @@ export function Adventure({ block, calendarId, preview }: Props) {
           haunted ? step.kind !== 'reward' && step.kind !== 'chest' && <GhostPair speaker={step.speaker} small={step.kind !== 'story'} /> : !step.mediaId && <Actor key={step.scene} scene={step.scene} />
         )}
         {step.kind === 'quiz' && <DancingFirs />}
-        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''}`}>
+        <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} storageKey={key('owlpost', step.id)} to={me?.displayName}>
+        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`}>
           {revisiting && mode === 'menu' ? (
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
           ) : (
             <>
               {revisiting && <RevisitBar mode={mode as RevisitMode} praise={praise} onMenu={() => setMode('menu')} onContinue={continueOn} />}
               {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
+              {step.look === 'letter' && hogwarts && <LetterHead />}
+              {step.kind === 'sorting' && <SortingHat step={step} busy={busy} last={view.total === index + 1} onNext={() => void act({ type: 'next', stepId: step.id })} storageKey={key('sorting', step.id)} />}
+              {step.kind === 'potion' && <Potion step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('potion', step.id)} />}
+              {step.kind === 'spells' && (
+                <Spells
+                  step={shown}
+                  busy={busy}
+                  act={stepAct}
+                  onNext={continueOn}
+                  last={view.total === index + 1}
+                  onPracticeDone={() => {
+                    setPraise(true);
+                    setMode('solution');
+                  }}
+                />
+              )}
+              {step.kind === 'map' && <MagicMap step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
               {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
@@ -198,6 +227,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
           )}
           {error && <p className="form-error">{error}</p>}
         </div>
+        </OwlPostGate>
       </div>
       <nav className="adventure__nav" aria-label="Steg i äventyret">
         {Array.from({ length: view.total }, (_, i) => (

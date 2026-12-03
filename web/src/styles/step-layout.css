@@ -1,0 +1,81 @@
+/* =====================================================================================================
+ * Gemensamma formateringsregler för stegen i ALLA luckor (obligatoriska, se CLAUDE.md).
+ * Filen laddas sist av luckornas stilar, så att reglerna gäller oavsett tema. Lös inte en enskild sida med egna
+ * marginaler eller radlängder; ändra variablerna här i stället.
+ *
+ * 1. Invändig marginal: minst 20 px på mobil och 32 px på desktop (--step-pad). Ingen text nära rutans kant.
+ * 2. Begränsad textbredd (--step-measure) så att raderna aldrig blir långa.
+ * 3. Jämn vertikal rytm (--step-gap) mellan rubrik, brödtext, illustrationer och knappar, som följer skärmhöjden.
+ * 4. Sidräknaren (stegnavigeringen) har ordentligt avstånd till knappar och innehåll.
+ * 5. Läsbar text: brödtext minst 1rem och radavstånd 1.45, god kontrast mot bakgrunden.
+ * Fristående sekvenser (t.ex. Uggleposten) ersätter rutan och följer samma marginaler mot sina egna kanter.
+ * ===================================================================================================== */
+.adventure {
+  --step-pad: 20px;
+  --step-measure: 60ch;
+  --step-gap: clamp(10px, 2dvh, 18px);
+}
+@media (min-width: 768px) {
+  .adventure {
+    --step-pad: 32px;
+  }
+}
+
+/* 1. Invändig marginal */
+.adventure .adventure__step {
+  padding: var(--step-pad);
+}
+/* Belöningen: vouchern är själva rutan och får samma marginal. */
+.adventure .adventure__step--reward {
+  padding: 0;
+}
+.adventure .adventure__step--reward .voucher {
+  padding: var(--step-pad);
+}
+
+/* 2. Textbredd: rubriker, stycken, listor med ledtrådar och återkoppling */
+.adventure__step :is(h3, p, .clues, .gh-clues, .hw-clues, .hints) {
+  max-width: var(--step-measure);
+  margin-inline: auto;
+}
+.adventure__step h3 {
+  max-width: 28ch;
+}
+
+/* 3. Rytm */
+.adventure__step h3 {
+  margin-block: 0 var(--step-gap);
+}
+.adventure__step p {
+  margin-block: 0 calc(var(--step-gap) * 0.8);
+}
+.adventure__step p:last-child {
+  margin-bottom: 0;
+}
+.adventure .adventure__step .btn--big {
+  margin-top: var(--step-gap);
+}
+.adventure__step > :first-child {
+  margin-top: 0;
+}
+/* Illustrationer överst eller mitt i steget får luft på båda sidor. */
+.adventure__step > :is(.hw-letterhead, .hw-hat, .hw-cauldron, .hw-map, .gh-tv, .scene__figure) {
+  margin-block: var(--step-gap);
+}
+.adventure__step > :is(.hw-letterhead, .scene__figure):first-child {
+  margin-top: 0;
+}
+
+/* 4. Sidräknaren: luft mellan stegets sista knapp och prickarna, och mellan prickarna och skärmens underkant */
+.adventure .adventure__stage {
+  padding-bottom: calc(var(--step-gap) * 1.5);
+}
+.adventure .adventure__nav {
+  margin-top: var(--step-gap);
+  padding-top: calc(var(--step-gap) * 0.75);
+}
+
+/* 5. Läsbarhet: brödtext minst 1rem med radavstånd 1.45 (adventure.css). Mindre text bara för etiketter. */
+
+/* Fristående introduktioner (Uggleposten m.fl.) fyller scenen; knappar och text i dem ligger minst --step-pad
+   från kanterna, och huvudobjekten (uggla, brev) får aldrig krympas för att ge plats åt annat innehåll. */

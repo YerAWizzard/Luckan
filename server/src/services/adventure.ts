@@ -8,10 +8,10 @@ import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelin
  * Servern håller reda på hur långt varje mottagare kommit. Ett steg skickas aldrig till klienten
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
-export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio'] as const;
+export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
@@ -31,7 +31,13 @@ const base = {
   figureMediaId: media,
   /** Animation (namn i /julmotiv, t.ex. slade) i en bildram med scenens bild överst i steget. Tomt = ingen. */
   banner: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default(''),
+  /** Utseende på rutan: vanlig ruta eller ett pergamentbrev (med kuvert som landar på första sidan). */
+  look: z.enum(['box', 'letter', 'parchment']).default('box'),
 };
+
+/** Ett svar ur en lista. Facit lämnar servern först när utmaningen är klar. */
+const choiceList = z.array(z.string().trim().min(1).max(120)).min(2).max(5);
+const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 
 const lettersOf = (answer: string) => [...answer].filter((c) => /[\p{L}\p{N}]/u.test(c));
 
@@ -141,6 +147,68 @@ const stepSchema = z.discriminatedUnion('kind', [
     button: str(60),
     retryButton: str(60),
   }),
+  /** Sorteringshatten: några frågor utan rätt svar. Svaren räknas ihop till ett resultat (t.ex. ett elevhem). */
+  z.object({
+    ...base,
+    kind: z.literal('sorting'),
+    button: str(60),
+    prompts: z
+      .array(z.object({ text: z.string().trim().min(1).max(200), options: z.array(z.object({ text: z.string().trim().min(1).max(120), result: id })).min(2).max(4) }))
+      .min(1)
+      .max(5),
+    results: z.array(z.object({ id, title: z.string().trim().min(1).max(80), text: str(400), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#7a1420'), icon: str(8) })).min(2).max(6),
+  }),
+  /** Trolldryck: ingredienser i rätt ordning ner i kitteln. Varje försök får veta hur många som låg rätt. */
+  z.object({
+    ...base,
+    kind: z.literal('potion'),
+    recipe: str(1200),
+    ingredients: z.array(z.object({ id, name: z.string().trim().min(1).max(60), icon: str(8), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#7fd07a') })).min(3).max(8),
+    answer: z.array(id).min(2).max(6),
+    hints,
+    digit,
+    symbol,
+  }),
+  /** Trollformler: en situation i taget, välj rätt formel. */
+  z.object({
+    ...base,
+    kind: z.literal('spells'),
+    rounds: z
+      .array(
+        z.object({
+          situation: z.string().trim().min(1).max(300),
+          icon: str(8),
+          options: choiceList,
+          correct: z.number().int().min(0).max(4),
+          /** Effekten när formeln lyckas. */
+          effect: z.enum(['light', 'levitate', 'unlock', 'summon', 'disarm', 'sparkle']).default('sparkle'),
+        }),
+      )
+      .min(1)
+      .max(8),
+    hints,
+    digit,
+    symbol,
+  }),
+  /** Magisk karta: lås upp kartan med rätt ord, läs ledtrådarna och peka ut gömstället. */
+  z.object({
+    ...base,
+    kind: z.literal('map'),
+    /** Lösenordet som väcker kartan (valfritt). */
+    unlock: z.object({ prompt: z.string().trim().min(1).max(200), options: choiceList, correct: z.number().int().min(0).max(4) }).nullable().optional().transform((v) => v ?? null),
+    places: z
+      .array(z.object({ id, name: z.string().trim().min(1).max(60), x: z.number().min(0).max(100), y: z.number().min(0).max(140), who: str(40), outside: z.boolean().default(false) }))
+      .min(2)
+      .max(16),
+    /** Fotspår: punkter i kartans koordinater (x 0–100, y 0–140). */
+    trails: z.array(z.object({ who: str(40), points: z.array(z.tuple([z.number().min(0).max(100), z.number().min(0).max(140)])).min(2).max(40) })).max(6).default([]),
+    clues: z.array(z.string().trim().min(1).max(300)).max(8).default([]),
+    answer: id,
+    found: str(400),
+    hints,
+    digit,
+    symbol,
+  }),
   /** Ett inslaget paket. Det som kommer efter skickas först när paketet öppnats. */
   z.object({ ...base, kind: z.literal('gift'), button: str(60) }),
   z.object({
@@ -163,8 +231,8 @@ const stepSchema = z.discriminatedUnion('kind', [
 ]);
 
 /** Utmaningar som kan ge en siffra eller symbol till kistan. */
-function isDigitKind<T extends { kind: string }>(s: T): s is Extract<T, { kind: 'rebus' | 'puzzle' | 'logic' }> {
-  return s.kind === 'rebus' || s.kind === 'puzzle' || s.kind === 'logic';
+function isDigitKind<T extends { kind: string }>(s: T): s is Extract<T, { kind: 'rebus' | 'puzzle' | 'logic' | 'potion' | 'spells' | 'map' }> {
+  return s.kind === 'rebus' || s.kind === 'puzzle' || s.kind === 'logic' || s.kind === 'potion' || s.kind === 'spells' || s.kind === 'map';
 }
 
 /** Logikpusslets facit: en rad per sak i första kategorin, varje sak i de andra kategorierna exakt en gång. */
@@ -200,6 +268,14 @@ export const adventureSchema = z.object({
     }, 'Kistan behöver exakt tre utmaningar med siffra före sig'),
 }).superRefine((data, ctx) => {
   for (const s of data.steps) if (s.kind === 'logic') checkLogic(s, (message) => ctx.addIssue({ code: 'custom', message, path: ['steps'] }));
+  for (const s of data.steps) {
+    const issue = (message: string) => ctx.addIssue({ code: 'custom', message, path: ['steps'] });
+    if (s.kind === 'potion' && s.answer.some((a) => !s.ingredients.some((i) => i.id === a))) issue('Trolldryckens recept använder en ingrediens som saknas');
+    if (s.kind === 'spells' && s.rounds.some((r) => r.correct >= r.options.length)) issue('En trollformel har inget rätt svar');
+    if (s.kind === 'map' && !s.places.some((p) => p.id === s.answer)) issue('Kartans gömställe finns inte bland platserna');
+    if (s.kind === 'map' && s.unlock && s.unlock.correct >= s.unlock.options.length) issue('Kartans lösenord har inget rätt svar');
+    if (s.kind === 'sorting' && s.prompts.some((q) => q.options.some((o) => !s.results.some((r) => r.id === o.result)))) issue('Ett svar hos sorteringshatten pekar på ett resultat som saknas');
+  }
   for (const s of data.steps)
     if (s.kind === 'video' && s.question && (s.options.length < 2 || s.correct === null || s.correct >= s.options.length))
       ctx.addIssue({ code: 'custom', message: 'Observationsfrågan behöver minst två svar och ett rätt svar', path: ['steps'] });
@@ -226,15 +302,18 @@ export const progressSchema = z.object({
   parts: z.record(z.string().max(40), z.array(z.number().int().min(0).max(19)).max(20)).default({}),
   /** Svar och livlinor i quizet. Äldre sparade framsteg saknar fältet. */
   quiz: quizProgressSchema.default(emptyQuiz),
+  /** Försök i trolldrycken: ordningen och hur många som låg rätt. Äldre framsteg saknar fältet. */
+  tries: z.record(z.string().max(40), z.array(z.object({ order: z.array(z.string().max(40)).max(6), hits: z.number().int().min(0).max(6) })).max(12)).default({}),
 });
 export type Progress = z.output<typeof progressSchema>;
-export const emptyProgress = (): Progress => ({ done: [], hints: {}, parts: {}, quiz: emptyQuiz() });
+export const emptyProgress = (): Progress => ({ done: [], hints: {}, parts: {}, quiz: emptyQuiz(), tries: {} });
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('next'), stepId: z.string().max(40) }),
   z.object({ type: z.literal('hint'), stepId: z.string().max(40) }),
-  z.object({ type: z.literal('part'), stepId: z.string().max(40), index: z.number().int().min(0).max(19), answer: z.string().max(200) }),
+  z.object({ type: z.literal('part'), stepId: z.string().max(40), index: z.number().int().min(-1).max(19), answer: z.string().max(200) }),
   z.object({ type: z.literal('arrange'), stepId: z.string().max(40), order: z.array(z.string().max(80)).max(8) }),
+  z.object({ type: z.literal('choose'), stepId: z.string().max(40), place: z.string().max(40) }),
   z.object({ type: z.literal('answer'), stepId: z.string().max(40), answer: z.string().max(200) }),
   z.object({ type: z.literal('logic'), stepId: z.string().max(40), rows: z.array(z.array(z.string().max(40)).max(3)).max(6) }),
   z.object({ type: z.literal('pick'), stepId: z.string().max(40), questionId: z.string().max(40), option: z.number().int().min(0).max(3) }),
@@ -243,8 +322,10 @@ export const actionSchema = z.discriminatedUnion('type', [
 ]);
 export type AdventureAction = z.output<typeof actionSchema>;
 
-type Challenge = Extract<Step, { kind: 'rebus' | 'puzzle' | 'logic' | 'chest' }>;
-const isChallenge = (s: Step): s is Challenge => isDigitKind(s) || s.kind === 'chest';
+type Challenge = Extract<Step, { kind: 'rebus' | 'puzzle' | 'logic' | 'chest' | 'potion' | 'spells' | 'map' }>;
+const isChallenge = (s: Step): s is Challenge => isDigitKind(s) || s.kind === 'chest' || s.kind === 'potion' || s.kind === 'spells' || s.kind === 'map';
+/** Hur många ingredienser som ligger på rätt plats. */
+const potionHits = (answer: string[], order: string[]) => answer.filter((a, i) => order[i] === a).length;
 /** Filmklipp med observationsfråga: måste besvaras rätt för att gå vidare. */
 const asksQuestion = (s: Step) => s.kind === 'video' && !!s.question;
 
@@ -252,6 +333,12 @@ const asksQuestion = (s: Step) => s.kind === 'video' && !!s.question;
 function judge(data: AdventureData, step: Step, action: AdventureAction): boolean | null {
   if (step.kind === 'video') return asksQuestion(step) && action.type === 'answer' ? action.answer === String(step.correct) : null;
   if (!isChallenge(step)) return null;
+  if (step.kind === 'potion') return action.type === 'arrange' ? action.order.length === step.answer.length && potionHits(step.answer, action.order) === step.answer.length : null;
+  if (step.kind === 'map') {
+    if (action.type === 'part' && action.index === -1) return step.unlock ? action.answer === String(step.unlock.correct) : null;
+    return action.type === 'choose' ? action.place === step.answer : null;
+  }
+  if (step.kind === 'spells') return action.type === 'part' ? !!step.rounds[action.index] && action.answer === String(step.rounds[action.index].correct) : null;
   if (action.type === 'arrange') return step.kind === 'puzzle' ? action.order.length === step.pairs.length && step.pairs.every((x, i) => x.item === action.order[i]) : null;
   if (action.type === 'logic')
     return step.kind === 'logic' ? action.rows.length === step.solution.length && step.solution.every((row, i) => row.length === action.rows[i]?.length && row.every((x, k) => x === action.rows[i][k])) : null;
@@ -360,6 +447,33 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     p.hints[step.id] = Math.min(step.hints.length, (p.hints[step.id] ?? 0) + 1);
     return { progress: p, correct: null };
   }
+  if (step.kind === 'potion' && action.type === 'arrange') {
+    const correct = judge(data, step, action);
+    // Varje försök sparas, så att kitteln minns vad man prövat.
+    p.tries[step.id] = [...(p.tries[step.id] ?? []), { order: action.order.slice(0, 6), hits: potionHits(step.answer, action.order) }].slice(-12);
+    if (correct) complete();
+    return { progress: p, correct };
+  }
+  if (step.kind === 'spells' && action.type === 'part') {
+    const correct = judge(data, step, action);
+    const solved = p.parts[step.id] ?? [];
+    if (correct && !solved.includes(action.index)) p.parts[step.id] = [...solved, action.index];
+    if ((p.parts[step.id] ?? []).length === step.rounds.length) complete();
+    return { progress: p, correct };
+  }
+  if (step.kind === 'map' && action.type === 'part') {
+    const correct = judge(data, step, action);
+    // Plats -1 i delarna betyder att kartan är väckt.
+    if (correct && !(p.parts[step.id] ?? []).includes(-1)) p.parts[step.id] = [...(p.parts[step.id] ?? []), -1];
+    return { progress: p, correct };
+  }
+  if (step.kind === 'map' && action.type === 'choose') {
+    // Kartan måste vara väckt först.
+    if (step.unlock && !(p.parts[step.id] ?? []).includes(-1)) return { progress: p, correct: null };
+    const correct = judge(data, step, action);
+    if (correct) complete();
+    return { progress: p, correct };
+  }
   if (action.type === 'part') {
     if (step.kind !== 'rebus') return { progress: p, correct: null };
     const part = step.parts[action.index];
@@ -405,7 +519,43 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
     // Texten vid godkänt kan säga något om det som väntar och skickas därför bara vid godkänt.
     return { ...rest, done, ...quizScore(data, progress), passed, resultText: passed ? passText : failText };
   }
+  if (step.kind === 'sorting') return { ...step, done };
   const shownHints = { hintCount: step.hints.length, hints: step.hints.slice(0, progress.hints[step.id] ?? 0) };
+  if (step.kind === 'potion') {
+    const { answer, digit, symbol, ...rest } = step;
+    return { ...rest, ...shownHints, done, digit: done ? digit : null, symbol: done ? symbol : null, tries: progress.tries[step.id] ?? [], size: answer.length, solution: done ? answer : null };
+  }
+  if (step.kind === 'spells') {
+    const { rounds, digit, symbol, ...rest } = step;
+    const solved = progress.parts[step.id] ?? [];
+    return {
+      ...rest,
+      ...shownHints,
+      done,
+      digit: done ? digit : null,
+      symbol: done ? symbol : null,
+      rounds: rounds.map((r, i) => ({ situation: r.situation, icon: r.icon, options: r.options, effect: r.effect, correct: done || solved.includes(i) ? r.correct : null })),
+    };
+  }
+  if (step.kind === 'map') {
+    const { unlock, places, trails, clues, answer, found, digit, symbol, ...rest } = step;
+    const awake = !unlock || (progress.parts[step.id] ?? []).includes(-1) || done;
+    return {
+      ...rest,
+      ...shownHints,
+      done,
+      digit: done ? digit : null,
+      symbol: done ? symbol : null,
+      unlock: unlock ? { prompt: unlock.prompt, options: unlock.options, correct: awake ? unlock.correct : null } : null,
+      awake,
+      // Kartan visar ingenting förrän den är väckt.
+      places: awake ? places : [],
+      trails: awake ? trails : [],
+      clues: awake ? clues : [],
+      solution: done ? answer : null,
+      found: done ? found : '',
+    };
+  }
   if (step.kind === 'chest') {
     const { lock, ...rest } = step;
     // Hjulen och symbolerna visas, aldrig facit.

@@ -36,11 +36,22 @@ export function useSaved<T>(key: string, fallback: T): [T, Dispatch<SetStateActi
 export const savedKey = (what: string, calendarId: string, blockId: string | undefined, stepId: string) => `${what}:${calendarId}:${blockId ?? 'x'}:${stepId}`;
 
 /** Utmaningar man kan spela igen när de är klarade. */
-export const replayable = (s: AdventureStepView) => s.kind === 'rebus' || s.kind === 'puzzle' || s.kind === 'logic' || s.kind === 'chest' || (s.kind === 'video' && !!s.question);
+export const replayable = (s: AdventureStepView) => s.kind === 'rebus' || s.kind === 'puzzle' || s.kind === 'logic' || s.kind === 'chest' || s.kind === 'potion' || s.kind === 'spells' || s.kind === 'map' || (s.kind === 'video' && !!s.question);
 
 /** Steget som om det vore olöst: för "Spela igen". Inget facit följer med. */
 export function asUnsolved(s: AdventureStepView): AdventureStepView {
-  return { ...s, done: false, solution: null, order: null, correct: null, digit: null, symbol: null };
+  return {
+    ...s,
+    done: false,
+    solution: null,
+    order: null,
+    correct: null,
+    digit: null,
+    symbol: null,
+    tries: s.tries ? [] : s.tries,
+    found: s.found ? '' : s.found,
+    rounds: s.rounds?.map((r) => ({ ...r, correct: null })),
+  };
 }
 
 export type RevisitMode = 'menu' | 'solution' | 'replay';

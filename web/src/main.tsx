@@ -12,9 +12,11 @@ import './styles/albert.css';
 import './styles/quiz.css';
 import './styles/puzzles.css';
 import './styles/royal.css';
+import './styles/hogwarts.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';
+import './styles/step-layout.css';
 import './styles/admin.css';
 
 createRoot(document.getElementById('root')!).render(

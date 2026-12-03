@@ -76,9 +76,9 @@ export interface CalendarView {
 
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
-export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal';
+export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -87,6 +87,8 @@ export interface AdventureSymbol {
 }
 
 /** En del av en bildrebus: bild eller tecken, med en liten anvisning under (t.ex. "−S"). */
+export type SpellEffect = 'light' | 'levitate' | 'unlock' | 'summon' | 'disarm' | 'sparkle';
+
 export interface RebusGlyph {
   /** Emoji, eller en bild i public (sökväg som börjar med /). */
   pic: string;
@@ -134,7 +136,26 @@ export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map';
+  /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
+  look?: 'box' | 'letter' | 'parchment';
+  /** Sorteringshatten. */
+  prompts?: { text: string; options: { text: string; result: string }[] }[];
+  results?: { id: string; title: string; text: string; color: string; icon: string }[];
+  /** Trolldrycken: recept, ingredienser och tidigare försök. solution är rätt ordning när den är bryggd. */
+  recipe?: string;
+  ingredients?: { id: string; name: string; icon: string; color: string }[];
+  tries?: { order: string[]; hits: number }[];
+  /** Hur många ingredienser receptet har. */
+  size?: number;
+  /** Trollformler: correct finns för lösta situationer. */
+  rounds?: { situation: string; icon: string; options: string[]; effect: SpellEffect; correct: number | null }[];
+  /** Magisk karta. */
+  unlock?: { prompt: string; options: string[]; correct: number | null } | null;
+  awake?: boolean;
+  places?: { id: string; name: string; x: number; y: number; who: string; outside: boolean }[];
+  trails?: { who: string; points: [number, number][] }[];
+  found?: string;
   provider?: 'youtube' | 'dailymotion';
   questions?: QuizQuestionView[];
   count?: number;
@@ -178,7 +199,7 @@ export interface AdventureStepView {
   options?: string[];
   correct?: number | null;
   /** Rebus: lösningen. Logikpussel: facit per rad. Kista: koden (symbollås: symbolerna med |). Först när steget är löst. */
-  solution?: string | string[][] | null;
+  solution?: string | string[] | string[][] | null;
   kicker?: string;
   value?: string;
   code?: string;
@@ -207,6 +228,7 @@ export type AdventureAction =
   | { type: 'lifeline'; stepId: string; questionId: string; lifeline: Lifeline }
   | { type: 'part'; stepId: string; index: number; answer: string }
   | { type: 'arrange'; stepId: string; order: string[] }
+  | { type: 'choose'; stepId: string; place: string }
   | { type: 'logic'; stepId: string; rows: string[][] }
   | { type: 'answer'; stepId: string; answer: string };
 

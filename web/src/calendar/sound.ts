@@ -10,11 +10,11 @@ export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
 /** Slottet har egen musik, vind och effekter, se castleAudio. */
 const CASTLE = 'castle:';
-const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE, accordion: file('bjallerklang'), tension: file('o-tannenbaum'), waltz: file('kv-blomstervals'), oratorio: file('kv-jauchzet') };
+const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE, accordion: file('bjallerklang'), tension: file('o-tannenbaum'), waltz: file('kv-blomstervals'), oratorio: file('kv-jauchzet'), wizard: file('hw-trollkarl'), bells: file('hw-klockor'), valley: file('hw-dalen'), weasel: file('hw-vessla') };
 const VOLUME = 0.3;
 const DUCK = 0.2;
 /** Cirkusmusiken är intensiv och ska ligga lågt i bakgrunden. */
-const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : src === file('kv-jauchzet') ? 0.22 : VOLUME);
+const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : src === file('kv-jauchzet') || src === file('hw-klockor') ? 0.22 : VOLUME);
 const MUTE_KEY = 'adventure-muted';
 
 export type Effect = 'riv' | 'magi' | 'ratt' | 'fel';
@@ -57,8 +57,21 @@ class Sound {
     if (src === CASTLE) return this.resume();
     this.music = new Audio(src);
     this.music.loop = true;
-    this.music.volume = volumeOf(src) * (this.ducked ? DUCK : 1);
+    // Musiken tonas in mjukt, och den förra tonas ut (fadeOut).
+    this.music.volume = 0;
+    this.fadeIn(this.music, volumeOf(src) * (this.ducked ? DUCK : 1));
     this.resume();
+  }
+
+  private fadeIn(el: HTMLAudioElement, target: number) {
+    let steps = 20;
+    const step = target / steps;
+    const tick = () => {
+      if (this.music !== el) return;
+      el.volume = Math.min(target, el.volume + step);
+      if (--steps > 0) window.setTimeout(tick, 60);
+    };
+    window.setTimeout(tick, 60);
   }
 
   /** Musiken sänks medan någon pratar, t.ex. Sprak i telefonen. */
