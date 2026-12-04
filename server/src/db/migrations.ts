@@ -237,4 +237,21 @@ INSERT OR IGNORE INTO door_unlocks (user_id, door_id, calendar_id, created_at)
 UPDATE users SET early_access = 0;
 `,
   },
+  {
+    version: 5,
+    name: 'protected_assets',
+    // Filmens vapen flyttades från publika web/public till skyddad lagring (/api/protected/, kräver inloggning).
+    sql: `
+UPDATE content_blocks SET data = replace(replace(data,
+  '"/hogwarts/vapen-film.png"', '"/api/protected/hogwarts/vapen-film.png"'),
+  '"/hogwarts/vapen-2000.png"', '"/api/protected/hogwarts/vapen-2000.png"')
+  WHERE data LIKE '%/hogwarts/vapen-%';
+`,
+  },
+  {
+    version: 6,
+    name: 'user_sound_settings',
+    // Ljudinställningar per användare (Inställningar i menyn): JSON, tomt = standard.
+    sql: `ALTER TABLE users ADD COLUMN sound_settings TEXT;`,
+  },
 ];

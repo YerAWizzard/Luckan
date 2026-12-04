@@ -19,6 +19,10 @@ export interface Config {
   /** Endast LOCAL/TEST: låtsasdatum (ISO) för att testa luckor. Ignoreras i PROD. */
   fakeNow: string | null;
   webDist: string | null;
+  /** Upphovsrättsskyddat material (filmmusik, filmens vapen), bara via inloggning: först dataDir/protected, sedan projektets protected/. */
+  protectedDirs: string[];
+  /** Projektroten (för engångsflytt av gamla publika kopior ur web/public). */
+  root: string;
 }
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -67,5 +71,7 @@ export function loadConfig(): Config {
     trustProxy: (process.env.TRUST_PROXY ?? (env === 'local' ? 'false' : 'true')) === 'true',
     fakeNow: env !== 'prod' && process.env.FAKE_NOW ? process.env.FAKE_NOW : null,
     webDist: fs.existsSync(path.join(webDistCandidate, 'index.html')) ? webDistCandidate : null,
+    protectedDirs: [path.join(dataDir, 'protected'), path.join(ROOT, 'protected')],
+    root: ROOT,
   };
 }

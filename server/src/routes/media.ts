@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
 import type { Ctx } from '../context.js';
@@ -19,16 +19,21 @@ export function mediaFileRoutes(ctx: Ctx): Router {
     if (!m || !canAccessMedia(ctx, a, m)) throw notFound('Filen hittades inte');
     const file = mediaPath(ctx, m);
     if (!fs.existsSync(file)) throw notFound('Filen saknas på disken');
-    res.set({
-      'Content-Type': m.mime,
-      'Cache-Control': 'private, no-cache',
-      'X-Content-Type-Options': 'nosniff',
-      'Content-Disposition': 'inline',
-      'Cross-Origin-Resource-Policy': 'same-origin',
-    });
-    res.sendFile(file, { headers: { 'Content-Type': m.mime } });
+    sendPrivateFile(res, file, m.mime);
   });
   return r;
+}
+
+/** Skickar en fil som bara får nå inloggade: aldrig publikt cachad, med stöd för Range (ljud i Safari). */
+export function sendPrivateFile(res: Response, file: string, mime: string): void {
+  res.set({
+    'Content-Type': mime,
+    'Cache-Control': 'private, no-cache',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Disposition': 'inline',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+  });
+  res.sendFile(file, { headers: { 'Content-Type': mime } });
 }
 
 const metaSchema = z.object({

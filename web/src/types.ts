@@ -77,7 +77,7 @@ export interface CalendarView {
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas';
 export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
@@ -139,9 +139,15 @@ export interface AdventureStepView {
   kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map';
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';
+  /** Uggleposten: adressen på kuvertet ({namn} = mottagarens förnamn) och titlar per förnamn. */
+  envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten. */
   prompts?: { text: string; options: { text: string; result: string }[] }[];
-  results?: { id: string; title: string; text: string; color: string; icon: string }[];
+  results?: { id: string; title: string; text: string; color: string; icon: string; crest?: string }[];
+  /** Quiz och sorteringshatt: svarsalternativen i slumpad, stabil ordning. */
+  shuffle?: boolean;
+  /** Sorteringshatten: bild på hatten. */
+  hatImage?: string;
   /** Trolldrycken: recept, ingredienser och tidigare försök. solution är rätt ordning när den är bryggd. */
   recipe?: string;
   ingredients?: { id: string; name: string; icon: string; color: string }[];

@@ -6,7 +6,7 @@ import { hashCode, verifyPassword } from '../lib/crypto.js';
 import { HttpError, parseBody } from '../lib/http.js';
 import { FailureLimiter } from '../lib/rateLimit.js';
 import { logSecurity } from '../lib/audit.js';
-import { clientIp, createSession, destroySession } from './session.js';
+import { clientIp, createSession, destroySession, requireUser } from './session.js';
 
 const loginSchema = z.object({ username: z.string().trim().min(1).max(64), password: z.string().min(1).max(200) });
 const codeSchema = z.object({ code: z.string().trim().min(4).max(40) });
@@ -81,6 +81,27 @@ export function authRoutes(ctx: Ctx): Router {
     }
     const { user, method, isAdmin } = req.auth;
     res.json({ user: { id: user.id, displayName: user.displayName, username: user.username, role: user.role, isAdmin, authMethod: method } });
+  });
+
+  // Ljudinställningar per användare (Inställningar i menyn). Klienten tål saknade fält och fyller i standardvärden.
+  const profile = z.object({ music: z.boolean(), musicVolume: z.number().int().min(0).max(100), effects: z.boolean(), effectsVolume: z.number().int().min(0).max(100) });
+  const soundSettings = z.object({ calendar: profile, door: profile });
+
+  r.get('/sound-settings', requireUser, (req, res) => {
+    const row = one<{ sound_settings: string | null }>(ctx.db, 'SELECT sound_settings FROM users WHERE id = ?', req.auth!.user.id);
+    let settings: unknown = null;
+    try {
+      settings = row?.sound_settings ? JSON.parse(row.sound_settings) : null;
+    } catch {
+      settings = null;
+    }
+    res.json({ settings });
+  });
+
+  r.put('/sound-settings', requireUser, (req, res) => {
+    const settings = parseBody(soundSettings, req);
+    run(ctx.db, 'UPDATE users SET sound_settings = ? WHERE id = ?', JSON.stringify(settings), req.auth!.user.id);
+    res.json({ ok: true });
   });
 
   return r;

@@ -1,0 +1,68 @@
+import type { ReactNode } from 'react';
+
+/**
+ * Gemensamma UI-delar för frågesporter och andra val (designsystemet, se styles/design-system.css och CLAUDE.md).
+ * Temat ändrar bara färger, typsnitt och dekor via sina egna klasser; mått, linjering och rytm kommer härifrån.
+ */
+
+/** Frågeindikatorn: "Fråga 2 av 4" och en prick per fråga. */
+export function QuestionIndicator({ current, total, label = 'Fråga', className = '' }: { current: number; total: number; label?: string; className?: string }) {
+  return (
+    <div className={`ds-indicator ${className}`} role="status" aria-label={`${label} ${current} av ${total}`}>
+      <span className="ds-indicator__text" aria-hidden="true">
+        {label} {current} av {total}
+      </span>
+      <ol className="ds-indicator__dots" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <li key={i} className={i + 1 < current ? 'is-done' : i + 1 === current ? 'is-now' : ''} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export interface Choice {
+  /** Index i den ursprungliga listan (det som skickas till servern eller räknas). */
+  index: number;
+  content: ReactNode;
+  /** Temats klass för knappen, t.ex. ah-option eller hw-option. */
+  className?: string;
+  disabled?: boolean;
+  label?: string;
+  pressed?: boolean;
+}
+
+/**
+ * Svarsalternativen. Alla rutor får samma bredd och höjd (den högsta rutans), även när texterna har olika antal
+ * rader, så att layouten inte hoppar mellan frågor. columns=2 ger två kolumner från 520 px, 'pair' alltid två
+ * (för korta alternativ).
+ */
+export function ChoiceGrid({ choices, onPick, columns = 2, label = 'Svarsalternativ', className = '' }: { choices: Choice[]; onPick: (index: number) => void; columns?: 1 | 2 | 'pair'; label?: string; className?: string }) {
+  return (
+    <div className={`ds-choices ds-choices--${columns} ${className}`} role="group" aria-label={label}>
+      {choices.map((c) => (
+        <button key={c.index} type="button" className={`ds-choice ${c.className ?? ''}`} disabled={c.disabled} aria-label={c.label} aria-pressed={c.pressed} onClick={() => onPick(c.index)}>
+          {c.content}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Dialogrutan för en figur som pratar (Sorteringshatten, programledaren m.fl.). Samma storlek genom hela sekvensen:
+ * rutan har en fast minsta höjd, så att kortare och längre repliker inte flyttar innehållet under.
+ */
+export function Dialog({ children, speaker, tone = '', className = '' }: { children: ReactNode; speaker?: string; tone?: string; className?: string }) {
+  return (
+    <p className={`ds-dialog ${tone ? `ds-dialog--${tone}` : ''} ${className}`} role="status">
+      {speaker && <strong className="ds-dialog__speaker">{speaker}: </strong>}
+      {children}
+    </p>
+  );
+}
+
+/** En rad med knappar: lika breda, lika höga, centrerade och på samma vertikala nivå. */
+export function ActionRow({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`ds-actions ${className}`}>{children}</div>;
+}

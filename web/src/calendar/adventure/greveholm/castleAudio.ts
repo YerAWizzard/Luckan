@@ -1,3 +1,4 @@
+import { soundLevels } from '../../soundSettings';
 /**
  * Slottets ljud: färdiga inspelningar i /julljud, källor och licenser i docs/SOUND-CREDITS.md.
  * Musik och vind strömmas. Effekterna är korta och avkodas en gång, så att rätt läte kan klippas ut ur varje fil.
@@ -54,6 +55,8 @@ interface Stream {
 class CastleAudio {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
+  private bus!: GainNode;
+  private fx!: GainNode;
   private buffers = new Map<File, Promise<AudioBuffer | null>>();
   private tracks: Stream[] = [];
   private playing = 0;
@@ -125,12 +128,23 @@ class CastleAudio {
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     this.master.connect(ctx.destination);
+    // Inställningarna: vind och musik följer musikvolymen, effekterna effektvolymen (soundSettings.ts).
+    this.bus = ctx.createGain();
+    this.fx = ctx.createGain();
+    this.bus.connect(this.master);
+    this.fx.connect(this.master);
+    const levels = () => {
+      this.bus.gain.value = soundLevels.music();
+      this.fx.gain.value = soundLevels.effects();
+    };
+    levels();
+    soundLevels.subscribe(levels);
     // Volymen styrs av ljudgrafen, eftersom iOS bortser från volymen på själva ljudelementet.
     const stream = (name: string, volume: number): Stream => {
       const el = new Audio(url(name));
       const gain = ctx.createGain();
       gain.gain.value = volume;
-      ctx.createMediaElementSource(el).connect(gain).connect(this.master);
+      ctx.createMediaElementSource(el).connect(gain).connect(this.bus);
       return { el, gain };
     };
     this.wind = stream('vind', WIND_VOLUME);
@@ -218,7 +232,7 @@ class CastleAudio {
     g.gain.linearRampToValueAtTime(c.vol * volume, t + edge);
     g.gain.setValueAtTime(c.vol * volume, t + len - tail);
     g.gain.linearRampToValueAtTime(0, t + len);
-    s.connect(g).connect(this.master);
+    s.connect(g).connect(this.fx);
     s.start(t, c.from, len);
   }
 }

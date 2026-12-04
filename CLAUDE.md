@@ -18,6 +18,7 @@ Gäller samtliga nuvarande och framtida luckor, alla teman och alla stegtyper. E
 
 ### Tema
 8. **Tematisk typografi, grafik, musik och ljudeffekter.** Använd temats egna typsnitt (Hogwarts: Cinzel Decorative för rubriker, IM FELL English för brödtext, Pinyon Script för handskrift) och undvik generiska standardtypsnitt och emojis när det finns tematiska alternativ. Använd originalet som referens för färger, typsnitt, miljöer, ljud och magiska effekter.
+8b. **Autentiskt material först**, se avsnittet Upphovsrätt och mediamaterial nedan.
 9. **Ljud.** Musiken anpassas efter scenen (inte samma låt genom hela luckan) och tonas in och ut. Ljudeffekter får inte överrösta varandra eller filmklipp och ska följa den globala ljudknappen.
 
 ### Animationer
@@ -27,11 +28,52 @@ Gäller samtliga nuvarande och framtida luckor, alla teman och alla stegtyper. E
 
 ### Credits och media
 13. **Credits ligger i informationsrutan** (i-knappen, `credits/Credits.tsx`), aldrig under innehållet, och obligatorisk attribution behålls.
-14. **Upphovsrättsskyddat material** dokumenteras i `docs/IMAGE-CREDITS.md` och `docs/SOUND-CREDITS.md` med källa, upphovsperson och licens. Oklara rättigheter flaggas och markeras som att de ska granskas eller ersättas före en offentlig eller kommersiell lansering. Media ska kunna bytas i admin. DRM eller andra åtkomstskydd kringgås aldrig.
+14. **Media ska kunna bytas i admin.** Upphovsrätt, dokumentation och flaggning: se avsnittet Upphovsrätt och mediamaterial.
+
+### Upphovsrätt och mediamaterial (permanent projektregel)
+Onsdagsluckan är ett privat, icke-kommersiellt projekt för personligt bruk, inte en produkt som säljs eller marknadsförs. Gäller alla luckor.
+
+- **Begränsa inte sökningen till CC0, Creative Commons eller upphovsrättsfritt material.** Prioritera autentiskt material från filmerna och förlagorna: logotyper, emblem, filmmusik, karaktärer, filmrekvisita och miljöbilder.
+- **Sök aktivt och grundligt** efter autentiskt material för alla bilder och ljud, även på officiella sajter och fansajter som anger källa. **Stanna inte bara för att materialet är upphovsrättsskyddat:** presentera konkreta alternativ (källa, kvalitet, format, licens eller villkor) och flagga eventuella begränsningar, så att användaren kan välja.
+- **Inga filter som förstör originalet:** autentiska emblem och bilder visas i originalfärg (ingen grayscale, sepia eller kraftig brightness på emblem). Avvikelser kräver användarens godkännande.
+- **Sök även efter officiellt material och material från legitima källor** (officiella webbplatser, presskit och pressbilder, officiella kanaler för film och musik, köpbara filer utan kopieringsskydd, användarens egna lagligt anskaffade kopior) och fritt licensierade foton av rekvisita och miljöer.
+- **Ersätt aldrig autentiskt material** med generiska bilder, egenritad SVG-grafik eller generisk musik **utan användarens godkännande**. Rita eller återskapa inte heller upphovsrättsskyddade figurer, logotyper eller emblem själv som ersättning; använd originalmaterialet eller fråga.
+- **Kräver materialet licens, tillstånd eller en egen kopia**, informera konkret om vad som behövs: vilket material, var det finns, vad som krävs (köp, tillstånd, egen fil) och var filen ska ligga eller laddas upp i admin.
+- **Dokumentera** källa, upphovsrättsstatus och eventuella användningsbegränsningar i `docs/IMAGE-CREDITS.md` och `docs/SOUND-CREDITS.md`, och ange upphovet i informationsrutan.
+- **Flagga** material som behöver granskas före en eventuell offentlig lansering.
+- **Privat och icke-kommersiell användning innebär inte automatiskt tillstånd.** Följ villkoren hos källan.
+- **Gränser som alltid gäller:** inga piratkopior eller olovliga källor, inget kringgående av DRM eller andra åtkomstskydd, och användarens godkännande före nedladdning av filer.
+- Visuell kvalitet och autenticitet prioriteras framför generiska ersättningar, inom ramen för tillåten användning.
+- **Skyddad lagring (permanent regel):** upphovsrättsskyddat material som inte har fri licens (köpt filmmusik, filmens vapen, filmstillbilder m.m.) används bara privat inom den närmaste kretsen (12 § URL) och får **aldrig** ligga publikt i `web/public` eller `web/dist`. Lägg det i `protected/<tema>/` (följer med imagen; musik är gitignorerad och läggs in med t.ex. `npm run music:hp`) eller i `DATA_DIR/protected/`, och referera till det som `/api/protected/<tema>/<fil>`. Adressen kräver inloggning (`requireUser`) och svarar med `Cache-Control: private`. Egna uppladdningar går via admin och `/api/media/:id/file`. Ligger skyddat material kvar på gamla publika platser flyttas det automatiskt vid serverstart (`server/src/services/protectedAssets.ts`); nya sådana platser läggs in i `LEGACY` där och i en databasmigrering som skriver om referenserna. Fritt licensierat material (CC0, CC BY, public domain) får ligga i `web/public`.
+- **Exempel, lucka 5 (Jul på Hogwarts):** prioritera det riktiga Hogwartsvapnet, Stora salen från filmerna i julskrud, autentisk Harry Potter-musik, autentiska figurer och filmrekvisita.
+
+### Designsystem: knappar, svarsalternativ och komponenter
+15. **Knappar av samma typ bredvid varandra** har alltid samma bredd, höjd, padding och vertikala position. Primära och sekundära knappar får se olika ut men ska linjera och ha samma höjd i samma knapprad. Hyperlänkar och små textfunktioner är undantagna.
+16. **Svarsalternativ i quiz** har identiska dimensioner även när texterna har olika antal rader.
+17. **Konsekventa marginaler, padding, hörn (border-radius) och avstånd** mellan komponenter, via designsystemets tokens (`--ds-space-*`, `--ds-radius-*`, `--ds-gap`, `--ds-control-h`).
+18. **Konsekvent typografisk hierarki** (`--ds-h3`, `--ds-text`, `--ds-label`, `--ds-dialog`). Dialog från figurer som pratar är ca 20–22 px på desktop och har samma storlek genom hela sekvensen.
+19. **Ingen svårläst röd text och inga dåliga kontraster.** Röd används bara för stora rubriker; återkoppling på ljusa ytor får mörkt bläck.
+20. **Centrera** innehåll som är avsett att vara centrerat (knapprader, svarsrutnät, kort, resultat).
+21. **Inga layoutförskjutningar** mellan frågor, animationer och resultat: dialogrutor och frågor har fast minsta höjd och svarsrutorna lika höjd. **Ingen onödig scroll på desktop.**
+22. Teman får ändra färger, typsnitt, bakgrunder och dekor, men aldrig layoutreglerna. **Befintliga godkända luckor får inte försämras.**
+
+### Gemensamma komponenter (återanvänd före nya)
+- **CSS:** `web/src/styles/design-system.css` (tokens och komponenterna `.ds-actions`, `.ds-choices`, `.ds-indicator`, `.ds-dialog`, `.ds-stage`), laddas efter temanas CSS och före `step-layout.css`.
+- **React:** `web/src/calendar/adventure/quiz/QuizParts.tsx`: `ActionRow` (knapprad), `ChoiceGrid` (svarsalternativ, `columns` 1, 2 eller `'pair'`), `QuestionIndicator` (frågeindikator) och `Dialog` (figur som pratar).
+- **Quizmotorn:** `web/src/calendar/adventure/quiz/engine.ts` och `Quiz.tsx`. Kunskapsquiz (stegtypen `quiz`: facit, poäng, livlinor, ledtrådar och kommentarer på servern, valfri `shuffle`) och personlighetsquiz (stegtypen `sorting`: kategoribaserat resultat, `shuffle` som standard, resultat med `crest`). Temat (`quiz/themes.tsx` och temats CSS) står för färger, typsnitt, figurer som kommenterar, ljud och pynt; scenen (`step.scene` eller egen bakgrund) för bakgrunden och `step.music` för musiken. **Skapa aldrig en separat quizmotor eller quiz-CSS för en lucka.**
+- **Unika spelmoment** (t.ex. trolldryckslektionen, trollformler, kartan) har egen spellogik men använder `ActionRow`, `ChoiceGrid` och designsystemets tokens.
+- **Ljudhanteraren:** `web/src/calendar/sound.ts` (`TRACKS`: fil och volym per musikval, mjuk in- och uttoning). Upphovsrättsskyddad musik (`own: true`, t.ex. Harry Potter-filmmusiken i `protected/hp/`, adress `/api/protected/hp/…`) följer inte med projektet. Saknas filen är det tyst och det meddelas (konsol, admin, svar till användaren) – den ersätts **aldrig** tyst med annan musik.
+
+### Utvecklingsregler
+- Läs och följ den här filen före varje ändring.
+- Återanvänd komponenter före att skapa nya, och gemensam CSS före lokal CSS.
+- Tematisera komponenterna i stället för att duplicera dem.
+- Åtgärda grundorsaken i den gemensamma komponenten eller CSS:en i stället för att lägga individuella CSS-fixar ovanpå problemet.
+- Visuell kvalitet är ett krav, inte en efterföljande förbättring.
 
 ### Så genomförs reglerna
-- Reglerna ligger i **gemensam CSS**: `web/src/styles/step-layout.css`, som laddas sist av luckornas stilar i `web/src/main.tsx`. Variablerna `--step-pad`, `--step-measure` och `--step-gap` styr marginal, textbredd och rytm.
-- Gör **inga** individuella CSS-speciallösningar som kringgår reglerna. Behövs en ändring görs den i `step-layout.css`, så att den gäller alla luckor.
+- Reglerna ligger i **gemensam CSS**: `web/src/styles/design-system.css` (komponenter och tokens) och `web/src/styles/step-layout.css` (stegens marginal, textbredd och rytm), som laddas sist av luckornas stilar i `web/src/main.tsx`. Variablerna `--step-pad`, `--step-measure` och `--step-gap` styr marginal, textbredd och rytm.
+- Gör **inga** individuella CSS-speciallösningar som kringgår reglerna. Behövs en ändring görs den i `design-system.css` eller `step-layout.css`, så att den gäller alla luckor.
 - En komponent med egen intern layout (t.ex. ett kort med `gap`) får nollställa marginaler på sina egna element, men aldrig rutans invändiga marginal eller textbredden.
 - Kontrollera varje ny eller ändrad sida mot reglerna på mobil (cirka 375 px) och desktop innan den lämnas över.
 

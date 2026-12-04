@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { StepTitle, TitleRender } from './StepTitle';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { errorText, mediaUrl, post, put } from '../../api';
 import type { AdventureAction, AdventureStepView, AdventureView, Block } from '../../types';
 import { Paragraphs } from '../Paragraphs';
@@ -24,7 +25,8 @@ import { SortingHat } from './hogwarts/SortingHat';
 import { Potion } from './hogwarts/Potion';
 import { Spells } from './hogwarts/Spells';
 import { MagicMap } from './hogwarts/MagicMap';
-import { LetterHead, OwlPostGate } from './hogwarts/Letter';
+import { LetterHead, LetterSign, OwlPostGate } from './hogwarts/Letter';
+import { Dia } from './hogwarts/Diacritics';
 import { hogwarts as hwAudio } from './hogwarts/hogwartsAudio';
 import { useAuth } from '../../auth';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
@@ -36,6 +38,9 @@ interface Props {
 }
 
 /** Flerstegslucka. Servern avgör vilka steg som finns; vyn visar bara det den har fått. */
+const plainTitle = (t: string) => t;
+const hogwartsTitle = (t: string) => <Dia text={t} />;
+
 export function Adventure({ block, calendarId, preview }: Props) {
   const [view, setView] = useState<AdventureView | null>(preview ? null : block.data);
   const [index, setIndex] = useState<number>(preview ? 0 : block.data.current);
@@ -47,6 +52,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const [mode, setMode] = useState<RevisitMode | 'play'>('play');
   const [replays, setReplays] = useState(0);
   const [praise, setPraise] = useState(false);
+  /** Brevsteg vars uggla redan har flugit in sedan luckan öppnades. Sparas inte, så ugglan kommer varje gång luckan öppnas. */
+  const [owlPlayed, setOwlPlayed] = useState<string[]>([]);
   const { me } = useAuth();
   const key = (what: string, stepId: string) => savedKey(what, calendarId, block.id, stepId);
 
@@ -145,6 +152,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const showSymbols = !!view.symbols?.length && (view.symbols.some(Boolean) || (step.kind !== 'story' && step.kind !== 'video'));
 
   return (
+    <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
     <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene scene={step.scene} mediaId={step.mediaId} />
       {haunted && <Haunting />}
@@ -168,7 +176,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
           haunted ? step.kind !== 'reward' && step.kind !== 'chest' && <GhostPair speaker={step.speaker} small={step.kind !== 'story'} /> : !step.mediaId && <Actor key={step.scene} scene={step.scene} />
         )}
         {step.kind === 'quiz' && <DancingFirs />}
-        <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} storageKey={key('owlpost', step.id)} to={me?.displayName}>
+        <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
         <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`}>
           {revisiting && mode === 'menu' ? (
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
@@ -176,7 +184,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
             <>
               {revisiting && <RevisitBar mode={mode as RevisitMode} praise={praise} onMenu={() => setMode('menu')} onContinue={continueOn} />}
               {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
-              {step.look === 'letter' && hogwarts && <LetterHead />}
+              {step.look === 'letter' && hogwarts && <LetterHead to={me?.displayName} envelope={step.envelope} />}
               {step.kind === 'sorting' && <SortingHat step={step} busy={busy} last={view.total === index + 1} onNext={() => void act({ type: 'next', stepId: step.id })} storageKey={key('sorting', step.id)} />}
               {step.kind === 'potion' && <Potion step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('potion', step.id)} />}
               {step.kind === 'spells' && (
@@ -196,7 +204,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
               {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
-              {step.kind === 'story' && <Story step={step} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'story' && <Story step={step} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
@@ -242,15 +250,17 @@ export function Adventure({ block, calendarId, preview }: Props) {
         ))}
       </nav>
     </section>
+    </TitleRender.Provider>
   );
 }
 
-function Story({ step, busy, last, onNext }: { step: AdventureStepView; busy: boolean; last: boolean; onNext: () => void }) {
+function Story({ step, sign, render, busy, last, onNext }: { step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void }) {
   return (
     <>
       {step.speaker && <span className="adventure__speaker">{step.speaker}</span>}
-      {step.title && <h3>{step.title}</h3>}
-      <Paragraphs text={step.text} />
+      <StepTitle text={step.title} />
+      <Paragraphs text={step.text} render={render} />
+      {sign}
       {!last && (
         <button className="btn btn--primary btn--big" disabled={busy} onClick={onNext}>
           {step.button || 'Fortsätt'}
@@ -273,7 +283,7 @@ function RebusStep({ step, busy, act, onNext, storageKey }: { step: AdventureSte
 
   return (
     <>
-      {step.title && <h3>{step.title}</h3>}
+      <StepTitle text={step.title} />
       <Paragraphs text={step.text} />
       {!!step.glyphs?.length && <RebusGlyphs glyphs={step.glyphs} />}
       {parts.length > 0 && (
@@ -373,7 +383,7 @@ function Reward({ step, onRedeem, next }: { step: AdventureStepView; onRedeem: (
       <article className={`voucher ${redeemed ? 'is-redeemed' : ''}`}>
         {step.giftMediaId ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
         {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
-        <h3>{step.title}</h3>
+        <StepTitle text={step.title} />
         {step.value && <p className="voucher__value">{step.value}</p>}
         <Paragraphs text={step.text} />
         {step.code && <code className="voucher__code">{step.code}</code>}

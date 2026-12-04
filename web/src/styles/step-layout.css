@@ -12,7 +12,7 @@
  * ===================================================================================================== */
 .adventure {
   --step-pad: 20px;
-  --step-measure: 60ch;
+  --step-measure: 62ch;
   --step-gap: clamp(10px, 2dvh, 18px);
 }
 @media (min-width: 768px) {

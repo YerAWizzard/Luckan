@@ -62,7 +62,7 @@ export function RevisitMenu({ step, onContinue, onSolution, onReplay }: { step: 
     <div className="revisit">
       {step.title && <h3>{step.title}</h3>}
       <p className="revisit__done">✓ Den här utmaningen har du redan klarat.</p>
-      <div className="revisit__actions">
+      <div className="ds-actions revisit__actions">
         <button type="button" className="btn btn--primary" onClick={onContinue}>
           Fortsätt
         </button>

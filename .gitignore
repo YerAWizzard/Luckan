@@ -26,3 +26,8 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Upphovsrättsskyddad musik som användaren lägger in själv
+web/public/julljud/hp/*.mp3
+protected/hp/*.mp3
+protected/hogwarts/*.png

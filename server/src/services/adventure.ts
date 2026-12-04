@@ -9,7 +9,7 @@ import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelin
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
 export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
@@ -85,7 +85,21 @@ const partSchema = z
   .refine((p) => p.pick <= lettersOf(p.answer).length, 'Bokstavens nummer är större än ordets längd');
 
 const stepSchema = z.discriminatedUnion('kind', [
-  z.object({ ...base, kind: z.literal('story'), speaker: str(80), button: str(60) }),
+  z.object({
+    ...base,
+    kind: z.literal('story'),
+    speaker: str(80),
+    button: str(60),
+    /**
+     * Adressen på kuvertet i Uggleposten. Mottagarens förnamn ersätter {namn}. titles ger en titel per förnamn
+     * (t.ex. Frida → Miss); utan titel skrivs bara namnet.
+     */
+    envelope: z
+      .object({ titles: z.record(z.string().max(40), z.string().trim().max(20)).default({}), lines: z.array(z.string().trim().max(80)).max(6).default([]), /** Skolvapnet på brevet och kuvertet (bild). Tomt = /api/protected/hogwarts/vapen-film.png (filmens vapen). */ crest: z.string().trim().max(300).default('') })
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
+  }),
   z.object({
     ...base,
     kind: z.literal('rebus'),
@@ -135,6 +149,8 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('quiz'),
+    /** Visa svarsalternativen i slumpad (men stabil) ordning. Facit och 50/50 påverkas inte. */
+    shuffle: z.boolean().default(false),
     questions: z.array(questionSchema).min(1, 'quizrundan behöver minst en fråga').max(15),
   }),
   z.object({
@@ -152,11 +168,15 @@ const stepSchema = z.discriminatedUnion('kind', [
     ...base,
     kind: z.literal('sorting'),
     button: str(60),
+    /** Slumpa svarsalternativens ordning, så att samma resultat inte alltid ligger på samma plats. */
+    shuffle: z.boolean().default(true),
+    /** Bild på hatten (sökväg eller URL). Tom = Sorteringshatten i /hogwarts/sorteringshatten.jpg. */
+    hatImage: str(300),
     prompts: z
       .array(z.object({ text: z.string().trim().min(1).max(200), options: z.array(z.object({ text: z.string().trim().min(1).max(120), result: id })).min(2).max(4) }))
       .min(1)
       .max(5),
-    results: z.array(z.object({ id, title: z.string().trim().min(1).max(80), text: str(400), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#7a1420'), icon: str(8) })).min(2).max(6),
+    results: z.array(z.object({ id, title: z.string().trim().min(1).max(80), text: str(400), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#7a1420'), icon: str(8), /** Vapen eller bild, t.ex. /hogwarts/vapen-gryffindor.svg. Visas i stället för ikonen. */ crest: str(300) })).min(2).max(6),
   }),
   /** Trolldryck: ingredienser i rätt ordning ner i kitteln. Varje försök får veta hur många som låg rätt. */
   z.object({

@@ -1,3 +1,4 @@
+import { soundLevels } from '../../soundSettings';
 /**
  * Ljudeffekter och röster i Albert & Herberts jul. Bakgrundsmusiken är riktiga inspelningar och spelas av sound.ts.
  * Telefon, trumvirvel och cymbal är inspelningar (RECORDED); några korta pip och vinstfanfaren skapas med Web Audio.
@@ -60,7 +61,7 @@ class AlbertAudio {
     if (on === this.audible) return;
     this.audible = on;
     if (!on) this.hush();
-    if (this.ctx) this.ramp(this.master.gain, on ? 1 : 0, on ? 0.2 : 0.4);
+    if (this.ctx) this.ramp(this.master.gain, on ? soundLevels.effects() : 0, on ? 0.2 : 0.4);
   }
 
   private create() {
@@ -74,6 +75,10 @@ class AlbertAudio {
     this.music = ctx.createGain();
     this.music.gain.value = FX_VOLUME;
     this.music.connect(this.master);
+    // Ändrad effektvolym i Inställningar hörs direkt.
+    soundLevels.subscribe(() => {
+      if (this.audible) this.ramp(this.master.gain, soundLevels.effects(), 0.1);
+    });
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -156,7 +161,7 @@ class AlbertAudio {
   /** Spelar en bit av en inspelning och tonar ut den. */
   private recording({ src, from, ms, volume }: Recording) {
     const audio = new Audio(src);
-    audio.volume = volume;
+    audio.volume = volume * soundLevels.effects();
     audio.currentTime = from;
     void audio.play().catch(() => undefined);
     // Uttoningen börjar 300 ms före slutet. Stängs ljudet av tystnar klippet direkt.
@@ -171,13 +176,13 @@ class AlbertAudio {
   }
 
   effect(name: AlbertEffect) {
-    if (!this.audible) return;
+    if (!this.audible || soundLevels.effects() === 0) return;
     const rec = RECORDED[name];
     if (rec) return this.recording(rec);
     if (!this.create()) return;
     const ctx = this.ctx!;
     void ctx.resume().catch(() => undefined);
-    this.ramp(this.master.gain, 1, 0.05);
+    this.ramp(this.master.gain, soundLevels.effects(), 0.05);
     const t = ctx.currentTime + 0.02;
     const out = this.master;
     switch (name) {

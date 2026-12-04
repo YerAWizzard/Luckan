@@ -16,6 +16,7 @@
     "build:server": "tsc -p server/tsconfig.json",
     "start:lan": "node --env-file-if-exists=.env scripts/start-lan.mjs",
     "start": "node --env-file-if-exists=.env server/dist/index.js",
+    "music:hp": "node scripts/import-hp-music.mjs",
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
     "test": "vitest run",
     "admin:create": "tsx --env-file-if-exists=.env server/src/scripts/createAdmin.ts",

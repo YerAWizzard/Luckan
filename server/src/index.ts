@@ -1,8 +1,10 @@
 import { loadConfig } from './config.js';
 import { openDb, run } from './db/index.js';
 import { createApp } from './app.js';
+import { migrateProtectedAssets } from './services/protectedAssets.js';
 
 const config = loadConfig();
+migrateProtectedAssets(config);
 const db = openDb(config.dbPath);
 const fakeNow = config.fakeNow ? new Date(config.fakeNow) : null;
 if (fakeNow && Number.isNaN(fakeNow.getTime())) throw new Error('FAKE_NOW är inte ett giltigt datum');

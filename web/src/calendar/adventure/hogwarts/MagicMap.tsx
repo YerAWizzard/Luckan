@@ -1,3 +1,4 @@
+import { StepTitle } from '../StepTitle';
 import { useState, type CSSProperties } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
@@ -47,7 +48,7 @@ export function MagicMap({ step, busy, last, act, onNext }: Props) {
 
   return (
     <>
-      {step.title && <h3>{step.title}</h3>}
+      <StepTitle text={step.title} />
       {!step.done && <Paragraphs text={step.text} />}
 
       <div key={`karta-${wrong}`} className={`hw-map ${awake ? 'is-awake' : ''} ${step.done ? 'is-solved' : ''} ${wrong && !step.done ? 'adventure__shake' : ''}`}>

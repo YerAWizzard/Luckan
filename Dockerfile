@@ -19,6 +19,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/server/dist ./server/dist
 COPY --from=build /app/web/dist ./web/dist
+COPY --from=build /app/protected ./protected
 COPY scripts/backup.mjs ./scripts/backup.mjs
 RUN mkdir -p /data && chown -R node:node /data
 USER node

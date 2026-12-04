@@ -1,3 +1,5 @@
+import path from 'node:path';
+import fs from 'node:fs';
 import { describe, expect, it, beforeAll } from 'vitest';
 import request from 'supertest';
 import { H, PNG_1x1, setup } from './helpers.js';
@@ -328,6 +330,19 @@ describe('Adventskalendern API', () => {
     expect((await frida.post(`/api/calendars/${calId}/doors/${doors[5].id}/open`).set(H)).status).toBe(200);
     expect((await frida.get(`/api/media/${mediaId}/file`)).status).toBe(200);
     expect((await olle.get(`/api/media/${mediaId}/file`)).status).toBe(404);
+  });
+
+  it('lämnar bara ut skyddat material till inloggade', async () => {
+    const dir = path.join(t.config.protectedDirs[0], 'hp');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'hedwig.mp3'), Buffer.alloc(2048, 1));
+    expect((await request(t.app).get('/api/protected/hp/hedwig.mp3')).status).toBe(401);
+    const ok = await frida.get('/api/protected/hp/hedwig.mp3');
+    expect(ok.status).toBe(200);
+    expect(ok.headers['cache-control']).toBe('private, no-cache');
+    expect((await frida.get('/api/protected/hp/hedwig.mp3').set('Range', 'bytes=0-99')).status).toBe(206);
+    expect((await frida.get('/api/protected/hp/saknas.mp3')).status).toBe(404);
+    expect((await frida.get('/api/protected/hp/%2e%2e/%2e%2e/secrets.json')).status).toBe(404);
   });
 
   it('avvisar filer som inte är bilder eller ljud', async () => {

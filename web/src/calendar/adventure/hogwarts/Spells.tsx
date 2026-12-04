@@ -1,3 +1,4 @@
+import { StepTitle } from '../StepTitle';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { AdventureStepView, SpellEffect } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
@@ -5,6 +6,7 @@ import { Hints, type Act } from '../Hints';
 import { DigitFound } from '../greveholm/Ghosts';
 import { SymbolFound } from '../symbols/Symbols';
 import { hogwarts } from './hogwartsAudio';
+import { ActionRow, ChoiceGrid } from '../quiz/QuizParts';
 
 interface Props {
   step: AdventureStepView;
@@ -73,7 +75,7 @@ export function Spells({ step, busy, last, act, onNext, onPracticeDone }: Props)
 
   return (
     <>
-      {step.title && <h3>{step.title}</h3>}
+      <StepTitle text={step.title} />
       {!step.done && at === 0 && !cast && <Paragraphs text={step.text} />}
 
       <ol className="hw-dots" aria-label="Situationer">
@@ -107,19 +109,18 @@ export function Spells({ step, busy, last, act, onNext, onPracticeDone }: Props)
           </svg>
         </div>
         <p className="hw-spell__situation">{round.situation}</p>
-        <div className="hw-spell__options">
-          {round.options.map((o, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`hw-option hw-option--spell ${right === i ? 'is-right' : ''} ${cast && !cast.ok && cast.round === at && cast.option === i ? 'is-wrong' : ''}`}
-              disabled={busy || isSolved}
-              onClick={() => void choose(i)}
-            >
-              <em>{o}</em>
-            </button>
-          ))}
-        </div>
+        <ChoiceGrid
+          className="hw-spell__options"
+          label="Trollformler"
+          columns="pair"
+          onPick={(i) => void choose(i)}
+          choices={round.options.map((o, i) => ({
+            index: i,
+            className: `hw-option hw-option--spell ${right === i ? 'is-right' : ''} ${cast && !cast.ok && cast.round === at && cast.option === i ? 'is-wrong' : ''}`,
+            disabled: busy || isSolved,
+            content: <em>{o}</em>,
+          }))}
+        />
         <p className={`feedback ${success ? 'ok' : cast ? 'no' : ''}`} role="status">
           {success ? fx.text : cast ? 'Fsss … det fräser bara lite i trollstaven. Prova en annan formel!' : isSolved ? 'Den här formeln kan du redan.' : ' '}
         </p>
@@ -131,17 +132,21 @@ export function Spells({ step, busy, last, act, onNext, onPracticeDone }: Props)
           <DigitFound digit={step.digit} />
           <SymbolFound symbol={step.symbol} />
           {!last && step.done && (
-            <button className="btn btn--primary btn--big" onClick={onNext}>
-              Fortsätt
-            </button>
+            <ActionRow>
+              <button className="btn btn--primary btn--big" onClick={onNext}>
+                Fortsätt
+              </button>
+            </ActionRow>
           )}
         </>
       ) : (
         <>
           {isSolved && (
-            <button className="btn btn--primary" onClick={next}>
-              Nästa situation →
-            </button>
+            <ActionRow>
+              <button className="btn btn--primary" onClick={next}>
+                Nästa situation →
+              </button>
+            </ActionRow>
           )}
           <Hints step={step} busy={busy} act={act} />
         </>

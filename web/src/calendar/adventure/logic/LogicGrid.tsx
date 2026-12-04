@@ -234,7 +234,7 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
         </>
       ) : (
         <>
-          <div className="logic-actions">
+          <div className="ds-actions logic-actions">
             <button className="btn btn--primary btn--big" disabled={busy || !complete} onClick={() => void check()}>
               Pröva lösningen
             </button>

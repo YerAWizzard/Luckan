@@ -13,11 +13,11 @@ export const isHogwartsScene = (s: AdventureScene): s is Name => (HOGWARTS_SCENE
 const SCENES: Record<Name, { image: string; snow: boolean; candles: boolean; motes: boolean; steam: boolean }> = {
   hogwarts: { image: '/hogwarts/slott-sno.jpg', snow: true, candles: false, motes: true, steam: false },
   greathall: { image: '/hogwarts/stora-salen.jpg', snow: true, candles: true, motes: true, steam: false },
-  potions: { image: '/hogwarts/trolldryck.jpg', snow: false, candles: true, motes: false, steam: true },
+  potions: { image: '/hogwarts/trolldryckssalen.jpg', snow: false, candles: false, motes: true, steam: true },
   library: { image: '/hogwarts/bibliotek.jpg', snow: false, candles: true, motes: true, steam: false },
   'corridor-hw': { image: '/hogwarts/korridor.jpg', snow: false, candles: false, motes: true, steam: false },
   christmastree: { image: '/hogwarts/julgran.jpg', snow: true, candles: false, motes: true, steam: false },
-  sortinghall: { image: '/hogwarts/stora-salen-studio.jpg', snow: false, candles: true, motes: true, steam: false },
+  sortinghall: { image: '/hogwarts/stora-salen.jpg', snow: true, candles: true, motes: true, steam: false },
 };
 
 export const hogwartsImage = (scene: AdventureScene) => (isHogwartsScene(scene) ? SCENES[scene].image : null);
@@ -66,3 +66,4 @@ export function HogwartsScene({ scene }: { scene: Name }) {
     </div>
   );
 }
+

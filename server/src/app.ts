@@ -9,7 +9,9 @@ import { authRoutes } from './auth/routes.js';
 import { calendarRoutes } from './routes/calendars.js';
 import { adminCalendarRoutes } from './routes/adminCalendars.js';
 import { adminGroupRoutes, adminUserRoutes } from './routes/adminUsers.js';
-import { adminMediaRoutes, mediaFileRoutes } from './routes/media.js';
+import { adminMediaRoutes, mediaFileRoutes, sendPrivateFile } from './routes/media.js';
+import { requireUser } from './auth/session.js';
+import { legacyProtectedUrl, resolveProtected } from './services/protectedAssets.js';
 import { HttpError, errorHandler } from './lib/http.js';
 
 export const CSRF_HEADER = 'x-requested-with';
@@ -64,6 +66,12 @@ export function createApp(ctx: Ctx) {
   }, authRoutes(ctx));
   app.use('/api/calendars', calendarRoutes(ctx));
   app.use('/api/media', mediaFileRoutes(ctx));
+  // Upphovsrättsskyddad musik och bild (privat bruk): bara för inloggade, aldrig publikt i web/public.
+  app.get(/^\/api\/protected\/(.+)$/, requireUser, (req, res) => {
+    const hit = resolveProtected(ctx.config, decodeURIComponent(req.path.slice('/api/protected/'.length)));
+    if (!hit) throw new HttpError(404, 'Filen hittades inte');
+    sendPrivateFile(res, hit.file, hit.mime);
+  });
   app.use('/api/admin', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
@@ -76,6 +84,12 @@ export function createApp(ctx: Ctx) {
 
   // Byggd frontend (TEST/PROD). I LOCAL serverar Vite frontend.
   const dist = ctx.config.webDist;
+  // Gamla publika adresser till skyddat material leder om till den skyddade adressen (kräver inloggning där).
+  app.get(/^\/(julljud\/hp|hogwarts)\/[^/]+$/, (req, res, next) => {
+    const to = legacyProtectedUrl(req.path);
+    if (to) res.set('Cache-Control', 'no-store').redirect(307, to);
+    else next();
+  });
   if (dist) {
     app.use(
       express.static(dist, {

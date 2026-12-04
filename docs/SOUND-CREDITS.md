@@ -123,6 +123,11 @@ Hämtade 2026-12-04 på beställarens begäran. Filerna är oförändrade (Frees
 | hw-swoosh.mp3 | Brevet swooshar fram | [Magic Vortex Swirl](https://freesound.org/people/Qvantor/sounds/880777/) | Qvantor |
 | hw-pergament.mp3 | Pergament, kartan vaknar | [Paper Unfolding Quickly](https://freesound.org/people/coolernow123/sounds/547980/) | coolernow123 |
 | hw-sigill.mp3 | Vaxsigillet bryts | [Wax seal](https://freesound.org/people/Cerise_Virtuelle/sounds/759526/) | Cerise_Virtuelle |
+| hw-vingslag.mp3 | Uggleposten: vingslag när ugglan kommer och lyfter (ersätter hw-vingar) | [Pigeon, Flies Away, Flapping Wings](https://freesound.org/people/Kinoton/sounds/689998/) | Kinoton |
+| hw-kattuggla.mp3 | Uggleposten: ett kort, lågt hoande (ersätter hw-uggla) | [Tawny Owl in Molkom, Sweden](https://freesound.org/people/Marcuspepsi/sounds/450214/) | Marcuspepsi |
+| hw-kuvert.mp3 | Uggleposten: kuvertet landar | [Picture Drop_Heavy Paper_Near_Mono](https://freesound.org/people/_stubb/sounds/406586/) | _stubb |
+| hw-sigill-bryts.mp3 | Uggleposten: sigillet bryts (ersätter hw-sigill) | [choc_unwrap_break](https://freesound.org/people/pbeare70/sounds/851574/) | pbeare70 |
+| hw-utveckling.mp3 | Uggleposten: brevet vecklas ut (ersätter hw-pergament) | [opening_note](https://freesound.org/people/dalexgray/sounds/711853/) | dalexgray |
 | hw-gnistor.mp3 | Magiska gnistor | [Sparkle Burst](https://freesound.org/people/Qvantor/sounds/880771/) | Qvantor |
 | hw-celesta.mp3 | Brevet öppnas, kartan | [Celesta Chime Descending](https://freesound.org/people/Qvantor/sounds/879801/) | Qvantor |
 | hw-trollstav.mp3 | Trollstaven | [Soft Magic Spell Cast Whoosh](https://freesound.org/people/Assetsmith/sounds/876167/) | Assetsmith |
@@ -132,3 +137,9 @@ Hämtade 2026-12-04 på beställarens begäran. Filerna är oförändrade (Frees
 ### Originalmusik från filmerna (inte inlagd)
 
 Hedwig's Theme, "Christmas at Hogwarts" och övrig filmmusik av John Williams m.fl. är upphovsrättsskyddad (Warner Bros. / WaterTower Music) och finns inte fritt att ladda ner. Den har **inte** lagts in, eftersom det skulle kräva en olovlig kopia eller att kringgå skyddet i strömningstjänster. Har ni en egen, lagligt köpt fil kan den laddas upp i admin som **Egen musik** på respektive steg; den ersätter då temamusiken. Sådant material ska **markeras och ersättas** före en eventuell offentlig eller kommersiell lansering.
+
+Uggleposten använder bara naturliga inspelningar (alla CC0). Ljudhanteraren spelar den bästa delen av varje inspelning (`from`/`len` i `hogwartsAudio.ts`, uppmätt med ljudnivån). De syntetiska swoosh-, celesta- och gnistljuden används inte längre i brevsekvensen.
+
+**Ljudhanterarens Harry Potter-platser.** Lucka 5 är nu inställd på filmmusiken i stället för fri ersättningsmusik: Brevet `hp-hedwig` (Hedwig's Theme), Sorteringshatten `hp-sorting` (Entry into the Great Hall and the Banquet), Trolldryckslektionen `hp-potions` (Fluffy's Harp), Trollformler/pergamentet/kartan `hp-wondrous` (Harry's Wondrous World) och paketet/belöningen `hp-christmas` (Christmas at Hogwarts). Filerna följer **inte** med projektet (`web/public/julljud/hp/*.mp3` är ignorerade i git, se `web/public/julljud/hp/LASMIG.md`). **Saknas en fil är det tyst**, en varning skrivs i webbläsarens konsol och admin visar att egen fil krävs; ingen generisk musik spelas i stället. Lägg in egna, lagligt anskaffade kopior som filer där eller som **Egen musik** på steget.
+
+**Ugglans vingslag** (2026-12-04) skapas nu i webbläsaren (mjukt, filtrerat sus i takt med animationen, `owlWings` i `hogwartsAudio.ts`), eftersom ugglor flyger nästan ljudlöst och ingen fritt licensierad inspelning av ugglevingar hittades på Freesound. Duvans vingslag (`hw-vingslag.mp3`) används inte längre i Uggleposten.

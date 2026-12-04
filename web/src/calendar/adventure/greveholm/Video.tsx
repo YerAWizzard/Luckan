@@ -1,3 +1,4 @@
+import { StepTitle } from '../StepTitle';
 import { useEffect, useRef, useState } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
@@ -30,7 +31,7 @@ export function Video({ step, busy, last, onNext, act }: Props) {
 
   return (
     <>
-      {step.title && <h3>{step.title}</h3>}
+      <StepTitle text={step.title} />
       <Paragraphs text={step.text} />
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
       <section className="video-card" aria-label="Filmklipp">

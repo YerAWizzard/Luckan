@@ -261,16 +261,7 @@
   font-weight: 700;
   color: #a5e8b8;
 }
-.logic-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.6rem;
-}
-.logic-actions .btn--ghost {
-  margin-top: 0.75rem;
-}
+/* Knappraden följer designsystemet (.ds-actions). */
 @media (max-width: 560px) {
   .logic-cell {
     width: 2.3rem;

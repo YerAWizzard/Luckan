@@ -1,0 +1,216 @@
+/* =====================================================================================================
+ * Designsystemet för Onsdagsluckan (obligatoriskt för alla luckor, se CLAUDE.md).
+ *
+ * Design tokens och gemensamma komponenter. Teman får byta färger, typsnitt, bakgrunder och dekor (via egna
+ * klasser och variablerna nedan), men aldrig mått, linjering eller rytm. Laddas efter temanas CSS och före
+ * step-layout.css (main.tsx), så att reglerna här vinner över äldre temaregler.
+ *
+ * Komponenter (React i calendar/adventure/quiz/QuizParts.tsx):
+ *   .ds-actions    knapprad: lika breda och höga knappar, centrerade, på samma vertikala nivå (ActionRow)
+ *   .ds-choices    svarsalternativ: identiska mått oavsett antal textrader (ChoiceGrid)
+ *   .ds-indicator  frågeindikator "Fråga 2 av 4" med prickar (QuestionIndicator)
+ *   .ds-dialog     dialogruta för en figur som pratar, fast storlek genom hela sekvensen (Dialog)
+ *   .ds-stage      yta med fast minsta höjd så att innehållet inte hoppar mellan frågor och resultat
+ * ===================================================================================================== */
+:root {
+  /* Avstånd */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  /* Hörn */
+  --ds-radius-s: 8px;
+  --ds-radius-m: 12px;
+  --ds-radius-l: 18px;
+  --ds-radius-pill: 999px;
+  /* Stegets storlek: rutan får använda skärmen (upp till 1120 px) och all text i den skalar med skärmbredden,
+     från 16 px på mobil till ca 20 px på en vanlig desktop. Komponenterna mäts i em och följer därför med. */
+  --ds-step-width: 1120px;
+  --ds-step-font: clamp(1rem, 0.78rem + 0.5vw, 1.3rem);
+  /* Kontroller (i em, följer stegets textstorlek) */
+  --ds-control-h: 3em;
+  --ds-control-h-big: 3.4em;
+  --ds-choice-min-h: 3.4em;
+  --ds-gap: clamp(10px, 0.7em, 16px);
+  /* Typografi: rubriknivåer och dialog */
+  --ds-text: 1em;
+  --ds-text-l: 1.1em;
+  --ds-label: 0.8em;
+  --ds-h3: clamp(1.25rem, 1rem + 1.2vw, 1.6rem);
+  /* Dialog: ca 17 px på mobil, ca 21 px på desktop */
+  --ds-dialog: 1.07em;
+  /* Kontrast: ljus text på mörkt och mörk text på ljust. Röd text används bara för stora rubriker. */
+  --ds-ink-dark: #2a2118;
+  --ds-ink-light: #fbf3df;
+}
+
+/* ---------- Stegets storlek ----------
+ * Den globala gränsen (tidigare 820 px och 1rem) gjorde innehållet litet i den stora popupen. Bredden och textskalan
+ * styrs här för alla luckor; marginalerna (--step-pad) och textbredden (--step-measure, i ch) ligger kvar i
+ * step-layout.css och växer med texten.
+ */
+.adventure .adventure__step {
+  width: min(var(--ds-step-width), 100%);
+  font-size: var(--ds-step-font);
+}
+
+/* ---------- Knapprad ---------- */
+.ds-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--ds-gap);
+  width: 100%;
+  max-width: 40em;
+  margin: var(--step-gap, var(--ds-space-3)) auto 0;
+}
+/* Alla knappar i raden: samma bredd (flex 1 1 0), höjd, padding och textstorlek, oavsett btn--small/btn--big.
+   Selektorn med .adventure__step väger tyngre än step-layout.css, så att ingen knapp får egen marginal. */
+.ds-actions > .btn,
+.adventure .adventure__step .ds-actions > .btn {
+  flex: 1 1 0;
+  min-width: min(5.5em, 100%);
+  max-width: 17em;
+  min-height: var(--ds-control-h);
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  font-size: 1em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+.ds-actions > .btn--lg {
+  width: auto;
+}
+/* En rad med en stor huvudknapp: alla knappar i raden blir lika höga som den. */
+.ds-actions:has(> .btn--big) > .btn,
+.adventure .adventure__step .ds-actions:has(> .btn--big) > .btn {
+  min-height: var(--ds-control-h-big);
+  max-width: 22em;
+  font-size: 1.08em;
+}
+/* Länkar och små textfunktioner i en rad är undantagna och behåller sin naturliga storlek. */
+.ds-actions > :not(.btn) {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+/* ---------- Svarsalternativ ---------- */
+.ds-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Alla rader lika höga: den högsta rutan bestämmer, så att knapparna har identiska mått. */
+  grid-auto-rows: 1fr;
+  gap: var(--ds-gap);
+  width: 100%;
+  max-width: 52em;
+  margin-inline: auto;
+}
+.ds-choices--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 520px) {
+  .ds-choices--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ds-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  width: 100%;
+  height: 100%;
+  min-height: var(--ds-choice-min-h);
+  margin: 0;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Frågeindikator ---------- */
+.ds-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-3);
+  margin: 0 auto;
+}
+.ds-indicator__text {
+  font-size: var(--ds-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ds-indicator__dots {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-indicator__dots li {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.55;
+  transition:
+    background 0.3s,
+    transform 0.3s,
+    opacity 0.3s;
+}
+.ds-indicator__dots li.is-done {
+  background: currentColor;
+  opacity: 0.8;
+}
+.ds-indicator__dots li.is-now {
+  background: currentColor;
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+/* ---------- Dialog ---------- */
+.ds-dialog {
+  position: relative;
+  margin: 0;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-radius: var(--ds-radius-l);
+  font-size: var(--ds-dialog);
+  line-height: 1.4;
+  /* Plats för tre rader, så att rutan inte ändrar storlek mellan repliker. */
+  min-height: calc(3 * 1.4em + 2 * var(--ds-space-3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- Yta utan layoutförskjutningar ---------- */
+.ds-stage {
+  display: grid;
+  align-content: start;
+  gap: var(--step-gap, var(--ds-space-3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-indicator__dots li {
+    transition: none;
+  }
+}
+
+/* ---------- Kontrast ----------
+ * Återkoppling på ljusa ytor (brev, pergament) får mörkt bläck i stället för ljusröd/ljusgrön text.
+ */
+.adventure .adventure__step--letter .feedback.no,
+.adventure .adventure__step--parchment .feedback.no {
+  color: #7a1212;
+  font-weight: 600;
+}
+.adventure .adventure__step--letter .feedback.ok,
+.adventure .adventure__step--parchment .feedback.ok {
+  color: #1d5a2c;
+  font-weight: 600;
+}

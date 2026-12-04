@@ -16,6 +16,7 @@ import './styles/hogwarts.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';
+import './styles/design-system.css';
 import './styles/step-layout.css';
 import './styles/admin.css';
 

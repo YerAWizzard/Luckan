@@ -1,11 +1,12 @@
 import { sound } from '../../sound';
+import { soundLevels } from '../../soundSettings';
 
 /**
  * Hogwarts ljudeffekter (återanvändbart): korta CC0-inspelningar i /julljud/hw-*.mp3, källor i docs/SOUND-CREDITS.md.
  * Följer den globala ljudknappen och är tyst medan en film spelas. Högst två effekter hörs samtidigt, och en ny
  * effekt sänker de som redan spelar, så att de aldrig överröstar varandra.
  */
-export type HogwartsEffect = 'owl' | 'wings' | 'swoosh' | 'paper' | 'seal' | 'sparkle' | 'celesta' | 'wand' | 'drumroll' | 'fanfare';
+export type HogwartsEffect = 'owl' | 'wings' | 'swoosh' | 'land' | 'paper' | 'unfold' | 'seal' | 'sparkle' | 'celesta' | 'wand' | 'drumroll' | 'fanfare';
 
 interface Clip {
   file: string;
@@ -13,12 +14,19 @@ interface Clip {
   len?: number;
   vol: number;
 }
+/**
+ * Naturliga inspelningar för Uggleposten: vingslag (duva som flyger iväg), ett kort, lågt kattugglehoande (inspelat
+ * i Molkom), tungt papper som landar, en krispig brytning för sigillet och papper som vecklas ut. from och len väljer
+ * den bästa delen av inspelningen (uppmätt ljudnivå), så att inget onödigt brus hörs.
+ */
 const CLIPS: Record<HogwartsEffect, Clip> = {
-  owl: { file: 'hw-uggla', len: 2.6, vol: 0.55 },
-  wings: { file: 'hw-vingar', from: 0.3, len: 2.6, vol: 0.7 },
+  owl: { file: 'hw-kattuggla', from: 1.9, len: 1.3, vol: 0.55 },
+  wings: { file: 'hw-vingslag', from: 0.3, len: 2.2, vol: 0.55 },
   swoosh: { file: 'hw-swoosh', vol: 0.6 },
-  paper: { file: 'hw-pergament', from: 0, len: 1.2, vol: 0.7 },
-  seal: { file: 'hw-sigill', vol: 0.9 },
+  land: { file: 'hw-kuvert', vol: 0.8 },
+  paper: { file: 'hw-utveckling', vol: 0.7 },
+  unfold: { file: 'hw-utveckling', vol: 0.85 },
+  seal: { file: 'hw-sigill-bryts', from: 2.82, len: 0.5, vol: 0.85 },
   sparkle: { file: 'hw-gnistor', vol: 0.45 },
   celesta: { file: 'hw-celesta', vol: 0.5 },
   wand: { file: 'hw-trollstav', vol: 0.6 },
@@ -43,15 +51,63 @@ function fadeOut(a: HTMLAudioElement, ms = 250) {
   requestAnimationFrame(tick);
 }
 
+let ctx: AudioContext | null = null;
+let noise: AudioBuffer | null = null;
+let wingsOut: GainNode | null = null;
+
+/**
+ * Mjuka vingslag för ugglan: ugglor flyger nästan ljudlöst, och fritt licensierade inspelningar av ugglevingar finns
+ * inte. Varje slag är ett kort, lågpassfiltrerat sus (som luft genom fjädrar) i takt med animationens vingslag.
+ * gain(t) ger styrkan vid tiden t sekunder (in- och utflygning).
+ */
+function softWings(beats: number, every: number, gain: (t: number) => number) {
+  const level = soundLevels.effects();
+  if (sound.quiet || level === 0) return;
+  ctx ??= new AudioContext();
+  void ctx.resume();
+  if (!noise) {
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  wingsOut = ctx.createGain();
+  wingsOut.connect(ctx.destination);
+  const out = wingsOut;
+  const t0 = ctx.currentTime + 0.02;
+  for (let i = 0; i < beats; i++) {
+    const t = t0 + i * every;
+    const g = gain(i * every) * level * (0.9 + Math.random() * 0.2);
+    if (g <= 0.01) continue;
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.setValueAtTime(900, t);
+    low.frequency.linearRampToValueAtTime(380, t + 0.32);
+    const band = ctx.createBiquadFilter();
+    band.type = 'highpass';
+    band.frequency.value = 90;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(0.22 * g, t + 0.1);
+    env.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    src.connect(low).connect(band).connect(env).connect(out);
+    src.start(t, Math.random() * 0.5, 0.42);
+  }
+}
+
 export const hogwarts = {
+  /** Ugglans vingslag i takt med animationen (ett slag per vingcykel). */
+  owlWings: softWings,
   effect(name: HogwartsEffect, volume = 1) {
-    if (sound.quiet) return;
+    const level = soundLevels.effects();
+    if (sound.quiet || level === 0) return;
     const c = CLIPS[name];
     // Den äldsta tonas ut om två redan spelar; de som spelar sänks lite.
     if (playing.size >= 2) fadeOut([...playing][0]);
     playing.forEach((p) => (p.volume = p.volume * 0.6));
     const a = new Audio(`/julljud/${c.file}.mp3`);
-    a.volume = Math.min(1, c.vol * volume);
+    a.volume = Math.min(1, c.vol * volume * level);
     if (c.from) a.addEventListener('loadedmetadata', () => (a.currentTime = c.from ?? 0), { once: true });
     playing.add(a);
     a.addEventListener('ended', () => playing.delete(a));
@@ -61,5 +117,6 @@ export const hogwarts = {
   /** Tystar alla effekter, t.ex. när man hoppar över en sekvens. */
   stopAll() {
     playing.forEach((a) => fadeOut(a, 150));
+    if (ctx && wingsOut) wingsOut.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   },
 };

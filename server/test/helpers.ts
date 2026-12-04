@@ -25,6 +25,8 @@ export function setup(nowIso = '2026-12-05T10:00:00+01:00') {
     trustProxy: false,
     fakeNow: null,
     webDist: null,
+    protectedDirs: [path.join(dataDir, 'protected')],
+    root: dataDir,
   };
   const db = openDb(':memory:');
   const clock = { now: new Date(nowIso) };

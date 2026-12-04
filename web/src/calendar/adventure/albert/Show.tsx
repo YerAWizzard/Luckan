@@ -1,3 +1,4 @@
+import { StepTitle } from '../StepTitle';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
@@ -95,7 +96,7 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
 
   return (
     <>
-      {step.title && <h3>{step.title}</h3>}
+      <StepTitle text={step.title} />
       <div className={`ah-score ${settled ? (step.passed ? 'is-pass' : 'is-fail') : ''}`} role="status" aria-label={`${score} av ${step.total} rätt`}>
         <b aria-hidden="true">{count}</b>
         <span aria-hidden="true">av {step.total} rätt</span>
@@ -139,7 +140,7 @@ export function Gift({ step, busy, onOpen }: { step: AdventureStepView; busy: bo
   }
   return (
     <>
-      {step.title && <h3>{step.title}</h3>}
+      <StepTitle text={step.title} />
       <Paragraphs text={step.text} />
       <button type="button" className={`ah-gift is-${phase}`} onClick={() => void open()} disabled={busy || phase !== 'wrapped'} aria-label={phase === 'wrapped' ? 'Öppna julklappen' : 'Julklappen öppnas'}>
         <span className="ah-gift__light" aria-hidden="true" />

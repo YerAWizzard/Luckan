@@ -70,6 +70,7 @@ interface Step {
   failText?: string;
   retryButton?: string;
   look?: 'box' | 'letter' | 'parchment';
+  envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten, trolldrycken, trollformlerna och kartan. Redigeras som JSON. */
   prompts?: unknown;
   results?: unknown;
@@ -85,7 +86,7 @@ interface Step {
 
 const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
 const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården', palace: 'Slottet i snö (kunglig)', moonlight: 'Vintermånsken med släde (kunglig)', santashop: 'Tomtens verkstad (kunglig)', ballroom: 'Julpyntad pelarhall (kunglig)', salon: 'Julpyntad salong (kunglig)', treasury: 'Skattkammaren (kunglig)', bedchamber: 'Kungliga sängkammaren (kunglig)', hogwarts: 'Slottet i snö (Hogwarts)', greathall: 'Stora salen med flytande ljus (Hogwarts)', potions: 'Trolldryckskällaren (Hogwarts)', library: 'Biblioteket (Hogwarts)', 'corridor-hw': 'Korsgången (Hogwarts)', christmastree: 'Julgranen i slottet (Hogwarts)', sortinghall: 'Stora salen, filmkulissen (Hogwarts, sorteringen)' };
-const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)' };
+const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)', 'hp-hedwig': "Harry Potter: Hedwig's Theme (egen fil krävs)", 'hp-sorting': 'Harry Potter: Entry into the Great Hall and the Banquet (egen fil krävs)', 'hp-potions': "Harry Potter: Fluffy's Harp, trolldryckslektionen (egen fil krävs)", 'hp-wondrous': "Harry Potter: Harry's Wondrous World (egen fil krävs)", 'hp-christmas': 'Harry Potter: Christmas at Hogwarts (egen fil krävs)' };
 const ICONS = ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake', 'tree', 'key', 'candle', 'heart'];
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -240,6 +241,25 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
         <>
           <Text label="Vem talar? (valfritt)" value={step.speaker ?? ''} onChange={(v) => set({ speaker: v })} placeholder="Tomten" />
           <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+          {step.look === 'letter' && (
+            <>
+              <Lines
+                label="Uggleposten: adressrader på kuvertet efter namnet (en per rad, {namn} = förnamnet)"
+                value={step.envelope?.lines ?? []}
+                onChange={(lines) => set({ envelope: { ...step.envelope, titles: step.envelope?.titles ?? {}, lines: lines.filter((l, i, all) => l.trim() || i < all.length - 1) } })}
+              />
+              <Json
+                label='Titel per förnamn, t.ex. { "Frida": "Miss" }. Utan titel skrivs bara namnet.'
+                value={step.envelope?.titles ?? {}}
+                onChange={(titles) => set({ envelope: { ...step.envelope, lines: step.envelope?.lines ?? [], titles: (titles ?? {}) as Record<string, string> } })}
+              />
+              <Text
+                label="Skolvapnet på brevet och kuvertet (bildens sökväg eller URL, tomt = filmens vapen, /api/protected/hogwarts/vapen-film.png; alternativ: /api/protected/hogwarts/vapen-2000.png)"
+                value={step.envelope?.crest ?? ''}
+                onChange={(crest) => set({ envelope: { titles: step.envelope?.titles ?? {}, lines: step.envelope?.lines ?? [], crest: crest.trim() } })}
+              />
+            </>
+          )}
         </>
       )}
       {step.kind === 'reward' && (
@@ -332,6 +352,12 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
       <MediaField label="Egen figur ovanför rutan (valfri)" value={step.figureMediaId ?? null} onChange={(v) => set({ figureMediaId: v })} defaultCategory="innehåll" />
       <Text label="Animation i bildram överst (valfri, namn i /julmotiv, t.ex. slade). Visas över scenens bild" value={step.banner ?? ''} onChange={(v) => set({ banner: v.trim().toLowerCase() })} />
       <MediaField label="Egen musik (valfri)" kind="audio" value={step.audioId} onChange={(v) => set({ audioId: v })} defaultCategory="ljud" />
+      {step.music.startsWith('hp-') && !step.audioId && (
+        <p className="muted span-all">
+          Harry Potter-musiken är upphovsrättsskyddad och följer inte med. Lägg in din egen kopia som Egen musik här, eller som{' '}
+          <code>protected/hp/{step.music.slice(3)}.mp3</code> (npm run music:hp). Saknas filen är det tyst (ingen annan musik spelas i stället).
+        </p>
+      )}
     </div>
   );
 }
@@ -365,7 +391,7 @@ function MagicFields({ step, set }: { step: Step; set: (p: Partial<Step>) => voi
     return (
       <>
         <Json label='Frågor: [{ "text", "options": [{ "text", "result": resultatets id }] }]' value={step.prompts} onChange={(prompts) => set({ prompts })} />
-        <Json label='Resultat: [{ "id", "title", "text", "color": "#rrggbb", "icon" }]' value={step.results} onChange={(results) => set({ results })} />
+        <Json label='Resultat: [{ "id", "title", "text", "color": "#rrggbb", "icon", "crest": bild t.ex. /hogwarts/vapen-gryffindor.svg }]' value={step.results} onChange={(results) => set({ results })} />
       </>
     );
   if (step.kind === 'potion')

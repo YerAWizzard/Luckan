@@ -3,6 +3,8 @@ import type { AdventureAction, AdventureStepView, Lifeline, QuizQuestionView, Qu
 import { usePrefersReducedMotion } from '../../stage';
 import { Lottie } from '../../Lottie';
 import { pickComment } from './comments';
+import { displayOrder } from './engine';
+import { ActionRow, ChoiceGrid } from './QuizParts';
 import type { QuizTheme } from './theme';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -17,8 +19,9 @@ interface Props {
 }
 
 /**
- * En quizrunda för alla luckor: en fråga i taget, livlinor, låst svar med spänning och sedan facit. Facit, poäng och
- * livlinor avgörs på servern. Temat (quiz/themes.tsx) står för namn, figurer, ljud och pynt; kommentarerna slumpas
+ * Kunskapsquiz i quizmotorn (quiz/engine.ts) för alla luckor: en fråga i taget, livlinor, låst svar med spänning och
+ * sedan facit. Facit, poäng och livlinor avgörs på servern. Med step.shuffle visas alternativen i slumpad, stabil
+ * ordning; bokstäverna A–D följer visningsordningen. Temat (quiz/themes.tsx) står för namn, figurer, ljud och pynt; kommentarerna slumpas
  * ur luckans, temats och de globala (quiz/comments.ts).
  */
 export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
@@ -69,6 +72,9 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
     [q.id, q.picked],
   );
   const { Hint, Call, Decor } = theme;
+  const order = useMemo(() => displayOrder(q.options.length, `${step.id}:${q.id}`, !!step.shuffle), [step.id, q.id, q.options.length, step.shuffle]);
+  /** Bokstaven för ett alternativ, efter dess plats på skärmen. */
+  const letter = (i: number) => LETTERS[order.indexOf(i)] ?? LETTERS[i];
 
   const usedHere: Record<Lifeline, boolean> = { fifty: q.removed.length > 0, phone: !!q.phone, albert: !!q.albert };
 
@@ -85,28 +91,30 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
           {q.question}
         </h3>
       </div>
-      <div className="ah-options" role="group" aria-label="Svarsalternativ">
-        {q.options.map((text, i) => {
+      <ChoiceGrid
+        className="ah-options"
+        onPick={(i) => void pick(i)}
+        choices={order.map((i) => {
+          const text = q.options[i];
           const state = optionState(q, i, locked);
-          return (
-            <button
-              key={`${q.id}-${i}`}
-              type="button"
-              className={`ah-option is-${state}`}
-              disabled={text === null || q.picked !== null || locked !== null || busy}
-              aria-pressed={locked === i || q.picked === i}
-              aria-label={text === null ? `Alternativ ${LETTERS[i]} är borttaget` : `${LETTERS[i]}: ${text}${state === 'right' ? ', rätt svar' : state === 'wrong' ? ', fel svar' : ''}`}
-              onClick={() => void pick(i)}
-            >
-              <span className="ah-option__letter">{LETTERS[i]}:</span>
-              <span className="ah-option__text">{text ?? q.options[i] ?? ''}</span>
-            </button>
-          );
+          return {
+            index: i,
+            className: `ah-option is-${state}`,
+            disabled: text === null || q.picked !== null || locked !== null || busy,
+            pressed: locked === i || q.picked === i,
+            label: text === null ? `Alternativ ${letter(i)} är borttaget` : `${letter(i)}: ${text}${state === 'right' ? ', rätt svar' : state === 'wrong' ? ', fel svar' : ''}`,
+            content: (
+              <>
+                <span className="ah-option__letter">{letter(i)}:</span>
+                <span className="ah-option__text">{text ?? ''}</span>
+              </>
+            ),
+          };
         })}
-      </div>
+      />
       {locked !== null && (
         <p className="ah-locked" role="status">
-          Låst svar: {LETTERS[locked]}... {suspense}
+          Låst svar: {letter(locked)}... {suspense}
         </p>
       )}
       {q.albert && !answered && <Hint text={q.albert} />}
@@ -120,19 +128,21 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
       )}
       {answered && (
         <div className={`ah-verdict ${q.picked === q.correct ? 'is-right' : 'is-wrong'}`} role="status">
-          <strong>{right ? 'Rätt svar!' : `Fel – rätt svar var ${LETTERS[q.correct ?? 0]}.`}</strong>
+          <strong>{right ? 'Rätt svar!' : `Fel – rätt svar var ${letter(q.correct ?? 0)}.`}</strong>
           <p>{verdict}</p>
-          {at < questions.length - 1 ? (
-            <button type="button" className="btn btn--primary btn--big" onClick={() => setAt(at + 1)}>
-              Nästa fråga
-            </button>
-          ) : (
-            roundDone && (
-              <button type="button" className="btn btn--primary btn--big" onClick={onDone}>
-                {step.button || 'Vidare'}
+          <ActionRow>
+            {at < questions.length - 1 ? (
+              <button type="button" className="btn btn--primary btn--big" onClick={() => setAt(at + 1)}>
+                Nästa fråga
               </button>
-            )
-          )}
+            ) : (
+              roundDone && (
+                <button type="button" className="btn btn--primary btn--big" onClick={onDone}>
+                  {step.button || 'Vidare'}
+                </button>
+              )
+            )}
+          </ActionRow>
         </div>
       )}
       {calling && q.phone && <Call question={q} lines={q.phone} onClose={() => setCalling(false)} />}

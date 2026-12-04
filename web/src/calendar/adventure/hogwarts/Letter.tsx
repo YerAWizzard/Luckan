@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { usePrefersReducedMotion } from '../../stage';
-import { useSaved } from '../progress/Saved';
 import { hogwarts } from './hogwartsAudio';
 
 /**
@@ -10,8 +9,8 @@ import { hogwarts } from './hogwartsAudio';
  * och växer.  3. Brevet landar med den handskrivna adressen (mottagarens namn) uppåt.  4. Det vänds så att det röda
  * vaxsigillet syns.  5. Sigillet bryts, fliken öppnas och brevet glider upp.  6. Sekvensen tonar över i brevsteget.
  *
- * Sekvensen visas en gång; sedan går man direkt till brevet och kan spela upp den igen därifrån. Allt är egna
- * vektorteckningar utom Hogwarts vapen i brevhuvudet (se docs/IMAGE-CREDITS.md).
+ * Sekvensen spelas varje gång luckan öppnas (inte när man bläddrar tillbaka inom samma öppning) och kan spelas
+ * upp igen från brevet. Allt är egna vektorteckningar utom Hogwarts vapen (se docs/IMAGE-CREDITS.md).
  */
 
 /** Tider i millisekunder, samma som i hogwarts.css (.hw-owlpost). */
@@ -19,42 +18,115 @@ const T = { hoot: 1100, release: 2500, land: 3600, flip: 5000, crack: 5900, flap
 
 const ReplayContext = createContext<(() => void) | null>(null);
 
-/** Visar Uggleposten först och sedan brevsteget. Utan active visas bara innehållet. */
-export function OwlPostGate({ active, storageKey, to, children }: { active: boolean; storageKey: string; to?: string | null; children: ReactNode }) {
-  const [seen, setSeen] = useSaved(storageKey, false);
+import { Dia, DiaSvg } from './Diacritics';
+
+export type Envelope = { titles: Record<string, string>; lines: string[]; crest?: string } | null | undefined;
+
+/** Skolvapnet: brevets eget (envelope.crest) eller standardvapnet. */
+const crestOf = (envelope: Envelope) => envelope?.crest || '/api/protected/hogwarts/vapen-film.png';
+
+/**
+ * Visar Uggleposten först och sedan brevsteget. played och onPlayed ägs av luckan, så att sekvensen spelas på nytt
+ * varje gång luckan öppnas. Utan active visas bara innehållet.
+ */
+export function OwlPostGate({ active, played, onPlayed, to, envelope, children }: { active: boolean; played: boolean; onPlayed: (v: boolean) => void; to?: string | null; envelope?: Envelope; children: ReactNode }) {
   if (!active) return <>{children}</>;
-  if (!seen) return <OwlPost to={to} onDone={() => setSeen(true)} />;
-  return <ReplayContext.Provider value={() => setSeen(false)}>{children}</ReplayContext.Provider>;
+  if (!played) return <OwlPost to={to} envelope={envelope} onDone={() => onPlayed(true)} />;
+  return <ReplayContext.Provider value={() => onPlayed(false)}>{children}</ReplayContext.Provider>;
 }
 
-/** Brevhuvudet överst i brevsteget: vapnet, skolans namn och en knapp för att se ugglan igen. */
-export function LetterHead() {
+/** Adressen: titel och förnamn om titeln är känd (t.ex. Miss Frida), annars bara namnet. Sedan adressraderna. */
+export function addressLines(to: string | null | undefined, envelope: Envelope) {
+  const full = to?.trim() || '';
+  const first = full.split(/\s+/)[0] ?? '';
+  const titles = envelope?.titles ?? {};
+  const title = Object.entries(titles).find(([n]) => n.toLocaleLowerCase('sv') === first.toLocaleLowerCase('sv'))?.[1];
+  const name = title ? `${title} ${first}` : full || 'Till dig';
+  const rest = (envelope?.lines?.length ? envelope.lines : ['Sovrummet under taknocken', '4, Julgransvägen', 'Lilla Snöstorp', 'SVERIGE']).map((l) => l.replaceAll('{namn}', first || full));
+  return [name, ...rest];
+}
+
+/**
+ * Brevhuvudet som på originalbrevet: vapnet tryckt i svart, mottagarens adress inskjuten rad för rad och en
+ * hälsning med namnet. Brödtexten kommer från steget och följs av LetterSign.
+ */
+export function LetterHead({ to, envelope }: { to?: string | null; envelope?: Envelope }) {
   const replay = useContext(ReplayContext);
+  const [name, ...rest] = addressLines(to, envelope);
   return (
     <header className="hw-letterhead">
-      <img className="hw-letterhead__crest" src="/hogwarts/vapen.svg" alt="Hogwarts vapen" />
-      <p className="hw-letterhead__school">
-        <span>Hogwarts</span> skola för häxkonster och trolldom
+      <p className="hw-letterhead__banner" aria-hidden="true">
+        Hogwarts
       </p>
-      <p className="hw-letterhead__head">Rektor: Albus Dumbledore</p>
+      <img className="hw-letterhead__crest" src={crestOf(envelope)} alt="Hogwarts vapen" />
       {replay && (
         <button type="button" className="hw-letterhead__replay" onClick={replay}>
           ↻ Se ugglan igen
         </button>
       )}
+      <div className="hw-letterhead__to">
+        <span>Till:</span>
+        <address>
+          {[name, ...rest].map((l, i) => (
+            <span key={i} style={{ '--i': Math.min(i, 2) } as CSSProperties}>
+              <Dia text={l} />
+            </span>
+          ))}
+        </address>
+      </div>
+      <p className="hw-letterhead__dear">
+        <Dia text={`Kära ${name},`} />
+      </p>
     </header>
   );
 }
 
-/** Ungefärlig textbredd i Pinyon Script: storleken krymper så att raden alltid har marginal till kuvertets kanter. */
-const fit = (text: string, max: number, room = 236) => Math.min(max, room / Math.max(1, text.length * 0.42));
+/** Avslutningen: hälsning, namnteckning och skolans sidfot med rektorn och hans titlar. */
+export function LetterSign() {
+  return (
+    <footer className="hw-lettersign">
+      <p>
+        <Dia text="Med vänliga hälsningar," />
+      </p>
+      <p className="hw-lettersign__sig" aria-hidden="true">
+        M. McGonagall
+      </p>
+      <p className="hw-lettersign__title">
+        <Dia text="Professor McGonagall, biträdande rektor" />
+      </p>
+      <p className="hw-lettersign__school">
+        Hogwarts skola för häxkonster och trolldom
+        <small>Rektor: Albus Dumbledore</small>
+        <small>(Merlinorden, första klass, storhäxmästare, högste mugwump, Internationella trollkarlsförbundet)</small>
+      </p>
+    </footer>
+  );
+}
 
-export function OwlPost({ to, onDone }: { to?: string | null; onDone: () => void }) {
+/** Ungefärlig textbredd i 4PrivetDrive (versaler är bredare): storleken krymper så att raden slutar minst 40 enheter från högerkanten. */
+const fit = (text: string, max: number, x: number) => Math.min(max, (280 - x) / Math.max(1, text.length * 0.47));
+
+/** Mäter adressraderna när typsnittet har laddats och krymper en rad som ändå skulle gå närmare kanten än 40 enheter. */
+function keepInside(svg: SVGSVGElement | null) {
+  if (!svg) return;
+  void document.fonts.ready.then(() =>
+    svg.querySelectorAll<SVGTextElement>('text.hw-address').forEach((t) => {
+      const room = 280 - Number(t.getAttribute('x'));
+      const w = t.getComputedTextLength();
+      if (w > room) t.setAttribute('font-size', String((Number(t.getAttribute('font-size')) * room) / w));
+    }),
+  );
+}
+/** Raderna trappas in som på originalbrevet. */
+const INDENT = [40, 58, 58, 76, 76, 76];
+
+export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope?: Envelope; onDone: () => void }) {
   const reduced = usePrefersReducedMotion();
   const timers = useRef<number[]>([]);
   const [leaving, setLeaving] = useState(false);
-  const name = to?.trim() || 'Dig';
-  const lines = [name, 'Sovrummet med den mjukaste kudden', 'Sverige'];
+  const lines = addressLines(to, envelope);
+  const name = lines[0];
+  const top = 105 - ((lines.length - 1) * 30) / 2;
 
   useEffect(() => {
     if (reduced) {
@@ -62,15 +134,16 @@ export function OwlPost({ to, onDone }: { to?: string | null; onDone: () => void
       return;
     }
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
-    at(80, () => hogwarts.effect('wings'));
+    // Bara naturliga inspelningar: vingslag, ett lågt hoande, kuvertet som landar, sigillet som bryts och brevet
+    // som vecklas ut. Vingslagen hörs igen när ugglan lyfter och glider iväg.
+    // Vingslagen följer hw-owl-path (6.4 s) och hw-snowy-flap (0.34 s fram och tillbaka = ett slag per 0.68 s):
+    // inflygning 0–1.4 s blir starkare, stilla svävande till 2.6 s, sedan avtar de när ugglan flyger iväg.
+    hogwarts.owlWings(10, 0.68, (t) => (t < 1.4 ? 0.45 + (t / 1.4) * 0.55 : t < 2.6 ? 0.7 : Math.max(0, 0.9 * (1 - (t - 2.6) / 3.8))));
     at(T.hoot, () => hogwarts.effect('owl'));
-    at(T.release - 100, () => hogwarts.effect('swoosh'));
-    at(T.land, () => hogwarts.effect('paper', 0.8));
-    at(T.flip, () => hogwarts.effect('paper', 0.6));
+    at(T.land, () => hogwarts.effect('land'));
     at(T.crack, () => hogwarts.effect('seal'));
-    at(T.flap, () => hogwarts.effect('paper', 0.7));
-    at(T.rise, () => hogwarts.effect('celesta'));
-    at(T.rise + 500, () => hogwarts.effect('sparkle', 0.8));
+    at(T.flap, () => hogwarts.effect('unfold', 0.6));
+    at(T.rise, () => hogwarts.effect('unfold'));
     at(T.fade, () => setLeaving(true));
     at(T.done, onDone);
     const list = timers.current;
@@ -98,19 +171,15 @@ export function OwlPost({ to, onDone }: { to?: string | null; onDone: () => void
       <div className="hw-owlpost__env" aria-hidden="true">
         <div className="hw-owlpost__card">
           <div className="hw-owlpost__face hw-owlpost__face--front">
-            <svg viewBox="0 0 320 210">
-              <rect x="3" y="3" width="314" height="204" rx="6" className="hw-paper" />
-              <rect x="3" y="3" width="314" height="204" rx="6" fill="url(#hw-grain)" opacity=".5" />
-              {/* Adressen: handskriven i rött bläck, med god marginal till kanterna. */}
-              <text x="160" y="88" textAnchor="middle" className="hw-address hw-address--name" fontSize={fit(lines[0], 34)}>
-                {lines[0]}
-              </text>
-              <text x="160" y="126" textAnchor="middle" className="hw-address" fontSize={fit(lines[1], 20)}>
-                {lines[1]}
-              </text>
-              <text x="160" y="160" textAnchor="middle" className="hw-address" fontSize={fit(lines[2], 22)}>
-                {lines[2]}
-              </text>
+            <svg viewBox="0 0 320 210" ref={keepInside}>
+              <rect x="3" y="3" width="314" height="204" rx="5" className="hw-paper" />
+              <rect x="3" y="3" width="314" height="204" rx="5" fill="url(#hw-grain)" opacity=".35" />
+              {/* Adressen i grönt bläck som på originalbrevet, inskjuten rad för rad, med marginal till kanterna. */}
+              {lines.map((l, i) => (
+                <text key={i} x={INDENT[i] ?? 76} y={top + i * 30} className={`hw-address ${i === 0 ? 'hw-address--name' : ''}`} fontSize={fit(l, i === 0 ? 27 : 20, INDENT[i] ?? 76)}>
+                  <DiaSvg text={l} />
+                </text>
+              ))}
             </svg>
           </div>
           <div className="hw-owlpost__face hw-owlpost__face--back">
@@ -118,18 +187,25 @@ export function OwlPost({ to, onDone }: { to?: string | null; onDone: () => void
               <rect x="3" y="3" width="314" height="204" rx="6" fill="#cdb183" />
             </svg>
             <div className="hw-owlpost__sheet">
-              <img src="/hogwarts/vapen.svg" alt="" />
+              <img src={crestOf(envelope)} alt="" />
               <span />
               <span />
               <span />
             </div>
             <svg viewBox="0 0 320 210" className="hw-owlpost__pocket">
-              <path d="M3 9 Q3 3 9 3 L160 120 L311 3 Q317 3 317 9 V201 Q317 207 311 207 H9 Q3 207 3 201 Z" className="hw-paper" />
-              <path d="M3 9 Q3 3 9 3 L160 120 L311 3 Q317 3 317 9 V201 Q317 207 311 207 H9 Q3 207 3 201 Z" fill="url(#hw-grain)" opacity=".5" />
-              <path d="M3 207 L130 104 M317 207 L190 104" stroke="#b59565" strokeWidth="1.5" fill="none" opacity=".7" />
+              <path d="M3 9 Q3 3 9 3 L160 116 L311 3 Q317 3 317 9 V201 Q317 207 311 207 H9 Q3 207 3 201 Z" className="hw-paper" />
+              <path d="M3 9 Q3 3 9 3 L160 116 L311 3 Q317 3 317 9 V201 Q317 207 311 207 H9 Q3 207 3 201 Z" fill="url(#hw-grain)" opacity=".3" />
+              {/* de svaga vikningarna från hörnen */}
+              <path d="M6 204 C60 160 100 132 136 112 M314 204 C260 160 220 132 184 112" stroke="#cfc6b2" strokeWidth="1.3" fill="none" />
             </svg>
-            <svg viewBox="0 0 320 130" className="hw-owlpost__flap">
-              <path d="M3 3 H317 L172 122 Q160 130 148 122 Z" className="hw-paper hw-paper--flap" />
+            <svg viewBox="0 0 320 135" className="hw-owlpost__flap">
+              {/* Fliken med mjukt svängda kanter som möts vid sigillet, och Hogwarts vapen tryckt i svart ovanför */}
+              <path d="M3 3 H317 C268 44 214 92 176 118 Q160 129 144 118 C106 92 52 44 3 3 Z" className="hw-paper hw-paper--flap" />
+              <path d="M3 3 H317 C268 44 214 92 176 118 Q160 129 144 118 C106 92 52 44 3 3 Z" fill="url(#hw-grain)" opacity=".3" />
+              <text x="160" y="16" textAnchor="middle" className="hw-owlpost__printname">
+                HOGWARTS
+              </text>
+              <image href={crestOf(envelope)} x="133" y="19" width="54" height="52" className="hw-owlpost__print" />
             </svg>
             <WaxSeal />
           </div>
@@ -140,9 +216,9 @@ export function OwlPost({ to, onDone }: { to?: string | null; onDone: () => void
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
         <defs>
           <linearGradient id="hw-paper-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f6e9cc" />
-            <stop offset=".55" stopColor="#ead5a8" />
-            <stop offset="1" stopColor="#d9bc87" />
+            <stop offset="0" stopColor="#f4f0e6" />
+            <stop offset=".55" stopColor="#e9e2d2" />
+            <stop offset="1" stopColor="#d8cfbc" />
           </linearGradient>
           <filter id="hw-grain-f">
             <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" />

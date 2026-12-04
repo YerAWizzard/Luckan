@@ -1,4 +1,7 @@
-export function Paragraphs({ text }: { text: string }) {
+import type { ReactNode } from 'react';
+
+/** Stycken och radbrytningar. render kan byta hur en rad skrivs ut (t.ex. brevets å, ä och ö). */
+export function Paragraphs({ text, render }: { text: string; render?: (line: string) => ReactNode }) {
   if (!text) return null;
   return (
     <>
@@ -6,7 +9,7 @@ export function Paragraphs({ text }: { text: string }) {
         <p key={i}>
           {p.split('\n').map((line, j, arr) => (
             <span key={j}>
-              {line}
+              {render ? render(line) : line}
               {j < arr.length - 1 && <br />}
             </span>
           ))}

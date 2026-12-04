@@ -3,25 +3,63 @@ import { mediaUrl } from '../api';
 import { castle } from './adventure/greveholm/castleAudio';
 import { albert } from './adventure/albert/albertAudio';
 import type { AdventureMusic, DoorContent } from '../types';
+import { soundLevels } from './soundSettings';
 
 /** Färdiga inspelningar i /julljud. Källor och licenser: docs/SOUND-CREDITS.md. */
 const file = (name: string) => `/julljud/${name}.mp3`;
+/** Upphovsrättsskyddad musik (egna köpta kopior) ligger i skyddad lagring och kräver inloggning, se CLAUDE.md. */
+const own = (name: string) => `/api/protected/hp/${name}.mp3`;
 export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
 /** Slottet har egen musik, vind och effekter, se castleAudio. */
 const CASTLE = 'castle:';
-const ADVENTURE_MUSIC: Record<AdventureMusic, string | null> = { none: null, magic: file('sockerfen'), sneaky: file('smygande'), triumph: file('jubel'), circus: file('cirkus'), castle: CASTLE, accordion: file('bjallerklang'), tension: file('o-tannenbaum'), waltz: file('kv-blomstervals'), oratorio: file('kv-jauchzet'), wizard: file('hw-trollkarl'), bells: file('hw-klockor'), valley: file('hw-dalen'), weasel: file('hw-vessla') };
 const VOLUME = 0.3;
 const DUCK = 0.2;
-/** Cirkusmusiken är intensiv och ska ligga lågt i bakgrunden. */
-const volumeOf = (src: string) => (src === file('cirkus') ? 0.15 : src === file('kv-jauchzet') || src === file('hw-klockor') ? 0.22 : VOLUME);
+
+/**
+ * Ljudhanterarens spår: fil och volym per musikval. Alla luckor väljer musik per steg (step.music) eller laddar upp
+ * egen musik (step.audioId), och övergångarna tonas mjukt. Spår med own: true är upphovsrättsskyddad musik som inte
+ * följer med projektet (Harry Potter-filmmusiken): användaren lägger in sin egen kopia. Saknas filen är det tyst och
+ * det syns i konsolen och i admin – ingen annan musik spelas i stället.
+ */
+interface Track {
+  src: string | null;
+  volume?: number;
+  own?: boolean;
+}
+const TRACKS: Record<AdventureMusic, Track> = {
+  none: { src: null },
+  magic: { src: file('sockerfen') },
+  sneaky: { src: file('smygande') },
+  triumph: { src: file('jubel') },
+  circus: { src: file('cirkus'), volume: 0.15 },
+  castle: { src: CASTLE },
+  accordion: { src: file('bjallerklang') },
+  tension: { src: file('o-tannenbaum') },
+  waltz: { src: file('kv-blomstervals') },
+  oratorio: { src: file('kv-jauchzet'), volume: 0.22 },
+  wizard: { src: file('hw-trollkarl') },
+  bells: { src: file('hw-klockor'), volume: 0.22 },
+  valley: { src: file('hw-dalen') },
+  weasel: { src: file('hw-vessla') },
+  'hp-hedwig': { src: own('hedwig'), volume: 0.22, own: true },
+  'hp-sorting': { src: own('sorting'), volume: 0.26, own: true },
+  'hp-potions': { src: own('potions'), volume: 0.28, own: true },
+  'hp-wondrous': { src: own('wondrous'), volume: 0.22, own: true },
+  'hp-christmas': { src: own('christmas'), volume: 0.24, own: true },
+};
+const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
 
 export type Effect = 'riv' | 'magi' | 'ratt' | 'fel';
 
 export function adventureTrack(music: AdventureMusic, audioId: string | null) {
-  return audioId ? mediaUrl(audioId) : ADVENTURE_MUSIC[music];
+  return audioId ? mediaUrl(audioId) : (TRACKS[music]?.src ?? null);
 }
+
+/** Spår som inte gick att spela (filen saknas). */
+const missing = new Set<string>();
+export const missingTracks = () => [...missing];
 
 /** Musik i en vanlig lucka. Har luckan eget ljud eller film är det tyst i bakgrunden. */
 export function doorTrack({ door, blocks }: DoorContent) {
@@ -41,6 +79,13 @@ class Sound {
   constructor() {
     // Webbläsare släpper fram ljud först efter ett klick; då startar den väntande musiken.
     albert.setAudible(!this.muted && !document.hidden);
+    // Inställningarna (Inställningar i menyn) gäller direkt: volymen ändras och musiken pausas vid Av.
+    soundLevels.subscribe(() => {
+      if (this.music && this.src) this.music.volume = this.target(this.src);
+      if (soundLevels.music() === 0) this.music?.pause();
+      else this.resume();
+      this.listeners.forEach((l) => l());
+    });
     const unlock = () => this.resume();
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
@@ -57,10 +102,21 @@ class Sound {
     if (src === CASTLE) return this.resume();
     this.music = new Audio(src);
     this.music.loop = true;
+    // Saknas filen blir det tyst; ingen annan musik spelas i stället.
+    this.music.addEventListener('error', () => {
+      if (missing.has(src)) return;
+      missing.add(src);
+      console.warn(`Musiken saknas: ${src}. Lägg in en egen kopia (admin: Egen musik, eller filen i web/public${src}).`);
+    });
     // Musiken tonas in mjukt, och den förra tonas ut (fadeOut).
     this.music.volume = 0;
-    this.fadeIn(this.music, volumeOf(src) * (this.ducked ? DUCK : 1));
+    this.fadeIn(this.music, this.target(src));
     this.resume();
+  }
+
+  /** Musikens volym: spårets egen nivå × inställd musikvolym där man är × sänkning medan någon pratar. */
+  private target(src: string) {
+    return volumeOf(src) * soundLevels.music() * (this.ducked ? DUCK : 1);
   }
 
   private fadeIn(el: HTMLAudioElement, target: number) {
@@ -78,13 +134,14 @@ class Sound {
   duck(on: boolean) {
     if (this.ducked === on) return;
     this.ducked = on;
-    if (this.music && this.src) this.music.volume = volumeOf(this.src) * (on ? DUCK : 1);
+    if (this.music && this.src) this.music.volume = this.target(this.src);
   }
 
   effect(name: Effect) {
-    if (this.muted || this.held) return;
+    const level = soundLevels.effects();
+    if (this.muted || this.held || level === 0) return;
     const a = new Audio(file(name));
-    a.volume = 0.7;
+    a.volume = 0.7 * level;
     void a.play().catch(() => undefined);
   }
 
@@ -131,7 +188,7 @@ class Sound {
     }
     castle.setAudible(true);
     albert.setAudible(true);
-    if (this.music?.paused) void this.music.play().catch(() => undefined);
+    if (this.music?.paused && soundLevels.music() > 0) void this.music.play().catch(() => undefined);
   }
 
   private fadeOut() {

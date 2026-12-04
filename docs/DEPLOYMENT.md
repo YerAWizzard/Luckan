@@ -59,6 +59,8 @@ Från din dator, i projektroten, med allt committat:
 ```bash
 # 1. Skicka exakt den committade versionen till servern (deploy/prod.env och data rörs inte)
 git -c core.autocrlf=false archive --format=tar HEAD | ssh onsdagsluffen 'tar -xf - -C ~/onsdagsluckan/app'
+# 1b. Skyddat material (musik och filmens vapen, gitignorerat, följer inte med git archive) till PROD:s skyddade lagring, bara när den ändrats
+tar -cf - -C protected --exclude=LASMIG.md . | ssh onsdagsluffen 'mkdir -p ~/onsdagsluckan/prod-data/protected && tar -xf - -C ~/onsdagsluckan/prod-data/protected'
 # 2. Backup + bygg + starta om + vänta på healthcheck
 ssh onsdagsluffen '~/onsdagsluckan/app/deploy/deploy-prod.sh'
 ```

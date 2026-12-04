@@ -38,10 +38,10 @@ const CC_BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
 const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
   hogwarts: { title: 'Burg Hohenzollern im Winter', author: 'Björn Appel', source: 'https://commons.wikimedia.org/wiki/File:Burg-Hohenzollern-Winter.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
   greathall: { title: 'Hall of Christ Church, Oxford (2025)', author: 'Andy Li', source: 'https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg', license: 'CC0' },
-  potions: { title: 'Warming Room, Lacock Abbey, Wiltshire', author: 'Daderot', source: 'https://commons.wikimedia.org/wiki/File:Warming_Room_-_Lacock_Abbey_-_Wiltshire,_England_-_DSC00888.jpg', license: PD },
+  potions: { title: 'Potions Classroom, Warner Bros. Studio Tour London', author: 'Mike Prince', source: 'https://commons.wikimedia.org/wiki/File:Potions_Classroom_(40395286203).jpg', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
   library: { title: "Duke Humfrey's Library, Bodleian Library, Oxford", author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Duke_Humfrey%27s_Library_Interior_3,_Bodleian_Library,_Oxford,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
   'corridor-hw': { title: 'Gloucester Cathedral Cloister', author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Gloucester_Cathedral_Cloister,_Gloucestershire,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
-  sortinghall: { title: 'Hogwarts Great Hall, Warner Bros. Studio Tour London', author: 'Ank Kumar', source: 'https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 },
+  sortinghall: { title: 'Hall of Christ Church, Oxford (2025)', author: 'Andy Li', source: 'https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg', license: 'CC0' },
   christmastree: { title: "Queen Victoria's Christmas Tree (Royal Collection)", author: 'William Corden d.y.', source: 'https://commons.wikimedia.org/wiki/File:William_Corden_the_Younger_(1819-1900)_-_Queen_Victoria%27s_Christmas_Tree_-_RCIN_402566_-_Royal_Collection.jpg', license: PD },
 };
 
@@ -63,8 +63,10 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   oratorio: { title: 'Jauchzet, frohlocket! (Bach, Juloratoriet)', author: 'United States Air Force Academy Band', source: 'https://commons.wikimedia.org/wiki/File:Jauchzet,_frohlocket!_-_Stellar_Brass_-_United_States_Air_Force_Academy_Band.mp3', license: PD },
 };
 
-const CREST: Credit = { kind: 'Bild', title: 'Coat of arms Hogwart with motto (Hogwarts vapen)', author: 'Jmh2o, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Coat_of_arms_Hogwart_with_motto.svg', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
-const OWLPOST_SOUNDS: Credit = { kind: 'Ljudeffekter', title: 'Uggla, vingslag, swoosh, pergament, vaxsigill, celesta och gnistor', author: 'SyntaxSeed, 21100495, Qvantor, coolernow123, Cerise_Virtuelle (Freesound)', source: 'https://freesound.org/', license: 'CC0' };
+const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
+const OWLPOST_SOUNDS: Credit = { kind: 'Ljudeffekter', title: 'Vingslag, kattuggla, kuvert, sigill och papper (naturliga inspelningar)', author: 'Kinoton, Marcuspepsi, _stubb, pbeare70, dalexgray (Freesound)', source: 'https://freesound.org/', license: 'CC0' };
+const HOUSE_CRESTS: Credit = { kind: 'Bild', title: 'Elevhemmens vapen (Blason Gryffondor, Poufsouffle, Serdaigle, Serpentard)', author: 'Bagui m.fl., Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Blason_Serdaigle.svg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 };
+const SORTING_HAT: Credit = { kind: 'Bild', title: 'Le choixpeau magique (Sorting Hat), La Cité du Cinéma', author: 'Suzelfe, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:SortingHat_HarryPotterExhibition_CiteDuCinema_ParisSaintDenis(19).jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 };
 const LOTTIE: Credit = { kind: 'Animation', title: 'Animerad figur', author: 'LottieFiles', source: 'https://lottiefiles.com/', license: 'Lottie Simple License', licenseUrl: 'https://lottiefiles.com/page/license' };
 
 /** Upphovet till det som syns och hörs i steget. Egen bild eller egen musik från biblioteket har sina uppgifter där. */
@@ -76,6 +78,8 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (music) out.push({ kind: 'Musik', ...music });
   if (animated && !step.figureMediaId) out.push(LOTTIE);
   if (theme === 'hogwarts' && step.look === 'letter') out.push(CREST, OWLPOST_SOUNDS);
+  if (step.kind === 'sorting' && !step.hatImage) out.push(SORTING_HAT);
+  if (step.kind === 'sorting' && step.results?.some((r) => r.crest?.includes('/hogwarts/vapen-'))) out.push(HOUSE_CRESTS);
   if (step.kind === 'video' && step.videoId)
     out.push({ kind: 'Filmklipp', title: step.title || 'Filmklipp', author: 'Rättighetsinnehavaren, inbäddat från YouTube', source: `https://www.youtube.com/watch?v=${step.videoId}`, license: 'Visas via YouTubes inbäddning' });
   return out;
