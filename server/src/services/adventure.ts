@@ -318,8 +318,9 @@ type Step = AdventureData['steps'][number];
 export const progressSchema = z.object({
   done: z.array(z.string().max(40)).max(40).default([]),
   hints: z.record(z.string().max(40), z.number().int().min(0).max(10)).default({}),
-  /** Lösta delrebusar per steg. */
-  parts: z.record(z.string().max(40), z.array(z.number().int().min(0).max(19)).max(20)).default({}),
+  /** Lösta delar per steg. -1 betyder att den magiska kartan är väckt (samma gräns som i actionSchema), annars underkänns
+   *  hela det sparade framsteget vid nästa inläsning och luckan börjar om från steg 1. */
+  parts: z.record(z.string().max(40), z.array(z.number().int().min(-1).max(19)).max(20)).default({}),
   /** Svar och livlinor i quizet. Äldre sparade framsteg saknar fältet. */
   quiz: quizProgressSchema.default(emptyQuiz),
   /** Försök i trolldrycken: ordningen och hur många som låg rätt. Äldre framsteg saknar fältet. */

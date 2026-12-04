@@ -34,6 +34,11 @@ Tekniskt färdig betyder att luckan är byggd, importerad och typkontrollerad. G
 | 5 | Jul på Hogwarts | Nej (videosteget kvar) | Delvis: bara brevsekvensen och Sorteringshatten |
 
 ## Godkänt – ändra inte
+- **Visuellt godkänt 2026-12-04 (lucka 5).** Ändra inte designen utan uttrycklig instruktion:
+  - Uggleposten;
+  - Hogwarts-brevet;
+  - Jul i Stora salen;
+  - Sorteringshatten inklusive resultatvyn.
 - **Lucka 5: hela brevsekvensen**, det vill säga Uggleposten, kuvert, sigill, flik, brevtext, typsnitt och namnteckning (`hogwarts/Letter.tsx`, brevdelarna i `hogwarts.css`).
 - **Lucka 5: Sorteringshatten**, det vill säga textstorlekar, hatten med sin mjuka transparens och bakgrunden.
 - **Bakgrundsbilder** får inte bytas utan instruktion. Scenerna `greathall` och `sortinghall` använder `stora-salen-studio.jpg` (filmens Stora sal). Christ Church-bilden används inte.

@@ -134,3 +134,5 @@ Filmerna bäddas in först när mottagaren trycker på spela (youtube-nocookie.c
 Hela julkalendern finns på [SVT Play](https://www.svtplay.se/albert-och-herberts-julkalender-1) (kan bara ses i Sverige, SVT Play kan inte bäddas in). En scen där Albert säger "Hebbe lille!" i en officiell uppladdning hittades inte; repliken finns i stället i texten och via talsyntes.
 
 Faktagranskning av quizet (2026-12-02): julkalendern sändes 1982 (SVT Play, julkalendern 1982); Albert och sonen Herbert driver skrothandel i Haga i Göteborg. Ordvitsen "Hjulen står för dörren" är ett ordspel på "julen står för dörren" där Albert ställer bildäck (hjul) framför dörren; kopplingen till serien bekräftas bara av en sekundär källa.
+
+**Hogsmeade på vouchern (lucka 5):** `web/public/hogwarts/hogsmeade.webp` (2000 × 500, 4:1, används i `hogwarts/HogsmeadeVoucher.tsx`) är en AI-genererad bild som användaren har tagit fram och tillhandahållit 2026-12-05. Den är fri från foton av tredje part. Snön och guldpartiklarna är CSS-animationer ovanpå bilden. Den önskade bilden från PR TIMES var ett pressfoto utan öppen licens och används inte.

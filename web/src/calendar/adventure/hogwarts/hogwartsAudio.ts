@@ -1,5 +1,6 @@
 import { sound } from '../../sound';
 import { soundLevels } from '../../soundSettings';
+import { refreshVoices, voiceUrl } from '../../voice';
 
 /**
  * Hogwarts ljudeffekter (återanvändbart): korta CC0-inspelningar i /julljud/hw-*.mp3, källor i docs/SOUND-CREDITS.md.
@@ -96,7 +97,71 @@ function softWings(beats: number, every: number, gain: (t: number) => number) {
   }
 }
 
+/** Sorteringshattens röst: inspelade repliker ur den gemensamma röstintegrationen (calendar/voice.ts). */
+let voice: HTMLAudioElement | null = null;
+/** Repliken som spelas just nu (löses när den är slut), så att nästa kan vänta in den. */
+let speaking: Promise<void> = Promise.resolve();
+let latest = 0;
+
+function stopVoice() {
+  latest++;
+  if (voice) {
+    voice.pause();
+    voice = null;
+  }
+  sound.duck(false);
+}
+
+/**
+ * Läser upp en replik. Följer luckans inställning för effekter (av/på och volym) och sänker musiken mjukt medan
+ * rösten hörs. Repliker överlappar aldrig: en ny väntar tills den som spelas är slut, och bara den senast begärda
+ * spelas (mellanliggande hoppas över). onStart anropas när ljudet börjar, så att texten kan visas samtidigt.
+ * Svar: 'played' (hördes till slut eller avbröts), 'silent' (ljud av eller fil saknas) eller 'skipped'.
+ */
+async function say(text: string, onStart?: () => void): Promise<'played' | 'silent' | 'skipped'> {
+  const id = ++latest;
+  const level = soundLevels.effects();
+  if (sound.quiet || level === 0) return 'silent';
+  const url = await voiceUrl(text);
+  if (!url) return 'silent';
+  await speaking;
+  if (id !== latest) return 'skipped';
+  const a = new Audio(url);
+  a.volume = Math.min(1, 0.95 * level);
+  voice = a;
+  sound.duck(true);
+  onStart?.();
+  let failed = false;
+  speaking = new Promise<void>((resolve) => {
+    const done = (e?: Event) => {
+      // Filen kunde inte spelas (t.ex. borttagen sedan listan lästes): läs om listan och behandla som tyst.
+      if (e?.type === 'error') failed = true;
+      window.clearTimeout(guard);
+      if (voice === a) {
+        voice = null;
+        sound.duck(false);
+      }
+      resolve();
+    };
+    const guard = window.setTimeout(done, 30_000);
+    a.addEventListener('ended', done, { once: true });
+    a.addEventListener('error', done, { once: true });
+    a.addEventListener('pause', done, { once: true });
+    a.play().catch(done);
+  });
+  await speaking;
+  if (failed) {
+    refreshVoices();
+    return 'silent';
+  }
+  return 'played';
+}
+
 export const hogwarts = {
+  /** Sorteringshattens röst (se say ovan). */
+  say,
+  /** Avbryter rösten, t.ex. när man lämnar steget. */
+  stopVoice,
   /** Ugglans vingslag i takt med animationen (ett slag per vingcykel). */
   owlWings: softWings,
   effect(name: HogwartsEffect, volume = 1) {

@@ -20,7 +20,7 @@ Gäller samtliga nuvarande och framtida luckor, alla teman och alla stegtyper. E
    2. därefter textstorleken, men bara inom de läsbara gränserna i typografitabellen;
    3. scroll först som sista utväg.
    - Ingen generell `transform: scale` på text; använd verklig `font-size`. Text får inte heller ligga kvar i ett skalat eller bråkdelspositionerat lager efter en animation (det blir suddigt): fyll animationer bakåt (`backwards`) när slutläget är utgångsläget och avrunda positioner till hela pixlar.
-   - Filmer får höjden från den lediga höjden med bevarade proportioner, så att fråga, svarsalternativ och knapp syns utan scroll.
+   - Videosteg: startytan (filmen spelas i en egen popup) behöver inte vara 16:9. Med `fit` på `Video` mäter `useFitHeight` stegets övriga innehåll och reserverar plats för återkoppling och knappen vidare; startytan får det som blir över (180–380 px på desktop, 140–180 px på mobil). Texten krymper aldrig för filmens skull, och scroll är sista utväg. Nya videosteg använder `fit`.
    - Stegnavigeringen får aldrig överlappa innehåll eller knappar.
    - Svarsalternativ bryts aldrig mitt i ord (`overflow-wrap: normal`); gör behållaren bredare i stället.
    - Reglerna finns i `web/src/styles/step-layout.css`, punkt 6.
@@ -56,7 +56,34 @@ Onsdagsluckan är ett privat, icke-kommersiellt projekt för personligt bruk, in
 - **Skyddad lagring (permanent regel):** upphovsrättsskyddat material som inte har fri licens (köpt filmmusik, filmens vapen, filmstillbilder m.m.) används bara privat inom den närmaste kretsen (12 § URL) och får **aldrig** ligga publikt i `web/public` eller `web/dist`. Lägg det i `protected/<tema>/` (följer med imagen; musik är gitignorerad och läggs in med t.ex. `npm run music:hp`) eller i `DATA_DIR/protected/`, och referera till det som `/api/protected/<tema>/<fil>`. Adressen kräver inloggning (`requireUser`) och svarar med `Cache-Control: private`. Egna uppladdningar går via admin och `/api/media/:id/file`. Ligger skyddat material kvar på gamla publika platser flyttas det automatiskt vid serverstart (`server/src/services/protectedAssets.ts`); nya sådana platser läggs in i `LEGACY` där och i en databasmigrering som skriver om referenserna. Fritt licensierat material (CC0, CC BY, public domain) får ligga i `web/public`.
 - **Exempel, lucka 5 (Jul på Hogwarts):** prioritera det riktiga Hogwartsvapnet, Stora salen från filmerna i julskrud, autentisk Harry Potter-musik, autentiska figurer och filmrekvisita.
 
+### Bildmaterial: inga egenritade illustrationer (permanent regel)
+- Skapa aldrig egna illustrationer, byggnader, karaktärer eller dekorativa objekt med CSS, SVG eller Canvas.
+- Sök efter befintliga bildresurser först: i projektet (`web/public/`, `protected/`) och därefter fritt licensierade bilder, till exempel från Wikimedia Commons. Kontrollera licensen och dokumentera källan i `docs/IMAGE-CREDITS.md`.
+- Saknas lämpligt bildmaterial ska användaren tillfrågas om att tillhandahålla (eller generera) det. Rita aldrig en ersättning.
+- CSS får användas för layout och animationer (till exempel snöfall och guldpartiklar ovanpå en bild), inte som ersättning för illustrationer.
+
 ### Designsystem: knappar, svarsalternativ och komponenter
+**Tre knapptyper, i alla luckor:**
+- **Primär navigering** (`.btn.btn--primary`): Fortsätt, Nästa, Till …
+- **Sekundär navigering** (`.btn.btn--ghost`): Tillbaka, Spela igen, Visa lösningen.
+- **Quizalternativ** (`.ds-choice` via `ChoiceGrid`, med temats klass, t.ex. `hw-option`): alla quizfrågor.
+- **Dynamiskt svarsrutnät** (standard i `ChoiceGrid`):
+  - 2 svar: två kolumner;
+  - 3 svar: tre kolumner;
+  - 4 svar: två gånger två;
+  - på mobil en kolumn.
+  - Använd det för alla quizfrågor; sätt `columns` bara i undantagsfall.
+
+Temat styr färger och typsnitt; form, mått och placering kommer från designsystemet.
+
+**Meddelanden (fel, varningar, ledtrådar, bekräftelser)** gäller alla komponenter och behöver inte upprepas per komponent. Använd `Message` (`quiz/QuizParts.tsx`, `.ds-message--error|warning|hint|ok`). Äldre klasser (`.form-error`, `.feedback.ok/.no`, `.hint`) får samma utformning i `design-system.css`.
+- Tydlig kontrast: färgerna kommer i par, text på bakgrund, med minst 4.5:1. Aldrig ljus text på ljus bakgrund.
+- Gäller alla statusmeddelanden: rätt svar, fel svar, ledtrådar, varningar och lyckade spelmoment. Tokens: `--ds-fs-status` (18–20 px på mobil, 22–24 px på desktop) och `--ds-status-gap` (20–24 px).
+- Textstorlek, marginaler och struktur styrs globalt. Temat byter bara färgpar och typsnitt (`--msg-font`, `--msg-weight`), med god kontrast och utan generisk grön eller röd text. Hogwarts har varmt guld för lyckade moment, karmosin för fel och pergament för ledtrådar.
+- 20–24 px avstånd till komponenterna före och efter. Meddelandet ligger alltid i flödet och får aldrig överlappa, vidröra eller gå in i andra objekt.
+- Samma padding, typografi och hörn för alla varianter.
+- Temat byter bara färgparen (`--msg-*`), utan att försämra läsbarheten. Ljusa ytor som brev och pergament har egna par.
+- `.ds-message--inline` används bara för återkoppling inuti en quizgrupp som redan har en egen ruta.
 15. **Knappar av samma typ bredvid varandra** har alltid samma bredd, höjd, padding och vertikala position. Primära och sekundära knappar får se olika ut men ska linjera och ha samma höjd i samma knapprad. Hyperlänkar och små textfunktioner är undantagna.
 16. **Svarsalternativ i quiz** har identiska dimensioner även när texterna har olika antal rader.
 17. **Konsekventa marginaler, padding, hörn (border-radius) och avstånd** mellan komponenter, via designsystemets tokens (`--ds-space-*`, `--ds-radius-*`, `--ds-gap`, `--ds-control-h`).
@@ -91,6 +118,7 @@ För liten text är ett fel. Storlekarna kommer från designsystemets tokens i `
 - **React:** `web/src/calendar/adventure/quiz/QuizParts.tsx`: `ActionRow` (knapprad), `ChoiceGrid` (svarsalternativ, `columns` 1, 2 eller `'pair'`), `QuestionIndicator` (frågeindikator) och `Dialog` (figur som pratar).
 - **Quizmotorn:** `web/src/calendar/adventure/quiz/engine.ts` och `Quiz.tsx`. Kunskapsquiz (stegtypen `quiz`: facit, poäng, livlinor, ledtrådar och kommentarer på servern, valfri `shuffle`) och personlighetsquiz (stegtypen `sorting`: kategoribaserat resultat, `shuffle` som standard, resultat med `crest`). Temat (`quiz/themes.tsx` och temats CSS) står för färger, typsnitt, figurer som kommenterar, ljud och pynt; scenen (`step.scene` eller egen bakgrund) för bakgrunden och `step.music` för musiken. **Skapa aldrig en separat quizmotor eller quiz-CSS för en lucka.**
 - **Unika spelmoment** (t.ex. trolldryckslektionen, trollformler, kartan) har egen spellogik men använder `ActionRow`, `ChoiceGrid` och designsystemets tokens.
+- **Karaktärsröster:** se `docs/VOICES.md` (gemensam röstintegration med Piper eller ElevenLabs, inspelade filer, inga röstanrop i spelet).
 - **Ljudhanteraren:** `web/src/calendar/sound.ts` (`TRACKS`: fil och volym per musikval, mjuk in- och uttoning). Upphovsrättsskyddad musik (`own: true`, t.ex. Harry Potter-filmmusiken i `protected/hp/`, adress `/api/protected/hp/…`) följer inte med projektet. Saknas filen är det tyst och det meddelas (konsol, admin, svar till användaren) – den ersätts **aldrig** tyst med annan musik.
 
 ### Utvecklingsregler

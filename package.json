@@ -25,6 +25,8 @@
     "library:import": "tsx --env-file-if-exists=.env server/src/scripts/importLibraryImage.ts",
     "backup": "node --env-file-if-exists=.env scripts/backup.mjs",
     "icons": "node scripts/generate-icons.mjs",
+    "voice:character": "tsx --env-file-if-exists=.env server/src/scripts/voiceCharacter.ts",
+    "voice:design": "tsx --env-file-if-exists=.env server/src/scripts/voiceDesign.ts",
     "voice:lines": "tsx --env-file-if-exists=.env server/src/scripts/voiceLines.ts"
   },
   "dependencies": {

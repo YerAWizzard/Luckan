@@ -61,6 +61,8 @@ Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttag
 
 Spraks röst (Ring en vän) och Alberts "Hebbe lille!": 141 färdiga ljudfiler i web/public/julljud/rost/ (16 kHz WAV, namn = textens kontrollsumma, listade i index.json). Gjorda offline med [Piper](https://github.com/OHF-voice/piper1-gpl) 1.8.0 och rösten [sv_SE-nst-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/sv/sv_SE/nst/medium), tränad av KBLab (Kungliga biblioteket) på NST-data från Språkbanken, licens CC0 enligt modellkortet. Piper (GPL-3.0) körs bara lokalt för att skapa filerna och ingår inte i appen; ingen talsyntes körs i PROD. Robotkaraktären (fem halvtoner upp, lätt plåtklang, tvekande pauser vid "...", bip-bop, tankevisslingar och glada pip) skapas i scripts/robot-voice.py; bip-ljuden är genererade, inga inspelningar. Nya repliker: npm run voice:lines -- --file <lucka.json> --generate (Piper i %LOCALAPPDATA%/adventskalendern-piper eller PIPER_HOME). Samma text återanvänder samma fil i kommande luckor.
 
+Sorteringshattens röst (lucka 5): egen röst skapad av användaren med ElevenLabs (Voice Design), inte Spraks Piper-röst. En inspelning med hattens fyra slutrepliker är klippt till åtta mp3-filer i web/public/julljud/rost/ (repliken före avslöjandet och elevhemmets namn, per elevhem; namn = textens kontrollsumma). Användning enligt ElevenLabs villkor för användarens konto (gratisversionen kräver att ElevenLabs anges som källa och tillåter inte kommersiell användning); flaggas för granskning före offentlig spridning. Övriga 17 repliker (16 till ceremonin och uppläsningen av vouchern ”Julmys i Hogsmeade”) är inlästa med samma sparade röst via ElevenLabs API (npm run voice:character, se docs/VOICES.md).
+
 Undersökt originalmaterial som **inte** används (2026-12-02):
 
 | Material | Rättighetsläge | Beslut |
@@ -152,8 +154,8 @@ Kevin MacLeod (incompetech.com), CC BY 4.0, namn och licens visas i informations
 |---|---|---|---|
 | midnatt.mp3 | Midnight Tale | `midnight` | Brevet |
 | drommar.mp3 | Dreams Become Real | `dreams` | Sorteringshatten |
-| (befintlig smygande.mp3) | Sneaky Snitch | `sneaky` | Trolldryckslektionen |
-| fard.mp3 | Enchanted Journey | `journey` | Trollformler, pergamentet, kartan |
+| (befintlig smygande.mp3) | Sneaky Snitch (Kevin MacLeod, CC BY 4.0) | `sneaky` | Trolldryckslektionen, den magiska kartan (mjuk loop, samma volym som trolldrycken) |
+| fard.mp3 | Enchanted Journey | `journey` | Trollformler, pergamentet |
 | frostvals.mp3 | Frost Waltz | `frost` | Paketet och belöningen |
 
 Filmmusiken (`hp-*`, se `protected/hp/LASMIG.md`) kan väljas i admin i stället när den är köpt och inlagd.

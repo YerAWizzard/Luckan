@@ -6,6 +6,8 @@
  * step-layout.css (main.tsx), så att reglerna här vinner över äldre temaregler.
  *
  * Komponenter (React i calendar/adventure/quiz/QuizParts.tsx):
+ * Knapptyper: primär navigering .btn--primary (Fortsätt, Nästa, Till …), sekundär navigering .btn--ghost
+ * (Tillbaka, Spela igen, Visa lösningen) och quizalternativ .ds-choice. Temat byter färg och typsnitt, inte formen.
  *   .ds-actions    knapprad: lika breda och höga knappar, centrerade, på samma vertikala nivå (ActionRow)
  *   .ds-choices    svarsalternativ: identiska mått oavsett antal textrader (ChoiceGrid)
  *   .ds-indicator  frågeindikator "Fråga 2 av 4" med prickar (QuestionIndicator)
@@ -39,6 +41,9 @@
   --ds-fs-button: clamp(17px, 14px + 0.4vw, 20px);
   --ds-fs-dialog: clamp(19px, 15px + 0.65vw, 26px);
   --ds-fs-link: clamp(15px, 13px + 0.3vw, 18px);
+  /* Statusmeddelanden (rätt, fel, ledtråd, varning, lyckat moment): 18–20 px på mobil, 22–24 px på desktop. */
+  --ds-fs-status: clamp(18px, 14px + 0.65vw, 24px);
+  --ds-status-gap: clamp(20px, 2.6dvh, 24px);
   /* Brödtexten är stegets grundstorlek; komponenter i em följer den. */
   --ds-step-font: var(--ds-fs-body);
   /* Kontroller (i em, följer stegets textstorlek) */
@@ -129,6 +134,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Dynamiskt svarsrutnät (standard i ChoiceGrid, global regel i CLAUDE.md): 2 svar två kolumner, 3 svar tre
+   kolumner, 4 svar (och fler) två kolumner, alltså två gånger två. På mobil en kolumn, så att orden inte bryts. */
+@media (min-width: 520px) {
+  .ds-choices--n2,
+  .ds-choices--n4,
+  .ds-choices--n5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 720px) {
+  .ds-choices--n3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .ds-choice {
   display: flex;
   align-items: center;
@@ -213,18 +232,95 @@
   }
 }
 
-/* ---------- Kontrast ----------
- * Återkoppling på ljusa ytor (brev, pergament) får mörkt bläck i stället för ljusröd/ljusgrön text.
+/* ---------- Meddelanden: fel, varning, ledtråd och bekräftelse (global regel, CLAUDE.md) ----------
+ * En komponent (Message i quiz/QuizParts.tsx, .ds-message) med statusvarianter. Äldre klasser (.form-error,
+ * .feedback.ok/.no, .hint, .hints__none) får samma utformning här, så att ingen komponent behöver egna regler.
+ * - Kontrast: färgerna kommer i par (--msg-fg på --msg-bg) och är valda för minst 4.5:1. Temat får byta paren.
+ * - Avstånd: 16–20 px till komponenterna före och efter; ligger alltid i flödet (aldrig absolut) och överlappar inte.
+ * - Samma padding, typografi och hörn för alla varianter.
+ * .ds-message--inline: återkoppling inuti en quizgrupp som redan har egen ruta (bara färgen, ingen egen ruta).
  */
-.adventure .adventure__step--letter .feedback.no,
-.adventure .adventure__step--parchment .feedback.no {
-  color: #7a1212;
-  font-weight: 600;
+.adventure {
+  --msg-error-fg: #fff1ee;
+  --msg-error-bg: rgba(122, 22, 22, 0.92);
+  --msg-error-line: #e88a80;
+  --msg-warning-fg: #2a1d05;
+  --msg-warning-bg: #f6d77a;
+  --msg-warning-line: #b98a2c;
+  --msg-hint-fg: #3b2a10;
+  --msg-hint-bg: #fbf1d6;
+  --msg-hint-line: #d9b56a;
+  --msg-ok-fg: #eafff0;
+  --msg-ok-bg: rgba(22, 84, 44, 0.92);
+  --msg-ok-line: #8be0a4;
 }
-.adventure .adventure__step--letter .feedback.ok,
-.adventure .adventure__step--parchment .feedback.ok {
-  color: #1d5a2c;
-  font-weight: 600;
+/* Hogwarts: varmt guld för lyckade moment (som den färdiga trolldrycken), djup karmosin för fel och pergament för
+   ledtrådar, i temats brödtypsnitt. Ingen generisk grön eller röd text. */
+.adventure--hogwarts {
+  --msg-font: var(--hw-text);
+  --msg-weight: 400;
+  --msg-ok-fg: #f6d77a;
+  --msg-ok-bg: rgba(42, 26, 10, 0.88);
+  --msg-ok-line: #c8922c;
+  --msg-error-fg: #ffe9c8;
+  --msg-error-bg: rgba(92, 16, 24, 0.9);
+  --msg-error-line: #c8922c;
+  --msg-hint-fg: #2e1d0e;
+  --msg-hint-bg: #f3e4c0;
+  --msg-hint-line: #b89058;
+}
+/* Ljusa ytor (brev, pergament): ljusa rutor med mörk text. */
+.adventure :is(.adventure__step--letter, .adventure__step--parchment) {
+  --msg-error-fg: #6e1010;
+  --msg-error-bg: #f8e1dc;
+  --msg-ok-fg: #17461f;
+  --msg-ok-bg: #e1f0e3;
+}
+.adventure :is(.ds-message, .form-error, .feedback, .hint, .hints__none):not(.ds-message--inline) {
+  position: static;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(100%, var(--step-measure, 62ch));
+  margin: var(--ds-status-gap) auto;
+  padding: var(--ds-space-3) var(--ds-space-5);
+  border: 1px solid var(--msg-line);
+  border-radius: var(--ds-radius-m);
+  background: var(--msg-bg);
+  color: var(--msg-fg);
+  /* Storlek, marginaler och struktur är globala; temat byter bara färgpar och typsnitt (--msg-font). */
+  font-family: var(--msg-font, inherit);
+  font-size: var(--ds-fs-status);
+  font-weight: var(--msg-weight, 600);
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: none;
+}
+.adventure :is(.ds-message, .form-error, .feedback, .hint, .hints__none):not(.ds-message--inline):empty {
+  display: none;
+}
+.adventure :is(.ds-message--error, .form-error, .feedback.no) {
+  --msg-fg: var(--msg-error-fg);
+  --msg-bg: var(--msg-error-bg);
+  --msg-line: var(--msg-error-line);
+}
+.adventure :is(.ds-message--warning) {
+  --msg-fg: var(--msg-warning-fg);
+  --msg-bg: var(--msg-warning-bg);
+  --msg-line: var(--msg-warning-line);
+}
+.adventure :is(.ds-message--hint, .hint, .hints__none) {
+  --msg-fg: var(--msg-hint-fg);
+  --msg-bg: var(--msg-hint-bg);
+  --msg-line: var(--msg-hint-line);
+}
+.adventure :is(.ds-message--ok, .feedback.ok) {
+  --msg-fg: var(--msg-ok-fg);
+  --msg-bg: var(--msg-ok-bg);
+  --msg-line: var(--msg-ok-line);
+}
+.adventure .hint {
+  text-align: left;
 }
 
 /* ---------- Inställningar: sektioner, av/på-reglage och volymreglage (SoundSettingsDialog) ---------- */

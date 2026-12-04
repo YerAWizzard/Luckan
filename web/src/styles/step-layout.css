@@ -85,6 +85,26 @@
 .adventure .adventure__step--reward {
   padding-block: 0;
 }
+/* Kompakt videostart (återanvändbar, Video med fit): rutan är bara en startyta – filmen spelas i en egen popup – så
+   den behöver inte vara 16:9. Höjden följer den lediga skärmhöjden: 220–300 px på desktop, 140–180 px på mobil,
+   så att hela steget med fråga, återkoppling och knappen vidare ryms utan scroll på en normal desktop. */
+.adventure .adventure__step--video .video-card--fit .gh-tv {
+  width: min(100%, 46em);
+  aspect-ratio: auto;
+  /* --video-h sätts av Video (useFitHeight) efter stegets innehåll: 180–380 px på desktop, 140–180 px på mobil. */
+  height: var(--video-h, clamp(140px, 100dvh - 40rem, 180px));
+}
+@media (min-width: 768px) {
+  .adventure .adventure__step--video .video-card--fit .gh-tv {
+    height: var(--video-h, clamp(180px, 100dvh - 42rem, 380px));
+  }
+}
+/* Svarsalternativen i videosteget följer den tillgängliga bredden på mobil. */
+@media (max-width: 719px) {
+  .adventure .adventure__step--video .ds-choices {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr));
+  }
+}
 /* Filmen: höjden följer den lediga höjden (resten av steget, cirka 40rem), med bevarade proportioner, så att
    frågan, svarsalternativen och knappen syns utan scroll. */
 .adventure .adventure__step--video .gh-tv {

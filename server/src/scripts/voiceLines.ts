@@ -46,7 +46,7 @@ const questions: Question[] = input.blocks
   .filter((s) => s.kind === 'quiz')
   .flatMap((s) => (s.questions ?? []).map((q) => questionSchema.parse(q)));
 
-type Line = { text: string; who: 'sprak' | 'albert'; sfx?: 'hello' | 'happy' };
+type Line = { text: string; who: 'sprak' | 'albert' | 'hatten'; sfx?: 'hello' | 'happy' };
 const lines = new Map<string, Line>();
 for (const q of questions) {
   for (let script = 0; script < SCRIPT_COUNT; script++) {
@@ -60,12 +60,17 @@ for (const q of questions) {
 }
 for (const text of ALBERT_LINES) lines.set(voiceKey(text), { text, who: 'albert' });
 
+// Sorteringshatten (lucka 5) har en egen, designad röst (ElevenLabs): replikerna är inspelade och klippta till
+// /julljud/rost (se docs/SOUND-CREDITS.md) och läses inte in med Piper.
+
 console.log(`${lines.size} repliker, ${questions.length} frågor.`);
 if (!values.generate) {
   for (const [key, l] of lines) console.log(`${key}  ${l.who.padEnd(6)} ${l.text}`);
   process.exit(0);
 }
 
+// Karaktärer med egen ElevenLabs-röst (t.ex. Sorteringshatten) läses in med npm run voice:character.
+fs.mkdirSync(OUT, { recursive: true });
 const home = process.env.PIPER_HOME ?? path.join(process.env.LOCALAPPDATA ?? '', 'adventskalendern-piper');
 const python = path.join(home, 'venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const model = path.join(home, 'model', 'sv_SE-nst-medium.onnx');

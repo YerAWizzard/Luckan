@@ -53,6 +53,12 @@ const before = all<{ type: string }>(db, 'SELECT type FROM content_blocks WHERE 
 console.log(`[${config.env.toUpperCase()}] ${door.name}, lucka ${door.label}. Öppnad av ${door.opened}. Ersätter: ${before.map((b) => b.type).join(', ') || 'inget'}.`);
 if (!values.replace) console.log('Inget sparades. Kör igen med --replace för att ersätta innehållet.');
 else {
+  // Filen saknar block-id. Behåll befintliga id (samma plats och typ), annars raderas blocket och med det
+  // spelarnas framsteg, och öppna sidor får "Innehållet hittades inte".
+  const existing = all<{ id: string; type: string }>(db, 'SELECT id, type FROM content_blocks WHERE door_id = ? ORDER BY position', door.id);
+  blocks.forEach((b, i) => {
+    if (!b.id && existing[i]?.type === b.type) b.id = existing[i].id;
+  });
   replaceBlocks(db, door.id, blocks);
   console.log('Innehållet är sparat.');
 }

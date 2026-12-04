@@ -34,12 +34,14 @@ export interface Choice {
 
 /**
  * Svarsalternativen. Alla rutor får samma bredd och höjd (den högsta rutans), även när texterna har olika antal
- * rader, så att layouten inte hoppar mellan frågor. columns=2 ger två kolumner från 520 px, 'pair' alltid två
- * (för korta alternativ).
+ * rader, så att layouten inte hoppar mellan frågor. Standard ('auto') är det dynamiska rutnätet (global regel,
+ * CLAUDE.md): 2 svar två kolumner, 3 svar tre kolumner, 4 svar två gånger två; på mobil en kolumn. columns=2 ger
+ * två kolumner från 520 px, 'pair' alltid två (för korta alternativ).
  */
-export function ChoiceGrid({ choices, onPick, columns = 2, label = 'Svarsalternativ', className = '' }: { choices: Choice[]; onPick: (index: number) => void; columns?: 1 | 2 | 'pair'; label?: string; className?: string }) {
+export function ChoiceGrid({ choices, onPick, columns = 'auto', label = 'Svarsalternativ', className = '' }: { choices: Choice[]; onPick: (index: number) => void; columns?: 'auto' | 1 | 2 | 'pair'; label?: string; className?: string }) {
+  const layout = columns === 'auto' ? `auto ds-choices--n${Math.min(choices.length, 5)}` : columns;
   return (
-    <div className={`ds-choices ds-choices--${columns} ${className}`} role="group" aria-label={label}>
+    <div className={`ds-choices ds-choices--${layout} ${className}`} role="group" aria-label={label}>
       {choices.map((c) => (
         <button key={c.index} type="button" className={`ds-choice ${c.className ?? ''}`} disabled={c.disabled} aria-label={c.label} aria-pressed={c.pressed} onClick={() => onPick(c.index)}>
           {c.content}
@@ -65,4 +67,16 @@ export function Dialog({ children, speaker, tone = '', className = '' }: { child
 /** En rad med knappar: lika breda, lika höga, centrerade och på samma vertikala nivå. */
 export function ActionRow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`ds-actions ${className}`}>{children}</div>;
+}
+
+/**
+ * Gemensamt meddelande (designsystemet, .ds-message): fel, varning, ledtråd eller bekräftelse. Kontrast, avstånd,
+ * padding och hörn kommer från design-system.css; temat byter bara färgparen.
+ */
+export function Message({ tone, children, className = '' }: { tone: 'error' | 'warning' | 'hint' | 'ok'; children: ReactNode; className?: string }) {
+  return (
+    <p className={`ds-message ds-message--${tone} ${className}`} role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'}>
+      {children}
+    </p>
+  );
 }

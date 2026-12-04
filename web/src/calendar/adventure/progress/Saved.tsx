@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import type { AdventureStepView } from '../../../types';
+import { StepNav } from '../StepNav';
 
 /**
  * Sparade framsteg i webbläsaren (återanvändbart för alla flerstegsluckor).
@@ -78,17 +79,7 @@ export function RevisitMenu({ step, onContinue, onSolution, onReplay }: { step: 
   );
 }
 
-/** Raden överst när man tittar på lösningen eller spelar igen. */
-export function RevisitBar({ mode, praise, onMenu, onContinue }: { mode: RevisitMode; praise: boolean; onMenu: () => void; onContinue: () => void }) {
-  return (
-    <div className="revisit-bar" role="status">
-      <span>{praise ? 'Rätt igen! 🎉' : mode === 'replay' ? '↻ Spela igen – det du klarat finns kvar' : 'Lösningen'}</span>
-      <button type="button" className="btn btn--ghost btn--small" onClick={onMenu}>
-        Tillbaka
-      </button>
-      <button type="button" className="btn btn--ghost btn--small" onClick={onContinue}>
-        Fortsätt ›
-      </button>
-    </div>
-  );
+/** Raden överst när man tittar på lösningen eller spelar igen: den gemensamma navigeringsraden (StepNav). */
+export function RevisitBar({ mode, praise, title, onMenu, onContinue }: { mode: RevisitMode; praise: boolean; title?: string | null; onMenu: () => void; onContinue: () => void }) {
+  return <StepNav title={title} onBack={onMenu} onNext={onContinue} status={praise ? 'Rätt igen!' : mode === 'replay' ? 'Spela igen – det du klarat finns kvar' : 'Lösningen visas'} />;
 }

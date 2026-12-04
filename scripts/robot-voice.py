@@ -8,6 +8,9 @@ jobb.json: {"model": "...onnx", "out": "katalog", "lines": [{"key": "...", "text
 
 Sprak: ljus, pigg robot från ett 90-talsbarnprogram. Tonen höjs fem halvtoner, lite plåt men tydligt tal.
 Vid "..." tvekar han och visslar elektroniskt medan han tänker; sfx "hello" ger bip-bop först och "happy" glada pip sist.
+Hatten (Sorteringshatten): mörk, raspig och åldrad mansröst, långsam och teatralisk. Tonen sänks tre halvtoner,
+lite hes saturering och andning, och efterklang som i Stora salen. Vid "..." görs en lång, dramatisk paus. En replik
+helt i versaler (elevhemmet, t.ex. "SLYTHERIN!") föregås av en lång paus och sägs extra långsamt med mer efterklang.
 Filerna blir 16 kHz mono WAV, döpta efter textens kontrollsumma (samma som voiceKey i webbläsaren).
 """
 import io
@@ -26,7 +29,11 @@ STYLE = {
     # Ljus, pigg och lite snabb: Piper talar långsamt, sedan höjs tonen (och tempot) med PITCH.
     "sprak": dict(length_scale=1.2, noise_scale=0.55, noise_w_scale=0.6),
     "albert": dict(length_scale=1.0, noise_scale=0.6, noise_w_scale=0.8),
+    # Långsam och eftertänksam; tonsänkningen nedan gör den ännu lite långsammare.
+    "hatten": dict(length_scale=1.15, noise_scale=0.75, noise_w_scale=0.9),
+    "hatten-rop": dict(length_scale=1.5, noise_scale=0.6, noise_w_scale=0.7),
 }
+HAT_PITCH = 2 ** (-3 / 12)  # tre halvtoner ned
 
 
 def synth(voice, text, cfg):
@@ -82,19 +89,28 @@ def speak(voice, text, who, sfx, rng):
     parts = [p if re.search(r"\w", p) else "" for p in parts]
     out, rate = [], 22050
     whistled = False
+    shout = who == "hatten" and text.strip(" !.…").isupper()
+    if shout:
+        # Elevhemmets namn: uttalas som ett ord (inte bokstav för bokstav), efter en lång, laddad paus.
+        parts = [p.capitalize() for p in parts]
+        out.append(silence(700, rate))
     for i, part in enumerate(parts):
         if i > 0:
             if who == "sprak" and not whistled and part:
                 out += [silence(150, rate), whistle(rate, rng), silence(150, rate)]
                 whistled = True
             else:
-                out.append(silence(450 if who == "sprak" else 300, rate))
+                out.append(silence(450 if who == "sprak" else 750 if who == "hatten" else 300, rate))
         if not part:
             continue
-        x, rate = synth(voice, part, STYLE[who])
+        x, rate = synth(voice, part, STYLE["hatten-rop" if shout else who])
         if who == "sprak":
             x = resample(x, PITCH)
+        if who == "hatten":
+            x = resample(x, HAT_PITCH)
         out.append(x)
+    if who == "hatten":
+        out.append(silence(900 if shout else 400, rate))  # plats för efterklangen
     if who == "sprak" and sfx == "hello":
         out = [bipbop(rate, rng), silence(120, rate)] + out
     if who == "sprak" and sfx == "happy":
@@ -113,6 +129,22 @@ def robot(x, rate):
     y = y + 0.12 * delay(y, int(rate * 0.003))
     crushed = np.round(y * 64) / 64
     return 0.92 * y + 0.08 * crushed
+
+
+def hat(x, rate, shout):
+    """Åldrad, raspig röst i ett stort stenvalv."""
+    rng = np.random.default_rng(len(x))
+    drive = 2.4
+    y = 0.65 * x + 0.35 * np.tanh(drive * x) / np.tanh(drive)
+    # Hes andning: brus som följer talets styrka.
+    env = np.convolve(np.abs(x), np.ones(int(rate * 0.02)) / int(rate * 0.02), mode="same")
+    breath = rng.standard_normal(len(x)).astype(np.float32)
+    breath = np.convolve(breath, np.ones(6) / 6, mode="same")
+    y = y + 0.18 * env * breath
+    wet = 0.35 if shout else 0.24
+    for ms, g in ((47, 0.5), (83, 0.38), (131, 0.28), (197, 0.2), (283, 0.13)):
+        y = y + wet * g * delay(y, int(rate * ms / 1000))
+    return y.astype(np.float32)
 
 
 def finish(x, rate):
@@ -138,6 +170,8 @@ def main():
         rng = np.random.default_rng(int(line["key"], 16) if re.fullmatch(r"[0-9a-f]+", line["key"]) else len(line["text"]))
         x, rate = speak(voice, line["text"], line["who"], line.get("sfx"), rng)
         x = robot(x, rate) if line["who"] == "sprak" else x
+        if line["who"] == "hatten":
+            x = hat(x, rate, line["text"].strip(" !.…").isupper())
         pcm = finish(x, rate)
         clips.append(pcm)
         if job.get("out"):

@@ -16,6 +16,7 @@ import { albert } from './albert/albertAudio';
 import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
 import { quizTheme } from './quiz/themes';
+import { Message } from './quiz/QuizParts';
 import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
@@ -26,8 +27,8 @@ import { Potion } from './hogwarts/Potion';
 import { Spells } from './hogwarts/Spells';
 import { MagicMap } from './hogwarts/MagicMap';
 import { LetterHead, LetterSign, OwlPostGate } from './hogwarts/Letter';
+import { HogsmeadeVoucherArt } from './hogwarts/HogsmeadeVoucher';
 import { Dia } from './hogwarts/Diacritics';
-import { hogwarts as hwAudio } from './hogwarts/hogwartsAudio';
 import { useAuth } from '../../auth';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 
@@ -74,7 +75,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     sound.play(adventureTrack(step.music, step.audioId));
     if (step.kind === 'reward') sound.effect('magi');
     if (step.kind === 'reward' && view?.theme === 'albert') albert.effect('fanfare');
-    if (step.kind === 'reward' && view?.theme === 'hogwarts') hwAudio.effect('fanfare');
+    // Hogwarts: vouchern spelar sin egen diskreta effekt och hattens uppläsning (HogsmeadeVoucherArt).
   }, [step?.id, step?.music, step?.audioId]); // eslint-disable-line react-hooks/exhaustive-deps
   const haunted = view?.theme === 'greveholm';
   const showtime = view?.theme === 'albert';
@@ -123,7 +124,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     top.current?.focus({ preventScroll: true });
   }
 
-  if (!view || !step) return <section className="adventure">{error ? <p className="form-error">{error}</p> : <div className="spinner" />}</section>;
+  if (!view || !step) return <section className="adventure">{error ? <Message tone="error">{error}</Message> : <div className="spinner" />}</section>;
   const last = index >= view.steps.length - 1;
   const revisiting = mode !== 'play' && step.done && replayable(step);
   /** I övningsläget visas steget som olöst; ett rätt svar ändrar ingenting på servern. */
@@ -182,10 +183,10 @@ export function Adventure({ block, calendarId, preview }: Props) {
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
           ) : (
             <>
-              {revisiting && <RevisitBar mode={mode as RevisitMode} praise={praise} onMenu={() => setMode('menu')} onContinue={continueOn} />}
+              {revisiting && <RevisitBar mode={mode as RevisitMode} praise={praise} title={step.title} onMenu={() => setMode('menu')} onContinue={continueOn} />}
               {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
               {step.look === 'letter' && hogwarts && <LetterHead to={me?.displayName} envelope={step.envelope} />}
-              {step.kind === 'sorting' && <SortingHat step={step} busy={busy} last={view.total === index + 1} onNext={() => void act({ type: 'next', stepId: step.id })} storageKey={key('sorting', step.id)} />}
+              {step.kind === 'sorting' && <SortingHat step={step} busy={busy} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} storageKey={key('sorting', step.id)} />}
               {step.kind === 'potion' && <Potion step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('potion', step.id)} />}
               {step.kind === 'spells' && (
                 <Spells
@@ -205,7 +206,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
               {step.kind === 'story' && <Story step={step} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
-              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={hogwarts} fit={hogwarts} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'chest' && (
@@ -225,6 +226,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'reward' && (
                 <Reward
                   step={step}
+                  art={hogwarts ? <HogsmeadeVoucherArt /> : null}
                   onRedeem={async (redeemed) => {
                     if (!preview) await put(`/api/calendars/${calendarId}/blocks/${block.id}/redeemed`, { redeemed });
                   }}
@@ -233,7 +235,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               )}
             </>
           )}
-          {error && <p className="form-error">{error}</p>}
+          {error && <Message tone="error">{error}</Message>}
         </div>
         </OwlPostGate>
       </div>
@@ -375,12 +377,13 @@ function Clue({ part, number, check }: { part: NonNullable<AdventureStepView['pa
   );
 }
 
-function Reward({ step, onRedeem, next }: { step: AdventureStepView; onRedeem: (v: boolean) => Promise<void>; next: (() => void) | null }) {
+function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: ReactNode; onRedeem: (v: boolean) => Promise<void>; next: (() => void) | null }) {
   const [redeemed, setRedeemed] = useState(!!step.redeemed);
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      <article className={`voucher ${redeemed ? 'is-redeemed' : ''}`}>
+      <article className={`voucher ${art ? 'voucher--art' : ''} ${redeemed ? 'is-redeemed' : ''}`}>
+        {art}
         {step.giftMediaId ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
         {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
         <StepTitle text={step.title} />
@@ -413,7 +416,7 @@ function Reward({ step, onRedeem, next }: { step: AdventureStepView; onRedeem: (
           <span>Markera som använt</span>
         </label>
       )}
-      {error && <p className="form-error">{error}</p>}
+      {error && <Message tone="error">{error}</Message>}
       {next && (
         <button className="btn btn--primary btn--big" onClick={next}>
           Fortsätt

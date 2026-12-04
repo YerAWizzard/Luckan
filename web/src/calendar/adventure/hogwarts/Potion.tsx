@@ -112,6 +112,8 @@ export function Potion({ step, busy, last, act, onNext, storageKey }: Props) {
     <>
       <StepTitle text={step.title} />
       <Paragraphs text={step.text} />
+      {/* Receptet till vänster och kitteln till höger på desktop; ingredienserna under, över hela bredden. */}
+      <div className={`hw-brew ${step.recipe ? 'has-recipe' : ''}`}>
       {step.recipe && <Recipe text={step.recipe} />}
 
       <div
@@ -148,6 +150,7 @@ export function Potion({ step, busy, last, act, onNext, storageKey }: Props) {
             );
           })}
         </ol>
+      </div>
       </div>
 
       {step.done ? (

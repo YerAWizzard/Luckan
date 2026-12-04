@@ -51,6 +51,8 @@ export function MagicMap({ step, busy, last, act, onNext }: Props) {
       <StepTitle text={step.title} />
       {!step.done && <Paragraphs text={step.text} />}
 
+      {/* Desktop: kartan till vänster (60 %), ledtrådar och knappar till höger (40 %). Mobil: under varandra. */}
+      <div className="hw-mapview">
       <div key={`karta-${wrong}`} className={`hw-map ${awake ? 'is-awake' : ''} ${step.done ? 'is-solved' : ''} ${wrong && !step.done ? 'adventure__shake' : ''}`}>
         <svg className="hw-map__ink" viewBox="0 0 100 140" aria-hidden="true">
           <defs>
@@ -124,6 +126,7 @@ export function MagicMap({ step, busy, last, act, onNext }: Props) {
             );
           })}
       </div>
+      <div className="hw-mapview__side">
 
       {!awake && step.unlock && (
         <div key={`ord-${badWord}`} className={`hw-unlock ${badWord ? 'adventure__shake' : ''}`}>
@@ -180,6 +183,8 @@ export function MagicMap({ step, busy, last, act, onNext }: Props) {
           <Hints step={step} busy={busy} act={act} />
         </>
       )}
+      </div>
+      </div>
     </>
   );
 }

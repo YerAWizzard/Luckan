@@ -1,4 +1,5 @@
 import { soundLevels } from '../../soundSettings';
+import { VOICE_DIR, voiceClips, voiceKey } from '../../voice';
 /**
  * Ljudeffekter och röster i Albert & Herberts jul. Bakgrundsmusiken är riktiga inspelningar och spelas av sound.ts.
  * Telefon, trumvirvel och cymbal är inspelningar (RECORDED); några korta pip och vinstfanfaren skapas med Web Audio.
@@ -9,25 +10,8 @@ export type AlbertEffect = 'ring' | 'connect' | 'hangup' | 'beep' | 'compute' | 
 const FX_VOLUME = 0.55;
 const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
 
-/** Inspelade repliker: filnamnet är en kort kontrollsumma av texten (samma som i server/src/scripts/voiceLines.ts). */
-const VOICE_DIR = '/julljud/rost/';
-export function voiceKey(text: string) {
-  let h = 0x811c9dc5;
-  for (const c of text.normalize('NFC')) {
-    h ^= c.codePointAt(0)!;
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, '0');
-}
-/** index.json listar filerna, t.ex. 9465f62a.wav. Nyckeln är filnamnet utan ändelse. */
-let clipList: Promise<Map<string, string>> | null = null;
-function voiceClips() {
-  clipList ??= fetch(VOICE_DIR + 'index.json')
-    .then((r) => (r.ok ? r.json() : []))
-    .then((files: unknown) => new Map((Array.isArray(files) ? files.map(String) : []).map((f) => [f.replace(/\.\w+$/, ''), f])))
-    .catch(() => new Map<string, string>());
-  return clipList;
-}
+// Inspelade repliker: gemensam röstintegration (calendar/voice.ts).
+export { voiceKey } from '../../voice';
 
 /** Riktiga inspelningar från Wikimedia Commons (docs/SOUND-CREDITS.md). Bara en bit av varje spelas. Övriga effekter är korta syntetiska pip. */
 interface Recording {

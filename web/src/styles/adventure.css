@@ -804,24 +804,57 @@
   font-size: 0.85rem;
   opacity: 0.8;
 }
-.revisit-bar {
-  display: flex;
-  flex-wrap: wrap;
+/* Gemensam navigeringsrad (StepNav): Tillbaka | rubrik | Fortsätt. Lika breda sidokolumner håller rubriken
+   centrerad oberoende av knapparna. Stegets egen rubrik döljs medan raden visar den. */
+.adventure .adventure__step .step-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: center;
-  gap: 0.4rem 0.6rem;
-  margin: -0.2rem 0 0.7rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #ffe2a0;
+  gap: var(--ds-gap);
+  margin: 0 0 var(--step-gap);
 }
-.revisit-bar .btn--small {
-  min-height: 34px;
-  padding: 0.25rem 0.8rem;
-  font-size: 0.85rem;
+.adventure .adventure__step .step-nav .btn {
+  width: clamp(120px, 10vw, 150px);
+  min-height: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0 0.8em;
+  white-space: nowrap;
+}
+.step-nav__back {
+  justify-self: start;
+}
+.step-nav__next {
+  justify-self: end;
+}
+.adventure .adventure__step .step-nav__title h3 {
+  margin: 0;
+}
+.adventure__step:has(> .step-nav) h3:not(.step-nav__title h3) {
+  display: none;
+}
+.step-nav__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Mobil: rubriken överst och knapparna på en egen rad under. */
+@media (max-width: 560px) {
+  .adventure .adventure__step .step-nav {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: 'title title' 'back next';
+  }
+  .step-nav__title {
+    grid-area: title;
+  }
+  .step-nav__back {
+    grid-area: back;
+  }
+  .step-nav__next {
+    grid-area: next;
+  }
 }
 
 /* ===== Observationsfråga till filmklipp ===== */

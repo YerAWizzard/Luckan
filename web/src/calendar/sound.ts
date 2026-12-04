@@ -138,7 +138,19 @@ class Sound {
   duck(on: boolean) {
     if (this.ducked === on) return;
     this.ducked = on;
-    if (this.music && this.src) this.music.volume = this.target(this.src);
+    // Mjukt, på en halv sekund, så att musiken inte hoppar när någon börjar eller slutar prata.
+    const el = this.music;
+    if (!el || !this.src) return;
+    const from = el.volume;
+    const to = this.target(this.src);
+    const t0 = performance.now();
+    const tick = () => {
+      if (this.music !== el || this.ducked !== on) return;
+      const k = Math.min(1, (performance.now() - t0) / 500);
+      el.volume = from + (to - from) * k;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    tick();
   }
 
   effect(name: Effect) {

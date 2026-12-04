@@ -4,6 +4,7 @@ import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { sound } from '../../sound';
 import type { Act } from '../Hints';
+import { ChoiceGrid } from '../quiz/QuizParts';
 
 const HOST = 'https://www.youtube-nocookie.com';
 const DAILYMOTION = 'https://www.dailymotion.com';
@@ -18,23 +19,28 @@ interface Props {
   onNext: () => void;
   /** Behövs för filmklippets observationsfråga. */
   act?: Act;
+  /** Hogwarts: frågan i samma quizkomponenter som Sorteringshatten och tematisk återkoppling. */
+  hogwarts?: boolean;
+  /** Kompakt startyta som följer skärmhöjden (step-layout.css, punkt 6). Används av nya videosteg. */
+  fit?: boolean;
 }
 
 /** Spelaren laddas först när man trycker på spela. Filmen visas då i en biograf över hela sidan. */
-export function Video({ step, busy, last, onNext, act }: Props) {
+export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = false }: Props) {
   const dm = step.provider === 'dailymotion';
   const site = dm ? 'Dailymotion' : 'YouTube';
   const page = dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
   const [open, setOpen] = useState(false);
   /** Var filmen stängdes, så att den fortsätter där. */
   const at = useRef(0);
+  const card = useFitHeight(fit);
 
   return (
     <>
       <StepTitle text={step.title} />
       <Paragraphs text={step.text} />
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
-      <section className="video-card" aria-label="Filmklipp">
+      <section ref={card} className={`video-card ${fit ? 'video-card--fit' : ''}`} aria-label="Filmklipp">
         <div className="gh-tv">
           <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
             <span aria-hidden="true">▶</span>
@@ -47,7 +53,7 @@ export function Video({ step, busy, last, onNext, act }: Props) {
         </a>
       </section>
       {open && <Cinema step={step} at={at} onClose={() => setOpen(false)} />}
-      {step.question && act && <Observation step={step} busy={busy} act={act} />}
+      {step.question && act && (hogwarts ? <HogwartsObservation step={step} busy={busy} act={act} /> : <Observation step={step} busy={busy} act={act} />)}
       {!last && (!step.question || step.done) && (
         <button className="btn btn--primary btn--big gh-next" disabled={busy} onClick={onNext}>
           {step.button || 'Fortsätt'}
@@ -55,6 +61,45 @@ export function Video({ step, busy, last, onNext, act }: Props) {
       )}
     </>
   );
+}
+
+/**
+ * Gemensam höjdanpassning för videosteg (fit): startytan får den höjd som blir över när stegets övriga innehåll,
+ * stegnavigeringen och plats för återkoppling och knappen vidare (om de inte visas än) är avdragna. Den växer upp
+ * till 380 px på desktop (180 px på mobil) och krymper ner till 180 px (140 px) när texten tar mer plats; texten
+ * krymper aldrig. Räcker höjden ändå inte blir det scroll, som sista utväg. Mäts om när steget eller fönstret ändras.
+ */
+function useFitHeight(on: boolean) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const card = ref.current;
+    const step = card?.closest<HTMLElement>('.adventure__step');
+    const tv = card?.querySelector<HTMLElement>('.gh-tv');
+    if (!on || !card || !step || !tv) return;
+    const measure = () => {
+      const desktop = window.innerWidth >= 768;
+      const stage = step.closest<HTMLElement>('.adventure__stage');
+      const nav = step.closest('.adventure')?.querySelector<HTMLElement>('.adventure__nav');
+      const css = (el: Element | null | undefined, p: string) => (el ? parseFloat(getComputedStyle(el).getPropertyValue(p)) || 0 : 0);
+      const chrome = css(stage, 'padding-top') + css(stage, 'padding-bottom') + (nav ? nav.offsetHeight + css(nav, 'margin-top') : 0);
+      const em = css(step, 'font-size');
+      // Plats för återkopplingen och knappen vidare, så att inget hoppar när frågan besvaras.
+      const reserve = (step.querySelector('.observe') && !step.querySelector('.observe .feedback') ? em * 2.6 : 0) + (step.querySelector('.observe') && !step.querySelector('.gh-next') ? em * 4.4 : 0);
+      const others = step.offsetHeight - tv.offsetHeight;
+      const free = window.innerHeight - chrome - others - reserve;
+      const [min, max] = desktop ? [180, 380] : [140, 180];
+      card.style.setProperty('--video-h', `${Math.round(Math.max(min, Math.min(max, free)))}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(step);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [on]);
+  return ref;
 }
 
 /** Observationsfråga om filmklippet (återanvändbar). Svaret finns i klippet; servern rättar. */
@@ -89,6 +134,42 @@ function Observation({ step, busy, act }: { step: AdventureStepView; busy: boole
       ) : (
         wrong.length > 0 && (
           <p key={wrong.length} className="feedback no adventure__shake" role="status">
+            Inte riktigt. Titta på klippet en gång till!
+          </p>
+        )
+      )}
+    </div>
+  );
+}
+
+/**
+ * Observationsfrågan i Hogwarts: samma quizkomponenter, typografi och svarsknappar som Sorteringshatten (ChoiceGrid,
+ * hw-option). Fråga, svar och återkoppling ligger i en sammanhållen ruta.
+ */
+function HogwartsObservation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
+  const [wrong, setWrong] = useState<number[]>([]);
+  const right = step.done ? (step.correct ?? null) : null;
+  return (
+    <div className="observe hw-sort hw-observe">
+      <p className="hw-sort__question ds-question">{step.question}</p>
+      <ChoiceGrid
+        onPick={async (i) => {
+          if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
+        }}
+        choices={(step.options ?? []).map((o, i) => ({
+          index: i,
+          className: `hw-option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''}`,
+          disabled: busy || step.done || wrong.includes(i),
+          content: <span>{o}</span>,
+        }))}
+      />
+      {step.done ? (
+        <p className="feedback ok ds-message--inline hw-observe__feedback" role="status">
+          Helt rätt! 10 poäng till ditt elevhem.
+        </p>
+      ) : (
+        wrong.length > 0 && (
+          <p key={wrong.length} className="feedback no ds-message--inline hw-observe__feedback adventure__shake" role="status">
             Inte riktigt. Titta på klippet en gång till!
           </p>
         )

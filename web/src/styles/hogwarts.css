@@ -2132,7 +2132,8 @@
     0 0 40px rgba(240, 200, 96, 0.35);
 }
 .adventure--hogwarts .voucher h3 {
-  color: var(--hw-scarlet);
+  /* Ingen röd text på vouchern (designregel): mörkt bläck på pergamentet. */
+  color: var(--hw-ink);
   text-shadow: none;
 }
 .adventure--hogwarts .voucher__kicker {
@@ -2140,8 +2141,92 @@
   letter-spacing: 0.16em;
 }
 .adventure--hogwarts .voucher__value {
-  color: var(--hw-scarlet);
+  color: var(--hw-gold-deep);
   font-weight: 700;
+}
+
+/* Vouchern "Julmys i Hogsmeade" (lucka 5, HogsmeadeVoucher.tsx): ett foto av ett snötäckt Hogsmeade överst, en skur av
+   guldpartiklar och fallande snö när vouchern avslöjas. Texten tonas fram rad för rad. */
+.adventure--hogwarts .voucher--art {
+  overflow: hidden;
+  animation: hw-voucher-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Högre specificitet än step-layout.css (.adventure .adventure__step--reward .voucher, 0,3,0), som laddas sist. */
+.adventure--hogwarts .adventure__step--reward .voucher.voucher--art {
+  padding-top: 0;
+}
+.adventure--hogwarts .voucher--art > :not(.hw-hogsmeade, .stamp) {
+  animation: hw-voucher-line 0.7s ease-out both;
+}
+.adventure--hogwarts .voucher--art > :nth-child(2) { animation-delay: 0.5s; }
+.adventure--hogwarts .voucher--art > :nth-child(3) { animation-delay: 0.65s; }
+.adventure--hogwarts .voucher--art > :nth-child(4) { animation-delay: 0.8s; }
+.adventure--hogwarts .voucher--art > :nth-child(n + 5) { animation-delay: 1s; }
+.hw-hogsmeade {
+  position: relative;
+  /* Panoramabild omkring 4:1, men aldrig högre än 22 % av skärmen (höjdanpassning). */
+  /* Uttrycklig bredd: annars krymper max-height bredden (via aspect-ratio) i stället för att bilden beskärs. */
+  width: calc(100% + 2 * var(--step-pad));
+  aspect-ratio: 4 / 1;
+  max-height: 22dvh;
+  margin: 0 calc(-1 * var(--step-pad)) 1rem;
+  border-bottom: 2px solid var(--hw-gold);
+  overflow: hidden;
+}
+.hw-hogsmeade__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.hw-hogsmeade__snow span {
+  position: absolute;
+  top: -6px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: hw-snowfall var(--d) linear var(--delay) infinite;
+}
+.hw-hogsmeade__sparks span {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c8, #f0c860 60%, transparent 70%);
+  opacity: 0;
+  animation: hw-gold-burst 1.6s ease-out var(--delay) both;
+}
+@keyframes hw-voucher-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes hw-voucher-line {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hw-snowfall {
+  to { transform: translate(12px, clamp(130px, 23dvh, 220px)); }
+}
+@keyframes hw-gold-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(0.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--r)) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--hogwarts .voucher--art,
+  .adventure--hogwarts .voucher--art > * {
+    animation: none;
+  }
+  .hw-hogsmeade__snow,
+  .hw-hogsmeade__sparks {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2181,4 +2266,156 @@
 }
 .adventure.adventure--hogwarts .adventure__step--letter .hw-lettersign {
   margin-top: calc(var(--step-gap) * 0.6);
+}
+
+/* ---------- Jul i Stora salen (videosteget) ----------
+   Filmen i en enkel ram utan etikett; frågan i samma quizruta och svarsknappar som Sorteringshatten (.hw-sort,
+   .hw-option), med återkopplingen i rutan; knappen vidare står tydligt skild under rutan. Storlekar och
+   höjdanpassning kommer från step-layout.css. */
+.adventure.adventure--hogwarts .adventure__step--video .video-card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.adventure.adventure--hogwarts .adventure__step--video .video-card::before {
+  content: none;
+  display: none;
+}
+.adventure.adventure--hogwarts .adventure__step--video .gh-tv {
+  border: 2px solid rgba(240, 200, 96, 0.7);
+  border-radius: var(--ds-radius-l);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.adventure.adventure--hogwarts .adventure__step--video .hw-observe {
+  max-width: 44em;
+  margin-top: var(--step-gap);
+  padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-4);
+  border-top: 1px solid rgba(240, 200, 96, 0.35);
+}
+.adventure.adventure--hogwarts .adventure__step--video .hw-observe__feedback {
+  margin: 0;
+  text-align: center;
+  /* Samma typografi som frågan (Sorteringshattens quiztext), bara färgen visar rätt eller fel. */
+  font-family: var(--hw-text);
+  font-size: calc(var(--ds-fs-question) * var(--ds-font-scale, 1));
+  font-weight: 400;
+  line-height: 1.3;
+}
+.adventure.adventure--hogwarts .adventure__step--video .gh-next {
+  margin-top: calc(var(--step-gap) * 1.6);
+}
+
+/* ---------- Trolldryckslektionen: layout ----------
+   Desktop: receptet till vänster, kitteln till höger och ingredienserna under, över hela bredden, så att hela
+   spelmomentet ryms utan scroll. Mobil: receptet och kitteln staplas. Grafik, färger och bakgrund är oförändrade. */
+.adventure .adventure__step .hw-brew {
+  display: grid;
+  justify-items: center;
+}
+@media (min-width: 900px) {
+  .adventure .adventure__step .hw-brew.has-recipe {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ds-space-5);
+  }
+  .adventure .adventure__step .hw-brew.has-recipe .hw-recipe {
+    justify-self: stretch;
+    max-width: none;
+    margin: 0;
+  }
+  .adventure .adventure__step .hw-brew.has-recipe .hw-cauldron {
+    margin: 0 auto;
+    /* Ca 22 % större än standardkitteln; dvh-termen krymper den så att steget ryms utan scroll. */
+    width: min(366px, 40vw, 41dvh + 50px);
+  }
+}
+/* Ingredienserna: hela bredden. Mobil: flera rader efter tillgänglig bredd. */
+.adventure .adventure__step .hw-shelf {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5em), 1fr));
+  max-width: none;
+  width: 100%;
+}
+/* Desktop: alla sju på en rad i sju lika breda kolumner (måste stå efter regeln ovan, samma specificitet). */
+@media (min-width: 900px) {
+  .adventure .adventure__step .hw-shelf {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .adventure .adventure__step .hw-ingredient {
+    padding-inline: 2px;
+  }
+}
+.adventure .adventure__step .hw-ingredient {
+  /* Naturliga radbrytningar mellan ord; ett ord som är bredare än rutan bryts hellre än att sticka ut. */
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+.adventure .adventure__step .hw-ingredient__name {
+  max-width: 100%;
+}
+/* Lite mer luft ovanför ledtrådsknappen i trolldryckslektionen. */
+.adventure .adventure__step--potion .hints {
+  margin-top: calc(var(--step-gap) * 1.5);
+}
+
+/* ---------- Sorteringshatten: höjdanpassning ----------
+   Hattens ruta och utsnitt är oförändrade (hela hatten syns). Vid avslöjandet krymper hatten mjukt, så att
+   resultatkortet och knapparna ryms utan scroll på desktop. */
+.adventure .hw-ceremony__hat {
+  transition: width 0.6s ease;
+}
+.adventure .hw-sorting {
+  gap: calc(var(--step-gap) * 0.7);
+}
+@media (min-width: 768px) {
+  .adventure .hw-ceremony.is-reveal .hw-ceremony__hat {
+    width: clamp(220px, 36dvh, 380px);
+  }
+}
+
+/* ---------- Den magiska kartan: layout ----------
+   Desktop: kartan till vänster (60 %) och ledtrådar, knappar och ledtrådsknappen till höger (40 %), centrerat
+   vertikalt; kartan är så hög som skärmen tillåter (ca 35 % större än förut) med samma proportioner. Mobil: kartan
+   överst över hela bredden. Platsnamnen följer kartans storlek (containerenheter) och bryts bara mellan ord. */
+.adventure .adventure__step .hw-mapview {
+  display: grid;
+  gap: var(--step-gap);
+  width: 100%;
+}
+.adventure .adventure__step .hw-mapview__side {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--step-gap);
+  min-width: 0;
+}
+.adventure .adventure__step .hw-mapview__side > * {
+  margin-block: 0;
+}
+.adventure .adventure__step .hw-map {
+  container-type: inline-size;
+  width: min(100%, calc(min(76dvh, 700px) * 100 / 140));
+  margin: 0 auto;
+}
+@media (min-width: 900px) {
+  .adventure .adventure__step .hw-mapview {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+  .adventure .adventure__step .hw-map {
+    width: min(100%, calc(min(100dvh - 15rem, 720px) * 100 / 140));
+  }
+}
+.adventure .adventure__step .hw-place__name {
+  max-width: 8em;
+  font-size: clamp(0.72rem, 2.9cqi, 1.05rem);
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+.adventure .adventure__step .hw-place__who {
+  font-size: clamp(0.64rem, 2.5cqi, 0.92rem);
 }
