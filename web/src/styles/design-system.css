@@ -399,3 +399,20 @@
 .adventure .adventure__step .ds-link {
   font-size: calc(var(--ds-fs-link) * var(--ds-font-scale, 1));
 }
+
+/* Inställningspopupen följer typografireglerna (popupen ligger utanför .adventure) */
+.modal:has(.ds-settings) .modal__head h2 {
+  font-size: var(--ds-fs-subtitle);
+}
+.ds-settings .ds-settings__section h3 {
+  font-size: var(--ds-fs-question);
+}
+.ds-settings :is(.ds-switch__label, .ds-slider__value) {
+  font-size: var(--ds-fs-body);
+}
+.ds-settings .ds-settings__hint {
+  font-size: var(--ds-fs-link);
+}
+.ds-settings .ds-actions > .btn {
+  font-size: var(--ds-fs-button);
+}

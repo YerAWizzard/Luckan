@@ -450,7 +450,7 @@
   animation: hw-crest-in 0.9s 0.1s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 .hw-letterhead__crest {
-  width: clamp(96px, 18dvh, 170px);
+  width: clamp(76px, 13dvh, 150px);
   height: auto;
   /* multiply: eventuella vita rester i bilden smälter in i papperet, färgerna behålls */
   mix-blend-mode: multiply;
@@ -539,6 +539,8 @@
 .hw-owlpost {
   --owl-w: min(78vw, 330px);
   --env-w: min(84vw, 430px);
+  /* Jämn bredd i hela pixlar, så att kuvertet (och adressen) hamnar på hela pixlar och inte blir suddigt. */
+  --env-w: round(down, min(84vw, 430px), 2px);
   position: relative;
   width: 100%;
   max-width: 680px;
@@ -654,13 +656,17 @@
 .hw-owlpost__env {
   position: absolute;
   z-index: 2;
-  left: 50%;
-  top: 56%;
+  /* Skärpa: positionen avrundas till hela pixlar (bråkdelar gjorde adressen suddig i det filtrerade lagret), och
+     swooshen fylls bara bakåt, så att ingen transform eller skala ligger kvar när kuvertet har landat. Adressen
+     ritas i sin verkliga storlek, utan uppskalning. */
+  left: calc(50% - var(--env-w) / 2);
+  left: round(calc(50% - var(--env-w) / 2), 1px);
+  top: calc(56% - var(--env-w) * 0.328);
+  top: round(calc(56% - var(--env-w) * 0.328), 1px);
   width: var(--env-w);
   aspect-ratio: 320 / 210;
-  margin: calc(var(--env-w) * -0.328) 0 0 calc(var(--env-w) / -2);
   filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.55));
-  animation: hw-env-swoosh 1.2s 2.45s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  animation: hw-env-swoosh 1.2s 2.45s cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
 }
 @keyframes hw-env-swoosh {
   0% {
@@ -686,7 +692,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  animation: hw-env-flip 0.8s 5s ease-in-out both;
+  animation: hw-env-flip 0.8s 5s ease-in-out forwards;
 }
 @keyframes hw-env-flip {
   50% {
@@ -2161,4 +2167,18 @@
 /* Brevet: något större sidomarginaler, så att brödtexten inte ligger nära papperets kanter */
 .adventure.adventure--hogwarts .adventure__step--letter {
   padding-inline: max(calc(var(--step-pad) * 1.5), 9%);
+}
+/* Höjdanpassning (CLAUDE.md): hela brevet ska rymmas på en vanlig desktop utan scroll. Mellanrummen följer
+   skärmhöjden; typsnitt och textstorlek är oförändrade. */
+.adventure.adventure--hogwarts .adventure__step--letter :is(.hw-letterhead__to, .hw-letterhead__dear) {
+  margin-top: calc(var(--step-gap) * 0.6);
+}
+.adventure.adventure--hogwarts .adventure__step--letter .hw-letterhead {
+  margin-bottom: calc(var(--step-gap) * 0.6);
+}
+.adventure.adventure--hogwarts .adventure__step--letter > p {
+  margin-bottom: calc(var(--step-gap) * 0.5);
+}
+.adventure.adventure--hogwarts .adventure__step--letter .hw-lettersign {
+  margin-top: calc(var(--step-gap) * 0.6);
 }

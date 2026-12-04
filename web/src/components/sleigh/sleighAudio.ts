@@ -1,3 +1,4 @@
+import { soundLevels } from '../../calendar/soundSettings';
 import { sound } from '../../calendar/sound';
 import { between } from '../parade/loop';
 
@@ -109,12 +110,14 @@ export class SleighAudio {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     const { bells, wind, ho } = this.bank;
-    if (hold || sound.quiet) {
+    // Kalenderns ljudeffekt: följer kalenderns inställning och är tyst medan en lucka är öppen.
+    const fx = soundLevels.calendarEffects();
+    if (hold || sound.quiet || fx === 0) {
       this.bank.silence();
       return;
     }
     this.bank.resume();
-    const level = ease(Math.min(1, p / FADE)) * ease(Math.min(1, Math.max(0, 1 - p) / FADE));
+    const level = fx * ease(Math.min(1, p / FADE)) * ease(Math.min(1, Math.max(0, 1 - p) / FADE));
 
     // Vind under hela färden, mycket svagt.
     if (level > 0.001) {
@@ -152,7 +155,7 @@ export class SleighAudio {
       this.hoAt = Infinity;
       this.hoPlaying = true;
       ho.seek(HOHO.from);
-      ho.level = HOHO.volume;
+      ho.level = HOHO.volume * fx;
       ho.play();
     }
     if (this.hoPlaying) {
@@ -162,7 +165,7 @@ export class SleighAudio {
         ho.pause();
       } else {
         ho.play();
-        if (left < 0.15) ho.level = HOHO.volume * (left / 0.15);
+        if (left < 0.15) ho.level = HOHO.volume * fx * (left / 0.15);
       }
     }
   }

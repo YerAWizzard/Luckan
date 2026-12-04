@@ -9,12 +9,21 @@ Gäller samtliga nuvarande och framtida luckor, alla teman och alla stegtyper. E
 
 ### Layout
 1. **Mobil först.** Mottagaren (Frida) använder främst mobilen. Utgå från cirka 375 × 700 px och förbättra sedan för desktop.
-2. **Respektera tillgänglig höjd och bredd.** Kompakt höjd med `dvh`; filmer och illustrationer krymper efter höjden; stegnavigeringen ligger fast längst ner. Kompakt men luftig: inget får kännas ihoptryckt.
+2. **Respektera tillgänglig höjd och bredd.** Kompakt höjd med `dvh`; filmer och illustrationer krymper efter höjden; stegnavigeringen ligger under innehållet (inte sticky). Kompakt men luftig: inget får kännas ihoptryckt.
 3. **Invändig marginal.** Minst **32 px** på desktop (från 768 px bredd) och minst **20 px** på mobil. Varken text eller illustrationer får ligga nära kanter, inte heller text inne i illustrationer (adresser på kuvert, skyltar, etiketter i SVG), som ska ha minst cirka 10–15 % luft på varje sida och krympa eller radbrytas i stället för att nå kanten.
 4. **Begränsad textbredd.** Cirka 60 tecken för brödtext och 28 för rubriker.
 5. **Tydlig visuell hierarki och jämn rytm.** Samma avståndssteg (`--step-gap`) mellan rubrik, brödtext, illustrationer och knappar.
 6. **Sidräknaren** (stegnavigeringen) har ordentligt avstånd till knappar och innehåll.
 7. **Läsbarhet.** Brödtext minst 1rem med radavstånd cirka 1.45 och god kontrast mot bakgrunden, även på pergament och foton.
+8. **Responsiv höjdanpassning (alla luckor).** Innehållet anpassas efter både bredd och höjd, i denna ordning:
+   1. minska överdrivna mellanrum, invändig marginal överst och nederst samt mediastorlek (bilder, filmer, vapen) med `dvh`;
+   2. därefter textstorleken, men bara inom de läsbara gränserna i typografitabellen;
+   3. scroll först som sista utväg.
+   - Ingen generell `transform: scale` på text; använd verklig `font-size`. Text får inte heller ligga kvar i ett skalat eller bråkdelspositionerat lager efter en animation (det blir suddigt): fyll animationer bakåt (`backwards`) när slutläget är utgångsläget och avrunda positioner till hela pixlar.
+   - Filmer får höjden från den lediga höjden med bevarade proportioner, så att fråga, svarsalternativ och knapp syns utan scroll.
+   - Stegnavigeringen får aldrig överlappa innehåll eller knappar.
+   - Svarsalternativ bryts aldrig mitt i ord (`overflow-wrap: normal`); gör behållaren bredare i stället.
+   - Reglerna finns i `web/src/styles/step-layout.css`, punkt 6.
 
 ### Tema
 8. **Tematisk typografi, grafik, musik och ljudeffekter.** Använd temats egna typsnitt (Hogwarts: Cinzel Decorative för rubriker, IM FELL English för brödtext, Pinyon Script för handskrift) och undvik generiska standardtypsnitt och emojis när det finns tematiska alternativ. Använd originalet som referens för färger, typsnitt, miljöer, ljud och magiska effekter.

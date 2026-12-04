@@ -71,7 +71,9 @@
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
-  min-width: 200px;
+  /* Menyn: ca 240 px bred, 17 px text och minst 44 px per alternativ (CLAUDE.md, Typografi) */
+  width: clamp(220px, 240px, calc(100vw - 24px));
+  font-size: 17px;
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -82,7 +84,11 @@
 }
 .bar__menu a,
 .bar__menu button {
-  padding: 0.8rem 1rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  padding: 0.7rem 1rem;
   text-align: left;
   border: 0;
   background: none;
@@ -99,7 +105,7 @@
   padding: 0.6rem 1rem;
   font-weight: 700;
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: 16px;
 }
 
 .experience__stage {

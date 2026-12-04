@@ -75,6 +75,29 @@
   padding-top: calc(var(--step-gap) * 0.75);
 }
 
+/* 6. Höjdanpassning (CLAUDE.md): innehållet ska rymmas på skärmens höjd. I första hand krymper mellanrum, invändig
+   marginal (överst och nederst) och media med skärmhöjden; i andra hand texten inom de läsbara gränserna i
+   design-system.css; scroll först som sista utväg. Ingen transform: scale på text. Sidräknaren ligger alltid under
+   innehållet och får aldrig överlappa text eller knappar. */
+.adventure .adventure__step {
+  padding-block: clamp(16px, 3dvh, var(--step-pad));
+}
+.adventure .adventure__step--reward {
+  padding-block: 0;
+}
+/* Filmen: höjden följer den lediga höjden (resten av steget, cirka 40rem), med bevarade proportioner, så att
+   frågan, svarsalternativen och knappen syns utan scroll. */
+.adventure .adventure__step--video .gh-tv {
+  width: min(100%, calc(clamp(150px, 100dvh - 40rem, 48dvh) * 16 / 9));
+}
+.adventure .adventure__step--video .video-card {
+  margin-top: calc(var(--step-gap) * 0.6);
+}
+.adventure .adventure__step--video .observe {
+  margin-top: var(--step-gap);
+  padding-top: var(--step-gap);
+}
+
 /* 5. Läsbarhet: brödtext minst 1rem med radavstånd 1.45 (adventure.css). Mindre text bara för etiketter. */
 
 /* Fristående introduktioner (Uggleposten m.fl.) fyller scenen; knappar och text i dem ligger minst --step-pad

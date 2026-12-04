@@ -37,11 +37,11 @@ const SCENES: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
 const CC_BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
 const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
   hogwarts: { title: 'Burg Hohenzollern im Winter', author: 'Björn Appel', source: 'https://commons.wikimedia.org/wiki/File:Burg-Hohenzollern-Winter.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
-  greathall: { title: 'Hall of Christ Church, Oxford (2025)', author: 'Andy Li', source: 'https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg', license: 'CC0' },
+  greathall: { title: "Hogwart's Great Hall, Warner Bros Harry Potter Studio, London", author: 'Ank Kumar', source: 'https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg', license: 'CC BY-SA 4.0' },
   potions: { title: 'Potions Classroom, Warner Bros. Studio Tour London', author: 'Mike Prince', source: 'https://commons.wikimedia.org/wiki/File:Potions_Classroom_(40395286203).jpg', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
   library: { title: "Duke Humfrey's Library, Bodleian Library, Oxford", author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Duke_Humfrey%27s_Library_Interior_3,_Bodleian_Library,_Oxford,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
   'corridor-hw': { title: 'Gloucester Cathedral Cloister', author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Gloucester_Cathedral_Cloister,_Gloucestershire,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
-  sortinghall: { title: 'Hall of Christ Church, Oxford (2025)', author: 'Andy Li', source: 'https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg', license: 'CC0' },
+  sortinghall: { title: "Hogwart's Great Hall, Warner Bros Harry Potter Studio, London", author: 'Ank Kumar', source: 'https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg', license: 'CC BY-SA 4.0' },
   christmastree: { title: "Queen Victoria's Christmas Tree (Royal Collection)", author: 'William Corden d.y.', source: 'https://commons.wikimedia.org/wiki/File:William_Corden_the_Younger_(1819-1900)_-_Queen_Victoria%27s_Christmas_Tree_-_RCIN_402566_-_Royal_Collection.jpg', license: PD },
 };
 

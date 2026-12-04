@@ -644,9 +644,10 @@
 .adventure .voucher {
   padding: clamp(1rem, min(4vw, 3.5dvh), 2.4rem);
 }
-/* Navigeringen ligger kvar längst ner även när steget är långt. */
+/* Navigeringen ligger under steget. Den är inte längre fäst (sticky) mot skärmens underkant, eftersom den då lade
+   sig ovanpå innehåll och knappar när steget var högre än skärmen (step-layout.css, punkt 4). */
 .adventure__nav {
-  position: sticky;
+  position: relative;
   bottom: 0;
   justify-content: center;
   width: 100%;
@@ -826,7 +827,7 @@
 /* ===== Observationsfråga till filmklipp ===== */
 .observe {
   margin: 0.8rem auto 0;
-  max-width: 560px;
+  max-width: min(100%, 46em);
 }
 .adventure .observe__question {
   margin-bottom: 0.5rem;
@@ -835,7 +836,7 @@
 }
 .observe__options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.45rem;
 }
 .observe__option {
@@ -847,6 +848,10 @@
   color: #3b1a10;
   font: inherit;
   font-weight: 700;
+  /* Hela ord: steget har overflow-wrap: anywhere, som annars delar t.ex. "Quidditchringar" mitt i ordet. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   cursor: pointer;
 }
 .observe__option.is-right {

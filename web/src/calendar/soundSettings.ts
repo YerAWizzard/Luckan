@@ -65,6 +65,14 @@ export const soundLevels = {
     const p = settings[place];
     return p.effects ? p.effectsVolume / 100 : 0;
   },
+  /**
+   * Kalenderns egna ljudeffekter (tomten och släden, bjällror, tåget och andra animationer i huvudkalendern). Följer
+   * alltid kalenderns inställning och är tysta medan en lucka är öppen.
+   */
+  calendarEffects() {
+    const p = settings.calendar;
+    return place === 'calendar' && p.effects ? p.effectsVolume / 100 : 0;
+  },
   subscribe(l: () => void) {
     listeners.add(l);
     return () => listeners.delete(l);
