@@ -99,6 +99,7 @@ För liten text är ett fel. Storlekarna kommer från designsystemets tokens i `
 
 ## Arbetssätt
 
+- **Miljöer (permanent definition):** **TEST = användarens lokala dator** (localhost, `npm run dev`: http://localhost:5274, API 4274). **PROD = den publicerade versionen via GitHub och Contabo** (https://luckan.onsdags.se). "Testa", "TEST" eller "merga till TEST" betyder alltid lokalt: merga lokalt till `main` och låt användaren testa på localhost. Bygg, starta eller ändra **aldrig** något på servern (inte heller containern `onsdagsluckan-test` eller mappar under `~/onsdagsluckan`), och pusha eller deploya aldrig, utan uttryckligt godkännande i chatten. Servermiljön "TEST" i `docs/DEPLOYMENT.md` används inte.
 - Arbeta lokalt. Inga commits, push eller publicering utan användarens godkännande i chatten.
 - Kör inte tester, typecheck eller webbläsarkontroller när användaren har sagt att hen testar själv.
 - Rör inte andra branches eller worktrees (t.ex. Däriflane) utan att användaren ber om det.
