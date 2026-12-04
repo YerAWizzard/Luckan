@@ -7,6 +7,7 @@ import { DoorSheet } from './DoorSheet';
 import { preloadFigure } from './Festive';
 import { captureScene, DoorOpening, FADE_MS, type OpeningScene, preloadImage, REVEAL_MS } from './opening';
 import { CALENDAR_MUSIC, doorTrack, sound } from './sound';
+import { soundLevels } from './soundSettings';
 import { SoundButton } from './SoundButton';
 import { aspectFor, backgroundFor, doorRect, effectiveLayout, fitStage, formatDate, useElementSize, usePrefersReducedMotion } from './stage';
 
@@ -47,6 +48,8 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
 
   // Äventyr väljer sin egen musik steg för steg.
   useEffect(() => {
+    // Ljudinställningarna skiljer på huvudkalendern och luckorna (Inställningar i menyn).
+    soundLevels.setPlace(sheet ? 'door' : 'calendar');
     if (!sheet) sound.play(CALENDAR_MUSIC);
     else if (!sheet.blocks.some((b) => b.type === 'adventure')) sound.play(doorTrack(sheet));
   }, [sheet]);

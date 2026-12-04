@@ -1,3 +1,5 @@
+import { SoundSettingsDialog, loadSoundSettings } from '../calendar/SoundSettingsDialog';
+import { defaultSoundSettings, soundLevels } from '../calendar/soundSettings';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { errorText, get, post } from '../api';
@@ -12,6 +14,11 @@ export function CalendarPage() {
   const [view, setView] = useState<CalendarView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
+  const [settings, setSettings] = useState(false);
+  // Användarens sparade ljudinställningar gäller från start.
+  useEffect(() => {
+    if (me) void loadSoundSettings();
+  }, [me?.id]);
 
   useEffect(() => {
     document.documentElement.classList.add('no-scroll');
@@ -62,6 +69,7 @@ export function CalendarPage() {
     );
 
   return (
+    <>
     <CalendarExperience
       view={view}
       mode="live"
@@ -96,8 +104,18 @@ export function CalendarPage() {
                 </button>
                 <button
                   role="menuitem"
+                  onClick={() => {
+                    setSettings(true);
+                    setMenu(false);
+                  }}
+                >
+                  Inställningar
+                </button>
+                <button
+                  role="menuitem"
                   onClick={async () => {
                     await logout();
+                    soundLevels.set(defaultSoundSettings());
                     navigate('/');
                   }}
                 >
@@ -109,5 +127,7 @@ export function CalendarPage() {
         </>
       )}
     />
+    {settings && <SoundSettingsDialog onClose={() => setSettings(false)} />}
+    </>
   );
 }

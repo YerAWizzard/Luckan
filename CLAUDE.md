@@ -57,6 +57,26 @@ Onsdagsluckan är ett privat, icke-kommersiellt projekt för personligt bruk, in
 21. **Inga layoutförskjutningar** mellan frågor, animationer och resultat: dialogrutor och frågor har fast minsta höjd och svarsrutorna lika höjd. **Ingen onödig scroll på desktop.**
 22. Teman får ändra färger, typsnitt, bakgrunder och dekor, men aldrig layoutreglerna. **Befintliga godkända luckor får inte försämras.**
 
+### Typografi (obligatorisk, gäller alla luckor och sidor)
+För liten text är ett fel. Storlekarna kommer från designsystemets tokens i `web/src/styles/design-system.css` (`--ds-fs-*`) och sätts där med selektorer som väger tyngre än temanas CSS. Riktvärden på desktop (ca 1440 px); mobil skalar ned responsivt:
+
+| Textelement | Token | Desktop |
+|---|---|---|
+| Huvudrubrik (stegets h3) | `--ds-fs-title` | 36–44 px |
+| Underrubrik (h4, `.ds-subtitle`) | `--ds-fs-subtitle` | 26–30 px |
+| Quizfråga (`.ds-question`) | `--ds-fs-question` | 22–26 px |
+| Frågeindikator (`QuestionIndicator`) | `--ds-fs-indicator` | 20–22 px |
+| Brödtext (stegets grundstorlek) | `--ds-fs-body` | 18–22 px |
+| Svarsalternativ (`ChoiceGrid`) | `--ds-fs-choice` | 18–20 px |
+| Knapptext | `--ds-fs-button` | 18–20 px |
+| Dialogtext (`Dialog`) | `--ds-fs-dialog` | 22–26 px |
+| Hyperlänkar (`.ds-link`) | `--ds-fs-link` | 16–18 px |
+
+- **Teman ändrar typsnitt, färg och dekor, inte storleken.** Lokala CSS-regler får inte sätta `font-size` på dessa element; behövs en ändring görs den i tokens.
+- **Dekorativa typsnitt kompenseras** för sin visuella storlek med `--ds-font-scale` på elementet (t.ex. Harry P: 1.18). Bedöm den faktiska läsbarheten (versalhöjd, x-höjd, tunna drag), inte bara CSS-värdet.
+- **Kontrollera det beräknade värdet** (computed style) innan en storleksändring rapporteras som klar, och att ingen regel med högre specificitet skriver över den.
+- Befintliga godkända luckor får inte försämras.
+
 ### Gemensamma komponenter (återanvänd före nya)
 - **CSS:** `web/src/styles/design-system.css` (tokens och komponenterna `.ds-actions`, `.ds-choices`, `.ds-indicator`, `.ds-dialog`, `.ds-stage`), laddas efter temanas CSS och före `step-layout.css`.
 - **React:** `web/src/calendar/adventure/quiz/QuizParts.tsx`: `ActionRow` (knapprad), `ChoiceGrid` (svarsalternativ, `columns` 1, 2 eller `'pair'`), `QuestionIndicator` (frågeindikator) och `Dialog` (figur som pratar).

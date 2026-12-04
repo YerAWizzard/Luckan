@@ -60,6 +60,10 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   bells: { title: 'Carol of the Bells', author: 'United States Air Force Band of the Rockies', source: 'https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3', license: PD },
   valley: { title: 'Enchanted Valley', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Enchanted_Valley_(ISRC_USUAN1200093).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   weasel: { title: 'Scheming Weasel (slower version)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Scheming_Weasel_(slower_version)_(Kevin_MacLeod)_(ISRC_USUAN1100084).oga', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  midnight: { title: 'Midnight Tale', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+  dreams: { title: 'Dreams Become Real', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+  journey: { title: 'Enchanted Journey', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+  frost: { title: 'Frost Waltz', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   oratorio: { title: 'Jauchzet, frohlocket! (Bach, Juloratoriet)', author: 'United States Air Force Academy Band', source: 'https://commons.wikimedia.org/wiki/File:Jauchzet,_frohlocket!_-_Stellar_Brass_-_United_States_Air_Force_Academy_Band.mp3', license: PD },
 };
 

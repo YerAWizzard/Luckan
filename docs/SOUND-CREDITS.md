@@ -143,3 +143,17 @@ Uggleposten använder bara naturliga inspelningar (alla CC0). Ljudhanteraren spe
 **Ljudhanterarens Harry Potter-platser.** Lucka 5 är nu inställd på filmmusiken i stället för fri ersättningsmusik: Brevet `hp-hedwig` (Hedwig's Theme), Sorteringshatten `hp-sorting` (Entry into the Great Hall and the Banquet), Trolldryckslektionen `hp-potions` (Fluffy's Harp), Trollformler/pergamentet/kartan `hp-wondrous` (Harry's Wondrous World) och paketet/belöningen `hp-christmas` (Christmas at Hogwarts). Filerna följer **inte** med projektet (`web/public/julljud/hp/*.mp3` är ignorerade i git, se `web/public/julljud/hp/LASMIG.md`). **Saknas en fil är det tyst**, en varning skrivs i webbläsarens konsol och admin visar att egen fil krävs; ingen generisk musik spelas i stället. Lägg in egna, lagligt anskaffade kopior som filer där eller som **Egen musik** på steget.
 
 **Ugglans vingslag** (2026-12-04) skapas nu i webbläsaren (mjukt, filtrerat sus i takt med animationen, `owlWings` i `hogwartsAudio.ts`), eftersom ugglor flyger nästan ljudlöst och ingen fritt licensierad inspelning av ugglevingar hittades på Freesound. Duvans vingslag (`hw-vingslag.mp3`) används inte längre i Uggleposten.
+
+## Lucka 5, musik per steg (skyddad lagring, `protected/musik/`, hämtad 2026-12-04)
+
+Kevin MacLeod (incompetech.com), CC BY 4.0, namn och licens visas i informationsrutan. Filerna checkas inte in; de skickas till PROD med deploysteget för skyddat material.
+
+| Fil | Spår | Musikval | Steg i lucka 5 |
+|---|---|---|---|
+| midnatt.mp3 | Midnight Tale | `midnight` | Brevet |
+| drommar.mp3 | Dreams Become Real | `dreams` | Sorteringshatten |
+| (befintlig smygande.mp3) | Sneaky Snitch | `sneaky` | Trolldryckslektionen |
+| fard.mp3 | Enchanted Journey | `journey` | Trollformler, pergamentet, kartan |
+| frostvals.mp3 | Frost Waltz | `frost` | Paketet och belöningen |
+
+Filmmusiken (`hp-*`, se `protected/hp/LASMIG.md`) kan väljas i admin i stället när den är köpt och inlagd.

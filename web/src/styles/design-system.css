@@ -28,7 +28,19 @@
   /* Stegets storlek: rutan får använda skärmen (upp till 1120 px) och all text i den skalar med skärmbredden,
      från 16 px på mobil till ca 20 px på en vanlig desktop. Komponenterna mäts i em och följer därför med. */
   --ds-step-width: 1120px;
-  --ds-step-font: clamp(1rem, 0.78rem + 0.5vw, 1.3rem);
+  /* Typografi i px (desktop ca 1440 px bred → övre värdet, mobil ca 375 px → nedre värdet). Gäller alla luckor och
+     sidor; se CLAUDE.md, Typografi. Rubriker krymper också på låga skärmar (dvh). */
+  --ds-fs-title: clamp(28px, min(22px + 1.2vw, 4.4dvh), 42px);
+  --ds-fs-subtitle: clamp(22px, 18px + 0.75vw, 30px);
+  --ds-fs-question: clamp(19px, 16px + 0.6vw, 26px);
+  --ds-fs-indicator: clamp(16px, 13px + 0.55vw, 22px);
+  --ds-fs-body: clamp(17px, 13px + 0.5vw, 21px);
+  --ds-fs-choice: clamp(17px, 14px + 0.4vw, 20px);
+  --ds-fs-button: clamp(17px, 14px + 0.4vw, 20px);
+  --ds-fs-dialog: clamp(19px, 15px + 0.65vw, 26px);
+  --ds-fs-link: clamp(15px, 13px + 0.3vw, 18px);
+  /* Brödtexten är stegets grundstorlek; komponenter i em följer den. */
+  --ds-step-font: var(--ds-fs-body);
   /* Kontroller (i em, följer stegets textstorlek) */
   --ds-control-h: 3em;
   --ds-control-h-big: 3.4em;
@@ -77,7 +89,7 @@
   min-height: var(--ds-control-h);
   margin: 0;
   padding: var(--ds-space-1) var(--ds-space-3);
-  font-size: 1em;
+  /* Storleken: --ds-fs-button (Typografi nedan) */
   line-height: 1.2;
   text-align: center;
   white-space: normal;
@@ -90,7 +102,7 @@
 .adventure .adventure__step .ds-actions:has(> .btn--big) > .btn {
   min-height: var(--ds-control-h-big);
   max-width: 22em;
-  font-size: 1.08em;
+  /* Storleken: --ds-fs-button (Typografi nedan) */
 }
 /* Länkar och små textfunktioner i en rad är undantagna och behåller sin naturliga storlek. */
 .ds-actions > :not(.btn) {
@@ -213,4 +225,177 @@
 .adventure .adventure__step--parchment .feedback.ok {
   color: #1d5a2c;
   font-weight: 600;
+}
+
+/* ---------- Inställningar: sektioner, av/på-reglage och volymreglage (SoundSettingsDialog) ---------- */
+.ds-settings {
+  display: grid;
+  gap: var(--ds-space-5);
+}
+.ds-settings__section {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border: 1px solid rgba(43, 29, 20, 0.14);
+  border-radius: var(--ds-radius-m);
+  background: rgba(255, 250, 241, 0.6);
+}
+.ds-settings__section h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.ds-settings__hint {
+  margin: calc(var(--ds-space-2) * -1) 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.ds-settings__row {
+  display: grid;
+  grid-template-columns: minmax(9.5em, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+@media (max-width: 480px) {
+  .ds-settings__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-2);
+  }
+}
+.ds-settings .ds-actions {
+  margin-top: 0;
+}
+
+/* Av/på-reglage */
+.ds-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  cursor: pointer;
+  font-weight: 600;
+}
+.ds-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ds-switch__track {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border-radius: var(--ds-radius-pill);
+  background: #c9bfb2;
+  transition: background 0.2s;
+}
+.ds-switch__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+.ds-switch input:checked + .ds-switch__track {
+  background: var(--green);
+}
+.ds-switch input:checked + .ds-switch__track::after {
+  transform: translateX(20px);
+}
+.ds-switch input:focus-visible + .ds-switch__track {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Volymreglage med procent bredvid. Vald volym ligger kvar när ljudet är av (raden tonas bara ner). */
+.ds-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.6em;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.ds-settings__row.is-off .ds-slider {
+  opacity: 0.45;
+}
+.ds-slider input[type='range'] {
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.ds-slider input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--ds-radius-pill);
+  background: linear-gradient(to right, var(--green) var(--v, 50%), #d9d0c4 var(--v, 50%));
+}
+.ds-slider input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: var(--ds-radius-pill);
+  background: linear-gradient(to right, var(--green) var(--v, 50%), #d9d0c4 var(--v, 50%));
+}
+.ds-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.ds-slider input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  background: #fff;
+}
+.ds-slider input[type='range']:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.ds-slider__value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+/* =====================================================================================================
+ * Typografi (obligatorisk, se CLAUDE.md): storlekarna kommer från tokens ovan och sätts här, efter temanas CSS och
+ * med selektorer som väger tyngre än temanas, så att lokala regler inte oavsiktligt gör texten mindre.
+ * --ds-font-scale kompenserar dekorativa typsnitt med liten visuell storlek (sätts av temat på elementet, t.ex.
+ * Harry P i Hogwarts: 1.18). Temat byter typsnitt, färg och dekor – inte storleken.
+ * ===================================================================================================== */
+.adventure .adventure__step h3 {
+  font-size: min(calc(var(--ds-fs-title) * var(--ds-font-scale, 1)), 50px);
+}
+.adventure .adventure__step :is(h4, .ds-subtitle) {
+  font-size: calc(var(--ds-fs-subtitle) * var(--ds-font-scale, 1));
+}
+.adventure .adventure__step :is(.ds-question, .hw-sort__question) {
+  font-size: calc(var(--ds-fs-question) * var(--ds-font-scale, 1));
+}
+.adventure .adventure__step .ds-indicator__text {
+  font-size: calc(var(--ds-fs-indicator) * var(--ds-font-scale, 1));
+}
+.adventure .adventure__step .ds-choice {
+  font-size: calc(var(--ds-fs-choice) * var(--ds-font-scale, 1));
+}
+.adventure .adventure__step .btn,
+.adventure .adventure__step .ds-actions > .btn,
+.adventure .adventure__step .ds-actions:has(> .btn--big) > .btn {
+  font-size: calc(var(--ds-fs-button) * var(--ds-font-scale, 1));
+}
+.adventure .adventure__step .ds-dialog {
+  font-size: calc(var(--ds-fs-dialog) * var(--ds-font-scale, 1));
+}
+.adventure .adventure__step .ds-link {
+  font-size: calc(var(--ds-fs-link) * var(--ds-font-scale, 1));
 }

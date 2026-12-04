@@ -230,6 +230,8 @@
   --dia-a: 0.803em;
   --dia-lo: 0.66em;
   --dia-cap: 0.8em;
+  /* Harry P är visuellt litet (tunna drag, liten x-höjd): kompenseras i designsystemets rubrikstorlek */
+  --ds-font-scale: 1.18;
   font-family: 'HW HarryP', var(--hw-title);
   font-weight: 400;
   letter-spacing: 0.02em;
@@ -1185,12 +1187,7 @@
     inset 0 0 12px rgba(110, 60, 10, 0.25),
     0 6px 16px rgba(0, 0, 0, 0.4);
 }
-/* Hattens repliker något större på desktop (samma stil och layout) */
-@media (min-width: 768px) {
-  .hw-ceremony .hw-hat__speech {
-    font-size: 1.2em;
-  }
-}
+/* Hattens repliker: storleken kommer från designsystemet (--ds-fs-dialog) */
 .hw-hat__speech.is-shout {
   font-family: var(--hw-title);
   font-style: normal;
