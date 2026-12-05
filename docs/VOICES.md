@@ -24,3 +24,33 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Repliker:** 16 i `characters.ts`, plus 8 klippta ur användarens egen inspelning (repliken före avslöjandet och namnet för varje elevhem).
 - **Slumpning:** kommentarerna slumpas per tillfälle ur pooler i `SortingHat.tsx`, utan att samma replik sägs två gånger i rad.
 - **Tempo:** ceremonin följer ljudfilernas längd.
+
+## Doktorn och spelaren (lucka 6)
+- **Röster:** Doktorn "Ze Doctor" (`FvPkGum6N8LkqdsYQpKx`), spelaren "Kvinnlig player" (`GxhG48btAIgw0y07fBFh`, befintlig svensk röst i kontot). Båda `eleven_v3`.
+- **Repliker:** `server/src/voice/lucka6.ts`, genererad ur `data/lucka6-doctorwho.json` (alla samtalsdialoger, även nej-grenen). Varje rad har den visade texten (ger filnamnet) och texten med känslotaggar som skickas till ElevenLabs (`say` i `characters.ts`, t.ex. `[whispers] [mysterious]`). Ändras en replik i luckan måste listan uppdateras och repliken läsas in igen.
+- **Inläsning:** `npm run voice:character -- --character doktorn` respektive `spelaren`. Befintliga filer hoppas över.
+- **Uppspelning (generellt för `conversation`):** `Conversation.tsx` spelar replikens inspelning om en fil finns (`voiceUrl`, `sound.voice`), samtidigt som replikens ljudeffekt. Nästa replik kommer när rösten och effekten är klara, och knapparna när sista repliken lästs upp. Repliker utan inspelning (t.ex. Cybermannen, som har sin autentiska röst som effekt) följer lästakten. Klick till nästa replik tystnar rösten, och Spela upp igen stoppar allt.
+
+## Avslutningen i lucka 6
+- Doktorns och spelarens repliker i de nya samtalen genereras med skriptet ur luckans JSON (taggar per replik); skriptet ignorerar nu även taggarna `[bild:]`, `[musik:]` och `[scen:]`.
+- Tonpusslets fem repliker ligger i `LUCKA6_KONSOL_DOKTORN` (`lucka6.ts`) och läses in med Doktorns röst.
+- Quizresultatets fem reaktioner (ett per antal rätt, stegets `bands`) ligger i `LUCKA6_RESULTAT_DOKTORN` (`lucka6.ts`) och läses in med Doktorns röst. Ändras en reaktion i admin behöver raden ändras här och rösten genereras på nytt.
+
+## Ring en vän i lucka 6
+- Samtalet före Ring en vän (`phoneIntro`): Doktorns två och spelarens en replik ligger i `LUCKA6_RINGVAN_DOKTORN` och `LUCKA6_RINGVAN_SPELAREN` i `server/src/voice/lucka6.ts` (samma röster som ovan).
+- Sprak (Piper-robotrösten): `npm run voice:lines -- --file data/lucka6-doctorwho.json --generate`. Bokstaven i replikerna följer quizets visningsordning (`shuffle`), så replikerna läses in per lucka; de allmänna replikerna utan alternativ återanvänds.
+
+## Cyberman och Cyberbotar (lucka 6)
+- **Röst:** `ee2pDOfqzj2pBerZvUCH` (biblioteksröst, ersatte "Adam – Robotic" `MwQXU20wCONBtEfjFukj`; kräver betald plan vid generering), `eleven_v3`, `language_code: sv`. Karaktär `cyber` i `characters.ts`, återanvändbar för robotar och Cybermen.
+- **Repliker:** fem i `LUCKA6_CYBER` (`lucka6.ts`): Cybermannen i nej-grenen ("Uppgradering pågår.", ersätter det engelska klippet) och Cyberbotarna, de trasiga med störningstaggar och upprepningar.
+- **Filerna** ligger lokalt i `web/public/julljud/rost/` och fungerar utan abonnemang; bara nygenerering kräver betald plan.
+
+## Dalek (lucka 6)
+- **Röst:** "Ian – Strange and Distorted Alien" (`D2jw4N9m4xePLTQ3IHjU`, biblioteksröst), `eleven_v3`, `language_code: sv`. Vald av användaren bland tre röstprov. Karaktär `dalek` i `characters.ts`.
+- **Repliker:** "UTROTA! UTROTA!" (sägs två gånger i "Något på kullen", samma fil), med taggarna `[shouting] [aggressive] [robotic]`. Filen är det godkända röstprovet.
+
+## Mirrnyx (lucka 6)
+- **Röst:** användarens egen röst för kattdrottningen (`XAXSpFHJiNGWDOwkfm68`), `eleven_v3`, `language_code: sv`. Karaktär `mirrnyx` i `characters.ts`.
+- **Repliker:** 12 i `LUCKA6_MIRRNYX` (`lucka6.ts`), scenerna "vaknar" och "mirrnyx", med sparsamma taggar (`[purring]`, `[meows]`, `[regal]`, `[dry]` m.fl.).
+- **Avslutningen:** 17 nya repliker i `LUCKA6_MIRRNYX` (återföreningen, porten, tornet, staden som vaknar och kattfolkets jul).
+- **Obs:** `lucka6.ts` genereras delvis av ett skript för Doktorn och spelaren; listorna för Cyber och Mirrnyx ligger sist i filen och ska behållas vid omgenerering.

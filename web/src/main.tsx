@@ -13,6 +13,7 @@ import './styles/quiz.css';
 import './styles/puzzles.css';
 import './styles/royal.css';
 import './styles/hogwarts.css';
+import './styles/tardis.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';

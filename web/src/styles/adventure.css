@@ -535,6 +535,255 @@
   height: clamp(120px, 24vh, 220px);
 }
 
+/* Ingången portal (story.entrance): kameran åker in genom figuren (t.ex. TARDIS-dörren) och landar i stegets
+   bakgrundsbild, som man får betrakta en stund innan rutan kommer (PORTAL_MS i Adventure.tsx). Gemensam för alla teman. */
+.scene__figure--portal {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  z-index: 3;
+  translate: -50% 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: 50% 62%;
+  pointer-events: none;
+  animation: adv-portal-door 2.4s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+}
+@keyframes adv-portal-door {
+  0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+  25% { transform: scale(1.08); opacity: 1; filter: brightness(1.15); }
+  85% { opacity: 1; filter: brightness(2.2); }
+  100% { transform: scale(9); opacity: 0; filter: brightness(3); }
+}
+.adventure.is-portal .scene__photo {
+  animation: adv-portal-room 4.5s 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes adv-portal-room {
+  from { transform: scale(1.6); opacity: 0; filter: blur(8px) brightness(1.8); }
+  to { transform: scale(1.04); opacity: 1; filter: none; }
+}
+.adventure__step.is-after-portal {
+  animation: adv-in 0.8s 4.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene__figure--portal {
+    display: none;
+  }
+  .adventure.is-portal .scene__photo,
+  .adventure__step.is-after-portal {
+    animation: none;
+  }
+}
+
+/* Vyvariant story "conversation" (Conversation.tsx): figurer till vänster och höger, repliker i designsystemets
+   dialogruta som pratbubblor på respektive sida, och en lätt talrörelse för den som pratar. Gemensam för alla teman. */
+.ds-conversation {
+  display: grid;
+  gap: var(--ds-space-4);
+  cursor: pointer;
+}
+.ds-conversation__cast {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+}
+.ds-avatar {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-2);
+  opacity: 0.6;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.ds-avatar--right {
+  margin-left: auto;
+}
+.ds-avatar img {
+  width: clamp(84px, 16dvh, 140px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.ds-avatar__placeholder {
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 16dvh, 140px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px dashed currentColor;
+  font-size: var(--ds-fs-title, 2rem);
+  font-weight: 700;
+  opacity: 0.8;
+}
+.ds-avatar.is-talking .ds-avatar__placeholder {
+  animation: ds-talk 0.5s ease-in-out infinite alternate;
+}
+.ds-avatar figcaption {
+  font-size: var(--ds-fs-link);
+  font-weight: 700;
+}
+.ds-avatar.is-talking {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.ds-avatar.is-talking img {
+  animation: ds-talk 0.5s ease-in-out infinite alternate;
+}
+/* Figur som kliver fram (cast appear): kommer ur mörkret, växer och stannar med en tung stöt. */
+.ds-avatar.is-appearing {
+  animation: ds-approach 1.6s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes ds-approach {
+  0% { opacity: 0; transform: scale(0.35) translateY(30px); filter: brightness(0) blur(6px); }
+  60% { opacity: 1; transform: scale(1.25); filter: brightness(1.3) blur(0); }
+  70% { transform: scale(1.12) translateX(-5px); }
+  80% { transform: scale(1.12) translateX(5px); }
+  100% { opacity: 1; transform: scale(1.06); filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-avatar.is-appearing { animation: none; }
+}
+/* Bild i samtalet ([bild: id]): tonar fram ur mörkret, t.ex. något som syns på avstånd. */
+.ds-line__image {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2, 0.5rem);
+  border-radius: var(--radius, 12px);
+  animation: ds-reveal 2.4s ease-out both;
+}
+@keyframes ds-reveal {
+  from { opacity: 0; filter: blur(8px) brightness(0.4); transform: scale(1.04); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+@keyframes ds-talk {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(-4px) rotate(1deg); }
+}
+.ds-conversation__replay {
+  justify-self: center;
+  opacity: 0.75;
+}
+.ds-conversation__replay:hover,
+.ds-conversation__replay:focus-visible {
+  opacity: 1;
+}
+.ds-conversation__lines {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.adventure .adventure__step .ds-line {
+  /* Pratbubbla: vanlig textrad (inte dialogrutans centrerade flex), vid talarens sida. */
+  display: block;
+  margin: 0;
+  min-height: 0;
+  max-width: 85%;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  text-align: left;
+  text-wrap: pretty;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  animation: adv-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.adventure .adventure__step .ds-line--left {
+  justify-self: start;
+  border-bottom-left-radius: var(--ds-space-1);
+}
+.adventure .adventure__step .ds-line--right {
+  justify-self: end;
+  border-bottom-right-radius: var(--ds-space-1);
+}
+.ds-line .ds-dialog__speaker {
+  margin-right: 0.35em;
+}
+.adventure .adventure__step .ds-line--narration {
+  justify-self: center;
+  background: none;
+  border: 0;
+  max-width: 100%;
+  margin: 0;
+  font-style: italic;
+  opacity: 0.85;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-avatar.is-talking img,
+  .adventure .adventure__step .ds-line {
+    animation: none;
+  }
+}
+
+/* Vyvariant story "materialize" (variants.ts): en friställd figur (t.ex. TARDIS) tonar in och ut i takt med
+   ankomstljudet (--materialize-s = ljudets längd), lyktan överst blinkar, figuren skakar till när den landat och
+   sedan kommer texten. Gemensam för alla teman. */
+.scene__figure--materialize {
+  --materialize-s: 2.8s;
+  position: relative;
+  display: inline-block;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation:
+    adv-materialize var(--materialize-s) ease-in-out both,
+    adv-materialize-shake 0.45s var(--materialize-s) both;
+}
+/* Med uppmätta pulser styr Adventure.tsx (MaterializeFigure) toningen och lyktan; CSS står bara för skaket. */
+.scene__figure--materialize.is-pulsed {
+  animation: adv-materialize-shake 0.45s var(--materialize-s) both;
+}
+.scene__figure--materialize.is-pulsed .scene__beacon {
+  animation: none;
+}
+.scene__figure--materialize img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.scene__beacon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+  translate: -50% -35%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 12%, rgba(190, 225, 255, 0.9) 22%, rgba(120, 180, 255, 0.35) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: adv-beacon 0.7s ease-in-out infinite alternate;
+}
+@keyframes adv-materialize {
+  0% { opacity: 0; filter: drop-shadow(0 0 0 rgba(150, 200, 255, 0)); }
+  15% { opacity: 0.55; filter: drop-shadow(0 0 28px rgba(150, 200, 255, 0.95)); }
+  30% { opacity: 0.1; filter: drop-shadow(0 0 4px rgba(150, 200, 255, 0.3)); }
+  48% { opacity: 0.8; filter: drop-shadow(0 0 32px rgba(150, 200, 255, 1)); }
+  62% { opacity: 0.3; filter: drop-shadow(0 0 6px rgba(150, 200, 255, 0.4)); }
+  82% { opacity: 1; filter: drop-shadow(0 0 36px rgba(170, 215, 255, 1)); }
+  100% { opacity: 1; filter: drop-shadow(0 0 14px rgba(170, 215, 255, 0.55)); }
+}
+@keyframes adv-materialize-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px) rotate(-2deg); }
+  45% { transform: translateX(5px) rotate(1.5deg); }
+  70% { transform: translateX(-3px) rotate(-0.8deg); }
+}
+@keyframes adv-beacon {
+  from { opacity: 0.25; scale: 0.7; }
+  to { opacity: 1; scale: 1.1; }
+}
+.adventure__step.is-after-materialize {
+  animation: adv-in 0.6s calc(var(--materialize-s, 2.8s) + 0.3s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene__figure--materialize,
+  .scene__beacon,
+  .adventure__step.is-after-materialize {
+    animation: none;
+  }
+}
+
 /* Redigeraren */
 .adv-step {
   margin: 0.75rem 0;
@@ -1060,4 +1309,423 @@
       transform: translate(-30%, -5%) rotate(2deg);
     }
   }
+}
+
+/* ===== Staden vaknar (story.awaken, Scene.tsx Awakening): kall och mörk bakgrund som värms upp från en punkt,
+   fönster som tänds ett efter ett, julbelysning och figurer som reser sig ur snön. Gemensam för alla teman. ===== */
+@property --wake-r {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.scene--awaken .scene__photo {
+  animation: none;
+  filter: saturate(0.35) brightness(0.5) contrast(1.05);
+}
+.wake,
+.wake__warm,
+.wake__cold {
+  position: absolute;
+  inset: 0;
+}
+.wake__warm {
+  background: center / cover no-repeat;
+  --wake-r: 0%;
+  -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy), #000 var(--wake-r), transparent calc(var(--wake-r) + 18%));
+  mask-image: radial-gradient(circle at var(--wx) var(--wy), #000 var(--wake-r), transparent calc(var(--wake-r) + 18%));
+  filter: saturate(1.15) brightness(1.08);
+}
+.wake.is-lit .wake__warm {
+  animation: wake-spread 22s cubic-bezier(0.45, 0, 0.3, 1) 0.5s forwards;
+}
+@keyframes wake-spread {
+  to {
+    --wake-r: 160%;
+  }
+}
+.wake__cold {
+  background: radial-gradient(ellipse at 50% 30%, rgba(40, 70, 140, 0.25), rgba(10, 20, 60, 0.55));
+  mix-blend-mode: multiply;
+  transition: opacity 18s ease-in 3s;
+}
+.wake.is-lit .wake__cold {
+  opacity: 0;
+}
+.wake__window {
+  position: absolute;
+  width: clamp(6px, 1.1vw, 14px);
+  aspect-ratio: 0.8;
+  translate: -50% -50%;
+  border-radius: 2px;
+  background: #ffd27a;
+  box-shadow: 0 0 10px 4px rgba(255, 190, 90, 0.6), 0 0 26px 10px rgba(255, 160, 60, 0.25);
+  opacity: 0;
+}
+.wake.is-lit .wake__window {
+  animation:
+    wake-window 1.6s ease-out var(--d) forwards,
+    wake-flicker 4s ease-in-out calc(var(--d) + 1.6s) infinite alternate;
+}
+@keyframes wake-window {
+  0% { opacity: 0; scale: 0.4; }
+  40% { opacity: 1; scale: 1.25; }
+  100% { opacity: 0.9; scale: 1; }
+}
+@keyframes wake-flicker {
+  to { opacity: 0.7; }
+}
+.wake__garland i {
+  position: absolute;
+  width: 9px;
+  height: 13px;
+  margin-left: -4px;
+  border-radius: 50% 50% 45% 45%;
+  background: currentColor;
+  box-shadow: 0 0 12px 4px currentColor;
+  opacity: 0;
+}
+.wake.is-lit .wake__garland i {
+  animation:
+    wake-window 1.2s ease-out var(--d) forwards,
+    ah-bulb 1.8s ease-in-out calc(var(--d) + 1.2s) infinite alternate;
+}
+/* Figurerna (t.ex. katter) reser sig ur snön längst ned, en i taget, och andas sedan lugnt. */
+.wake__figure {
+  position: absolute;
+  bottom: -2%;
+  height: clamp(90px, 22dvh, 240px);
+  width: auto;
+  translate: 0 110%;
+  filter: drop-shadow(0 0 18px rgba(255, 220, 170, 0.35)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+}
+.wake__figure--0 { left: 2%; }
+.wake__figure--1 { right: 2%; }
+.wake__figure--2 { left: 24%; height: clamp(70px, 16dvh, 170px); }
+.wake__figure--3 { right: 24%; height: clamp(70px, 16dvh, 170px); }
+.wake.is-rising .wake__figure {
+  animation:
+    wake-rise 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) forwards,
+    wake-breathe 3.6s ease-in-out calc(var(--d) + 2.4s) infinite alternate;
+}
+@keyframes wake-rise {
+  0% { translate: 0 110%; }
+  70% { translate: 0 -4%; }
+  100% { translate: 0 0; }
+}
+@keyframes wake-breathe {
+  from { translate: 0 0; }
+  to { translate: 0 -1.5%; }
+}
+@media (max-width: 640px) {
+  .wake__figure--2,
+  .wake__figure--3 {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wake.is-lit .wake__warm { animation: none; --wake-r: 160%; }
+  .wake.is-lit .wake__window,
+  .wake.is-lit .wake__garland i { animation: none; opacity: 0.9; }
+  .wake.is-rising .wake__figure { animation: none; translate: 0 0; }
+  .wake__cold { transition: none; }
+}
+
+/* ===== Ingången gate (story.entrance): förra stegets bakgrund, t.ex. en port, skakar till och glider isär i två
+   halvor; rutan kommer efter (is-after-gate). Gemensam för alla teman. ===== */
+.gate-open {
+  /* Samma plats som scenen (.adventure > .scene): ligger över bakgrunden men under rutan. */
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: 100%;
+  height: var(--sheet-h, 100dvh);
+  margin-bottom: calc(-1 * var(--sheet-h, 100dvh));
+  overflow: hidden;
+  pointer-events: none;
+}
+.gate-open__half {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  filter: brightness(0.75);
+}
+.gate-open__half--l {
+  clip-path: inset(0 50% 0 0);
+  animation: gate-left 3.2s cubic-bezier(0.6, 0, 0.3, 1) 0.6s forwards;
+}
+.gate-open__half--r {
+  clip-path: inset(0 0 0 50%);
+  animation: gate-right 3.2s cubic-bezier(0.6, 0, 0.3, 1) 0.6s forwards;
+}
+@keyframes gate-left {
+  0% { translate: 0 0; }
+  8% { translate: -4px 2px; }
+  14% { translate: 3px -1px; }
+  100% { translate: -55% 0; opacity: 0.2; }
+}
+@keyframes gate-right {
+  0% { translate: 0 0; }
+  8% { translate: 4px -2px; }
+  14% { translate: -3px 1px; }
+  100% { translate: 55% 0; opacity: 0.2; }
+}
+.gate-open {
+  animation: gate-done 0.6s 3.6s forwards;
+}
+@keyframes gate-done {
+  to { opacity: 0; visibility: hidden; }
+}
+.adventure__step.is-after-gate {
+  animation: adv-in 0.8s 3.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Vyvariant dematerialize: figuren tonar bort (materialiseringen baklänges), sedan kommer texten. */
+.scene__figure--materialize.is-leaving {
+  animation: adv-materialize var(--materialize-s) ease-in-out reverse both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-open { display: none; }
+  .adventure__step.is-after-gate { animation: none; }
+  .scene__figure--materialize.is-leaving { animation: none; opacity: 0; }
+}
+
+/* ===== Modulen sequence (sequence/Sequence.tsx): lysande reglage i en ring runt en pulserande kärna. Mobil först;
+   reglagen är minst 56 px. Temat byter färger via --seq-c-<n> och ramen (t.ex. TARDIS-konsolen i tardis.css). ===== */
+.seq {
+  --seq-size: min(76vw, 340px, 46dvh);
+  display: grid;
+  justify-items: center;
+  gap: var(--step-gap, 1rem);
+}
+.seq__rounds {
+  display: flex;
+  gap: 0.6rem;
+}
+.seq__rounds span {
+  width: 14px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 211, 224, 0.7);
+}
+.seq__rounds .is-done {
+  background: #7fe3ff;
+  box-shadow: 0 0 10px #7fe3ff;
+}
+.seq__rounds .is-now {
+  animation: seq-pulse 1.2s ease-in-out infinite alternate;
+}
+.seq__console {
+  position: relative;
+  width: var(--seq-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(10, 40, 90, 0.9) 0 30%, rgba(6, 20, 50, 0.92) 31% 64%, rgba(3, 10, 30, 0.95) 65%);
+  box-shadow: 0 0 0 3px rgba(201, 211, 224, 0.55), 0 0 40px rgba(127, 227, 255, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.seq__core {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e9fbff 0 10%, #7fe3ff 30%, rgba(61, 123, 255, 0.5) 60%, transparent 72%);
+  animation: seq-core 2.4s ease-in-out infinite alternate;
+}
+.seq.is-listen .seq__core {
+  animation-duration: 0.6s;
+}
+.seq__key {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(56px, calc(var(--seq-size) * 0.22));
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff 0 8%, var(--seq-c) 40%, color-mix(in srgb, var(--seq-c) 45%, #000) 100%);
+  transform: translate(-50%, -50%) rotate(var(--seq-a)) translateX(calc(var(--seq-size) * 0.37)) rotate(calc(-1 * var(--seq-a)));
+  filter: brightness(0.55) saturate(0.8);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: filter 0.12s ease, box-shadow 0.12s ease;
+}
+.seq__key:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.seq__key.is-lit {
+  filter: brightness(1.35) saturate(1.2);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6), 0 0 34px 10px var(--seq-c);
+}
+.seq.is-play .seq__key:not(:disabled):hover {
+  filter: brightness(0.85);
+}
+.seq__key:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.seq.is-wrong .seq__console {
+  animation: seq-glitch 0.5s steps(2) 2;
+}
+.seq.is-done .seq__key {
+  animation: seq-glow 1.6s ease-in-out infinite alternate;
+}
+.seq.is-done .seq__key:nth-child(odd) {
+  animation-delay: 0.4s;
+}
+.seq__status {
+  min-height: 1.45em;
+  margin: 0;
+  text-align: center;
+}
+@keyframes seq-pulse {
+  to { background: rgba(127, 227, 255, 0.6); box-shadow: 0 0 10px #7fe3ff; }
+}
+@keyframes seq-core {
+  from { opacity: 0.55; scale: 0.9; }
+  to { opacity: 1; scale: 1.06; }
+}
+@keyframes seq-glitch {
+  0% { filter: none; translate: 0 0; }
+  50% { filter: brightness(1.6) hue-rotate(40deg); translate: 3px -2px; }
+  100% { filter: brightness(0.6); translate: -3px 1px; }
+}
+@keyframes seq-glow {
+  from { filter: brightness(0.9); }
+  to { filter: brightness(1.4); box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.5), 0 0 30px 8px var(--seq-c); }
+}
+.seq.is-still *,
+.seq.is-still {
+  animation: none !important;
+}
+
+/* Quizresultat med resultatintervall (score, Show.tsx): figurens avatar bredvid reaktionen och en genomgång av
+   frågorna. Gemensam för alla teman; temat ger färgerna. På smal skärm hamnar avataren ovanför repliken. */
+.ds-score-reaction {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--ds-space-4);
+  text-align: left;
+}
+.ds-score-reaction .ds-avatar {
+  opacity: 1;
+}
+@media (max-width: 520px) {
+  .ds-score-reaction {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+.ds-score-review {
+  list-style: none;
+  margin: var(--ds-space-4) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ds-space-2);
+  text-align: left;
+}
+.ds-score-review li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: start;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3, 0.75rem);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.2);
+}
+.ds-score-review__mark {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 800;
+  color: #fff;
+}
+.ds-score-review li.is-right .ds-score-review__mark {
+  background: #2f9e5a;
+}
+.ds-score-review li.is-wrong .ds-score-review__mark {
+  background: #c8392b;
+}
+.ds-score-review__answer {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+/* Frost som spricker (Scene.tsx, story.frost): frost över en punkt i bilden. Vid [scen: spricka] skakar bilden svagt,
+   sprickorna växer fram en i taget och blir varma, ett varmt sken växer i mitten och frosten tunnas ut (ca 10 s). */
+.frost {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.frost__ice,
+.frost__glow {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.frost__ice {
+  inset: -15%;
+  background: radial-gradient(circle, rgba(226, 242, 255, 0.6) 0%, rgba(196, 224, 255, 0.4) 40%, rgba(196, 224, 255, 0.12) 60%, transparent 72%);
+  filter: blur(4px);
+  transition: opacity 7s ease 3s;
+}
+.frost__glow {
+  inset: 5%;
+  background: radial-gradient(circle, rgba(255, 196, 100, 0.6), rgba(255, 150, 60, 0.22) 45%, transparent 70%);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 7s ease 1.5s, transform 8s ease 1.5s;
+}
+.frost svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgba(255, 176, 80, 0.9));
+}
+.frost path {
+  fill: none;
+  stroke: #eef8ff;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.frost.is-cracking .frost__ice {
+  opacity: 0.3;
+}
+.frost.is-cracking .frost__glow {
+  opacity: 1;
+  transform: scale(1);
+}
+.frost.is-cracking path {
+  animation: frost-crack 1.8s ease-out var(--d) forwards, frost-warm 5s ease var(--d) forwards;
+}
+@keyframes frost-crack {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes frost-warm {
+  to { stroke: #ffc870; }
+}
+/* Klockan reagerar: hela bilden skakar svagt några sekunder (translate, så att bildens egen panorering behålls). */
+.scene.is-ringing {
+  animation: frost-shake 0.32s ease-in-out 10;
+}
+@keyframes frost-shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -2px 1px; }
+  50% { translate: 2px -1px; }
+  75% { translate: -1px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene.is-ringing { animation: none; }
+  .frost.is-cracking path { animation-duration: 0.01s, 0.01s; }
 }

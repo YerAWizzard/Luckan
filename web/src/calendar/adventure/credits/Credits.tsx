@@ -74,6 +74,12 @@ const SORTING_HAT: Credit = { kind: 'Bild', title: 'Le choixpeau magique (Sortin
 const LOTTIE: Credit = { kind: 'Animation', title: 'Animerad figur', author: 'LottieFiles', source: 'https://lottiefiles.com/', license: 'Lottie Simple License', licenseUrl: 'https://lottiefiles.com/page/license' };
 
 /** Upphovet till det som syns och hörs i steget. Egen bild eller egen musik från biblioteket har sina uppgifter där. */
+/** Bilder i bildrebusar som ligger i web/public (glyfer), med upphov. */
+const GLYPHS: Record<string, Omit<Credit, 'kind'>> = {
+  '/doctorwho/rebus-klocka.png': { title: 'Wall Clock with Pendulum (friställd)', author: 'Thamizhpparithi Maari', source: 'https://commons.wikimedia.org/wiki/File:Wall_Clock_with_Pendulum.jpg', license: 'CC BY-SA 4.0' },
+  '/doctorwho/rebus-tornado.jpg': { title: 'F5 tornado Elie Manitoba 2007 (beskuren)', author: 'Justin Hobson', source: 'https://commons.wikimedia.org/wiki/File:F5_tornado_Elie_Manitoba_2007.jpg', license: 'CC BY-SA 3.0' },
+};
+
 export function stepCredits(step: AdventureStepView, theme: AdventureTheme, animated: boolean): Credit[] {
   const out: Credit[] = [];
   const scene = step.mediaId ? null : theme === 'albert' && step.kind === 'reward' ? HAGA : (SCENES[step.scene] ?? HOGWARTS[step.scene]);
@@ -84,6 +90,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'hogwarts' && step.look === 'letter') out.push(CREST, OWLPOST_SOUNDS);
   if (step.kind === 'sorting' && !step.hatImage) out.push(SORTING_HAT);
   if (step.kind === 'sorting' && step.results?.some((r) => r.crest?.includes('/hogwarts/vapen-'))) out.push(HOUSE_CRESTS);
+  for (const g of step.glyphs ?? []) if (g.pic && GLYPHS[g.pic]) out.push({ kind: 'Bild', ...GLYPHS[g.pic] });
   if (step.kind === 'video' && step.videoId)
     out.push({ kind: 'Filmklipp', title: step.title || 'Filmklipp', author: 'Rättighetsinnehavaren, inbäddat från YouTube', source: `https://www.youtube.com/watch?v=${step.videoId}`, license: 'Visas via YouTubes inbäddning' });
   return out;

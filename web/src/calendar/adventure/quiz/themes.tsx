@@ -2,7 +2,7 @@ import { albert } from '../albert/albertAudio';
 import { AlbertFigure } from '../albert/Art';
 import { Phone } from '../albert/Phone';
 import type { AdventureTheme } from '../../../types';
-import { ChristmasDecor } from './Quiz';
+import { ChristmasDecor, TardisDecor } from './Quiz';
 import type { QuizTheme, QuizThemes } from './theme';
 
 /** Ljuden är riktiga inspelningar där sådana finns (docs/SOUND-CREDITS.md) och fungerar i alla teman. */
@@ -68,7 +68,10 @@ const albertTheme: QuizTheme = {
   onHint: () => void albert.speak('Hebbe lille!', 'albert'),
 };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme };
+/** Doctor Who: samma quiz, med TARDIS-pynt i stället för den färgglada julslingan. */
+const tardisTheme: QuizTheme = { ...standard, Decor: TardisDecor };
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

@@ -543,3 +543,34 @@
 .block .ds-voucher-footer__check {
   background: var(--ds-voucher-footer-bg, transparent);
 }
+
+/* Inställningar: val av spelarfigur (PlayerSection i SoundSettingsDialog). */
+.ds-settings__avatars {
+  display: flex;
+  gap: var(--space-3, 0.75rem);
+}
+.ds-settings__avatar {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1, 0.25rem);
+  padding: var(--space-2, 0.5rem);
+  border: 2px solid transparent;
+  border-radius: var(--radius, 12px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ds-settings__avatar img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+.ds-settings__avatar.is-selected {
+  border-color: currentColor;
+  font-weight: 700;
+}
+.ds-settings__avatar:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}

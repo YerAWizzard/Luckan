@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import type { Ctx, AuthContext } from '../context.js';
+import { PLAYER_GENDERS, type Ctx, type AuthContext, type PlayerGender } from '../context.js';
 import { one, run } from '../db/index.js';
 import { newId, randomToken, sha256 } from '../lib/crypto.js';
 import { HttpError } from '../lib/http.js';
@@ -18,6 +18,7 @@ interface SessionRow {
   display_name: string;
   role: 'admin' | 'member';
   active: number;
+  player_gender: string;
 }
 
 export function clientIp(req: Request): string {
@@ -63,7 +64,7 @@ export function sessionMiddleware(ctx: Ctx): RequestHandler {
     if (typeof token !== 'string' || token.length < 20 || token.length > 100) return next();
     const row = one<SessionRow>(
       ctx.db,
-      `SELECT s.id, s.user_id, s.auth_method, s.expires_at, s.last_seen_at, u.owner_id, u.username, u.display_name, u.role, u.active
+      `SELECT s.id, s.user_id, s.auth_method, s.expires_at, s.last_seen_at, u.owner_id, u.username, u.display_name, u.role, u.active, u.player_gender
        FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`,
       sha256(token),
     );
@@ -80,7 +81,7 @@ export function sessionMiddleware(ctx: Ctx): RequestHandler {
       sessionId: row.id,
       method: row.auth_method,
       isAdmin: row.role === 'admin' && row.auth_method === 'password',
-      user: { id: row.user_id, ownerId: row.owner_id, username: row.username, displayName: row.display_name, role: row.role },
+      user: { id: row.user_id, ownerId: row.owner_id, username: row.username, displayName: row.display_name, role: row.role, playerGender: (PLAYER_GENDERS as readonly string[]).includes(row.player_gender) ? (row.player_gender as PlayerGender) : '' },
     };
     req.auth = auth;
     next();

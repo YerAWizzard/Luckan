@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { questionSchema, phoneCall, SCRIPT_COUNT, OPTION_COUNT, type Question } from '../services/quiz.js';
+import { questionSchema, phoneCall, displayOrder, SCRIPT_COUNT, OPTION_COUNT, type Question } from '../services/quiz.js';
 
 const OUT = path.resolve('web/public/julljud/rost');
 const ALBERT_LINES = ['Hebbe lille!'];
@@ -40,19 +40,25 @@ if (!values.file) {
 const input = z
   .object({ blocks: z.array(z.object({ type: z.string(), data: z.any() })) })
   .parse(JSON.parse(fs.readFileSync(values.file, 'utf8')));
-const questions: Question[] = input.blocks
+// Med blandade alternativ säger Sprak den bokstav som visas, så replikerna följer stegets visningsordning.
+const questions: { q: Question; order: number[] }[] = input.blocks
   .filter((b) => b.type === 'adventure')
-  .flatMap((b) => (b.data.steps ?? []) as { kind: string; questions?: unknown[] }[])
+  .flatMap((b) => (b.data.steps ?? []) as { id: string; kind: string; shuffle?: boolean; questions?: unknown[] }[])
   .filter((s) => s.kind === 'quiz')
-  .flatMap((s) => (s.questions ?? []).map((q) => questionSchema.parse(q)));
+  .flatMap((s) =>
+    (s.questions ?? []).map((raw) => {
+      const q = questionSchema.parse(raw);
+      return { q, order: displayOrder(q.options.length, `${s.id}:${q.id}`, !!s.shuffle) };
+    }),
+  );
 
 type Line = { text: string; who: 'sprak' | 'albert' | 'hatten'; sfx?: 'hello' | 'happy' };
 const lines = new Map<string, Line>();
-for (const q of questions) {
+for (const { q, order } of questions) {
   for (let script = 0; script < SCRIPT_COUNT; script++) {
     for (let decoy = 0; decoy < OPTION_COUNT; decoy++) {
       if (decoy === q.correct) continue;
-      const call = phoneCall(q, { script, decoy });
+      const call = phoneCall(q, { script, decoy }, order);
       // Bip-bop när Sprak svarar, glada pip efter det slutgiltiga svaret.
       call.forEach((l, i) => lines.set(voiceKey(l.text), { text: l.text, who: 'sprak', sfx: i === 0 ? 'hello' : i === call.length - 1 ? 'happy' : undefined }));
     }

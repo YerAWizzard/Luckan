@@ -5,7 +5,11 @@ export interface Me {
   role: 'admin' | 'member';
   isAdmin: boolean;
   authMethod: 'password' | 'code';
+  /** Spelarens figur i äventyren: '' (inte valt), 'man' eller 'kvinna' (Inställningar i menyn). */
+  playerGender?: PlayerGender;
 }
+
+export type PlayerGender = '' | 'man' | 'kvinna';
 
 export interface MediaRef {
   id: string;
@@ -78,7 +82,7 @@ export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall';
 export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -128,6 +132,8 @@ export interface QuizSummary {
   lifelines: Record<Lifeline, { left: number; total: number }>;
   /** Luckans egna kommentarer, om några. */
   comments: QuizComments | null;
+  /** Samtal före Ring en vän (samma syntax som vyvarianten conversation). */
+  phoneIntro?: { text: string; cast: NonNullable<AdventureStepView['cast']> } | null;
 }
 
 export type QuizCommentKind = 'suspense' | 'right' | 'wrong';
@@ -136,13 +142,28 @@ export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence';
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';
   /** Vyvariant (visuell mall) för stegtypen, se calendar/adventure/variants.ts. Tomt = temats standardvy. */
   variant?: string;
   /** Svarsljud: '' = globalt standardljud, 'off' = inget, annars ett ljud ur EFFECTS (calendar/sound.ts). */
   okSound?: string;
+  enterSound?: string;
+  leaveSound?: string;
+  declineButton?: string;
+  declineText?: string;
+  entrance?: '' | 'portal' | 'gate';
+  /** Staden vaknar: ljuset sprids från x, y (procent av bakgrunden), figurerna reser sig ur snön ([scen: ljus], [scen: figurer]). */
+  awaken?: { x: number; y: number; figures: string[] } | null;
+  /** Frost som spricker vid [scen: spricka]. */
+  frost?: { x: number; y: number; size: number } | null;
+  /** Tonsekvensen: en följd per omgång, antal reglage, figurens repliker och musiken när allt är löst. */
+  sequences?: number[][];
+  tones?: number;
+  lines?: { intro: string; rounds: string[]; wrong: string; done: string };
+  doneAudioId?: string | null;
+  cast?: { name: string; mediaId: string | null; side: 'left' | 'right'; appear?: boolean; alias?: string }[];
   failSound?: string;
   /** Uggleposten: adressen på kuvertet ({namn} = mottagarens förnamn) och titlar per förnamn. */
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
@@ -151,6 +172,8 @@ export interface AdventureStepView {
   results?: { id: string; title: string; text: string; color: string; icon: string; crest?: string }[];
   /** Quiz och sorteringshatt: svarsalternativen i slumpad, stabil ordning. */
   shuffle?: boolean;
+  /** Quiz: dansande granar runt rutan, ett eget dekorval (standard på). */
+  firs?: boolean;
   /** Sorteringshatten: bild på hatten. */
   hatImage?: string;
   /** Trolldrycken: recept, ingredienser och tidigare försök. solution är rätt ordning när den är bryggd. */
@@ -177,6 +200,10 @@ export interface AdventureStepView {
   pass?: number;
   passed?: boolean;
   resultText?: string;
+  /** Quizresultat med intervall: vilka knappar som visas. */
+  choices?: { retry: boolean; next: boolean } | null;
+  /** Quizresultat: genomgång av frågorna. */
+  answers?: { question: string; right: boolean; answer: string }[] | null;
   retryButton?: string;
   title: string;
   text: string;

@@ -1,10 +1,13 @@
 import { StepTitle } from '../StepTitle';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { usePrefersReducedMotion } from '../../stage';
 import { sound } from '../../sound';
 import { albert, wait } from './albertAudio';
+import { mediaUrl } from '../../../api';
+import { voiceUrl } from '../../voice';
+import { ActionRow, Dialog } from '../quiz/QuizParts';
 
 /** Programmets vinjett: ett däck rullar in och stannar, loggan studsar fram. */
 export function IntroTitle() {
@@ -70,11 +73,16 @@ export function TyreWipe() {
   );
 }
 
-/** Resultatet: poängen räknas upp, sedan godkänt eller ett nytt försök. */
+/**
+ * Quizresultatet (modulen score, docs/MODULES.md): räknar upp antalet rätt. Utan resultatintervall: godkänt/underkänt
+ * mot gränsen pass. Med intervall (step.choices): figurens avatar och reaktion med inspelad röst (musiken sänks),
+ * och knapparna Försök igen och/eller Fortsätt enligt intervallet. Med review visas vilka frågor som blev rätt och fel.
+ */
 export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView; busy: boolean; onNext: () => void; onRetry: () => void }) {
   const reduced = usePrefersReducedMotion();
   const score = step.score ?? 0;
   const [count, setCount] = useState(reduced ? score : 0);
+  const spoken = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     if (reduced) return setCount(score);
     let n = 0;
@@ -88,11 +96,29 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
     return () => window.clearInterval(t);
   }, [score, reduced]);
   const settled = count >= score;
+  const choices = step.choices ?? null;
+  const reaction = choices ? (step.resultText ?? '') : '';
   useEffect(() => {
     if (!settled) return;
     if (step.passed) albert.effect('fanfare');
     else sound.effect('fel');
-  }, [settled, step.passed]);
+    // Figurens reaktion läses upp strax efter ljudeffekten; rösten sänker musiken.
+    if (!reaction) return;
+    let live = true;
+    const t = window.setTimeout(() => {
+      void voiceUrl(reaction).then((url) => {
+        if (live && url) spoken.current = sound.voice(url);
+      });
+    }, reduced ? 0 : 900);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+      spoken.current?.pause();
+      spoken.current = null;
+    };
+  }, [settled, step.passed, reaction, reduced]);
+  const figure = step.cast?.[0];
+  const speaker = figure?.name || step.speaker || undefined;
 
   return (
     <>
@@ -101,7 +127,50 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
         <b aria-hidden="true">{count}</b>
         <span aria-hidden="true">av {step.total} rätt</span>
       </div>
-      {settled && (
+      {settled && choices && (
+        <>
+          <div className="ds-score-reaction">
+            {figure?.mediaId && (
+              <figure className="ds-avatar ds-avatar--left is-talking">
+                <img src={mediaUrl(figure.mediaId)} alt="" />
+                <figcaption>{figure.name}</figcaption>
+              </figure>
+            )}
+            <Dialog speaker={speaker} className="ds-line ds-line--left">
+              {reaction}
+            </Dialog>
+          </div>
+          {step.answers && (
+            <ol className="ds-score-review" aria-label="Dina svar">
+              {step.answers.map((r, i) => (
+                <li key={i} className={r.right ? 'is-right' : 'is-wrong'}>
+                  <span className="ds-score-review__mark" aria-label={r.right ? 'Rätt' : 'Fel'}>
+                    {r.right ? '✓' : '✗'}
+                  </span>
+                  <span>
+                    {r.question}
+                    {!r.right && <em className="ds-score-review__answer">Rätt svar: {r.answer}</em>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          <ActionRow>
+            {choices.retry && (
+              <button className={`btn ${choices.next ? 'btn--ghost' : 'btn--primary'} btn--big`} disabled={busy} onClick={onRetry}>
+                {step.retryButton || 'Försök igen'}
+              </button>
+            )}
+            {choices.next && (
+              <button className="btn btn--primary btn--big" disabled={busy} onClick={onNext}>
+                {step.button || 'Fortsätt'}
+              </button>
+            )}
+          </ActionRow>
+          {choices.retry && <p className="muted small">Vid nytt försök börjar frågorna och livlinorna om. Resten av äventyret finns kvar.</p>}
+        </>
+      )}
+      {settled && !choices && (
         <>
           <p className="ah-score__verdict">{step.passed ? 'Godkänt! Julklappen är din!' : `Du behöver minst ${step.pass} rätt.`}</p>
           <Paragraphs text={step.resultText ?? ''} />

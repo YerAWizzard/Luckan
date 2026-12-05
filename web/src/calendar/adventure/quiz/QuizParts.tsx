@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 /**
  * Gemensamma UI-delar för frågesporter och andra val (designsystemet, se styles/design-system.css och CLAUDE.md).
@@ -55,9 +55,9 @@ export function ChoiceGrid({ choices, onPick, columns = 'auto', label = 'Svarsal
  * Dialogrutan för en figur som pratar (Sorteringshatten, programledaren m.fl.). Samma storlek genom hela sekvensen:
  * rutan har en fast minsta höjd, så att kortare och längre repliker inte flyttar innehållet under.
  */
-export function Dialog({ children, speaker, tone = '', className = '' }: { children: ReactNode; speaker?: string; tone?: string; className?: string }) {
+export function Dialog({ children, speaker, tone = '', className = '', ref }: { children: ReactNode; speaker?: string; tone?: string; className?: string; ref?: Ref<HTMLParagraphElement> }) {
   return (
-    <p className={`ds-dialog ${tone ? `ds-dialog--${tone}` : ''} ${className}`} role="status">
+    <p ref={ref} className={`ds-dialog ${tone ? `ds-dialog--${tone}` : ''} ${className}`} role="status">
       {speaker && <strong className="ds-dialog__speaker">{speaker}: </strong>}
       {children}
     </p>

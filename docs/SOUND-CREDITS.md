@@ -24,8 +24,58 @@ Skapade med `npm run sfx` (`server/src/scripts/soundEffect.ts`) och valbara i al
 
 | Fil | Används till | Beskrivning | Upphov |
 |---|---|---|---|
+| kladprassel.mp3 | Prasslande vinterkläder när spelaren sätter sig på knä (lucka 6, Katten i snön); spelas samtidigt som ett kort snöknaster (BBC) | Tjock vinterjacka och byxor som prasslar när någon knäböjer i snön, ca 2 s | ElevenLabs Sound Effects (inget naturligt ljud fanns i BBC-arkivet) |
 | trollstav-ratt.mp3 | Rätt trollformel (lucka 5, Trollformler i biblioteket) | Filmiskt trollstavsljud: mjukt swoosh, glittrande toner, elegant avslutning, ca 1,3 s | ElevenLabs Sound Effects |
 | trollstav-fel.mp3 | Misslyckad trollformel (lucka 5) | Kort magiskt sprakande, dov puff och avtagande energi, ca 0,8 s | ElevenLabs Sound Effects |
+| materialisering.mp3 | Berättelsevarianten materialize (lucka 6, TARDIS-introt) | Pulserande, stånkande sci-fi-sus som tonar in och ut och slutar med en mjuk duns, ca 3 s | ElevenLabs Sound Effects |
+
+## TARDIS-ljud (Doctor Who, lucka 6 och 18)
+
+Ljud märkta © BBC (även RemArc) ligger i skyddad lagring `protected/doctorwho/` (gitignorerad, kräver inloggning, `/api/protected/doctorwho/<namn>.mp3`, listan `PROTECTED_EFFECTS` i `web/src/calendar/sound.ts`), inte i `web/public/julljud/`. Genererade ljud (ElevenLabs) ligger kvar i `web/public/julljud/`.
+
+| Fil | Används till | Källa | Rättigheter |
+|---|---|---|---|
+| tardis-materialisering.mp3 | Ankomst, berättelsevarianten materialize (8,6 s, animationen synkas mot längden) | [Myinstants: TARDIS Materilization](https://www.myinstants.com/en/instant/tardis-materilization-10883/) (`eleventh-hour-materialization.mp3`, ur The Eleventh Hour, Matt Smith-eran) | © BBC (ljudet skapat av Brian Hodgson, BBC Radiophonic Workshop). Ingen licens. **Endast privat bruk.** |
+| tardis-avfard.mp3 | Knappen Kliv in i TARDIS (tonas ut efter 9 s) | [Myinstants: TARDIS Takeoff](https://www.myinstants.com/en/instant/tardis-takeoff/) (`demat.mp3`) | © BBC. Ingen licens. **Endast privat bruk.** |
+| tardis-larm.mp3 | Varningsklockan när TARDIS börjar blinka; `tardis-larm-stark` spelar samma fil snabbare och starkare vid SPRING! | [Myinstants: TARDIS Cloister Bell](https://www.myinstants.com/en/instant/tardis-cloister-bell/) (`cloisterbell_loop.mp3`) | © BBC. Ingen licens. **Endast privat bruk.** |
+| cyberman-fotsteg.mp3 | Metalliska fotsteg bakom spelaren (lucka 6, nej-grenen) | [BBC Sound Effects 07037182](https://sound-effects.bbcrewind.co.uk/search?q=07037182), Footsteps Up Metal Stairs, man, fast, with approach & stop (klipps efter 6 s) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| cyberman-rost.mp3 | Cybermannens röst (lucka 6, nej-grenen) | [myinstants: Cyberman, upgrade in progress](https://www.myinstants.com/en/instant/cyberman-upgrade-in-progress/), Doctor Who (Matt Smith-eran) | © BBC. **Endast privat bruk.** |
+| tardis-spakar.mp3 | Doktorn drar i spakar vid konsolen (lucka 6) | [BBC Sound Effects 07041054](https://sound-effects.bbcrewind.co.uk/search?q=07041054), Signal Box, signal & point levers (klipps efter 5 s) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| snosteg.mp3 | Steg i snön (lucka 6) | [BBC Sound Effects 07004054](https://sound-effects.bbcrewind.co.uk/search?q=07004054), Footsteps in snow, 1 man (klipps efter 5 s) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| klonk.mp3 | Cyberbotarnas mekaniska klonk (lucka 6) | [BBC Sound Effects 07014162](https://sound-effects.bbcrewind.co.uk/search?q=07014162), Sharp clunk (specially created electronic sound) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| trott-pip.mp3 | Cyberboten piper trött (lucka 6) | [BBC Sound Effects 07055152](https://sound-effects.bbcrewind.co.uk/search?q=07055152), Single bleep (klipps efter 2 s) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| platkrasch.mp3 | Cyberbotarna rasar ihop (lucka 6) | [BBC Sound Effects 07022366](https://sound-effects.bbcrewind.co.uk/search?q=07022366), Metal crash (klipps efter 4 s) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| knackning.mp3 | Doktorn knackar på Daleken (lucka 6) | [BBC Sound Effects 07037541](https://sound-effects.bbcrewind.co.uk/search?q=07037541), Door knocked on twice (klipps efter 3 s) | © BBC, RemArc-licens. **Endast privat bruk.** |
+| sonic.mp3 | Doktorns sonic screwdriver (lucka 6) | [myinstants: Sonic Screwdriver](https://www.myinstants.com/en/instant/sonic-screwdriver/), Doctor Who | © BBC. **Endast privat bruk.** |
+| dalek-aktivering.mp3 | Dalekarnas röda lampor tänds, två gånger (lucka 6) | [BBC Sound Effects 07014166](https://sound-effects.bbcrewind.co.uk/search?q=07014166), Hum burst (specially created electronic sound), klipps efter 1,2 s | © BBC, RemArc-licens. **Endast privat bruk.** |
+| dalek-brum.mp3 | Hotfullt mekaniskt brum när Dalekarna syns (lucka 6) | [BBC Sound Effects 07043310](https://sound-effects.bbcrewind.co.uk/search?q=07043310), Threatening robotic hum (Futuristic Spot Effect), klipps efter 8 s | © BBC, RemArc-licens. **Endast privat bruk.** |
+| katt-andning.mp3 | Kattens svaga andning (lucka 6, Katten i snön) | [BBC Sound Effects 07011208](https://sound-effects.bbcrewind.co.uk/search?q=07011208), Cat snoring, klipps efter 5 s | © BBC, RemArc-licens. **Endast privat bruk.** |
+| katt-vaknar.mp3 | Katten vaknar: försiktigt mjau och spinnande (lucka 6) | [BBC Sound Effects 07011193](https://sound-effects.bbcrewind.co.uk/search?q=07011193), A cat miaowing and purring, klipps efter 5 s | © BBC, RemArc-licens. **Endast privat bruk.** |
+| hjartslag.mp3 | Skärmen med planeten som blinkar som ett hjärta (lucka 6) | [BBC Sound Effects 07043326](https://sound-effects.bbcrewind.co.uk/search?q=07043326), Machine hum with heartbeat (Futuristic Spot Effect), klipps efter 7 s | © BBC, RemArc-licens. **Endast privat bruk.** |
+| dovt-pip.mp3 | Dovt pip-pip-pip till hjärtslaget (lucka 6) | [BBC Sound Effects 07022413](https://sound-effects.bbcrewind.co.uk/search?q=07022413), American Telephone: electronic intermittent dialling tone, nedtonad till 0,7 i hastighet (dovare), klipps efter 7 s | © BBC, RemArc-licens. **Endast privat bruk.** |
+| nodsignal.mp3 | Det svaga pipandet (nödsignalen) | [BBC Sound Effects 07014124](https://sound-effects.bbcrewind.co.uk/search?q=07014124), Gentle bleeps (specially created electronic sound) | © BBC, RemArc-licens. **Endast privat bruk.** Inget autentiskt Doctor Who-nödsignalsljud finns att hämta. |
+| tardis-dorr.mp3 | Knappen Undersök polisboxen | [BBC Sound Effects 07011003](https://sound-effects.bbcrewind.co.uk/search?q=07011003), Interior, wooden door opened | © BBC, [RemArc-licens](https://sound-effects.bbcrewind.co.uk/licensing): personligt, utbildnings- och forskningsbruk. **Endast privat bruk.** Något autentiskt TARDIS-dörrljud finns inte att hämta utan att ladda ner från YouTube. |
+| katt-spinn.mp3 | Mirrnyx spinner (lucka 6, Tillbaka i snön), klipps efter 6 s | [BBC Sound Effects NHU05051250](https://sound-effects.bbcrewind.co.uk/search?q=NHU05051250), Cu purring from a Burmese cat | © BBC, RemArc-licens. **Endast privat bruk.** |
+| klocktorn-slag.mp3 | Klocktornets klocka slår (lucka 6, Högst upp i tornet), klipps efter 11 s | [BBC Sound Effects 07040007](https://sound-effects.bbcrewind.co.uk/search?q=07040007), Village Church Bells, single bell tolling | © BBC, RemArc-licens. **Endast privat bruk.** |
+| is-spricker.mp3 | Frosten på klockan spricker (lucka 6), klipps efter 5 s | [BBC Sound Effects 07005146](https://sound-effects.bbcrewind.co.uk/search?q=07005146), Ice creaking and cracking | © BBC, RemArc-licens. **Endast privat bruk.** |
+| katter-spinner.mp3 | Kattfolket vaknar: många katter spinner och jamar (lucka 6) | ElevenLabs Sound Effects (ingen kör av katter i BBC-arkivet) | Genererat för projektet |
+| stenport.mp3 | Den förseglade porten glider upp (lucka 6, ingången gate) | ElevenLabs Sound Effects (ingen tung stenport i BBC-arkivet) | Genererat för projektet |
+| tardis-brum.mp3 | TARDIS motorbrum under flygningen (lucka 6, upprepas) | ElevenLabs Sound Effects (det autentiska TARDIS-ljudet finns inte fritt; avfärden och landningen är de autentiska ljuden ovan) | Genererat för projektet |
+| vind (gh-vind.mp3), sigill-bryts (hw-sigill-bryts.mp3) | Återanvända effekter under nya namn (`EFFECT_FILE`) | se Greveholm och Hogwarts | se respektive rad |
+| Tonpusslets toner | Genereras i webbläsaren (Web Audio, `sequence/Sequence.tsx`), inga filer | Eget | – |
+
+Inför offentlig eller kommersiell användning måste alla tre bytas ut eller licensieras från BBC. TARDIS SFX på YouTube användes inte (nedladdning från YouTube strider mot villkoren, och kanalen äger inte ljuden).
+
+## Musik från Doctor Who (lucka 6, mediebiblioteket)
+
+Filerna kommer från användaren och ligger som ljud i mediebiblioteket (stegets Egen musik, `audioId`). Musik av Murray Gold, © BBC. **Endast privat bruk**; måste bytas ut eller licensieras vid offentlig eller kommersiell användning.
+
+| Spår | Används i lucka 6 |
+|---|---|
+| I Am the Doctor | Sida 2, in i TARDIS och ankomsten till planeten |
+| Abigail's Song (Silence Is All You Know), sång Katherine Jenkins | Från att katten syns, genom Cyberbots, Daleks och gåtorna, tills katten vaknar (spelas vidare utan omstart) |
+| Christmas Dinner | Mirrnyx berättar om Meowurus |
+| Halfway out of the Dark, Come Along Pond | Importerade, används inte just nu |
 
 ## Temat Greveholm (lucka 2)
 
@@ -168,3 +218,7 @@ Kevin MacLeod (incompetech.com), CC BY 4.0, namn och licens visas i informations
 | frostvals.mp3 | Frost Waltz | `frost` | Paketet och belöningen |
 
 Filmmusiken (`hp-*`, se `protected/hp/LASMIG.md`) kan väljas i admin i stället när den är köpt och inlagd.
+
+## Röster i lucka 6 (ElevenLabs)
+
+Doktorns och spelarens repliker i `web/public/julljud/rost/` är genererade med ElevenLabs (`eleven_v3`) och användarens befintliga röster "Ze Doctor" och "Kvinnlig player", se `docs/VOICES.md`. Källa: ElevenLabs. Villkoren för kommersiell användning beror på abonnemanget. **Endast privat bruk** tills det är kontrollerat.

@@ -101,12 +101,41 @@ const SCRIPTS: [string, number, PhoneLine['sound']][][] = [
 ];
 export const SCRIPT_COUNT = SCRIPTS.length;
 
-export const optionLabel = (q: Question, i: number) => `alternativ ${LETTERS[i]}, ${q.options[i]}`;
+/**
+ * Visningsordningen för n alternativ (index i den ursprungliga listan). Måste ge exakt samma ordning som
+ * displayOrder i web/src/calendar/adventure/quiz/engine.ts (frö `${stegId}:${frågeId}`), så att bokstaven Sprak
+ * säger är den som står på skärmen.
+ */
+export function displayOrder(n: number, seed: string, shuffle = true): number[] {
+  const order = Array.from({ length: n }, (_, i) => i);
+  if (!shuffle) return order;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let state = h >>> 0 || 1;
+  const random = () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
 
-export function phoneCall(q: Question, call: { script: number; decoy: number }): PhoneLine[] {
+/** Hur alternativen visas: utan order (ingen blandning) gäller listans ordning. */
+export const optionLabel = (q: Question, i: number, order?: number[]) => `alternativ ${LETTERS[order ? order.indexOf(i) : i]}, ${q.options[i]}`;
+
+/** order: visningsordningen (displayOrder), så att bokstaven följer de alternativ som faktiskt visas. */
+export function phoneCall(q: Question, call: { script: number; decoy: number }, order?: number[]): PhoneLine[] {
   const script = SCRIPTS[call.script % SCRIPTS.length];
   return script.map(([text, pause, sound]) => ({
-    text: text.replace('{D}', optionLabel(q, call.decoy)).replace('{R}', optionLabel(q, q.correct)),
+    text: text.replace('{D}', optionLabel(q, call.decoy, order)).replace('{R}', optionLabel(q, q.correct, order)),
     pause,
     sound,
   }));
@@ -140,7 +169,7 @@ export function lifelinesLeft(quiz: QuizProgress, config: LifelineConfig) {
 }
 
 /** Frågan så som mottagaren får den. Facit och kommentarer följer först med svaret. */
-export function questionView(q: Question, quiz: QuizProgress) {
+export function questionView(q: Question, quiz: QuizProgress, order?: number[]) {
   const picked = quiz.answers[q.id] ?? null;
   const removed = quiz.removed[q.id] ?? [];
   const answered = picked !== null;
@@ -153,6 +182,6 @@ export function questionView(q: Question, quiz: QuizProgress) {
     correct: answered ? q.correct : null,
     comment: answered ? (picked === q.correct ? q.right : q.wrong) : null,
     albert: quiz.albert.includes(q.id) ? q.albert : null,
-    phone: quiz.phone[q.id] ? phoneCall(q, quiz.phone[q.id]) : null,
+    phone: quiz.phone[q.id] ? phoneCall(q, quiz.phone[q.id], order) : null,
   };
 }

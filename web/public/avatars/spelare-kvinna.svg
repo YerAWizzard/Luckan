@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Generisk kvinna">
+  <!-- Generisk spelaravatar (kvinna), egen enkel figur. -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0e2ea"/><stop offset="1" stop-color="#d6bccb"/></linearGradient></defs>
+  <rect width="200" height="200" fill="url(#bg)"/>
+  <path d="M60 96c-8 34-6 66 4 84h72c10-18 12-50 4-84z" fill="#7a4a2e"/>
+  <path d="M28 200c4-40 34-60 72-60s68 20 72 60z" fill="#8a3b52"/>
+  <path d="M87 126h26v18c0 8-26 8-26 0z" fill="#e3b796"/>
+  <ellipse cx="100" cy="92" rx="32" ry="38" fill="#f1c9a8"/>
+  <path d="M64 100c-6-38 12-56 36-56 26 0 42 18 36 56-6-20-14-32-30-34-8 12-24 22-42 34z" fill="#8a5434"/>
+</svg>

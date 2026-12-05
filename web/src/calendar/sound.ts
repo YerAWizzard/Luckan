@@ -7,6 +7,12 @@ import { soundLevels } from './soundSettings';
 
 /** Färdiga inspelningar i /julljud. Källor och licenser: docs/SOUND-CREDITS.md. */
 const file = (name: string) => `/julljud/${name}.mp3`;
+/**
+ * Doctor Who-ljud som är © BBC utan fri licens (docs/SOUND-CREDITS.md): ligger i skyddad lagring (protected/doctorwho/,
+ * gitignorerad, skickas till PROD med tar-steget i docs/DEPLOYMENT.md) och kräver inloggning. Aldrig i web/public.
+ */
+const PROTECTED_EFFECTS = new Set(['cyberman-fotsteg', 'cyberman-rost', 'dalek-aktivering', 'dalek-brum', 'dovt-pip', 'hjartslag', 'is-spricker', 'katt-andning', 'katt-spinn', 'katt-vaknar', 'klocktorn-slag', 'klonk', 'knackning', 'nodsignal', 'platkrasch', 'snosteg', 'sonic', 'tardis-avfard', 'tardis-dorr', 'tardis-larm', 'tardis-materialisering', 'tardis-spakar', 'trott-pip']);
+const effectFile = (name: string) => (PROTECTED_EFFECTS.has(name) ? `/api/protected/doctorwho/${name}.mp3` : file(name));
 /** Upphovsrättsskyddad musik (egna köpta kopior) ligger i skyddad lagring och kräver inloggning, se CLAUDE.md. */
 const own = (name: string) => `/api/protected/hp/${name}.mp3`;
 export const CALENDAR_MUSIC = file('bjallerklang');
@@ -63,11 +69,49 @@ export const EFFECTS = {
   riv: 'Riv',
   'trollstav-ratt': 'Trollstav: lyckad trollformel',
   'trollstav-fel': 'Trollstav: misslyckad trollformel',
+  materialisering: 'Materialisering (pulserande sci-fi-sus)',
+  'tardis-materialisering': 'TARDIS: materialisering (Matt Smith-eran)',
+  'tardis-dorr': 'TARDIS: dörren öppnas (trädörr)',
+  'tardis-avfard': 'TARDIS: avfärd (dematerialisering)',
+  'tardis-larm': 'TARDIS: varningsklocka (cloister bell)',
+  'tardis-larm-stark': 'TARDIS: varningsklocka, intensiv',
+  nodsignal: 'Nödsignal: svagt elektroniskt pipande',
+  'cyberman-fotsteg': 'Cyberman: metalliska fotsteg som närmar sig',
+  'cyberman-rost': 'Cyberman: Upgrade in progress (röst)',
+  'tardis-spakar': 'TARDIS-konsolen: spakar och reglage',
+  snosteg: 'Fotsteg i snö',
+  klonk: 'Mekaniskt klonk',
+  'trott-pip': 'Trött elektroniskt pip',
+  platkrasch: 'Plåt som rasar ihop',
+  knackning: 'Knackning (ihålig)',
+  hjartslag: 'Hjärtslag med maskinbrum',
+  'dovt-pip': 'Dovt pip-pip-pip',
+  sonic: 'Sonic screwdriver',
+  'metall-fjarran': 'Avlägset metalliskt ljud',
+  'dalek-aktivering': 'Dalek: elektronisk aktivering',
+  'dalek-brum': 'Dalek: hotfullt mekaniskt brum',
+  'katt-andning': 'Katt: svag andning',
+  'katt-vaknar': 'Katt: försiktigt mjau och spinnande',
+  'sno-knae': 'Kort knaster i snön (sätter sig på knä)',
+  kladprassel: 'Prasslande vinterkläder',
+  'tardis-brum': 'TARDIS: motorbrum under flygning (upprepas)',
+  'katt-spinn': 'Katt: spinner',
+  'katter-spinner': 'Många katter vaknar: spinnande och mjau',
+  'klocktorn-slag': 'Klocktorn: klockan slår',
+  'is-spricker': 'Is som knakar och spricker',
+  stenport: 'Tung stenport som skrapar upp',
+  vind: 'Kall vind',
+  'sigill-bryts': 'Sigill som bryts',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6 };
+/** Effekter som delar ljudfil med en annan (annan volym eller takt). */
+const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts' };
+/** Uppspelningstakt: snabbare = mer intensivt. */
+const EFFECT_RATE: Partial<Record<Effect, number>> = { 'tardis-larm-stark': 1.25, 'dovt-pip': 0.7, 'metall-fjarran': 0.6 };
+let effectRuns = 0;
 
 export function adventureTrack(music: AdventureMusic, audioId: string | null) {
   return audioId ? mediaUrl(audioId) : (TRACKS[music]?.src ?? null);
@@ -89,7 +133,11 @@ class Sound {
   private music: HTMLAudioElement | null = null;
   private src: string | null = null;
   private held = false;
-  private ducked = false;
+  /** Aktiva sänkningar (t.ex. dialog, ljudeffekt): musiken följer den lägsta nivån. */
+  private duckers = new Map<string, number>();
+  private ramp = 0;
+  /** Ljudeffekter som spelas just nu (stopEffects). */
+  private active = new Set<HTMLAudioElement>();
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -132,7 +180,7 @@ class Sound {
 
   /** Musikens volym: spårets egen nivå × inställd musikvolym där man är × sänkning medan någon pratar. */
   private target(src: string) {
-    return volumeOf(src) * soundLevels.music() * (this.ducked ? DUCK : 1);
+    return volumeOf(src) * soundLevels.music() * (this.duckers.size ? Math.min(...this.duckers.values()) : 1);
   }
 
   private fadeIn(el: HTMLAudioElement, target: number) {
@@ -147,17 +195,19 @@ class Sound {
   }
 
   /** Musiken sänks medan någon pratar, t.ex. Sprak i telefonen. */
-  duck(on: boolean) {
-    if (this.ducked === on) return;
-    this.ducked = on;
+  duck(on: boolean, level = DUCK, key = 'main') {
+    if (on ? this.duckers.get(key) === level : !this.duckers.has(key)) return;
+    if (on) this.duckers.set(key, level);
+    else this.duckers.delete(key);
     // Mjukt, på en halv sekund, så att musiken inte hoppar när någon börjar eller slutar prata.
     const el = this.music;
     if (!el || !this.src) return;
     const from = el.volume;
     const to = this.target(this.src);
     const t0 = performance.now();
+    const run = ++this.ramp;
     const tick = () => {
-      if (this.music !== el || this.ducked !== on) return;
+      if (this.music !== el || this.ramp !== run) return;
       const k = Math.min(1, (performance.now() - t0) / 500);
       el.volume = from + (to - from) * k;
       if (k < 1) requestAnimationFrame(tick);
@@ -165,12 +215,57 @@ class Sound {
     tick();
   }
 
-  effect(name: Effect) {
+  /** duck: musiken sänks medan effekten hörs och återgår sedan (t.ex. larm och signaler i dialogen). */
+  effect(name: Effect, opts?: { duck?: boolean; loop?: boolean }): HTMLAudioElement | null {
     const level = soundLevels.effects();
-    if (this.muted || this.held || level === 0) return;
-    const a = new Audio(file(name));
+    if (this.muted || this.held || level === 0) return null;
+    const a = new Audio(effectFile(EFFECT_FILE[name] ?? name));
     a.volume = Math.min(1, (EFFECT_VOLUME[name] ?? 0.7) * level);
+    a.playbackRate = EFFECT_RATE[name] ?? 1;
+    a.loop = !!opts?.loop;
     void a.play().catch(() => undefined);
+    this.active.add(a);
+    const forget = () => this.active.delete(a);
+    a.addEventListener('ended', forget);
+    a.addEventListener('pause', forget);
+    const clip = EFFECT_CLIP[name];
+    if (clip && !opts?.loop) window.setTimeout(() => fadeOut(a), clip * 1000);
+    if (opts?.duck) {
+      const key = `effekt-${++effectRuns}`;
+      this.duck(true, DUCK, key);
+      const done = () => this.duck(false, DUCK, key);
+      a.addEventListener('ended', done);
+      a.addEventListener('pause', done);
+      a.addEventListener('error', done);
+    }
+    return a;
+  }
+
+  /** En inspelad replik (voiceUrl) med effektvolymen; musiken sänks medan den hörs. Stoppas också av stopEffects. */
+  voice(src: string): HTMLAudioElement | null {
+    const level = soundLevels.effects();
+    if (this.muted || this.held || level === 0) return null;
+    const a = new Audio(src);
+    a.volume = Math.min(1, level);
+    void a.play().catch(() => a.dispatchEvent(new Event('error')));
+    // Effekter som redan hörs (t.ex. larmet) sänks medan någon talar, så att rösten aldrig överröstas.
+    const lowered = [...this.active].map((e) => [e, e.volume] as const);
+    for (const [e, v] of lowered) e.volume = v * VOICE_OVER_EFFECTS;
+    this.active.add(a);
+    const key = `rost-${++effectRuns}`;
+    this.duck(true, DUCK, key);
+    const done = () => {
+      this.active.delete(a);
+      this.duck(false, DUCK, key);
+      for (const [e, v] of lowered) e.volume = v;
+    };
+    for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, done);
+    return a;
+  }
+
+  /** Stoppar alla pågående ljudeffekter (t.ex. när en dialog spelas upp igen), så att inga ljud dubbleras. */
+  stopEffects() {
+    for (const a of [...this.active]) a.pause();
   }
 
   toggle = () => {
@@ -248,10 +343,45 @@ function readMuted() {
 
 export const sound = new Sound();
 
+/** Långa effekter tonas ut efter så här många sekunder, så att de inte ligger kvar över nästa steg. */
+/** Effekternas nivå (andel) medan en inspelad röst hörs. */
+const VOICE_OVER_EFFECTS = 0.35;
+const EFFECT_CLIP: Partial<Record<Effect, number>> = { 'tardis-avfard': 9, nodsignal: 5, 'cyberman-fotsteg': 6, 'tardis-spakar': 5, snosteg: 5, 'trott-pip': 2, platkrasch: 4, knackning: 3, hjartslag: 7, 'dovt-pip': 7, 'dalek-aktivering': 1.2, 'dalek-brum': 8, 'katt-andning': 5, 'katt-vaknar': 5, 'sno-knae': 1.5, 'katt-spinn': 6, 'klocktorn-slag': 11, 'is-spricker': 5, vind: 6 };
+function fadeOut(a: HTMLAudioElement) {
+  const step = a.volume / 10;
+  const t = window.setInterval(() => {
+    a.volume = Math.max(0, a.volume - step);
+    if (a.volume <= 0.001) {
+      window.clearInterval(t);
+      a.pause();
+    }
+  }, 80);
+}
+
+/** Längd i sekunder för effekter som animationer synkas mot (t.ex. berättelsevarianten materialize). */
+const EFFECT_SECONDS: Partial<Record<Effect, number>> = { materialisering: 3, 'tardis-materialisering': 8.6, 'tardis-avfard': 9 };
+export const effectSeconds = (name: string) => (isEffect(name) ? EFFECT_SECONDS[name] : undefined);
+/** Tidpunkter (s) där effekten pulserar starkast, uppmätta i ljudfilen. Materialiseringen tonar in i takt med dem. */
+const EFFECT_PULSES: Partial<Record<Effect, number[]>> = { 'tardis-materialisering': [0.2, 2.6, 3.8, 5.8, 7.5] };
+export const effectPulses = (name: string) => (isEffect(name) ? EFFECT_PULSES[name] : undefined);
+
+/** Spelar en effekt ur biblioteket om namnet finns ('' och 'off' ger inget). Följer ljudknappen. */
+export function playEffect(name: string | undefined, opts?: { duck?: boolean; loop?: boolean }) {
+  return name && isEffect(name) ? sound.effect(name, opts) : null;
+}
+
+/** Löses när effekten har spelat klart (eller stoppats). */
+export function effectEnded(a: HTMLAudioElement | null) {
+  return new Promise<void>((resolve) => {
+    if (!a || a.ended || a.paused) return resolve();
+    for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, () => resolve(), { once: true });
+  });
+}
+
 /** Provlyssning i admin: spelas oavsett ljudknappen. */
 export function previewEffect(name: string) {
   if (!isEffect(name)) return;
-  const a = new Audio(file(name));
+  const a = new Audio(effectFile(EFFECT_FILE[name] ?? name));
   a.volume = EFFECT_VOLUME[name] ?? 0.7;
   void a.play().catch(() => undefined);
 }

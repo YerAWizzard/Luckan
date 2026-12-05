@@ -1,6 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { get, put } from '../api';
 import { Modal } from '../admin/common';
+import { useAuth } from '../auth';
+import { PLAYER_AVATARS } from './playerAvatar';
+import type { PlayerGender } from '../types';
 import { defaultSoundSettings, normalizeSoundSettings, soundLevels, type SoundPlace, type SoundProfile, type SoundSettings } from './soundSettings';
 
 /** Hämtar användarens sparade ljudinställningar (vid inloggning eller när kalendern öppnas). */
@@ -47,6 +50,7 @@ export function SoundSettingsDialog({ onClose }: { onClose: () => void }) {
             </section>
           );
         })}
+        <PlayerSection />
         <div className="ds-actions">
           <button type="button" className="btn btn--ghost" onClick={() => save(defaultSoundSettings())}>
             Återställ standardinställningar
@@ -57,6 +61,38 @@ export function SoundSettingsDialog({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </Modal>
+  );
+}
+
+/** Din figur i äventyren: Man eller Kvinna. Sparas på kontot och styr spelaravataren i dialogerna. */
+function PlayerSection() {
+  const { me, refresh } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const current = me?.playerGender || '';
+  async function choose(playerGender: PlayerGender) {
+    setBusy(true);
+    try {
+      await put('/api/auth/player', { playerGender });
+      await refresh();
+    } catch {
+      /* valet behålls som tidigare */
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="ds-settings__section" aria-labelledby="spelarfigur">
+      <h3 id="spelarfigur">Din figur i äventyren</h3>
+      <p className="ds-settings__hint">Visas som du i luckornas dialoger.</p>
+      <div className="ds-settings__avatars" role="radiogroup" aria-label="Din figur">
+        {(Object.entries(PLAYER_AVATARS) as [Exclude<PlayerGender, ''>, { label: string; src: string }][]).map(([value, a]) => (
+          <button key={value} type="button" role="radio" aria-checked={current === value} disabled={busy} className={`ds-settings__avatar ${current === value ? 'is-selected' : ''}`} onClick={() => void choose(value)}>
+            <img src={a.src} alt="" />
+            <span>{a.label}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

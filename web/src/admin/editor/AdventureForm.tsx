@@ -2,11 +2,11 @@ import { useState } from 'react';
 import type { AdventureMusic, AdventureScene, AdventureSymbol, Block, RebusGlyph } from '../../types';
 import { MediaField } from '../common';
 import { hasVariants, VARIANTS } from '../../calendar/adventure/variants';
-import { AnswerSoundField } from '../SoundsAdmin';
+import { AnswerSoundField, EffectField } from '../SoundsAdmin';
 import { SymbolIcon, symbolLabel } from '../../calendar/adventure/symbols/Symbols';
 import { Redeemable, Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'gift' | 'reward';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward';
 interface Category {
   name: string;
   items: string[];
@@ -70,12 +70,22 @@ interface Step {
   questions?: Question[];
   pass?: number;
   passText?: string;
+  bands?: { min: number; max: number; text: string; retry: boolean; next: boolean }[];
+  review?: boolean;
   failText?: string;
   retryButton?: string;
   look?: 'box' | 'letter' | 'parchment';
   variant?: string;
   okSound?: string;
+  enterSound?: string;
+  leaveSound?: string;
+  declineButton?: string;
+  declineText?: string;
+  entrance?: '' | 'portal' | 'gate';
+  cast?: { name: string; mediaId: string | null; side: 'left' | 'right' }[];
   failSound?: string;
+  /** Quiz: dansande granar runt rutan (standard på). */
+  firs?: boolean;
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten, trolldrycken, trollformlerna och kartan. Redigeras som JSON. */
   prompts?: unknown;
@@ -84,13 +94,20 @@ interface Step {
   ingredients?: unknown;
   answer?: string | string[];
   rounds?: unknown;
+  /** Tonsekvensen och staden som vaknar. Redigeras som JSON. */
+  sequences?: number[][];
+  tones?: number;
+  lines?: { intro: string; rounds: string[]; wrong: string; done: string };
+  doneAudioId?: string | null;
+  awaken?: { x: number; y: number; figures: string[] } | null;
+  frost?: { x: number; y: number; size: number } | null;
   unlock?: unknown;
   places?: unknown;
   trails?: unknown;
   found?: string;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
 const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården', palace: 'Slottet i snö (kunglig)', moonlight: 'Vintermånsken med släde (kunglig)', santashop: 'Tomtens verkstad (kunglig)', ballroom: 'Julpyntad pelarhall (kunglig)', salon: 'Julpyntad salong (kunglig)', treasury: 'Skattkammaren (kunglig)', bedchamber: 'Kungliga sängkammaren (kunglig)', hogwarts: 'Slottet i snö (Hogwarts)', greathall: 'Stora salen med flytande ljus (Hogwarts)', potions: 'Trolldryckskällaren (Hogwarts)', library: 'Biblioteket (Hogwarts)', 'corridor-hw': 'Korsgången (Hogwarts)', christmastree: 'Julgranen i slottet (Hogwarts)', sortinghall: 'Stora salen, filmkulissen (Hogwarts, sorteringen)' };
 const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)', midnight: 'Magisk vals: Midnight Tale', dreams: 'Storslagen: Dreams Become Real', journey: 'Äventyr: Enchanted Journey', frost: 'Julvals: Frost Waltz', 'hp-hedwig': "Harry Potter: Hedwig's Theme (egen fil krävs)", 'hp-sorting': 'Harry Potter: Entry into the Great Hall and the Banquet (egen fil krävs)', 'hp-potions': "Harry Potter: Fluffy's Harp, trolldryckslektionen (egen fil krävs)", 'hp-wondrous': "Harry Potter: Harry's Wondrous World (egen fil krävs)", 'hp-christmas': 'Harry Potter: Christmas at Hogwarts (egen fil krävs)' };
 const ICONS = ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake', 'tree', 'key', 'candle', 'heart'];
@@ -152,6 +169,7 @@ function newStep(kind: Kind): Step {
       symbol: null,
     };
   if (kind === 'spells') return { ...base, scene: 'library', music: 'magic', rounds: [{ situation: '', icon: '✨', options: ['', ''], correct: 0, effect: 'sparkle' }], hints: [], digit: null, symbol: null };
+  if (kind === 'sequence') return { ...base, scene: 'palace', music: 'none', sequences: [[0, 2, 1, 3], [4, 1, 3, 0, 2, 4], [2, 0, 4, 1, 3, 2, 0, 4]], tones: 5, lines: { intro: '', rounds: [], wrong: '', done: '' }, doneAudioId: null, button: '' };
   if (kind === 'map')
     return {
       ...base,
@@ -201,10 +219,12 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
           <option value="albert">Albert &amp; Herberts jul</option>
           <option value="royal">En kunglig jul (sammet och guld)</option>
           <option value="hogwarts">Jul på Hogwarts (pergament och guld)</option>
+          <option value="tardis">Doctor Who: TARDIS (blått, silver och guld)</option>
         </select>
       </label>
       {steps.some((s) => s.kind === 'quiz') && <LifelineFields value={data.lifelines} onChange={(lifelines) => onChange({ ...data, lifelines })} />}
       {steps.some((s) => s.kind === 'quiz') && <CommentFields value={data.comments} onChange={(comments) => onChange({ ...data, comments })} />}
+      {steps.some((s) => s.kind === 'quiz') && <PhoneIntroFields value={data.phoneIntro} onChange={(phoneIntro) => onChange({ ...data, phoneIntro })} />}
       <p className="muted small">Tre steg med siffra före kistan bildar koden, i den ordning de ligger. En kista med symbollås har i stället ett eget facit, och stegen före kan ge symboler.</p>
       <p className="muted small">Stegen visas ett i taget. Nästa steg, facit och belöning lämnar aldrig servern förrän steget före är klart.</p>
       {steps.map((s, i) => (
@@ -229,7 +249,7 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
       <div className="add-blocks">
         <span className="muted">Lägg till steg:</span>
         {(Object.keys(KINDS) as Kind[]).map((k) => (
-          <button key={k} type="button" className="btn btn--small btn--ghost" disabled={steps.length >= 20} onClick={() => setSteps([...steps, newStep(k)])}>
+          <button key={k} type="button" className="btn btn--small btn--ghost" disabled={steps.length >= 40} onClick={() => setSteps([...steps, newStep(k)])}>
             {KINDS[k]}
           </button>
         ))}
@@ -247,6 +267,35 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
         <>
           <Text label="Vem talar? (valfritt)" value={step.speaker ?? ''} onChange={(v) => set({ speaker: v })} placeholder="Tomten" />
           <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+          <Text label="Nej-knapp (valfri, bredvid knappen)" value={step.declineButton ?? ''} onChange={(v) => set({ declineButton: v })} placeholder="Nej, absolut inte!" />
+          {step.declineButton && <Text label="Svar när man trycker Nej" value={step.declineText ?? ''} onChange={(v) => set({ declineText: v })} />}
+          {step.variant === 'conversation' && (
+            <Json
+              label='Samtalets figurer: [{ "name": "Doktorn", "mediaId": "bild-id", "side": "left" }, { "name": "{namn}", "mediaId": "…", "side": "right" }]. Texten skrivs som "Namn: replik" per stycke; {namn} = spelarens namn.'
+              value={step.cast ?? []}
+              onChange={(cast) => set({ cast: (cast ?? []) as Step['cast'] })}
+            />
+          )}
+          <label className="field">
+            <span>Ingång</span>
+            <select value={step.entrance ?? ''} onChange={(e) => set({ entrance: e.target.value as Step['entrance'] })}>
+              <option value="">Ingen</option>
+              <option value="portal">Portal: kameran åker in genom figuren till bakgrundsbilden</option>
+              <option value="gate">Port: förra stegets bakgrund glider isär i två halvor</option>
+            </select>
+          </label>
+          <Json
+            label='Staden vaknar (valfritt): { "x": 22, "y": 18, "figures": ["bild-id"] }. [scen: ljus] i samtalet sprider ljus från x, y (procent) och tänder fönster; [scen: figurer] låter figurerna resa sig ur snön.'
+            value={step.awaken ?? null}
+            onChange={(awaken) => set({ awaken: (awaken ?? null) as Step['awaken'] })}
+          />
+          <Json
+            label='Frost som spricker (valfritt): { "x": 41, "y": 66, "size": 30 }. Frost över punkten x, y (procent av bilden, size = procent av bredden); [scen: spricka] i samtalet får bilden att skaka svagt och frosten att spricka upp med varmt ljus.'
+            value={step.frost ?? null}
+            onChange={(frost) => set({ frost: (frost ?? null) as Step['frost'] })}
+          />
+          <EffectField label="Ljud när steget visas" empty="Vyvariantens standard" value={step.enterSound ?? ''} onChange={(v) => set({ enterSound: v })} />
+          <EffectField label="Ljud när knappen trycks" empty="Inget" value={step.leaveSound ?? ''} onChange={(v) => set({ leaveSound: v })} />
           {step.look === 'letter' && (
             <>
               <Lines
@@ -305,6 +354,16 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
       {(step.kind === 'sorting' || step.kind === 'potion' || step.kind === 'spells' || step.kind === 'map') && <MagicFields step={step} set={set} />}
       {step.kind === 'rebus' && <RebusFields step={step} set={set} />}
       {step.kind === 'quiz' && <QuizFields step={step} set={set} />}
+      {step.kind === 'sequence' && (
+        <>
+          <Text label="Vem talar? (figurens namn)" value={step.speaker ?? ''} onChange={(v) => set({ speaker: v })} placeholder="Doktorn" />
+          <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+          <Json label="Tonföljder, en per omgång (reglagens nummer från 0): [[0,2,1,3],[4,1,3,0,2,4]]" value={step.sequences ?? []} onChange={(v) => set({ sequences: (v ?? []) as number[][] })} />
+          <Text label="Antal reglage (3–6)" value={String(step.tones ?? 5)} onChange={(v) => set({ tones: Math.min(6, Math.max(3, Number(v) || 5)) })} />
+          <Json label='Figurens repliker: { "intro": "", "rounds": ["efter omgång 1", "…"], "wrong": "", "done": "" }' value={step.lines ?? { intro: '', rounds: [], wrong: '', done: '' }} onChange={(v) => set({ lines: v as Step['lines'] })} />
+          <Text label="Musik när allt är löst (ljud-id i biblioteket, valfritt)" value={step.doneAudioId ?? ''} onChange={(v) => set({ doneAudioId: v.trim() || null })} />
+        </>
+      )}
       {step.kind === 'score' && <ScoreFields step={step} set={set} />}
       {step.kind === 'puzzle' && <PuzzleFields step={step} set={set} />}
       {step.kind === 'logic' && <LogicFields step={step} set={set} />}
@@ -680,6 +739,10 @@ function QuizFields({ step, set }: { step: Step; set: (p: Partial<Step>) => void
   const swap = (i: number) => set({ questions: questions.map((x, j) => (j === i - 1 ? questions[i] : j === i ? questions[i - 1] : x)) });
   return (
     <div className="span-all">
+      <label className="check">
+        <input type="checkbox" checked={step.firs !== false} onChange={(e) => set({ firs: e.target.checked })} />
+        <span>Dansande granar på var sida om rutan (oberoende av temat)</span>
+      </label>
       <strong>Frågor</strong>
       <p className="muted small">
         Fyra alternativ per fråga. Facit, Alberts ledtråd och kommentarerna skickas först när de behövs. Ring en vän (Sprak) bygger sitt samtal kring rätt alternativ
@@ -739,6 +802,22 @@ function ScoreFields({ step, set }: { step: Step; set: (p: Partial<Step>) => voi
       <div className="span-all">
         <Text label="Text vid för få rätt" value={step.failText ?? ''} onChange={(v) => set({ failText: v })} multiline />
       </div>
+      <Json
+        label='Resultatintervall (valfritt, ersätter gränsen och texterna ovan): [{ "min": 0, "max": 1, "text": "Reaktion", "retry": true, "next": false }]. Varje antal rätt ska ingå i exakt ett intervall; retry = Försök igen, next = Fortsätt. Reaktionen läses upp med figurens röst.'
+        value={step.bands ?? []}
+        onChange={(bands) => set({ bands: (bands ?? []) as Step['bands'] })}
+      />
+      <Json
+        label='Figur med avatar (valfritt): [{ "name": "Doktorn", "mediaId": "bild-id", "side": "left" }]'
+        value={step.cast ?? []}
+        onChange={(cast) => set({ cast: (cast ?? []) as Step['cast'] })}
+      />
+      <div className="span-all">
+        <label className="check">
+          <input type="checkbox" checked={!!step.review} onChange={(e) => set({ review: e.target.checked })} />
+          <span>Visa vilka frågor som blev rätt och fel, med rätt svar på de felbesvarade</span>
+        </label>
+      </div>
     </>
   );
 }
@@ -777,6 +856,21 @@ function CommentFields({ value, onChange }: { value?: QuizComments; onChange: (v
       <Lines label="Efter rätt svar, en per rad" value={v.right ?? []} onChange={(right) => onChange({ ...v, right })} />
       <Lines label="Efter fel svar, en per rad" value={v.wrong ?? []} onChange={(wrong) => onChange({ ...v, wrong })} />
       <p className="muted small">Kommentarerna slumpas tillsammans med temats och de globala, och samma kommentar visas aldrig två gånger i rad. En kommentar skriven på själva frågan går före.</p>
+    </fieldset>
+  );
+}
+
+type PhoneIntro = { text: string; cast: Step['cast'] } | null;
+
+/** Samtal som spelas när Ring en vän väljs, före ringsignalerna. Samma syntax som vyvarianten conversation. */
+function PhoneIntroFields({ value, onChange }: { value?: PhoneIntro; onChange: (v: PhoneIntro) => void }) {
+  const v = value ?? { text: '', cast: [] };
+  return (
+    <fieldset className="adv-step">
+      <legend>Samtal före Ring en vän (valfritt)</legend>
+      <Text label='Repliker, "Namn: replik" per stycke ({namn} = spelaren)' multiline value={v.text} onChange={(text) => onChange(text.trim() || v.cast?.length ? { ...v, text } : null)} />
+      <Json label='Figurer: [{ "name": "Doktorn", "mediaId": "bild-id", "side": "left" }, { "name": "{namn}", "mediaId": null, "side": "right" }]' value={v.cast ?? []} onChange={(cast) => onChange({ ...v, cast: (cast ?? []) as Step['cast'] })} />
+      <p className="muted small">Samma samtal spelas vid varje fråga. Ringsignalerna och Spraks samtal kommer direkt efter sista repliken.</p>
     </fieldset>
   );
 }

@@ -1,0 +1,333 @@
+@font-face {
+  font-family: 'Michroma';
+  src: url('/fonts/Michroma-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* Tema "tardis" (Doctor Who): TARDIS-blått, silver och varma gulddetaljer. Bara färger, typsnitt och ramar;
+   textstorlekar, knappmått och avstånd kommer från designsystemet (design-system.css). Återanvänds av alla
+   Doctor Who-luckor (t.ex. 6 och 18). */
+.adventure--tardis {
+  --tardis-blue: #0b3d91;
+  --tardis-deep: #061a40;
+  --tardis-silver: #c9d3e0;
+  --tardis-gold: #f2c25b;
+  --tardis-font: 'Michroma', 'Eurostile', 'Trebuchet MS', sans-serif;
+  --ds-voucher-footer-bg: rgba(6, 26, 64, 0.82);
+  background: var(--tardis-deep);
+}
+.adventure--tardis .scene__shade {
+  background: linear-gradient(rgba(6, 26, 64, 0.35), rgba(6, 26, 64, 0.65));
+}
+.adventure--tardis .adventure__step {
+  border: 2px solid var(--tardis-silver);
+  background: linear-gradient(rgba(11, 61, 145, 0.9), rgba(6, 26, 64, 0.94)), var(--tardis-deep);
+  color: #eef3fb;
+  box-shadow:
+    inset 0 0 0 5px rgba(6, 26, 64, 0.9),
+    inset 0 0 0 6px rgba(242, 194, 91, 0.5),
+    0 0 40px rgba(120, 170, 255, 0.25),
+    0 20px 60px rgba(0, 0, 0, 0.55);
+}
+.adventure--tardis .adventure__step :is(h2, h3) {
+  font-family: var(--tardis-font);
+  color: #fff;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 12px rgba(140, 190, 255, 0.55);
+}
+.adventure--tardis .adventure__speaker {
+  background: linear-gradient(var(--tardis-silver), #8e9bb0);
+  color: var(--tardis-deep);
+}
+.adventure--tardis .btn--primary {
+  background: linear-gradient(#ffd77d, #d9a23a);
+  color: var(--tardis-deep);
+  border-color: #9b6d1a;
+}
+.adventure--tardis .adventure__nav button.is-active::before {
+  background: var(--tardis-gold);
+  box-shadow: 0 0 0 2px var(--tardis-silver), 0 0 10px var(--tardis-gold);
+}
+.adventure--tardis .gh-tv {
+  border: 12px solid var(--tardis-blue);
+  box-shadow: 0 0 0 3px var(--tardis-silver), 0 0 40px rgba(120, 170, 255, 0.35);
+}
+.adventure--tardis .scene__figure:not(.scene__figure--materialize) {
+  border-color: var(--tardis-silver);
+}
+.adventure--tardis .voucher {
+  color: var(--tardis-deep);
+  background: linear-gradient(135deg, #f4f8ff, #d9e4f5);
+  box-shadow:
+    inset 0 0 0 4px var(--tardis-blue),
+    inset 0 0 0 10px #f4f8ff,
+    inset 0 0 0 13px var(--tardis-gold),
+    0 0 80px rgba(120, 170, 255, 0.45);
+}
+.adventure--tardis .voucher :is(h3, .voucher__kicker) {
+  color: var(--tardis-blue);
+  font-family: var(--tardis-font);
+}
+.adventure--tardis .voucher__footer {
+  display: inline-block;
+  padding: 0.35rem 1.2rem;
+  border-radius: 999px;
+  background: var(--tardis-blue);
+  color: #fff;
+  font-style: normal;
+}
+
+/* ===== Frågesporten i Doctor Who-tappning: marinblått, TARDIS-blått, kallt cyan, vitt och diskret guld.
+   Bara färger, pynt och animationer; layouten kommer från quiz.css och designsystemet. Väljer högre specificitet
+   än quiz.css (som laddas efter temafilerna). ===== */
+.adventure.adventure--tardis :is(.adventure__step--quiz, .adventure__step--score) {
+  border-color: rgba(201, 211, 224, 0.85);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(127, 227, 255, 0.16), transparent 55%),
+    radial-gradient(ellipse at 50% 110%, rgba(242, 194, 91, 0.08), transparent 60%),
+    linear-gradient(170deg, rgba(11, 61, 145, 0.95), rgba(6, 26, 64, 0.96) 55%, rgba(3, 12, 32, 0.97));
+  box-shadow:
+    0 0 0 6px rgba(6, 26, 64, 0.9),
+    0 0 0 7px rgba(127, 227, 255, 0.25),
+    0 0 46px rgba(127, 227, 255, 0.22),
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 50px rgba(127, 227, 255, 0.1);
+  animation: tardis-hum 6s ease-in-out infinite;
+}
+@keyframes tardis-hum {
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(6, 26, 64, 0.9),
+      0 0 0 7px rgba(127, 227, 255, 0.45),
+      0 0 70px rgba(127, 227, 255, 0.34),
+      0 20px 60px rgba(0, 0, 0, 0.55),
+      inset 0 0 60px rgba(127, 227, 255, 0.16);
+  }
+}
+.adventure--tardis .ah-question {
+  background: linear-gradient(180deg, #1452b8, #0a2a66);
+  box-shadow: inset 0 3px 0 rgba(127, 227, 255, 0.7), inset 0 -3px 0 rgba(127, 227, 255, 0.7);
+}
+.adventure--tardis .ah-question__number {
+  color: var(--tardis-gold);
+}
+.adventure--tardis .ah-option {
+  background: linear-gradient(180deg, #0f3f8f, #061a40);
+  box-shadow: inset 0 2px 0 rgba(201, 211, 224, 0.55), inset 0 -2px 0 rgba(201, 211, 224, 0.55);
+}
+.adventure--tardis .ah-option.is-locked {
+  background: linear-gradient(180deg, #f2c25b, #b07f1e);
+  color: #061a40;
+}
+.adventure--tardis .ah-option.is-right {
+  background: linear-gradient(180deg, #4fd6ee, #0b6f8f);
+  color: #021428;
+}
+.adventure--tardis .ah-option.is-wrong {
+  background: linear-gradient(180deg, #8a3346, #3d0c1a);
+}
+.adventure--tardis .ah-lifeline {
+  background: radial-gradient(circle at 50% 30%, #1d5fc4, #061a40);
+}
+.adventure--tardis .ah-ladder li.is-pass {
+  box-shadow: 0 0 0 3px #7fe3ff;
+}
+.adventure--tardis .ah-verdict {
+  background: rgba(11, 111, 143, 0.3);
+  border-color: #7fe3ff;
+}
+.adventure--tardis .ah-verdict.is-wrong {
+  background: rgba(61, 12, 26, 0.4);
+  border-color: #b5566b;
+}
+.adventure--tardis .ah-locked {
+  color: var(--tardis-gold);
+}
+/* Pynt i rutan (TardisDecor i quiz/Quiz.tsx): svagt sken, slinga och snö i två lager. */
+.ah-xmas--tardis .ah-xmas__bulbs i::before {
+  background: #1c2c4c;
+}
+.ah-xmas__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, rgba(127, 227, 255, 0.14), transparent 65%);
+  animation: tardis-glow 5s ease-in-out infinite alternate;
+}
+@keyframes tardis-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ah-xmas--tardis .ah-xmas__snow {
+  opacity: 0.6;
+  animation-duration: 10s;
+}
+.ah-xmas--tardis .ah-xmas__snow--near {
+  opacity: 0.45;
+  background-image:
+    radial-gradient(3px 3px at 40px 50px, #fff, transparent),
+    radial-gradient(2.5px 2.5px at 150px 20px, rgba(220, 245, 255, 0.9), transparent),
+    radial-gradient(3px 3px at 210px 140px, #fff, transparent);
+  background-size: 300px 260px;
+  animation: tardis-snow-near 7s linear infinite;
+}
+@keyframes tardis-snow-near {
+  to {
+    background-position: -60px 260px;
+  }
+}
+
+/* Den svävande TARDIS:en ovanför quizrutan (stegets figurbild, figureMediaId): gungar sakta och driver i sidled
+   med ett kallt blått sken och en blinkande lampa (skenet ovanför taket). */
+.adventure--tardis .scene__figure--quiz {
+  height: clamp(96px, 18dvh, 190px);
+  margin-bottom: 0.6rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 0 16px rgba(127, 227, 255, 0.45)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+  animation:
+    adv-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    tardis-float 7s ease-in-out 0.8s infinite,
+    tardis-lamp 2.4s ease-in-out 0.8s infinite;
+}
+@keyframes tardis-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -4deg;
+  }
+  25% {
+    translate: 10px -8px;
+    rotate: 1deg;
+  }
+  50% {
+    translate: 2px -16px;
+    rotate: 5deg;
+  }
+  75% {
+    translate: -10px -7px;
+    rotate: 0deg;
+  }
+}
+@keyframes tardis-lamp {
+  50% {
+    filter: drop-shadow(0 -6px 14px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 26px rgba(127, 227, 255, 0.65)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure.adventure--tardis :is(.adventure__step--quiz, .adventure__step--score),
+  .adventure--tardis .scene__figure--quiz,
+  .ah-xmas__glow,
+  .ah-xmas--tardis .ah-xmas__snow {
+    animation: none;
+  }
+}
+
+/* ===== Paketet (gift) i Doctor Who-tappning: blått papper, gyllene band och en liten blinkande lampa på toppen,
+   som på TARDIS. Bara färger och ljus; formen och animationen kommer från albert.css. ===== */
+.adventure--tardis :is(.ah-gift__box, .ah-gift__lid, .ah-gift__flap) {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.5) 0 1px, transparent 2px) 0 0 / 34px 34px,
+    radial-gradient(circle at 70% 75%, rgba(242, 194, 91, 0.55) 0 1px, transparent 2px) 0 0 / 46px 46px,
+    linear-gradient(160deg, #1d5fc4, #0b3d91 55%, #061a40);
+}
+.adventure--tardis .ah-gift__box {
+  box-shadow: inset 0 -12px 20px rgba(3, 12, 32, 0.45);
+}
+.adventure--tardis .ah-gift__lid {
+  box-shadow: 0 6px 10px rgba(3, 12, 32, 0.45);
+}
+.adventure--tardis .ah-gift__string {
+  background: linear-gradient(90deg, #b07f1e, #f2c25b 45%, #fff0bf 50%, #f2c25b 55%, #b07f1e);
+  box-shadow: inset 0 0 0 1px #8a6114;
+}
+.adventure--tardis .ah-gift__bow i {
+  border-color: #f2c25b;
+  box-shadow: 0 0 10px rgba(242, 194, 91, 0.45);
+}
+.adventure--tardis .ah-gift__tag {
+  background: #f4f8ff;
+  color: #0b3d91;
+  font-family: var(--tardis-font);
+}
+.adventure--tardis .ah-gift__light {
+  background: repeating-conic-gradient(rgba(127, 227, 255, 0.45) 0 10deg, transparent 10deg 24deg);
+}
+/* Lampan på toppen blinkar lugnt, som TARDIS lykta. */
+.adventure--tardis .ah-gift__lid::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 16px;
+  height: 22px;
+  translate: -50% -26px;
+  border-radius: 40% 40% 3px 3px;
+  background: radial-gradient(circle at 50% 40%, #fff 0 25%, #dff6ff 45%, #9fdcff 70%);
+  box-shadow: 0 0 14px 6px rgba(190, 235, 255, 0.8);
+  animation: tardis-gift-lamp 1.4s ease-in-out infinite alternate;
+}
+@keyframes tardis-gift-lamp {
+  from { opacity: 0.35; box-shadow: 0 0 4px 1px rgba(190, 235, 255, 0.4); }
+  to { opacity: 1; box-shadow: 0 0 18px 8px rgba(190, 235, 255, 0.9); }
+}
+.adventure--tardis .ah-gift.is-open .ah-gift__lid::after {
+  animation: none;
+  opacity: 0;
+}
+/* Tonsekvensen i TARDIS: konsolens ram i silver och guld. */
+.adventure--tardis .seq__console {
+  box-shadow: 0 0 0 3px var(--tardis-silver), 0 0 0 6px rgba(242, 194, 91, 0.45), 0 0 50px rgba(127, 227, 255, 0.3), inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--tardis .ah-gift__lid::after { animation: none; }
+}
+
+/* Quizresultatet: siffran på en TARDIS-blå panel med silverkant och guldsiffror. */
+.adventure--tardis .ah-score {
+  border-color: var(--tardis-silver);
+  background: var(--tardis-deep);
+  font-family: var(--tardis-font);
+  box-shadow: 0 0 24px rgba(120, 170, 255, 0.35);
+}
+.adventure--tardis .ah-score b {
+  color: var(--tardis-gold);
+}
+.adventure--tardis .ah-score.is-pass {
+  border-color: var(--tardis-gold);
+}
+.adventure--tardis .ds-score-review li {
+  border-color: rgba(201, 211, 224, 0.35);
+  background: rgba(6, 26, 64, 0.6);
+}
+.adventure--tardis .ds-score-review__answer {
+  color: var(--tardis-gold);
+}
+
+/* Livlinornas räknare (t.ex. 2/2): tydlig guldbricka med mörk text. Förbrukade livlinor tonas via ikon och text i
+   stället för hela knappen, så att räknaren alltid syns fullt. */
+.adventure--tardis .ah-lifeline__left {
+  top: -0.7rem;
+  right: -0.4rem;
+  padding: 0.1rem 0.55rem;
+  background: var(--tardis-gold);
+  color: var(--tardis-deep);
+  border: 2px solid #fff6dc;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+.adventure--tardis .ah-lifeline:disabled {
+  opacity: 1;
+}
+.adventure--tardis .ah-lifeline:disabled > :not(.ah-lifeline__left) {
+  opacity: 0.45;
+}
+.adventure--tardis .ah-lifeline.is-empty .ah-lifeline__left {
+  background: var(--tardis-silver);
+  border-color: #fff;
+}

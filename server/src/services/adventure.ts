@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { videoSource } from '../lib/youtube.js';
 import { sameAnswer } from './answers.js';
-import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelinesLeft, questionSchema, questionView, quizProgressSchema, secureRandom, useLifeline, type LifelineConfig, type Random } from './quiz.js';
+import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelinesLeft, questionSchema, questionView, displayOrder, quizProgressSchema, secureRandom, useLifeline, type LifelineConfig, type Random } from './quiz.js';
 import { stepSound } from '../routes/settings.js';
 
 /**
@@ -12,13 +12,15 @@ import { stepSound } from '../routes/settings.js';
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
 export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
 
 const str = (max: number) => z.string().trim().max(max).default('');
 const media = z.string().min(1).max(64).nullable().optional().transform((v) => v ?? null);
+/** Figurerna i ett samtal (vyvarianten conversation och quizets phoneIntro). {namn} är spelarens avatar. */
+const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default('') })).max(4).default([]);
 const base = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
   title: str(200),
@@ -96,6 +98,34 @@ const stepSchema = z.discriminatedUnion('kind', [
     kind: z.literal('story'),
     speaker: str(80),
     button: str(60),
+    /** Ljud ur ljudbiblioteket när steget visas ('' = vyvariantens standard, 'off' = inget) och när knappen trycks ('' = inget). */
+    enterSound: stepSound,
+    leaveSound: stepSound,
+    /** Valfri nej-knapp bredvid huvudknappen: visar declineText i dialogrutan och grånar sedan. */
+    declineButton: str(60),
+    declineText: str(2000),
+    /** Ingång: portal = kameran åker in genom figuren (t.ex. TARDIS-dörren) till stegets bakgrundsbild, sedan kommer texten. */
+    entrance: z.enum(['', 'portal', 'gate']).default(''),
+    /**
+     * Staden vaknar (generellt): bakgrunden börjar kall och mörk; samtalstaggen [scen: ljus] sprider varmt ljus från
+     * punkten x, y (procent av bilden) och tänder fönster ett efter ett, [scen: figurer] låter figurerna (friställda
+     * bilder, t.ex. katter) resa sig ur snön längst ned.
+     */
+    awaken: z
+      .object({ x: z.number().min(0).max(100).default(50), y: z.number().min(0).max(100).default(40), figures: z.array(z.string().min(1).max(64)).max(4).default([]) })
+      .nullable()
+      .default(null),
+    /**
+     * Frost som spricker (generellt): ett frostlager över punkten x, y (procent av bilden, storlek size procent av
+     * bredden). Samtalstaggen [scen: spricka] får bilden att skaka svagt och frosten att spricka upp successivt med
+     * varmt ljus i sprickorna.
+     */
+    frost: z
+      .object({ x: z.number().min(0).max(100).default(50), y: z.number().min(0).max(100).default(50), size: z.number().min(10).max(100).default(35) })
+      .nullable()
+      .default(null),
+    /** Figurerna i vyvarianten conversation. Namnet {namn} är spelarens avatar och visas med spelarens namn. */
+    cast: castSchema,
     /**
      * Adressen på kuvertet i Uggleposten. Mottagarens förnamn ersätter {namn}. titles ger en titel per förnamn
      * (t.ex. Frida → Miss); utan titel skrivs bara namnet.
@@ -157,6 +187,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     kind: z.literal('quiz'),
     /** Visa svarsalternativen i slumpad (men stabil) ordning. Facit och 50/50 påverkas inte. */
     shuffle: z.boolean().default(false),
+    /** De dansande granarna på var sida om quizrutan. Ett eget dekorval, oberoende av temat. */
+    firs: z.boolean().default(true),
     questions: z.array(questionSchema).min(1, 'quizrundan behöver minst en fråga').max(15),
   }),
   z.object({
@@ -168,6 +200,19 @@ const stepSchema = z.discriminatedUnion('kind', [
     failText: str(2000),
     button: str(60),
     retryButton: str(60),
+    /**
+     * Resultatintervall (valfritt): antal rätt min–max ger en egen reaktion (med röst) och vilka knappar som visas,
+     * retry = Försök igen, next = gå vidare. Med intervall ersätter de pass, passText och failText. Figurens avatar
+     * tas från stegets cast (första figuren).
+     */
+    bands: z
+      .array(z.object({ min: z.number().int().min(0).max(100), max: z.number().int().min(0).max(100), text: str(2000), retry: z.boolean().default(true), next: z.boolean().default(false) }))
+      .max(10)
+      .default([]),
+    /** Visa vilka frågor som blev rätt och fel, och rätt svar på de felbesvarade. */
+    review: z.boolean().default(false),
+    /** Figuren vars avatar visas bredvid reaktionen (första figuren). */
+    cast: castSchema,
   }),
   /** Sorteringshatten: några frågor utan rätt svar. Svaren räknas ihop till ett resultat (t.ex. ett elevhem). */
   z.object({
@@ -235,6 +280,25 @@ const stepSchema = z.discriminatedUnion('kind', [
     digit,
     symbol,
   }),
+  /**
+   * Tonsekvens (generell): figuren spelar en tonföljd på lysande reglage och spelaren upprepar den, en omgång per
+   * följd. Följderna är inte hemliga (de spelas upp), men steget är klart först när servern fått alla rätt.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('sequence'),
+    /** En följd per omgång med reglagens nummer (0 = första), t.ex. [[0, 2, 1, 3], [4, 1, 0, 2, 3, 1]]. */
+    sequences: z.array(z.array(z.number().int().min(0).max(5)).min(2).max(12)).min(1).max(5),
+    /** Antal reglage, 3–6. */
+    tones: z.number().int().min(3).max(6).default(5),
+    /** Figurens repliker (speaker): före första omgången, efter varje klarad omgång utom sista, vid fel och när allt är klart. */
+    lines: z
+      .object({ intro: str(300), rounds: z.array(z.string().trim().max(200)).max(4).default([]), wrong: str(200), done: str(300) })
+      .default({ intro: '', rounds: [], wrong: '', done: '' }),
+    /** Musik som börjar när allt är löst (t.ex. sången som återskapats). */
+    doneAudioId: media,
+    button: str(60),
+  }),
   /** Ett inslaget paket. Det som kommer efter skickas först när paketet öppnats. */
   z.object({ ...base, kind: z.literal('gift'), button: str(60) }),
   z.object({
@@ -279,10 +343,12 @@ export const adventureSchema = z.object({
   lifelines: lifelineConfigSchema,
   /** Egna kommentarer för quizet i den här luckan (valfritt). */
   comments: quizCommentsSchema,
+  /** Valfritt samtal (samma syntax som vyvarianten conversation) som spelas när Ring en vän väljs, före ringsignalerna. */
+  phoneIntro: z.object({ text: str(2000), cast: castSchema }).nullable().default(null),
   steps: z
     .array(stepSchema)
     .min(1)
-    .max(20)
+    .max(40)
     .refine((s) => new Set(s.map((x) => x.id)).size === s.length, 'Två steg har samma id')
     .refine((s) => s.filter((x) => x.kind === 'chest').length <= 1, 'Det kan bara finnas en kista')
     .refine((s) => {
@@ -314,7 +380,13 @@ export const adventureSchema = z.object({
     const at = data.steps.indexOf(score);
     if (data.steps.slice(at + 1).some((s) => s.kind === 'quiz')) ctx.addIssue({ code: 'custom', message: 'Alla quizrundor ska ligga före resultatet', path: ['steps'] });
     if (!ids.length) ctx.addIssue({ code: 'custom', message: 'Resultatet behöver minst en quizrunda före sig', path: ['steps'] });
-    else if (score.pass > ids.length) ctx.addIssue({ code: 'custom', message: `Gränsen för godkänt (${score.pass}) är högre än antalet frågor (${ids.length})`, path: ['steps'] });
+    else if (score.bands.length) {
+      for (let n = 0; n <= ids.length; n++) {
+        const hits = score.bands.filter((b) => n >= b.min && n <= b.max).length;
+        if (hits !== 1) ctx.addIssue({ code: 'custom', message: `${n} rätt ska ingå i exakt ett resultatintervall (nu ${hits})`, path: ['steps'] });
+      }
+      if (score.bands.some((b) => !b.retry && !b.next)) ctx.addIssue({ code: 'custom', message: 'Varje resultatintervall behöver Försök igen eller Fortsätt', path: ['steps'] });
+    } else if (score.pass > ids.length) ctx.addIssue({ code: 'custom', message: `Gränsen för godkänt (${score.pass}) är högre än antalet frågor (${ids.length})`, path: ['steps'] });
   }
 });
 
@@ -358,6 +430,7 @@ const asksQuestion = (s: Step) => s.kind === 'video' && !!s.question;
 
 /** Om ett svar på en utmaning stämmer. null när handlingen inte prövar något svar. */
 function judge(data: AdventureData, step: Step, action: AdventureAction): boolean | null {
+  if (step.kind === 'sequence') return action.type === 'answer' ? action.answer === sequenceAnswer(step) : null;
   if (step.kind === 'video') return asksQuestion(step) && action.type === 'answer' ? action.answer === String(step.correct) : null;
   if (!isChallenge(step)) return null;
   if (step.kind === 'potion') return action.type === 'arrange' ? action.order.length === step.answer.length && potionHits(step.answer, action.order) === step.answer.length : null;
@@ -373,6 +446,9 @@ function judge(data: AdventureData, step: Step, action: AdventureAction): boolea
   if (step.kind === 'chest') return step.lock ? action.answer === step.lock.answer.join(LOCK_SEPARATOR) : action.answer === digitSteps(data).map((s) => s.digit).join('');
   return step.answers.some((a) => sameAnswer(action.answer, a));
 }
+
+/** Tonsekvensens svar: alla omgångars följder, t.ex. "0213|421031". */
+export const sequenceAnswer = (s: { sequences: number[][] }) => s.sequences.map((q) => q.join('')).join('|');
 
 /** Stegen som ger en siffra, i den ordning de bildar koden. Äldre sparade steg saknar fältet. */
 const digitSteps = (data: AdventureData) => data.steps.flatMap((s) => (isDigitKind(s) && typeof s.digit === 'number' ? [s] : []));
@@ -397,9 +473,30 @@ export function quizScore(data: AdventureData, progress: Progress) {
   };
 }
 
+/** Resultatintervallet som antalet rätt hamnar i (null utan intervall eller innan alla frågor är besvarade). */
+function scoreBand(data: AdventureData, progress: Progress) {
+  const s = quizScore(data, progress);
+  if (!s.total || s.answered !== s.total) return null;
+  return scoreStep(data)?.bands.find((b) => s.score >= b.min && s.score <= b.max) ?? null;
+}
+
+/** Får spelaren gå vidare efter quizet? Med resultatintervall avgör intervallets next, annars gränsen pass. */
 export function quizPassed(data: AdventureData, progress: Progress) {
   const s = quizScore(data, progress);
+  if (scoreStep(data)?.bands.length) return !!scoreBand(data, progress)?.next;
   return s.total > 0 && s.answered === s.total && s.score >= (scoreStep(data)?.pass ?? s.total);
+}
+
+/** Får spelaren göra om quizet? Med intervall: om intervallet tillåter det och resultatet inte redan är lämnat. */
+function quizRetryAllowed(data: AdventureData, progress: Progress) {
+  const step = scoreStep(data);
+  if (!step?.bands.length) return !quizPassed(data, progress);
+  return !!scoreBand(data, progress)?.retry && !progress.done.includes(step.id);
+}
+
+/** Genomgång efter quizet: varje fråga, om den blev rätt och (vid fel) rätt svar. */
+function quizReview(data: AdventureData, progress: Progress) {
+  return allQuestions(data).map((q) => ({ question: q.question, right: progress.quiz.answers[q.id] === q.correct, answer: q.options[q.correct] }));
 }
 
 /** Frågan som står på tur i rundan. */
@@ -427,7 +524,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   if (step.id !== action.stepId) {
     // En redan klarad utmaning kan spelas igen: svaret prövas, men inget registrerat genomförande ändras.
     const old = data.steps.find((s) => s.id === action.stepId);
-    if (old && p.done.includes(old.id) && (isChallenge(old) || asksQuestion(old))) {
+    if (old && p.done.includes(old.id) && (isChallenge(old) || asksQuestion(old) || old.kind === 'sequence')) {
       if (action.type === 'hint' && isChallenge(old)) p.hints[old.id] = Math.min(old.hints.length, (p.hints[old.id] ?? 0) + 1);
       return { progress: p, correct: judge(data, old, action) };
     }
@@ -452,7 +549,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   }
   if (step.kind === 'score') {
     if (action.type === 'next' && quizPassed(data, p) && index < data.steps.length - 1) complete();
-    if (action.type === 'retry' && !quizPassed(data, p)) {
+    if (action.type === 'retry' && quizRetryAllowed(data, p)) {
       // Nytt försök: alla rundor och livlinor från början. Filmer och berättelser behöver inte ses igen.
       const reset = new Set([...quizSteps(data).map((s) => s.id), step.id]);
       p.done = p.done.filter((d) => !reset.has(d));
@@ -460,7 +557,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     }
     return { progress: p, correct: null };
   }
-  if (asksQuestion(step)) {
+  if (asksQuestion(step) || step.kind === 'sequence') {
     const correct = judge(data, step, action);
     if (correct) complete();
     return { progress: p, correct };
@@ -518,7 +615,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
 function stepView(data: AdventureData, step: Step, progress: Progress, redeemed: boolean) {
   const done = progress.done.includes(step.id);
   if (step.kind === 'reward') return { ...step, done, redeemed: redeemed && step.redeemable !== false };
-  if (step.kind === 'story' || step.kind === 'gift') return { ...step, done };
+  if (step.kind === 'story' || step.kind === 'gift' || step.kind === 'sequence') return { ...step, done };
   if (step.kind === 'video') {
     const { url, correct, ...rest } = step;
     const source = videoSource(url);
@@ -537,14 +634,26 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       /** Frågor i tidigare rundor, för "Fråga 5 av 8". */
       offset: rounds.slice(0, rounds.indexOf(step)).reduce((n, s) => n + s.questions.length, 0),
       round: rounds.indexOf(step) + 1,
-      questions: shown.map((q) => questionView(q, progress.quiz)),
+      // Spraks svarsbokstav följer den blandade ordning som visas (samma frö som i webbläsaren).
+      questions: shown.map((q) => questionView(q, progress.quiz, displayOrder(q.options.length, `${step.id}:${q.id}`, step.shuffle))),
     };
   }
   if (step.kind === 'score') {
     const passed = quizPassed(data, progress);
-    const { passText, failText, ...rest } = step;
-    // Texten vid godkänt kan säga något om det som väntar och skickas därför bara vid godkänt.
-    return { ...rest, done, ...quizScore(data, progress), passed, resultText: passed ? passText : failText };
+    const { passText, failText, bands, review, ...rest } = step;
+    const band = scoreBand(data, progress);
+    const all = quizScore(data, progress);
+    const finished = all.total > 0 && all.answered === all.total;
+    // Texten vid godkänt kan säga något om det som väntar och skickas därför bara vid godkänt; med intervall bara det träffade.
+    return {
+      ...rest,
+      done,
+      ...all,
+      passed,
+      resultText: bands.length ? (band?.text ?? '') : passed ? passText : failText,
+      choices: bands.length ? { retry: quizRetryAllowed(data, progress), next: !!band?.next } : null,
+      answers: review && finished ? quizReview(data, progress) : null,
+    };
   }
   if (step.kind === 'sorting') return { ...step, done };
   const shownHints = { hintCount: step.hints.length, hints: step.hints.slice(0, progress.hints[step.id] ?? 0) };
@@ -644,18 +753,25 @@ export function adventureView(data: AdventureData, progress: Progress, redeemed:
     current: index,
     steps: data.steps.slice(0, index + 1).map((s) => stepView(data, s, progress, redeemed)),
     quiz: quizSteps(data).length
-      ? { ...quizScore(data, progress), pass: scoreStep(data)?.pass ?? null, attempt: progress.quiz.attempt, lifelines: lifelinesLeft(progress.quiz, lifelineConfig(data)), comments: data.comments ?? null }
+      ? { ...quizScore(data, progress), pass: scoreStep(data)?.pass ?? null, attempt: progress.quiz.attempt, lifelines: lifelinesLeft(progress.quiz, lifelineConfig(data)), comments: data.comments ?? null, phoneIntro: data.phoneIntro?.text ? data.phoneIntro : null }
       : null,
   };
 }
 
 export function adventureMedia(data: AdventureData): { id: string; kind: 'image' | 'audio' }[] {
-  return data.steps.flatMap((s) => {
+  // Figurerna i samtalet före Ring en vän (phoneIntro).
+  const intro: { id: string; kind: 'image' | 'audio' }[] = (data.phoneIntro?.cast ?? []).flatMap((c) => (c.mediaId ? [{ id: c.mediaId, kind: 'image' as const }] : []));
+  return intro.concat(data.steps.flatMap((s) => {
     const out: { id: string; kind: 'image' | 'audio' }[] = [];
     if (s.mediaId) out.push({ id: s.mediaId, kind: 'image' });
     if (s.figureMediaId) out.push({ id: s.figureMediaId, kind: 'image' });
     if (s.audioId) out.push({ id: s.audioId, kind: 'audio' });
+    if (s.kind === 'sequence' && s.doneAudioId) out.push({ id: s.doneAudioId, kind: 'audio' });
     if (s.kind === 'reward' && s.giftMediaId) out.push({ id: s.giftMediaId, kind: 'image' });
+    if (s.kind === 'story' || s.kind === 'score') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
+    if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
+    // Bilder i samtalet: [bild: id] sist i ett stycke (Conversation.tsx).
+    if (s.kind === 'story') for (const m of `${s.text}\n${s.declineText}`.matchAll(/\[bild:\s*([A-Za-z0-9_-]+)\]/g)) out.push({ id: m[1], kind: 'image' });
     return out;
-  });
+  }));
 }

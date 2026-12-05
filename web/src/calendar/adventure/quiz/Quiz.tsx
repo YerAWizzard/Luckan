@@ -7,6 +7,7 @@ import { displayOrder } from './engine';
 import { ActionRow, ChoiceGrid } from './QuizParts';
 import type { QuizTheme } from './theme';
 import { answerSound } from '../../sound';
+import { Conversation } from '../Conversation';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -17,6 +18,9 @@ interface Props {
   busy: boolean;
   act: (a: AdventureAction, opts?: { deferSound?: boolean }) => Promise<boolean | null>;
   onDone: () => void;
+  /** Spelarens namn och avatar i samtalet före Ring en vän (quiz.phoneIntro). */
+  player?: string;
+  playerAvatar?: string;
 }
 
 /**
@@ -25,7 +29,7 @@ interface Props {
  * ordning; bokstäverna A–D följer visningsordningen. Temat (quiz/themes.tsx) står för namn, figurer, ljud och pynt; kommentarerna slumpas
  * ur luckans, temats och de globala (quiz/comments.ts).
  */
-export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
+export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', playerAvatar }: Props) {
   const reduced = usePrefersReducedMotion();
   const questions = step.questions ?? [];
   const firstOpen = questions.findIndex((q) => q.picked === null);
@@ -33,6 +37,12 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
   /** Svaret som är låst men ännu inte avslöjat. */
   const [locked, setLocked] = useState<number | null>(null);
   const [calling, setCalling] = useState(false);
+  /** Luckans samtal före Ring en vän (quiz.phoneIntro) spelas, sedan ringer det. */
+  const [intro, setIntro] = useState(false);
+  const introStep = useMemo(
+    () => (quiz.phoneIntro ? ({ id: `${step.id}-ring-en-van`, kind: 'story', title: '', text: quiz.phoneIntro.text, cast: quiz.phoneIntro.cast, done: false } as AdventureStepView) : null),
+    [quiz.phoneIntro, step.id],
+  );
   const [asked, setAsked] = useState<Lifeline | null>(null);
   const [suspense, setSuspense] = useState('');
   const q = questions[Math.min(at, questions.length - 1)];
@@ -64,7 +74,7 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
     setAsked(kind);
     if (kind === 'fifty') theme.sounds.fifty();
     await act({ type: 'lifeline', stepId: step.id, questionId: q.id, lifeline: kind });
-    if (kind === 'phone') setCalling(true);
+    if (kind === 'phone') (introStep ? setIntro : setCalling)(true);
     if (kind === 'albert') theme.onHint?.();
   }
 
@@ -121,7 +131,21 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
         </p>
       )}
       {q.albert && !answered && <Hint text={q.albert} />}
-      {q.phone && !answered && !calling && (
+      {intro && introStep && (
+        <div className="ah-phone-intro">
+          <Conversation
+            key={q.id}
+            step={introStep}
+            player={player}
+            playerAvatar={playerAvatar}
+            onDone={() => {
+              setIntro(false);
+              setCalling(true);
+            }}
+          />
+        </div>
+      )}
+      {q.phone && !answered && !calling && !intro && (
         <p className="ah-phone-note">
           📞 {theme.friend} sa: <em>{q.phone.at(-1)?.text}</em>{' '}
           <button type="button" className="btn btn--small btn--ghost" onClick={() => setCalling(true)}>
@@ -213,18 +237,40 @@ function Lifelines({ info, quiz, usedHere, disabled, asked, onUse }: { info: Qui
 const BULBS = ['#e0402f', '#f2c14e', '#3fcf72', '#ff8fb1', '#7fd3ff'];
 
 /** Julpynt i frågesportsrutan: en ljusslinga upptill och snö. Kan användas av alla teman. */
-export function ChristmasDecor() {
+/** Ljusslingan överst i quizrutan, i temats färger. */
+function Garland({ colors, wire }: { colors: string[]; wire: string }) {
   return (
-    <div className="ah-xmas" aria-hidden="true">
+    <>
       <svg className="ah-xmas__lights" viewBox="0 0 1000 60" preserveAspectRatio="none">
-        <path d="M0 8 Q 62 46 125 10 T 250 10 T 375 10 T 500 10 T 625 10 T 750 10 T 875 10 T 1000 8" fill="none" stroke="#1d2a17" strokeWidth="3" />
+        <path d="M0 8 Q 62 46 125 10 T 250 10 T 375 10 T 500 10 T 625 10 T 750 10 T 875 10 T 1000 8" fill="none" stroke={wire} strokeWidth="3" />
       </svg>
       <div className="ah-xmas__bulbs">
         {Array.from({ length: 16 }, (_, i) => (
-          <i key={i} style={{ background: BULBS[i % BULBS.length], color: BULBS[i % BULBS.length], animationDelay: `${(i % 4) * 0.45}s`, left: `${((i + 0.5) / 16) * 100}%`, top: `${2 + Math.abs(Math.sin(((i + 0.5) / 16) * Math.PI * 8)) * 18}px` }} />
+          <i key={i} style={{ background: colors[i % colors.length], color: colors[i % colors.length], animationDelay: `${(i % 4) * 0.45}s`, left: `${((i + 0.5) / 16) * 100}%`, top: `${2 + Math.abs(Math.sin(((i + 0.5) / 16) * Math.PI * 8)) * 18}px` }} />
         ))}
       </div>
+    </>
+  );
+}
+
+export function ChristmasDecor() {
+  return (
+    <div className="ah-xmas" aria-hidden="true">
+      <Garland colors={BULBS} wire="#1d2a17" />
       <span className="ah-xmas__snow" />
+    </div>
+  );
+}
+
+/** Doctor Who (tema tardis): kallt cyan, vitt och diskret guld i slingan, livligare snö i två lager och ett svagt pulserande sken. */
+const TARDIS_BULBS = ['#f4f8ff', '#7fe3ff', '#f2c25b', '#7fe3ff'];
+export function TardisDecor() {
+  return (
+    <div className="ah-xmas ah-xmas--tardis" aria-hidden="true">
+      <span className="ah-xmas__glow" />
+      <Garland colors={TARDIS_BULBS} wire="#0a1f44" />
+      <span className="ah-xmas__snow" />
+      <span className="ah-xmas__snow ah-xmas__snow--near" />
     </div>
   );
 }

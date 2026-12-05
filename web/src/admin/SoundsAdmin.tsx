@@ -69,6 +69,27 @@ export function SoundsAdmin() {
   );
 }
 
+/** Ett valfritt ljud ur biblioteket (t.ex. när ett steg visas eller knappen trycks), med provlyssning. */
+export function EffectField({ label, empty, value, onChange }: { label: string; empty: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <div className="row">
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{empty}</option>
+          <option value="off">Avstängt</option>
+          {effects.map(([k, l]) => (
+            <option key={k} value={k}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <Listen name={value} />
+      </div>
+    </div>
+  );
+}
+
 /** Svarsljud per steg: Standard (globalt), Avstängt eller ett eget ljud ur biblioteket, med provlyssning. */
 export function AnswerSoundField({ label, correct, value, onChange }: { label: string; correct: boolean; value: string; onChange: (v: string) => void }) {
   const [defaults, setDefaults] = useState(answerSoundDefaults());

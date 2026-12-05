@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { mediaUrl } from '../../api';
+import type { AdventureStepView } from '../../types';
+import { Dialog } from './quiz/QuizParts';
+import { effectEnded, playEffect, sound } from '../sound';
+import { voiceUrl } from '../voice';
+
+/** {namn} ersätts med den inloggade spelarens namn (spelarens avatar, t.ex. Amy Pond i lucka 6). */
+const PLAYER = '{namn}';
+const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
+
+type Cue = { name: string; loop: boolean; together: boolean };
+type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag'; scene: string[]; hold: number };
+/**
+ * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
+ * repliken och [musik: svag] håller den extra låg (för musik som ska växa fram); [scen: namn] skickar en händelse
+ * till scenen (onCue), t.ex. att staden vaknar. [vänta: 10] väntar så många sekunder (högst 60) efter repliken innan nästa
+ * replik, eller knapparna, kommer – t.ex. för att låta musiken eller ett ljud höras ensamt en stund.
+ */
+const TAG = /\s*\[(bild|musik|scen|vänta):\s*([A-Za-z0-9_-]+)\]\s*$/;
+/** Ljudeffekt när repliken visas: [ljud: namn] sist i stycket (namn ur ljudbiblioteket, EFFECTS). */
+const CUE = /\s*\[ljud:\s*([a-z0-9-]+)(\s*,\s*upprepa)?(\s*,\s*samtidigt)?\]\s*$/;
+
+/** Lästakt: 1,35 s grundtid plus ca 25 tecken per sekund, minst 2 s per replik. */
+const readingTime = (text: string) => Math.max(2025, 1350 + text.length * 40.5);
+/** Musiken sänks (men hörs) medan replikerna visas. */
+const DIALOG_DUCK = 0.45;
+/** [musik: svag]: musiken hörs bara svagt, t.ex. i början av en sång som ska växa. */
+const FAINT_DUCK = 0.18;
+/** [ljud: paus] mellan två effekter. */
+const PAUSE_MS = 600;
+
+/** "Namn: replik" per stycke; stycken utan känd talare är berättartext. */
+function parse(text: string, names: string[]): Line[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((raw) => {
+      // En eller flera ljudtaggar sist i stycket spelas efter varandra, t.ex. landning och sedan dörr.
+      const cues: Cue[] = [];
+      let p = raw;
+      let image: string | undefined;
+      let swell: Line['swell'];
+      const scene: string[] = [];
+      let hold = 0;
+      for (let found = true; found; ) {
+        const c = CUE.exec(p);
+        const t = c ? null : TAG.exec(p);
+        found = !!(c || t);
+        if (c) {
+          cues.unshift({ name: c[1], loop: !!c[2], together: !!c[3] });
+          p = p.replace(CUE, '');
+        } else if (t) {
+          if (t[1] === 'bild') image = t[2];
+          else if (t[1] === 'scen') scene.unshift(t[2]);
+          else if (t[1] === 'vänta') hold = Math.min(60, Number(t[2]) || 0) * 1000;
+          else if (t[2] === 'fram' || t[2] === 'svag') swell = t[2];
+          p = p.replace(TAG, '');
+        }
+      }
+      const m = /^([^:\n]{1,40}):\s*([\s\S]+)$/.exec(p);
+      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, swell, scene, hold } : { speaker: null, text: p, cues, image, swell, scene, hold };
+    });
+}
+
+/**
+ * Vyvarianten conversation för berättelsesteget (variants.ts): figurerna i stegets cast till vänster och höger,
+ * replikerna visas en i taget i designsystemets dialogruta och den som talar rör sig lätt. Klick visar nästa
+ * replik direkt. Återanvändbar för alla luckor och teman. onDone anropas när allt visats.
+ */
+export function Conversation({ step, player, playerAvatar, onDone, delay = 0, declined = false, onRestart, onCue }: { step: AdventureStepView; player: string; playerAvatar?: string; onDone: () => void; delay?: number; declined?: boolean; onRestart?: () => void; onCue?: (name: string) => void }) {
+  const cast = useMemo(() => step.cast ?? [], [step.cast]);
+  // Nej-svaret (declineText) fortsätter samma samtal när spelaren har valt nej.
+  const lines = useMemo(() => {
+    const names = cast.map((c) => c.name);
+    return [...parse(step.text ?? '', names), ...(declined ? parse(step.declineText ?? '', names) : [])];
+  }, [step.text, step.declineText, declined, cast]);
+  const [shown, setShown] = useState(step.done ? lines.length : delay ? 0 : 1);
+  /** Ökar vid Spela upp igen: replikerna monteras om (animationer) och timer, ljud och autoscroll startar om. */
+  const [run, setRun] = useState(0);
+  const latest = useRef<HTMLElement | null>(null);
+  const finished = shown >= lines.length;
+  const current = finished ? null : lines[shown - 1]?.speaker;
+
+  const replay = useRef(!!step.done);
+  /** Effekt som upprepas ([ljud: namn, upprepa]) tills steget lämnas eller dialogen spelas om. */
+  const looping = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => looping.current?.pause(), []);
+  // Nej-grenen tystar ett upprepat larm innan samtalet fortsätter.
+  useEffect(() => {
+    if (declined) looping.current?.pause();
+  }, [declined]);
+  // Scenhändelser ([scen: namn]) för alla repliker som visas, även direkt vid återbesök.
+  useEffect(() => {
+    for (const l of lines.slice(0, shown)) for (const c of l.scene) onCue?.(c);
+  }, [shown, lines]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Senast spelade replik (run-index), så att samma replik inte spelar sitt ljud två gånger. */
+  const played = useRef('');
+  useEffect(() => {
+    let cancelled = false;
+    let t = 0;
+    let spoken: HTMLAudioElement | null = null;
+    // Start i nästa tick: React kör effekter två gånger vid montering i utvecklingsläget (StrictMode). Den första,
+    // avbrutna körningen hinner då aldrig starta, så första repliken får sin röst och sina ljud även i TEST.
+    const begin = window.setTimeout(() => {
+      // Replikens ljudeffekt spelas när den visas (inte vid återbesök, då allt visas direkt); musiken sänks under effekten.
+      const key = `${run}-${shown}`;
+      const line = shown > 0 && !replay.current && played.current !== key ? lines[shown - 1] : undefined;
+      played.current = key;
+      let audio: HTMLAudioElement | null = null;
+      // Ljudtaggarna spelas i tur och ordning; en upprepad effekt (sist) väntar man inte på.
+      const effects = (async () => {
+        // ", samtidigt" startar effekten tillsammans med föregående i stället för efter den.
+        const playing: Promise<void>[] = [];
+        for (const c of line?.cues ?? []) {
+          if (!c.together) await Promise.all(playing.splice(0));
+          // [ljud: paus] ger en kort tystnad mellan två effekter.
+          if (c.name === 'paus') {
+            await new Promise((r) => window.setTimeout(r, PAUSE_MS));
+            continue;
+          }
+          if (cancelled) return;
+          const a = playEffect(c.name, { duck: true, loop: c.loop });
+          audio ??= a;
+          if (c.loop) {
+            looping.current = a;
+            return;
+          }
+          playing.push(effectEnded(a));
+        }
+        await Promise.all(playing);
+      })();
+      // Repliken läses upp med inspelad röst om en finns (voiceUrl), samtidigt som ljudeffekten.
+      const started = Date.now();
+      const voice = line?.speaker
+        ? voiceUrl(line.text).then((url) => {
+            if (cancelled || !url) return;
+            spoken = sound.voice(url);
+            return effectEnded(spoken);
+          })
+        : Promise.resolve();
+      if (finished) {
+        // Knapparna kommer när sista repliken har lästs upp (en upprepad effekt, t.ex. larmet, fortsätter under tiden).
+        // [vänta: n] på sista repliken skjuter upp knapparna.
+        void voice.then(() => {
+          if (!cancelled) t = window.setTimeout(onDone, line?.hold ?? 0);
+        });
+        return;
+      }
+      // Nästa replik kommer först när rösten och ljudeffekten har spelat klart och repliken hunnit läsas.
+      void Promise.all([voice, effects]).then(() => {
+        if (cancelled) return;
+        const read = shown === 0 ? delay : (spoken ? 500 : readingTime(lines[shown - 1]?.text ?? '')) - (Date.now() - started);
+        t = window.setTimeout(() => setShown((n) => n + 1), Math.max(audio || spoken ? 500 : 0, read) + (lines[shown - 1]?.hold ?? 0));
+      });
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(begin);
+      window.clearTimeout(t);
+      // Klick till nästa replik: rösten tystnar i stället för att prata i munnen på nästa (sista repliken får tala klart).
+      if (!finished) (spoken as HTMLAudioElement | null)?.pause();
+    };
+  }, [shown, run, declined]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Autoscroll: den senaste repliken glider mjukt in mitt i bild.
+  useEffect(() => {
+    if (shown > 1 || run > 0) latest.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [shown, run]);
+  // Musiken sänks medan samtalet pågår och höjs igen när det är klart.
+  useEffect(() => {
+    const swell = lines[shown - 1]?.swell;
+    sound.duck(!finished && shown > 0 && swell !== 'fram', swell === 'svag' ? FAINT_DUCK : DIALOG_DUCK, 'dialog');
+  }, [finished, shown, lines]);
+  useEffect(() => () => sound.duck(false, DIALOG_DUCK, 'dialog'), []);
+
+  /** Spela upp dialogen igen från första repliken. Rör inte äventyrets framsteg. */
+  const restart = () => {
+    sound.stopEffects();
+    onRestart?.();
+    replay.current = false;
+    setShown(1);
+    setRun((r) => r + 1);
+  };
+  /** Figurer med appear syns först när en visad replik nämner dem eller de själva talar, och kliver då fram. */
+  /** alias: figuren heter t.ex. "Katten" tills en replik nämner hennes riktiga namn (hon presenterar sig). */
+  const revealAt = (name: string) => lines.findIndex((l) => l.text.includes(name));
+  const shownName = (name: string, i: number) => {
+    const alias = cast.find((c) => c.name === name)?.alias;
+    const at = alias ? revealAt(name) : -1;
+    return named(alias && (at < 0 || i < at) ? alias : name, player);
+  };
+  const visible = (name: string) => lines.slice(0, shown).some((l) => l.speaker === name || l.text.includes(name));
+  const side = (name: string | null) => cast.find((c) => c.name === name)?.side ?? 'left';
+  return (
+    <div className="ds-conversation" onClick={() => !finished && setShown((n) => n + 1)}>
+      <div className="ds-conversation__cast">
+        {cast.filter((c) => !c.appear || visible(c.name)).map((c) => (
+          <figure key={`${run}-${c.name}`} className={`ds-avatar ds-avatar--${c.side} ${c.appear ? 'is-appearing' : ''} ${current === c.name ? 'is-talking' : ''}`}>
+            {/* Spelarens figur ({namn}) följer användarens val av avatar; övriga figurer har bild ur biblioteket. */}
+            {c.name === PLAYER && playerAvatar ? (
+              <img src={playerAvatar} alt="" />
+            ) : c.mediaId ? (
+              <img src={mediaUrl(c.mediaId)} alt="" />
+            ) : (
+              // Platshållare tills en riktig bild läggs in i admin (stegets cast).
+              <span className="ds-avatar__placeholder" title="Bild saknas">
+                {shownName(c.name, shown - 1).charAt(0)}
+              </span>
+            )}
+            <figcaption>{shownName(c.name, shown - 1)}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className="ds-conversation__lines" aria-live="polite">
+        {lines.slice(0, shown).map((l, i) =>
+          l.speaker ? (
+            <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)}`}>
+              {named(l.text, player)}
+            </Dialog>
+          ) : (
+            <div key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} className="ds-line ds-line--narration">
+              {named(l.text, player)}
+              {l.image && <img className="ds-line__image" src={mediaUrl(l.image)} alt="" />}
+            </div>
+          ),
+        )}
+      </div>
+      {shown > 0 && (
+        <button
+          type="button"
+          className="btn btn--ghost btn--small ds-conversation__replay"
+          onClick={(e) => {
+            e.stopPropagation();
+            restart();
+          }}
+        >
+          <span aria-hidden="true">↻</span> Spela upp dialogen igen
+        </button>
+      )}
+    </div>
+  );
+}

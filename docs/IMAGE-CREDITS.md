@@ -115,6 +115,38 @@ Filmen bäddas in från youtube-nocookie.com först när mottagaren trycker på 
 
 Alternativ från officiella kanaler: [Harry Potter: The Ultimate Christmas Scenes](https://www.youtube.com/watch?v=-wCowWShpB8) (@harrypotter) och samma sammanställning hos @WizardingWorld ([XF6GrRLW7qE](https://www.youtube.com/watch?v=XF6GrRLW7qE)).
 
+## Temat Doctor Who (tardis, lucka 6)
+
+| Fil | Källa | Upphov | Licens |
+|---|---|---|---|
+| TARDIS (polisbox, friställd), bildbiblioteket | [Wikimedia Commons: TARDIS-trans.png](https://commons.wikimedia.org/wiki/File:TARDIS-trans.png) | Sceptre (engelska Wikipedia) | CC BY-SA 2.5 |
+| Matt Smith som Doktorn, bildbiblioteket (960 px; används inte längre i lucka 6) | [Wikimedia Commons: Matt Smith (series 7 filming).jpg](https://commons.wikimedia.org/wiki/File:Matt_Smith_(series_7_filming).jpg) | Frank eng | CC BY-SA 2.0 |
+| Doktorn med fiskpinne (Doktorns avatar i lucka 6), bildbiblioteket `ayJFZc7kwQXkQco3`, fil `doktorn-fiskpinne.webp` | AI-genererad med ChatGPT, tillhandahållen av användaren | – | Endast privat bruk |
+| Karen Gillan som Amy Pond (spelarens avatar), bildbiblioteket | [Wikimedia Commons: Karen Gillan as Amy Pond.jpg](https://commons.wikimedia.org/wiki/File:Karen_Gillan_as_Amy_Pond.jpg) | alun.vega | CC BY-SA 3.0 |
+| Cyberman (Cybus-modell, Doctor Who Experience), friställd med rembg (u2net), bildbiblioteket | [Wikimedia Commons: Cyberman 2010.jpg](https://commons.wikimedia.org/wiki/File:Cyberman_2010.jpg) | williamsdb | CC BY-SA 2.0 |
+| Katt i snön på avstånd (lucka 6, Något i snön), nedtonad till månsken, bildbiblioteket | [Wikimedia Commons: 090224-Polish Snow cat (3326080249).jpg](https://commons.wikimedia.org/wiki/File:090224-Polish_Snow_cat_(3326080249).jpg) | Weldon Kennedy | CC BY 2.0 |
+| Dalek-avatar (samma bild, beskuren till kupol och ögonstjälk, 440×440), bildbiblioteket | [Wikimedia Commons: Dalek prop.jpg](https://commons.wikimedia.org/wiki/File:Dalek_prop.jpg) | PerfidiousSnatch | CC0 |
+| Dalek (modern bronsfärgad rekvisita), friställd med rembg (u2net), bildbiblioteket | [Wikimedia Commons: Dalek prop.jpg](https://commons.wikimedia.org/wiki/File:Dalek_prop.jpg) | PerfidiousSnatch | CC0 |
+| Mirrnyx-avatar (silvergrå Chartreux med guldögon), friställd och beskuren, bildbiblioteket (används inte längre i lucka 6) | [Wikimedia Commons: Chartreux cat J adult female 001.jpg](https://commons.wikimedia.org/wiki/File:Chartreux_cat_J_adult_female_001.jpg) | Douglas Edwards | CC BY-SA 3.0 |
+| Mirrnyx-avatar i lucka 6 (katt i soffan), bildbiblioteket `FOYi7oEDC6nG7oA3`, fil `mirrnyx-soffan.jpg` | Eget foto, tillhandahållet av användaren | Användaren | Endast privat bruk |
+| Bakgrund i "Kattfolkets jul", lucka 6 (jultorg med klocktorn i skymning), bildbiblioteket `dg4aaa3D7fMpnSl0`, fil `kattfolkets-torg.webp` | AI-genererad med ChatGPT, tillhandahållen av användaren | – | Endast privat bruk |
+| TARDIS kontrollrum, Matt Smith-eran (säsong 7), bildbiblioteket (960 px) | [Wikimedia Commons: The TARDIS Console Room (9437298228).jpg](https://commons.wikimedia.org/wiki/File:The_TARDIS_Console_Room_(9437298228).jpg) | Rob Clarke | CC BY 2.0 |
+| Vinterlandskap i månsken (scenen moonlight) | Samma foto som i temat En kunglig julförväxling (`kunglig/vintermansken.jpg`) | se lucka 4 | se lucka 4 |
+| Gränd i snö på natten (lucka 6, Genom den tysta staden), bildbiblioteket | [Wikimedia Commons: Winter in Old Town (4222078993).jpg](https://commons.wikimedia.org/wiki/File:Winter_in_Old_Town_(4222078993).jpg) | Michael Caven | CC BY 2.0 |
+| Stentorn med port i snö (lucka 6, kattlåset och porten som glider isär), bildbiblioteket | [Wikimedia Commons: Travegränd in Visby – Winter 2017.jpg](https://commons.wikimedia.org/wiki/File:Travegr%C3%A4nd_in_Visby_%E2%80%93_Winter_2017.jpg) | VisbyStar | CC0 |
+| Klockvåning i kyrktorn (lucka 6, Högst upp i tornet), bildbiblioteket | [Wikimedia Commons: Bell chamber, Ripple church](https://commons.wikimedia.org/wiki/File:Bell_chamber,_Ripple_church_-_geograph.org.uk_-_8408375.jpg) | Philip Halling | CC BY-SA 2.0 |
+| Gamla stan i snö på natten med tornur (lucka 6, Ett fönster i taget; staden vaknar), bildbiblioteket | [Wikimedia Commons: Old Riga in winter 2010 - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Old_Riga_in_winter_2010_-_panoramio.jpg) | Paul Berzinn | CC BY-SA 3.0 |
+| Julbelyst gata på kvällen (lucka 6, Kattfolkets jul), bildbiblioteket | [Wikimedia Commons: Evening in Old Town II](https://commons.wikimedia.org/wiki/File:Evening_in_Old_Town_II_-_Flickr_-_Ken_S_Three.jpg) | Ken S Three | CC BY-SA 4.0 |
+| Slottsviken i Mölndal, vinter (lucka 6, avfärden och paketet), bildbiblioteket | [Wikimedia Commons: Slottsviken vinter.jpg](https://commons.wikimedia.org/wiki/File:Slottsviken_vinter.jpg) | Musicus | CC BY-SA 3.0 |
+| Katt i snö, randig (friställd med rembg, katterna som vaknar), bildbiblioteket | [Wikimedia Commons: Felis catus-cat on snow.jpg](https://commons.wikimedia.org/wiki/File:Felis_catus-cat_on_snow.jpg) | Von.grzanka | CC BY-SA 3.0 |
+| Röd långhårig katt (friställd med rembg), bildbiblioteket | [Wikimedia Commons: Red tabby DLH cat in snow.jpg](https://commons.wikimedia.org/wiki/File:Red_tabby_DLH_cat_in_snow.jpg) | COOLPIX P530 | CC0 |
+| Norsk skogkatt (friställd med rembg), bildbiblioteket | [Wikimedia Commons: Norwegian Forest Cat in snow (closeup).jpg](https://commons.wikimedia.org/wiki/File:Norwegian_Forest_Cat_in_snow_(closeup).jpg) | Durator | Public domain |
+| Rebusbild klocka, `web/public/doctorwho/rebus-klocka.png` (friställd) | [Wikimedia Commons: Wall Clock with Pendulum.jpg](https://commons.wikimedia.org/wiki/File:Wall_Clock_with_Pendulum.jpg) | Thamizhpparithi Maari | CC BY-SA 4.0 |
+| Rebusbild tornado, `web/public/doctorwho/rebus-tornado.jpg` (beskuren) | [Wikimedia Commons: F5 tornado Elie Manitoba 2007.jpg](https://commons.wikimedia.org/wiki/File:F5_tornado_Elie_Manitoba_2007.jpg) | Justin Hobson | CC BY-SA 3.0 |
+| Pepparkaks-TARDIS, julgransprydnad (presentbild i vouchern), bildbiblioteket | [MakerWorld: Gingerbread TARDIS – Christmas Ornament](https://makerworld.com/en/models/2106112-gingerbread-tardis-christmas-ornament) | Cryostatic | Creative Commons Attribution enligt MakerWorld. Används tills vidare; kan bytas mot ett eget foto av den utskrivna prydnaden. |
+
+Rubriktypsnittet är [Michroma](https://github.com/google/fonts/tree/main/ofl/michroma) (The Michroma Project Authors, SIL Open Font License 1.1, `web/public/fonts` med licenstexten bredvid), laddat lokalt. Doctor Who-loggan och BBC:s typsnitt används inte. Fotot av en verklig person (Matt Smith) får användas enligt licensen, men porträttet bör bytas ut eller godkännas vid offentlig eller kommersiell användning.
+
 ## Temat Albert & Herberts jul (lucka 3)
 
 Vouchern ligger på fotot web/public/albert/haga-jul.jpg: [Goteborg Haga Nygata noc](https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg) av Andrzej Otrębski, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), nedladdad i 1920 px bredd utan ändringar. Fotografen anges under vouchern och i ©-rutan.
@@ -136,3 +168,7 @@ Hela julkalendern finns på [SVT Play](https://www.svtplay.se/albert-och-herbert
 Faktagranskning av quizet (2026-12-02): julkalendern sändes 1982 (SVT Play, julkalendern 1982); Albert och sonen Herbert driver skrothandel i Haga i Göteborg. Ordvitsen "Hjulen står för dörren" är ett ordspel på "julen står för dörren" där Albert ställer bildäck (hjul) framför dörren; kopplingen till serien bekräftas bara av en sekundär källa.
 
 **Hogsmeade på vouchern (lucka 5):** `web/public/hogwarts/hogsmeade.webp` (2000 × 500, 4:1, används i `hogwarts/HogsmeadeVoucher.tsx`) är en AI-genererad bild som användaren har tagit fram och tillhandahållit 2026-12-05. Den är fri från foton av tredje part. Snön och guldpartiklarna är CSS-animationer ovanpå bilden. Den önskade bilden från PR TIMES var ett pressfoto utan öppen licens och används inte.
+
+## Spelaravatarer
+
+`web/public/avatars/spelare-man.svg` och `spelare-kvinna.svg` är egna, enkla generiska figurer (SVG) skapade för projektet. Inga licensvillkor. Cyberbotarna i lucka 6 använder samma friställda Cyberman-bild som Cybermannen (se Doctor Who-avsnittet).

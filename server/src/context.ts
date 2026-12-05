@@ -14,7 +14,12 @@ export interface AuthUser {
   username: string | null;
   displayName: string;
   role: 'admin' | 'member';
+  /** Spelarens figur i äventyren: '' (inte valt), 'man' eller 'kvinna'. */
+  playerGender: PlayerGender;
 }
+
+export const PLAYER_GENDERS = ['', 'man', 'kvinna'] as const;
+export type PlayerGender = (typeof PLAYER_GENDERS)[number];
 
 export interface AuthContext {
   user: AuthUser;

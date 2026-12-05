@@ -278,4 +278,11 @@ UPDATE content_blocks SET data = json_set(data, '$.steps', json((
     // från underfrågan). Gör om texten till en riktig lista igen. Innehåll och framsteg påverkas inte.
     sql: `UPDATE content_blocks SET data = json_set(data, '$.steps', json(json_extract(data, '$.steps'))) WHERE type = 'adventure' AND json_type(data, '$.steps') = 'text';`,
   },
+  {
+    version: 9,
+    name: 'user_player_gender',
+    // Spelarens figur i äventyren (Inställningar i menyn): '' = inte valt, 'man' eller 'kvinna'. Styr spelaravataren i
+    // dialoger och är förberett för att senare välja spelarens röst. Befintliga användare får '' (standardavataren).
+    sql: `ALTER TABLE users ADD COLUMN player_gender TEXT NOT NULL DEFAULT '';`,
+  },
 ];

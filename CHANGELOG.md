@@ -3,6 +3,10 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+### Tillagt
+- Lucka 6 (Doctor Who): hela äventyret med TARDIS-quiz, Ring en vän med samtal, quizresultat med Doktorns reaktion, tonpussel vid konsolen, tornet med frost som spricker, staden som vaknar, avslutning och voucher.
+- Generella moduler: tonsekvens (`sequence`), resultatintervall och frågegenomgång i quizresultatet (`score.bands`, `review`), samtalstaggarna `[vänta: n]` och `[scen: namn]`, staden vaknar (`awaken`), frost som spricker (`frost`), portingång (`entrance: gate`), spelarens avatar (Man/Kvinna, migrering 9 `user_player_gender`).
+- Doctor Who-ljud som är © BBC ligger i skyddad lagring (`protected/doctorwho/`).
 ### Incident 2026-12-05: äventyrsluckor trasiga några minuter i PROD
 - Orsak: migrering 7 (`answer_sounds`) byggde om `steps` med `json_set` och en underfråga med `json_group_array`. PROD:s SQLite tappade JSON-typen från underfrågan, så `steps` sparades som text i alla 8 äventyrsblock. Lokalt behölls typen, så felet syntes inte i TEST.
 - Påverkan: lucka 2, 4 och 5 (äventyren) kunde inte visas i ett par minuter efter deployen. Inga framsteg eller öppnade luckor gick förlorade (13 äventyrsframsteg och 26 öppningar före och efter).

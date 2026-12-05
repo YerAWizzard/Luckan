@@ -8,6 +8,7 @@ export const VARIANTS = {
   chest: { wood: 'Träkista med kodlås (Greveholm)', royal: 'Kunglig kista med guld och damm' },
   video: { popup: 'Filmruta med popup', hogwarts: 'Hogwarts: höjdanpassad med pergamentfråga' },
   quiz: { standard: 'Standard', albert: 'Tv-studio med Albert och Herbert' },
+  story: { standard: 'Standard', materialize: 'Figuren materialiseras (blinkar, skakar till, texten kommer efter)', conversation: 'Samtal: figurer till vänster och höger, repliker en i taget', dematerialize: 'Figuren dematerialiseras (tonar bort med blinkande sken, texten kommer efter)' },
 } as const;
 
 type Variants = typeof VARIANTS;
@@ -18,6 +19,7 @@ const DEFAULTS: { [K in VariantKind]: (theme: AdventureTheme) => keyof Variants[
   chest: (t) => (t === 'royal' ? 'royal' : 'wood'),
   video: (t) => (t === 'hogwarts' ? 'hogwarts' : 'popup'),
   quiz: (t) => (t === 'albert' ? 'albert' : 'standard'),
+  story: () => 'standard',
 };
 
 export const hasVariants = (kind: string): kind is VariantKind => kind in VARIANTS;

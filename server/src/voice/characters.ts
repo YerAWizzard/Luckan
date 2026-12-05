@@ -3,6 +3,8 @@
  * karaktär här, kör npm run voice:design -- --character <id>, lyssna på proven och godkänn ett med --approve.
  * Sprak och Albert har kvar sina Piper-röster (scripts/robot-voice.py) och påverkas inte.
  */
+import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LUCKA6_RINGVAN_DOKTORN, LUCKA6_RESULTAT_DOKTORN, LUCKA6_RINGVAN_SPELAREN, LUCKA6_SPELAREN } from './lucka6.js';
+
 export interface VoiceVariant {
   id: string;
   label: string;
@@ -13,9 +15,13 @@ export interface Character {
   /** Sparad röst i ElevenLabs (användarens konto). Används av npm run voice:character. */
   voiceId?: string;
   model?: string;
+  /** Språkkod som skickas till ElevenLabs (t.ex. sv), när röstens eget språk är ett annat. */
+  language?: string;
   settings?: { stability: number; similarity_boost: number; style: number; use_speaker_boost: boolean; speed: number };
   /** Repliker som läses in som separata filer i /julljud/rost (namn = textens kontrollsumma). */
   lines?: string[];
+  /** Det som skickas till ElevenLabs per replik (t.ex. med känslotaggar för eleven_v3); filnamnet följer den visade texten. */
+  say?: Record<string, string>;
   /** Svensk provtext (ElevenLabs kräver 100–1000 tecken). */
   sample: string;
   variants: VoiceVariant[];
@@ -25,6 +31,66 @@ const HAT_BASE =
   'Inspired by the Sorting Hat: an ancient magical hat that reads students’ minds. Natural human voice, not robotic, not demonic, no electronic effects. Speaks natural, fluent Swedish with a native Swedish accent.';
 
 export const CHARACTERS: Record<string, Character> = {
+  // Lucka 6: Doktorn och spelaren ({namn}) i samtalsdialogerna (Conversation.tsx spelar upp filerna).
+  doktorn: {
+    name: 'Doktorn',
+    voiceId: 'FvPkGum6N8LkqdsYQpKx',
+    model: 'eleven_v3',
+    lines: [...LUCKA6_DOKTORN, ...LUCKA6_RINGVAN_DOKTORN, ...LUCKA6_KONSOL_DOKTORN, ...LUCKA6_RESULTAT_DOKTORN].map(([t]) => t),
+    say: Object.fromEntries([...LUCKA6_DOKTORN, ...LUCKA6_RINGVAN_DOKTORN, ...LUCKA6_KONSOL_DOKTORN, ...LUCKA6_RESULTAT_DOKTORN]),
+    sample: '',
+    variants: [],
+  },
+  cyber: {
+    name: 'Cyberman/Cyberbot',
+    // Biblioteksröst vald av användaren (ersatte "Adam - Robotic" 2026-12-05), läser svenska via language_code. Återanvändbar för robotar och Cybermen.
+    voiceId: 'ee2pDOfqzj2pBerZvUCH',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA6_CYBER.map(([t]) => t),
+    say: Object.fromEntries(LUCKA6_CYBER),
+    sample: '',
+    variants: [],
+  },
+  dalek: {
+    name: 'Dalek',
+    // "Ian - Strange and Distorted Alien" (biblioteksröst), godkänd av användaren efter röstprov 2026-12-05.
+    // Skrikig, aggressiv, metallisk och hackig; läser svenska via language_code.
+    voiceId: 'D2jw4N9m4xePLTQ3IHjU',
+    model: 'eleven_v3',
+    language: 'sv',
+    // Upprepade repliker har samma text och därmed samma fil (Dalekarna är inspelningar, avslöjas i nästa scen).
+    lines: ['UTROTA! UTROTA!', 'FRÄMMANDE LIVSFORMER IDENTIFIERADE!', 'DOKTORN HAR IDENTIFIERATS! UTROTA! UTROTA!', 'MOTSTÅND ÄR MENINGSLÖST! UTROTA!'],
+    say: {
+      'UTROTA! UTROTA!': '[shouting] [aggressive] [robotic] UTROTA! UTROTA!',
+      'FRÄMMANDE LIVSFORMER IDENTIFIERADE!': '[shouting] [aggressive] [robotic] FRÄMMANDE LIVSFORMER IDENTIFIERADE!',
+      'DOKTORN HAR IDENTIFIERATS! UTROTA! UTROTA!': '[shouting] [aggressive] [robotic] DOKTORN HAR IDENTIFIERATS! UTROTA! UTROTA!',
+      'MOTSTÅND ÄR MENINGSLÖST! UTROTA!': '[shouting] [aggressive] [robotic] MOTSTÅND ÄR MENINGSLÖST! UTROTA!',
+    },
+    sample: '',
+    variants: [],
+  },
+  mirrnyx: {
+    name: 'Mirrnyx',
+    // Användarens egen röst för kattdrottningen (äldre, kunglig, självsäker, lite överlägsen och torr humor).
+    voiceId: 'XAXSpFHJiNGWDOwkfm68',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA6_MIRRNYX.map(([t]) => t),
+    say: Object.fromEntries(LUCKA6_MIRRNYX),
+    sample: '',
+    variants: [],
+  },
+  spelaren: {
+    name: 'Spelaren (kvinnlig)',
+    // "Kvinnlig player", en befintlig svensk röst i användarens ElevenLabs-konto.
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: [...LUCKA6_SPELAREN, ...LUCKA6_RINGVAN_SPELAREN].map(([t]) => t),
+    say: Object.fromEntries([...LUCKA6_SPELAREN, ...LUCKA6_RINGVAN_SPELAREN]),
+    sample: '',
+    variants: [],
+  },
   hatten: {
     name: 'Sorteringshatten',
     // "Sorting hat - svenska", skapad och sparad av användaren i ElevenLabs (inte via Voice Design API).
