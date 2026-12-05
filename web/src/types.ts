@@ -139,6 +139,8 @@ export interface AdventureStepView {
   kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map';
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';
+  /** Vyvariant (visuell mall) för stegtypen, se calendar/adventure/variants.ts. Tomt = temats standardvy. */
+  variant?: string;
   /** Uggleposten: adressen på kuvertet ({namn} = mottagarens förnamn) och titlar per förnamn. */
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten. */

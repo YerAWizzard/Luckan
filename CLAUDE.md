@@ -121,6 +121,20 @@ För liten text är ett fel. Storlekarna kommer från designsystemets tokens i `
 - **Karaktärsröster:** se `docs/VOICES.md` (gemensam röstintegration med Piper eller ElevenLabs, inspelade filer, inga röstanrop i spelet).
 - **Ljudhanteraren:** `web/src/calendar/sound.ts` (`TRACKS`: fil och volym per musikval, mjuk in- och uttoning). Upphovsrättsskyddad musik (`own: true`, t.ex. Harry Potter-filmmusiken i `protected/hp/`, adress `/api/protected/hp/…`) följer inte med projektet. Saknas filen är det tyst och det meddelas (konsol, admin, svar till användaren) – den ersätts **aldrig** tyst med annan musik.
 
+### Modulsystem (permanent regel)
+Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara moduler (stegtyper) med eget tema, bilder, ljud och innehåll. Registret över moduler och vyvarianter finns i `docs/MODULES.md`.
+- **Inventera alltid befintliga moduler** i `docs/MODULES.md` innan ny funktionalitet byggs. Prioritera:
+  1. återanvänd befintlig modul om funktionaliteten finns;
+  2. skiljer sig bara presentationen: lägg till en **vyvariant** av modulen (`step.variant`, registret i `web/src/calendar/adventure/variants.ts`);
+  3. saknas funktionaliteten: skapa en ny **generell** modul, inte en luckspecifik.
+- En modul får ha flera visuella mallar. Alla quiz eller pussel behöver inte se likadana ut, men de delar spellogik och designsystem.
+- **Separera spellogik (servern och modulens tillstånd) från tema och presentation.** Inga hårdkodade beroenden till en viss lucka. Innehåll, bilder, ljud, färger, typsnitt och vyvariant ska kunna väljas i admin.
+- Tomt `variant` = temats standardvy. Ändra aldrig standardvyn så att tidigare luckor påverkas.
+- **Ändringar i gemensamma moduler får inte förstöra tidigare luckor.** Kontrollera berörda luckor efter ändringen.
+- **Bevara befintligt innehåll och användarnas sparade framsteg** (`adventure_progress`, block-id, `localStorage`-nycklar). Säkerhetskopiera databasen före import eller migrering.
+- Inga duplicerade komponenter eller CSS-lösningar. Frikoppla temabundna moduler successivt, när de faktiskt återanvänds, inte genom omfattande refaktorering.
+- Uppdatera `docs/MODULES.md` när en modul eller vyvariant tillkommer.
+
 ### Utvecklingsregler
 - Läs och följ den här filen före varje ändring.
 - Återanvänd komponenter före att skapa nya, och gemensam CSS före lokal CSS.

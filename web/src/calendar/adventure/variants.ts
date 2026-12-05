@@ -1,0 +1,28 @@
+import type { AdventureTheme } from '../../types';
+
+/**
+ * Vyvarianter (visuella mallar) per stegtyp. Samma spellogik och designsystem, olika presentation.
+ * Tomt val i admin = temats standardvy, så befintliga luckor ser ut som förut. Se docs/MODULES.md.
+ */
+export const VARIANTS = {
+  chest: { wood: 'Träkista med kodlås (Greveholm)', royal: 'Kunglig kista med guld och damm' },
+  video: { popup: 'Filmruta med popup', hogwarts: 'Hogwarts: höjdanpassad med pergamentfråga' },
+  quiz: { standard: 'Standard', albert: 'Tv-studio med Albert och Herbert' },
+} as const;
+
+type Variants = typeof VARIANTS;
+export type VariantKind = keyof Variants;
+
+/** Temats standardvy per stegtyp, oförändrad från före vyvarianterna. */
+const DEFAULTS: { [K in VariantKind]: (theme: AdventureTheme) => keyof Variants[K] } = {
+  chest: (t) => (t === 'royal' ? 'royal' : 'wood'),
+  video: (t) => (t === 'hogwarts' ? 'hogwarts' : 'popup'),
+  quiz: (t) => (t === 'albert' ? 'albert' : 'standard'),
+};
+
+export const hasVariants = (kind: string): kind is VariantKind => kind in VARIANTS;
+
+/** Den vy som visas: stegets valda variant om den finns för stegtypen, annars temats standard. */
+export function variantOf<K extends VariantKind>(kind: K, variant: string | undefined, theme: AdventureTheme): keyof Variants[K] {
+  return variant && variant in VARIANTS[kind] ? (variant as keyof Variants[K]) : DEFAULTS[kind](theme);
+}

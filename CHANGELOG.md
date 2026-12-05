@@ -4,6 +4,7 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
+- Modulsystem: vyvarianter per steg (`step.variant`, registret `web/src/calendar/adventure/variants.ts`) som väljs i admin för kista (trä, kunglig), video (popup, Hogwarts) och quiz (standard, tv-studio). Tomt val ger temats standardvy, så tidigare luckor är oförändrade. Modulregistret `docs/MODULES.md` och permanenta regler för modulsystemet i `CLAUDE.md`.
 - Designsystemet skalar luckornas innehåll: rutan får vara upp till 1120 px bred och texten växer med skärmen (ca 20 px på desktop); knappar, svarsrutor och dialog mäts i em och följer med.
 - Lucka 5: Sorteringshatten är ett foto av filmrekvisitan med diskret animation (andas, talar, funderar, darrar) och mjukt ljus i stället för strålkastare. Sorteringen sker i Christ Church Hall utan de tecknade granarna. Brevet har kapitäler som det riktiga brevet, större text och vapen, ett vapen som kan bytas i admin, och ugglan glider långsammare iväg. Uggleposten använder naturliga inspelningar: vingslag, ett lågt kattugglehoande, kuvert som landar, sigill som bryts och papper som vecklas ut.
 - Designsystem för alla luckor (`design-system.css`, `quiz/QuizParts.tsx`): design tokens, knapprader med lika breda och höga knappar, svarsalternativ med identiska mått, frågeindikator, dialogruta med fast storlek och bättre kontrast på ljusa ytor. Reglerna är obligatoriska i CLAUDE.md. Logikrutnätet, återbesöksmenyn, quizet, trollformlerna, sorteringshatten och trolldrycken använder dem.

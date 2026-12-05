@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AdventureMusic, AdventureScene, AdventureSymbol, Block, RebusGlyph } from '../../types';
 import { MediaField } from '../common';
+import { hasVariants, VARIANTS } from '../../calendar/adventure/variants';
 import { Redeemable, Text } from './fields';
 
 type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'gift' | 'reward';
@@ -70,6 +71,7 @@ interface Step {
   failText?: string;
   retryButton?: string;
   look?: 'box' | 'letter' | 'parchment';
+  variant?: string;
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten, trolldrycken, trollformlerna och kartan. Redigeras som JSON. */
   prompts?: unknown;
@@ -348,6 +350,19 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
           <option value="parchment">Pergament</option>
         </select>
       </label>
+      {hasVariants(step.kind) && (
+        <label className="field">
+          <span>Vyvariant</span>
+          <select value={step.variant ?? ''} onChange={(e) => set({ variant: e.target.value })}>
+            <option value="">Temats standardvy</option>
+            {Object.entries(VARIANTS[step.kind]).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <MediaField label="Egen bakgrundsbild (valfri)" value={step.mediaId} onChange={(v) => set({ mediaId: v })} defaultCategory="innehåll" />
       <MediaField label="Egen figur ovanför rutan (valfri)" value={step.figureMediaId ?? null} onChange={(v) => set({ figureMediaId: v })} defaultCategory="innehåll" />
       <Text label="Animation i bildram överst (valfri, namn i /julmotiv, t.ex. slade). Visas över scenens bild" value={step.banner ?? ''} onChange={(v) => set({ banner: v.trim().toLowerCase() })} />

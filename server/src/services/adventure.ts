@@ -33,6 +33,8 @@ const base = {
   banner: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default(''),
   /** Utseende på rutan: vanlig ruta eller ett pergamentbrev (med kuvert som landar på första sidan). */
   look: z.enum(['box', 'letter', 'parchment']).default('box'),
+  /** Vyvariant (visuell mall) för stegtypen, t.ex. royal för kistan. Tomt = temats standardvy. Se docs/MODULES.md. */
+  variant: z.string().trim().regex(/^[a-z0-9-]{0,30}$/).default(''),
 };
 
 /** Ett svar ur en lista. Facit lämnar servern först när utmaningen är klar. */

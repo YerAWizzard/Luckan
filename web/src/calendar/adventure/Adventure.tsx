@@ -16,6 +16,7 @@ import { albert } from './albert/albertAudio';
 import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
 import { quizTheme } from './quiz/themes';
+import { variantOf } from './variants';
 import { Message } from './quiz/QuizParts';
 import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 import { LogicGrid } from './logic/LogicGrid';
@@ -202,11 +203,11 @@ export function Adventure({ block, calendarId, preview }: Props) {
                 />
               )}
               {step.kind === 'map' && <MagicMap step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
-              {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
+              {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(variantOf('quiz', step.variant, view.theme) === 'albert' ? 'albert' : 'standard')} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} />}
               {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
               {step.kind === 'story' && <Story step={step} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
-              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={hogwarts} fit={hogwarts} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} fit={variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'chest' && (
@@ -218,7 +219,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
                   act={stepAct}
                   onOpened={mode === 'replay' && revisiting ? () => setMode('solution') : () => go(Math.min(index + 1, view.total - 1))}
                   last={view.total === index + 1}
-                  look={royal ? 'royal' : 'wood'}
+                  look={variantOf('chest', step.variant, view.theme)}
                   storageKey={key('lock', step.id)}
                 />
               )}
