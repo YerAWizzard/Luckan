@@ -4,6 +4,7 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Ändrat
+- Gemensam voucher-footer (`VoucherFooter`, `.ds-voucher-footer`): Markera som använt är centrerad, med lika mycket luft ovanför och nedanför och designsystemets typografi och avstånd, i alla vouchers. Kan fortfarande döljas per voucher.
 - Lucka 4, skattkammaren: symbollåset har lika breda kolumner så att rumsnamnen (t.ex. Vinterträdgården) ryms på en rad, alla hjul är lika stora och på samma höjd, märkesförklaringen har större text och mer luft, instruktionstexten använder mer av bredden, och Öppna kistan och ledtrådsknappen ligger i designsystemets knapprad (`Hints` tar en valfri huvudknapp, `primary`). Greveholms sifferlås är oförändrat.
 - Videorutorna visar inte längre etiketten "🎬 Filmklipp" ovanför filmen, i någon lucka.
 - Rutan tar bara bort sin överkant när bildramen (t.ex. slottet med släden i lucka 4) faktiskt ligger direkt ovanför.
