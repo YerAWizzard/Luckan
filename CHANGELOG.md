@@ -3,6 +3,10 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+### Ändrat
+- Videorutorna visar inte längre etiketten "🎬 Filmklipp" ovanför filmen, i någon lucka.
+- Rutan tar bara bort sin överkant när bildramen (t.ex. slottet med släden i lucka 4) faktiskt ligger direkt ovanför.
+
 ### Tillagt
 - Modulsystem: vyvarianter per steg (`step.variant`, registret `web/src/calendar/adventure/variants.ts`) som väljs i admin för kista (trä, kunglig), video (popup, Hogwarts) och quiz (standard, tv-studio). Tomt val ger temats standardvy, så tidigare luckor är oförändrade. Modulregistret `docs/MODULES.md` och permanenta regler för modulsystemet i `CLAUDE.md`.
 - Designsystemet skalar luckornas innehåll: rutan får vara upp till 1120 px bred och texten växer med skärmen (ca 20 px på desktop); knappar, svarsrutor och dialog mäts i em och följer med.

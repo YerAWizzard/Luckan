@@ -956,8 +956,8 @@
     transform: translate(-9%, -5%) rotate(2deg);
   }
 }
-.adv-banner + .adventure__step.has-banner,
-.adventure__step.has-banner {
+/* Bara när bildramen faktiskt ligger ovanför; annars behåller rutan sin överkant. */
+.adv-banner + .adventure__step.has-banner {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
   border-top: 0;
@@ -987,16 +987,6 @@
   border-radius: 16px;
   border: 1px solid rgba(255, 226, 160, 0.35);
   background: rgba(0, 0, 0, 0.28);
-}
-.video-card::before {
-  content: '🎬 Filmklipp';
-  display: block;
-  margin-bottom: 0.45rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #ffe2a0;
 }
 .video-card .gh-tv {
   margin: 0 auto;

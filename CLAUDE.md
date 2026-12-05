@@ -21,6 +21,7 @@ Gäller samtliga nuvarande och framtida luckor, alla teman och alla stegtyper. E
    3. scroll först som sista utväg.
    - Ingen generell `transform: scale` på text; använd verklig `font-size`. Text får inte heller ligga kvar i ett skalat eller bråkdelspositionerat lager efter en animation (det blir suddigt): fyll animationer bakåt (`backwards`) när slutläget är utgångsläget och avrunda positioner till hela pixlar.
    - Videosteg: startytan (filmen spelas i en egen popup) behöver inte vara 16:9. Med `fit` på `Video` mäter `useFitHeight` stegets övriga innehåll och reserverar plats för återkoppling och knappen vidare; startytan får det som blir över (180–380 px på desktop, 140–180 px på mobil). Texten krymper aldrig för filmens skull, och scroll är sista utväg. Nya videosteg använder `fit`.
+   - **Videorutor har ingen egen etikett eller rubrik** (t.ex. "🎬 Filmklipp") ovanför filmen, varken i JSX eller via CSS (`::before`/`::after`). Stegets rubrik räcker. Lägg aldrig till en sådan etikett i någon lucka.
    - Stegnavigeringen får aldrig överlappa innehåll eller knappar.
    - Svarsalternativ bryts aldrig mitt i ord (`overflow-wrap: normal`); gör behållaren bredare i stället.
    - Reglerna finns i `web/src/styles/step-layout.css`, punkt 6.
