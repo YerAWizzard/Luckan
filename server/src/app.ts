@@ -11,6 +11,7 @@ import { adminCalendarRoutes } from './routes/adminCalendars.js';
 import { adminGroupRoutes, adminUserRoutes } from './routes/adminUsers.js';
 import { adminMediaRoutes, mediaFileRoutes, sendPrivateFile } from './routes/media.js';
 import { requireUser } from './auth/session.js';
+import { settingsRoutes } from './routes/settings.js';
 import { legacyProtectedUrl, resolveProtected } from './services/protectedAssets.js';
 import { HttpError, errorHandler } from './lib/http.js';
 
@@ -66,6 +67,7 @@ export function createApp(ctx: Ctx) {
   }, authRoutes(ctx));
   app.use('/api/calendars', calendarRoutes(ctx));
   app.use('/api/media', mediaFileRoutes(ctx));
+  app.use('/api/settings', settingsRoutes(ctx));
   // Upphovsrättsskyddad musik och bild (privat bruk): bara för inloggade, aldrig publikt i web/public.
   app.get(/^\/api\/protected\/(.+)$/, requireUser, (req, res) => {
     const hit = resolveProtected(ctx.config, decodeURIComponent(req.path.slice('/api/protected/'.length)));

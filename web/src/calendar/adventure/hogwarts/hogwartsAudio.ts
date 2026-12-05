@@ -31,7 +31,8 @@ const CLIPS: Record<HogwartsEffect, Clip> = {
   sparkle: { file: 'hw-gnistor', vol: 0.45 },
   celesta: { file: 'hw-celesta', vol: 0.5 },
   wand: { file: 'hw-trollstav', vol: 0.6 },
-  drumroll: { file: 'hw-trumvirvel', from: 0, len: 2.6, vol: 0.45 },
+  // Används inte i sorteringen (krockar med hattens röst). Filen är tyst 0–2,35 s; virveln slutar i ett cymbalslag vid ca 4,7 s.
+  drumroll: { file: 'hw-trumvirvel', from: 2.35, len: 2.2, vol: 0.45 },
   fanfare: { file: 'hw-fanfar', vol: 0.55 },
 };
 

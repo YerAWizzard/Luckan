@@ -6,6 +6,7 @@ import { pickComment } from './comments';
 import { displayOrder } from './engine';
 import { ActionRow, ChoiceGrid } from './QuizParts';
 import type { QuizTheme } from './theme';
+import { answerSound } from '../../sound';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -14,7 +15,7 @@ interface Props {
   theme: QuizTheme;
   quiz: QuizSummary;
   busy: boolean;
-  act: (a: AdventureAction) => Promise<boolean | null>;
+  act: (a: AdventureAction, opts?: { deferSound?: boolean }) => Promise<boolean | null>;
   onDone: () => void;
 }
 
@@ -50,9 +51,11 @@ export function Quiz({ step, theme, quiz, busy, act, onDone }: Props) {
     setSuspense(pickComment('suspense', quiz.comments, theme.comments));
     theme.sounds.lock();
     const wait = new Promise((r) => window.setTimeout(r, reduced ? 400 : 1600));
-    const [correct] = await Promise.all([act({ type: 'pick', stepId: step.id, questionId: q.id, option }), wait]);
+    const [correct] = await Promise.all([act({ type: 'pick', stepId: step.id, questionId: q.id, option }, { deferSound: true }), wait]);
     setLocked(null);
     if (correct === null) return;
+    // Svarsljudet (stegets val via den gemensamma hanteraren) spelas när svaret avslöjas; temat lägger bara till pynt.
+    void answerSound(step, correct);
     theme.sounds.reveal(correct);
   }
 

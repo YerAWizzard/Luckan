@@ -157,7 +157,6 @@ export function SortingHat({ step, busy, last, onNext, storageKey }: Props) {
     setPonder(lines);
     setPhase('ponder');
     setLine(0);
-    hogwarts.effect('drumroll');
     for (let i = 0; i < lines.length; i++) {
       if (i) setLine(i);
       if (!(await said(PONDER / lines.length))) return;

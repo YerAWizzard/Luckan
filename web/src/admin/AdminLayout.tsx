@@ -18,6 +18,7 @@ export function AdminLayout() {
           <NavLink to="/admin/anvandare">Användare</NavLink>
           <NavLink to="/admin/grupper">Grupper</NavLink>
           <NavLink to="/admin/bilder">Bildbibliotek</NavLink>
+          <NavLink to="/admin/ljud">Ljud</NavLink>
         </nav>
         <div className="admin__user">
           <NavLink to="/kalendrar" className="btn btn--small btn--ghost">Mina kalendrar</NavLink>

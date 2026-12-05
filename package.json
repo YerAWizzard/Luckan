@@ -27,6 +27,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "voice:character": "tsx --env-file-if-exists=.env server/src/scripts/voiceCharacter.ts",
     "voice:design": "tsx --env-file-if-exists=.env server/src/scripts/voiceDesign.ts",
+    "sfx": "tsx --env-file-if-exists=.env server/src/scripts/soundEffect.ts",
     "voice:lines": "tsx --env-file-if-exists=.env server/src/scripts/voiceLines.ts"
   },
   "dependencies": {

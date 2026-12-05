@@ -5,7 +5,6 @@ import { Paragraphs } from '../../Paragraphs';
 import { Hints, type Act } from '../Hints';
 import { DigitFound } from '../greveholm/Ghosts';
 import { SymbolFound } from '../symbols/Symbols';
-import { hogwarts } from './hogwartsAudio';
 import { ActionRow, ChoiceGrid } from '../quiz/QuizParts';
 
 interface Props {
@@ -52,11 +51,9 @@ export function Spells({ step, busy, last, act, onNext, onPracticeDone }: Props)
   }, [allSolved]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function choose(option: number) {
-    hogwarts.effect('wand');
     const ok = await act({ type: 'part', stepId: step.id, index: at, answer: String(option) });
     if (ok === null) return;
     setCast({ round: at, option, ok, n: (cast?.n ?? 0) + 1 });
-    if (ok) hogwarts.effect('sparkle', 0.7);
     if (ok) setLocal((l) => (l.includes(at) ? l : [...l, at]));
   }
 

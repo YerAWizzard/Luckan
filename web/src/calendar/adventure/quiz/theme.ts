@@ -22,7 +22,7 @@ export interface QuizTheme {
   /** Pynt inne i quizrutan. */
   Decor?: ComponentType;
   /** Ljud: låst svar, facit och 50/50. */
-  sounds: { lock(): void; reveal(correct: boolean): void; fifty(): void };
+  sounds: { lock(): void; /** Pynt när svaret avslöjas; svarsljudet kommer från answerSound. */ reveal(correct: boolean): void; fifty(): void };
   /** Text om julklappen i frågestegen. */
   prize?: string;
 }

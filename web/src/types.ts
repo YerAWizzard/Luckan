@@ -141,6 +141,9 @@ export interface AdventureStepView {
   look?: 'box' | 'letter' | 'parchment';
   /** Vyvariant (visuell mall) för stegtypen, se calendar/adventure/variants.ts. Tomt = temats standardvy. */
   variant?: string;
+  /** Svarsljud: '' = globalt standardljud, 'off' = inget, annars ett ljud ur EFFECTS (calendar/sound.ts). */
+  okSound?: string;
+  failSound?: string;
   /** Uggleposten: adressen på kuvertet ({namn} = mottagarens förnamn) och titlar per förnamn. */
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten. */

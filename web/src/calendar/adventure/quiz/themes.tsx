@@ -1,4 +1,3 @@
-import { sound } from '../../sound';
 import { albert } from '../albert/albertAudio';
 import { AlbertFigure } from '../albert/Art';
 import { Phone } from '../albert/Phone';
@@ -9,8 +8,8 @@ import type { QuizTheme, QuizThemes } from './theme';
 /** Ljuden är riktiga inspelningar där sådana finns (docs/SOUND-CREDITS.md) och fungerar i alla teman. */
 const sounds: QuizTheme['sounds'] = {
   lock: () => albert.effect('drum'),
+  // Själva svarsljudet spelas av den gemensamma hanteraren (answerSound); temat lägger bara till glitter.
   reveal: (correct) => {
-    sound.effect(correct ? 'ratt' : 'fel');
     if (correct) albert.effect('sparkle');
   },
   fifty: () => albert.effect('fifty'),

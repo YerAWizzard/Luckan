@@ -11,7 +11,7 @@ import { Puzzle } from './greveholm/Puzzle';
 import { Video } from './greveholm/Video';
 import { castle } from './greveholm/castleAudio';
 import { Actor, Banner, Confetti, hasActor, Scene } from './Scene';
-import { adventureTrack, sound } from '../sound';
+import { adventureTrack, answerSound, sound } from '../sound';
 import { albert } from './albert/albertAudio';
 import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
@@ -89,7 +89,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
   useEffect(() => {
     if (haunted) castle.effect('creak', 0.8);
   }, [haunted]);
-  async function act(action: AdventureAction): Promise<boolean | null> {
+  /** deferSound: steget spelar svarsljudet själv senare via answerSound (t.ex. quizets avslöjande efter spänningen). */
+  async function act(action: AdventureAction, opts?: { deferSound?: boolean }): Promise<boolean | null> {
     if (busy) return null;
     setBusy(true);
     setError(null);
@@ -98,8 +99,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
         ? await post<{ correct: boolean | null; progress: unknown; adventure: AdventureView }>(previewUrl, { progress: progress.current, action })
         : await post<{ correct: boolean | null; progress?: unknown; adventure: AdventureView }>(`/api/calendars/${calendarId}/blocks/${block.id}/adventure`, action);
       progress.current = r.progress;
-      // Quizet spelar sitt eget ljud när svaret avslöjas.
-      if (r.correct !== null && step?.kind !== 'chest' && step?.kind !== 'quiz') sound.effect(r.correct ? 'ratt' : 'fel');
+      // Den gemensamma svarsljudshanteraren: stegets val (standard, eget ljud eller avstängt). Inga undantag per stegtyp.
+      const answered = r.adventure.steps.find((s) => s.id === action.stepId);
+      if (r.correct !== null && answered && !opts?.deferSound) void answerSound(answered, r.correct);
       if (haunted && r.correct === false && action.type !== 'part') castle.effect(Math.random() < 0.5 ? 'laugh' : 'boo', 0.8);
       const moved = r.adventure.current !== view?.current;
       setView(r.adventure);

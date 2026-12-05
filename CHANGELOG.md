@@ -4,6 +4,10 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Ändrat
+- Svarsljud: en gemensam ljudhanterare för alla quiz och pussel. Admin → Ljud väljer standardljud för rätt och fel svar (med provlyssning), och varje steg kan välja Standard, ett eget ljud eller Avstängt. Kistorna har inget svarsljud och Trollformler i biblioteket har egna trollstavsljud. Dubbla ljud är borta.
+- Lucka 5, Sorteringshatten: dunsen och trumvirveln i början av hattens repliker är borttagna.
+- Kistmodulen i admin visar rätt kod (symbol per hjul eller siffror) och vilka steg som ger den. Facit skickas aldrig till spelarna.
+- TEST-adressen är nu http://localhost:5274 i dokumentationen (YouTube vägrar vissa inbäddningar från 127.0.0.1).
 - Gemensam voucher-footer (`VoucherFooter`, `.ds-voucher-footer`): Markera som använt är centrerad, med lika mycket luft ovanför och nedanför och designsystemets typografi och avstånd, i alla vouchers. Kan fortfarande döljas per voucher.
 - Lucka 4, skattkammaren: symbollåset har lika breda kolumner så att rumsnamnen (t.ex. Vinterträdgården) ryms på en rad, alla hjul är lika stora och på samma höjd, märkesförklaringen har större text och mer luft, instruktionstexten använder mer av bredden, och Öppna kistan och ledtrådsknappen ligger i designsystemets knapprad (`Hints` tar en valfri huvudknapp, `primary`). Greveholms sifferlås är oförändrat.
 - Videorutorna visar inte längre etiketten "🎬 Filmklipp" ovanför filmen, i någon lucka.

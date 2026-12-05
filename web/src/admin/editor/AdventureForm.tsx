@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { AdventureMusic, AdventureScene, AdventureSymbol, Block, RebusGlyph } from '../../types';
 import { MediaField } from '../common';
 import { hasVariants, VARIANTS } from '../../calendar/adventure/variants';
+import { AnswerSoundField } from '../SoundsAdmin';
+import { SymbolIcon, symbolLabel } from '../../calendar/adventure/symbols/Symbols';
 import { Redeemable, Text } from './fields';
 
 type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'gift' | 'reward';
@@ -72,6 +74,8 @@ interface Step {
   retryButton?: string;
   look?: 'box' | 'letter' | 'parchment';
   variant?: string;
+  okSound?: string;
+  failSound?: string;
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
   /** Sorteringshatten, trolldrycken, trollformlerna och kartan. Redigeras som JSON. */
   prompts?: unknown;
@@ -219,7 +223,7 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
               ✕
             </button>
           </div>
-          <StepForm step={s} onChange={(next) => setSteps(steps.map((x, j) => (j === i ? next : x)))} />
+          <StepForm step={s} steps={steps} onChange={(next) => setSteps(steps.map((x, j) => (j === i ? next : x)))} />
         </fieldset>
       ))}
       <div className="add-blocks">
@@ -234,7 +238,7 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
   );
 }
 
-function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void }) {
+function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChange: (s: Step) => void }) {
   const set = (patch: Partial<Step>) => onChange({ ...step, ...patch });
   return (
     <div className="form-grid">
@@ -306,6 +310,7 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
       {step.kind === 'logic' && <LogicFields step={step} set={set} />}
       {step.kind === 'chest' && (
         <div className="span-all">
+          <ChestAnswer step={step} steps={steps} />
           <LockFields value={step.lock ?? null} onChange={(lock) => set({ lock })} />
           <Lines label="Ledtrådar som kan begäras (en per rad, i ordning)" value={step.hints ?? []} onChange={(hints) => set({ hints })} />
         </div>
@@ -363,6 +368,8 @@ function StepForm({ step, onChange }: { step: Step; onChange: (s: Step) => void 
           </select>
         </label>
       )}
+      <AnswerSoundField label="Ljud vid rätt svar" correct value={step.okSound ?? ''} onChange={(v) => set({ okSound: v })} />
+      <AnswerSoundField label="Ljud vid fel svar" correct={false} value={step.failSound ?? ''} onChange={(v) => set({ failSound: v })} />
       <MediaField label="Egen bakgrundsbild (valfri)" value={step.mediaId} onChange={(v) => set({ mediaId: v })} defaultCategory="innehåll" />
       <MediaField label="Egen figur ovanför rutan (valfri)" value={step.figureMediaId ?? null} onChange={(v) => set({ figureMediaId: v })} defaultCategory="innehåll" />
       <Text label="Animation i bildram överst (valfri, namn i /julmotiv, t.ex. slade). Visas över scenens bild" value={step.banner ?? ''} onChange={(v) => set({ banner: v.trim().toLowerCase() })} />
@@ -492,6 +499,48 @@ function SymbolField({ value, onChange }: { value: AdventureSymbol | null; onCha
   );
 }
 
+/** Stegtyper som kan ge en siffra eller symbol till kistan (samma som isDigitKind på servern). */
+const CODE_KINDS = ['rebus', 'puzzle', 'logic', 'potion', 'spells', 'map'];
+const stepName = (s: Step, steps: Step[]) => `steg ${steps.indexOf(s) + 1}${s.title ? `, ${s.title}` : ''}`;
+
+/**
+ * Rätt kod för kistan (alla kistor och kodlås, oavsett tema och vyvariant). Bara i admin: facit lämnar aldrig
+ * spelarens API. Sifferlås: koden räknas ut av stegens siffror i ordning (skrivskyddad). Symbollås: manuellt
+ * inställd kombination (redigeras i fältet Rätt kod nedan).
+ */
+function ChestAnswer({ step, steps }: { step: Step; steps: Step[] }) {
+  if (step.lock) {
+    const given = steps.filter((s) => CODE_KINDS.includes(s.kind) && s.symbol);
+    return (
+      <fieldset className="adv-step">
+        <legend>Rätt kod (facit, visas bara för admin)</legend>
+        <p className="muted">Källa: manuellt inställd i symbollåset nedan. Hjulen i ordning:</p>
+        <ol>
+          {step.lock.labels.map((label, i) => (
+            <li key={i}>
+              {label || `Hjul ${i + 1}`}: <SymbolIcon symbol={step.lock!.answer[i] ?? ''} /> {step.lock!.answer[i] ? symbolLabel(step.lock!.answer[i]) : '(saknas)'}
+            </li>
+          ))}
+        </ol>
+        <p className="muted">
+          Symbolerna delas ut av: {given.length ? given.map((s) => `${stepName(s, steps)} (${symbolLabel(s.symbol!.icon)})`).join('; ') : 'inga steg ännu'}.
+        </p>
+      </fieldset>
+    );
+  }
+  const given = steps.filter((s) => CODE_KINDS.includes(s.kind) && typeof s.digit === 'number');
+  return (
+    <fieldset className="adv-step">
+      <legend>Rätt kod (facit, visas bara för admin)</legend>
+      <label className="field">
+        <span>Automatisk kod (räknas ut, skrivskyddad)</span>
+        <input readOnly value={given.map((s) => s.digit).join('') || '(inga siffror ännu)'} />
+      </label>
+      <p className="muted">Källa: siffrorna i stegen, i stegens ordning: {given.length ? given.map((s) => `${s.digit} från ${stepName(s, steps)}`).join('; ') : 'inga steg har en siffra ännu'}.</p>
+    </fieldset>
+  );
+}
+
 function LockFields({ value, onChange }: { value: Lock | null; onChange: (v: Lock | null) => void }) {
   const csv = (v: string) => v.split(',').map((x) => x.trim());
   return (
@@ -505,7 +554,7 @@ function LockFields({ value, onChange }: { value: Lock | null; onChange: (v: Loc
         <div className="form-grid">
           <Text label="Hjulens etiketter (kommaseparerade, i ordning)" value={value.labels.join(', ')} onChange={(v) => onChange({ ...value, labels: csv(v) })} />
           <Text label={`Symboler på hjulen (kommaseparerade). Ikoner: ${ICONS.join(', ')} eller emoji`} value={value.options.join(', ')} onChange={(v) => onChange({ ...value, options: csv(v) })} />
-          <Text label="Rätt symbol per hjul (kommaseparerade, visas aldrig för mottagaren)" value={value.answer.join(', ')} onChange={(v) => onChange({ ...value, answer: csv(v) })} />
+          <Text label="Rätt kod, manuell: rätt symbol per hjul (kommaseparerade, i hjulens ordning, visas aldrig för mottagaren)" value={value.answer.join(', ')} onChange={(v) => onChange({ ...value, answer: csv(v) })} />
         </div>
       )}
     </fieldset>

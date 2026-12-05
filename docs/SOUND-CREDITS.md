@@ -18,6 +18,15 @@ Färdiga inspelningar, hämtade 2026-11-30. De ligger i appen och laddas inte fr
 
 CC BY kräver att upphovet anges. Texten visas för mottagaren i kalendern, se `SoundCredits` i `web/src/calendar/CalendarExperience.tsx`.
 
+## Gemensamma ljudeffekter (skapade med ElevenLabs Sound Effects)
+
+Skapade med `npm run sfx` (`server/src/scripts/soundEffect.ts`) och valbara i alla luckor via `sound.effect` (`web/src/calendar/sound.ts`). Genererade med användarens ElevenLabs-konto; villkoren för kommersiell användning beror på abonnemanget. Flagga före en eventuell offentlig lansering.
+
+| Fil | Används till | Beskrivning | Upphov |
+|---|---|---|---|
+| trollstav-ratt.mp3 | Rätt trollformel (lucka 5, Trollformler i biblioteket) | Filmiskt trollstavsljud: mjukt swoosh, glittrande toner, elegant avslutning, ca 1,3 s | ElevenLabs Sound Effects |
+| trollstav-fel.mp3 | Misslyckad trollformel (lucka 5) | Kort magiskt sprakande, dov puff och avtagande energi, ca 0,8 s | ElevenLabs Sound Effects |
+
 ## Temat Greveholm (lucka 2)
 
 Färdiga inspelningar, hämtade 2026-12-01 efter beställarens godkännande. Filerna är oförändrade (Freesounds MP3-version, Wikimedias MP3-version av vinden); `castleAudio.ts` spelar utvalda delar av dem.

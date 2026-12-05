@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { mediaUrl } from '../api';
+import { get, mediaUrl } from '../api';
 import { castle } from './adventure/greveholm/castleAudio';
 import { albert } from './adventure/albert/albertAudio';
 import type { AdventureMusic, DoorContent } from '../types';
@@ -55,7 +55,19 @@ const TRACKS: Record<AdventureMusic, Track> = {
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
 
-export type Effect = 'riv' | 'magi' | 'ratt' | 'fel';
+/** Gemensamma ljudeffekter (web/public/julljud/<namn>.mp3) med etikett för admin, valbara i alla luckor. Se docs/MODULES.md. */
+export const EFFECTS = {
+  ratt: 'Rätt svar (klassisk)',
+  fel: 'Fel svar (klassisk)',
+  magi: 'Magi',
+  riv: 'Riv',
+  'trollstav-ratt': 'Trollstav: lyckad trollformel',
+  'trollstav-fel': 'Trollstav: misslyckad trollformel',
+} as const;
+export type Effect = keyof typeof EFFECTS;
+const isEffect = (name: string): name is Effect => name in EFFECTS;
+/** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45 };
 
 export function adventureTrack(music: AdventureMusic, audioId: string | null) {
   return audioId ? mediaUrl(audioId) : (TRACKS[music]?.src ?? null);
@@ -157,7 +169,7 @@ class Sound {
     const level = soundLevels.effects();
     if (this.muted || this.held || level === 0) return;
     const a = new Audio(file(name));
-    a.volume = 0.7 * level;
+    a.volume = Math.min(1, (EFFECT_VOLUME[name] ?? 0.7) * level);
     void a.play().catch(() => undefined);
   }
 
@@ -235,4 +247,32 @@ function readMuted() {
 }
 
 export const sound = new Sound();
+
+/** Provlyssning i admin: spelas oavsett ljudknappen. */
+export function previewEffect(name: string) {
+  if (!isEffect(name)) return;
+  const a = new Audio(file(name));
+  a.volume = EFFECT_VOLUME[name] ?? 0.7;
+  void a.play().catch(() => undefined);
+}
+
+/**
+ * Svarsljud (den enda hanteraren för ljud vid rätt och fel svar, alla quiz och pussel). Stegets okSound/failSound:
+ * '' = globalt standardljud (Admin → Ljud), 'off' = inget, annars ett ljud ur EFFECTS. Standardljuden hämtas en
+ * gång per sidladdning, så ändringar i admin gäller alla steg med standardljud.
+ */
+export type AnswerSounds = { ok: string; fail: string };
+let defaults: AnswerSounds = { ok: 'ratt', fail: 'fel' };
+let loading: Promise<void> | null = null;
+export const loadAnswerSounds = () =>
+  (loading ??= get<AnswerSounds>('/api/settings/answer-sounds')
+    .then((d) => void (defaults = d))
+    .catch(() => undefined));
+export const answerSoundDefaults = () => defaults;
+
+export async function answerSound(step: { okSound?: string; failSound?: string }, correct: boolean) {
+  await loadAnswerSounds();
+  const chosen = (correct ? step.okSound : step.failSound) || (correct ? defaults.ok : defaults.fail);
+  if (chosen !== 'off' && isEffect(chosen)) sound.effect(chosen);
+}
 export const useMuted = () => useSyncExternalStore(sound.subscribe, () => sound.muted);

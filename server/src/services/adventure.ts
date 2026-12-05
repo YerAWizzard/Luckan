@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { videoSource } from '../lib/youtube.js';
 import { sameAnswer } from './answers.js';
 import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelinesLeft, questionSchema, questionView, quizProgressSchema, secureRandom, useLifeline, type LifelineConfig, type Random } from './quiz.js';
+import { stepSound } from '../routes/settings.js';
 
 /**
  * Flerstegslucka ("äventyr"): en följd av steg av typen story (introduktion/mellansekvens), rebus och belöning.
@@ -35,6 +36,9 @@ const base = {
   look: z.enum(['box', 'letter', 'parchment']).default('box'),
   /** Vyvariant (visuell mall) för stegtypen, t.ex. royal för kistan. Tomt = temats standardvy. Se docs/MODULES.md. */
   variant: z.string().trim().regex(/^[a-z0-9-]{0,30}$/).default(''),
+  /** Svarsljud vid rätt och fel svar: '' = globalt standardljud, 'off' = inget, annars ett ljud ur biblioteket. Se docs/MODULES.md. */
+  okSound: stepSound,
+  failSound: stepSound,
 };
 
 /** Ett svar ur en lista. Facit lämnar servern först när utmaningen är klar. */

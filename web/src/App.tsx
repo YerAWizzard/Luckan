@@ -12,6 +12,7 @@ import { PreviewPage } from './admin/PreviewPage';
 import { UsersAdmin } from './admin/UsersAdmin';
 import { GroupsAdmin } from './admin/GroupsAdmin';
 import { MediaAdmin } from './admin/MediaAdmin';
+import { SoundsAdmin } from './admin/SoundsAdmin';
 
 function Loading() {
   return (
@@ -52,6 +53,7 @@ export function App() {
         <Route path="anvandare" element={<UsersAdmin />} />
         <Route path="grupper" element={<GroupsAdmin />} />
         <Route path="bilder" element={<MediaAdmin />} />
+        <Route path="ljud" element={<SoundsAdmin />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -44,8 +44,8 @@ npm run seed:demo
 npm run dev
 ```
 
-- Webb: **http://127.0.0.1:5274** (Vite, proxar `/api` vidare)
-- API: http://127.0.0.1:4274 (`/api/health`)
+- Webb: **http://localhost:5274** (Vite, proxar `/api` vidare). Använd alltid `localhost`, inte `127.0.0.1`: YouTube vägrar vissa inbäddningar från en ren IP-adress (fel 150).
+- API: http://localhost:4274 (`/api/health`)
 
 Portarna 5274/4274 är valda för att inte krocka med andra projekt. Data hamnar i `data/local/`.
 

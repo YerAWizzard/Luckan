@@ -254,4 +254,21 @@ UPDATE content_blocks SET data = replace(replace(data,
     // Ljudinställningar per användare (Inställningar i menyn): JSON, tomt = standard.
     sql: `ALTER TABLE users ADD COLUMN sound_settings TEXT;`,
   },
+  {
+    version: 7,
+    name: 'answer_sounds',
+    // Gemensam svarsljudshantering: globala standardljud och svarsljud per steg ('' = standard, 'off', eller ett ljud).
+    // Dagens beteende bevaras: kistan hade inget svarsljud, trollformlerna har egna trollstavsljud.
+    sql: `
+CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);
+INSERT INTO app_settings (key, value, updated_at) VALUES ('answer_sounds', '{"ok":"ratt","fail":"fel"}', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+UPDATE content_blocks SET data = json_set(data, '$.steps', (
+  SELECT json_group_array(json(CASE json_extract(s.value, '$.kind')
+    WHEN 'chest' THEN json_set(s.value, '$.okSound', 'off', '$.failSound', 'off')
+    WHEN 'spells' THEN json_set(s.value, '$.okSound', 'trollstav-ratt', '$.failSound', 'trollstav-fel')
+    ELSE s.value END) ORDER BY s.key)
+  FROM json_each(content_blocks.data, '$.steps') s
+)) WHERE type = 'adventure' AND json_type(data, '$.steps') = 'array';
+`,
+  },
 ];

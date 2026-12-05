@@ -153,5 +153,5 @@ npm run admin:create -- --username admin --name "Admin" --write-file
 npm run dev
 ```
 
-Webb: http://127.0.0.1:5274 · API: http://127.0.0.1:4274 · data: `data/local/`.
-Produktionslikt lokalt: `npm run build && npm start` och öppna http://127.0.0.1:4274 (PWA kan installeras på localhost).
+Webb: http://localhost:5274 · API: http://localhost:4274 · data: `data/local/`.
+Produktionslikt lokalt: `npm run build && npm start` och öppna http://localhost:4274 (PWA kan installeras på localhost).

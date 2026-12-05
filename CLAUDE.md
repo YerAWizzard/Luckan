@@ -133,8 +133,10 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - Tomt `variant` = temats standardvy. Ändra aldrig standardvyn så att tidigare luckor påverkas.
 - **Ändringar i gemensamma moduler får inte förstöra tidigare luckor.** Kontrollera berörda luckor efter ändringen.
 - **Bevara befintligt innehåll och användarnas sparade framsteg** (`adventure_progress`, block-id, `localStorage`-nycklar). Säkerhetskopiera databasen före import eller migrering.
+- **Säkerhetskopiera alltid databasen innan en databasmigrering aktiveras, även i TEST.** Dev-servern (`tsx watch`) kör nya migreringar så fort `migrations.ts` sparas, så ta kopian (t.ex. `VACUUM INTO 'data/local/backup-fore-<namn>/adventskalendern.sqlite'`) *innan* migreringen skrivs in i filen. I PROD tar `deploy-prod.sh` en kopia före start.
 - Inga duplicerade komponenter eller CSS-lösningar. Frikoppla temabundna moduler successivt, när de faktiskt återanvänds, inte genom omfattande refaktorering.
 - Uppdatera `docs/MODULES.md` när en modul eller vyvariant tillkommer.
+- **Svarsljud (rätt/fel) har en enda hanterare** (`answerSound` i `web/src/calendar/sound.ts`) och är konfigurerbara: globala standardljud i Admin → Ljud och per steg Standard, Eget eller Avstängt. Lägg aldrig till hårdkodade rätt/fel-ljud eller undantag per lucka eller stegtyp i komponenter eller teman; nya ljud läggs i det gemensamma ljudbiblioteket (`EFFECTS`). Framtida moduler använder samma bibliotek och hanterare. Luckornas JSON-filer i `data/` ska innehålla stegens ljudval (`okSound`, `failSound`) så att de bevaras vid import.
 
 ### Utvecklingsregler
 - Läs och följ den här filen före varje ändring.
