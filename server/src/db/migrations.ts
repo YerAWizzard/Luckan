@@ -262,13 +262,20 @@ UPDATE content_blocks SET data = replace(replace(data,
     sql: `
 CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL);
 INSERT INTO app_settings (key, value, updated_at) VALUES ('answer_sounds', '{"ok":"ratt","fail":"fel"}', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-UPDATE content_blocks SET data = json_set(data, '$.steps', (
+UPDATE content_blocks SET data = json_set(data, '$.steps', json((
   SELECT json_group_array(json(CASE json_extract(s.value, '$.kind')
     WHEN 'chest' THEN json_set(s.value, '$.okSound', 'off', '$.failSound', 'off')
     WHEN 'spells' THEN json_set(s.value, '$.okSound', 'trollstav-ratt', '$.failSound', 'trollstav-fel')
     ELSE s.value END) ORDER BY s.key)
   FROM json_each(content_blocks.data, '$.steps') s
-)) WHERE type = 'adventure' AND json_type(data, '$.steps') = 'array';
+))) WHERE type = 'adventure' AND json_type(data, '$.steps') = 'array';
 `,
+  },
+  {
+    version: 8,
+    name: 'repair_adventure_steps_json',
+    // Migrering 7 kunde lagra steps som JSON-text i stället för en lista (vissa SQLite-versioner tappar JSON-typen
+    // från underfrågan). Gör om texten till en riktig lista igen. Innehåll och framsteg påverkas inte.
+    sql: `UPDATE content_blocks SET data = json_set(data, '$.steps', json(json_extract(data, '$.steps'))) WHERE type = 'adventure' AND json_type(data, '$.steps') = 'text';`,
   },
 ];
