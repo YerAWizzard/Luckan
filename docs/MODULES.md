@@ -41,6 +41,8 @@ Tomt `variant` ger alltid samma vy som före vyvarianterna, så befintliga lucko
 - Ljud: `sound.ts` (musik per scen), temaljud i `greveholm/castleAudio.ts`, `albert/albertAudio.ts` och `hogwarts/hogwartsAudio.ts`.
 - Framsteg: `progress/Saved.tsx` och tabellen `adventure_progress` (servern äger facit och framsteg).
 - Credits: `credits/Credits.tsx`.
+- Voucher-footer: `VoucherFooter` i `quiz/QuizParts.tsx` med CSS `.ds-voucher-footer` i `design-system.css`. Rutan "Markera som använt" är centrerad vågrätt och lodrätt, har lika mycket luft ovanför och nedanför (`--ds-status-gap`) och samma typografi (`--ds-fs-link`) och mått (`--ds-control-h`, `--ds-space-*`) på mobil och desktop. Används av alla vouchers: äventyrens belöning (`reward`) samt kupong och presentkort (`BlockView.tsx`). Döljs per voucher med `redeemable: false` (admin: "Visa rutan Markera som använt"). Temat byter bara bakgrunden via `--ds-voucher-footer-bg`. Lägg aldrig till en egen footer eller luckspecifik CSS för den.
+- Ledtrådar: `Hints.tsx`. Med `primary` hamnar stegets huvudknapp i samma knapprad (`ActionRow`) som ledtrådsknappen, som i kistan.
 
 ## Lägga till en vyvariant
 

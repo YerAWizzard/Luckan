@@ -364,13 +364,6 @@
   font-style: italic;
   font-size: 1.15rem;
 }
-.adventure__check {
-  justify-content: center;
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  background: rgba(30, 12, 14, 0.75);
-}
 
 /* Scener – bakgrunden ligger kvar när en lång rebus rullas */
 .scene,

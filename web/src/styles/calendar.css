@@ -654,10 +654,6 @@
 .is-redeemed .coupon {
   filter: grayscale(0.6);
 }
-.block--giftcard .check,
-.block--coupon .check {
-  margin-top: 0.6rem;
-}
 
 .gallery {
   position: relative;

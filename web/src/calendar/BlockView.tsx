@@ -3,6 +3,7 @@ import { errorText, mediaUrl, post, put } from '../api';
 import type { Block } from '../types';
 import { Adventure } from './adventure/Adventure';
 import { Paragraphs } from './Paragraphs';
+import { VoucherFooter } from './adventure/quiz/QuizParts';
 import { formatDate } from './stage';
 
 interface Ctx {
@@ -205,10 +206,7 @@ function RedeemableBlock({ block, calendarId, preview, variant }: { block: Block
         {redeemed && <span className="stamp">Använd</span>}
       </div>
       {d.redeemable !== false && (
-        <label className="check">
-          <input type="checkbox" checked={redeemed} onChange={toggle} />
-          <span>Markera som använd{variant === 'giftcard' ? 't' : ''}</span>
-        </label>
+        <VoucherFooter checked={redeemed} onToggle={toggle} label={`Markera som använd${variant === 'giftcard' ? 't' : ''}`} />
       )}
       {error && <p className="form-error">{error}</p>}
     </section>

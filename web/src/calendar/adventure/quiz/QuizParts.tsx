@@ -80,3 +80,19 @@ export function Message({ tone, children, className = '' }: { tone: 'error' | 'w
     </p>
   );
 }
+
+/**
+ * Gemensam voucher-footer (designsystemet, .ds-voucher-footer): rutan Markera som använt, centrerad med lika mycket
+ * luft ovanför och nedanför. Används av alla vouchers (äventyrens belöning, kupong, presentkort). Visas inte när
+ * vouchern har redeemable: false; det avgör anroparen.
+ */
+export function VoucherFooter({ checked, onToggle, label = 'Markera som använt', className = '' }: { checked: boolean; onToggle: () => void; label?: string; className?: string }) {
+  return (
+    <div className={`ds-voucher-footer ${className}`}>
+      <label className="check ds-voucher-footer__check">
+        <input type="checkbox" checked={checked} onChange={onToggle} />
+        <span>{label}</span>
+      </label>
+    </div>
+  );
+}

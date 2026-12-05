@@ -512,3 +512,35 @@
 .ds-settings .ds-actions > .btn {
   font-size: var(--ds-fs-button);
 }
+
+/* ===== Voucher-footer (VoucherFooter i quiz/QuizParts.tsx): Markera som använt, för alla vouchers =====
+   Centrerad vågrätt och lodrätt, lika mycket luft ovanför och nedanför, rutan och texten på samma mittlinje.
+   Temat byter bara färgen via --ds-voucher-footer-bg. */
+.ds-voucher-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding-block: var(--ds-status-gap, var(--ds-space-5));
+}
+.ds-voucher-footer__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: var(--ds-control-h);
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-5);
+  border-radius: 999px;
+  background: var(--ds-voucher-footer-bg, rgba(30, 12, 14, 0.75));
+  font-size: var(--ds-fs-link);
+  line-height: 1.2;
+}
+.ds-voucher-footer__check input {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0;
+}
+.block .ds-voucher-footer__check {
+  background: var(--ds-voucher-footer-bg, transparent);
+}

@@ -17,7 +17,7 @@ import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
 import { quizTheme } from './quiz/themes';
 import { variantOf } from './variants';
-import { Message } from './quiz/QuizParts';
+import { Message, VoucherFooter } from './quiz/QuizParts';
 import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
@@ -400,22 +400,19 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
         {redeemed && <span className="stamp">Använt</span>}
       </article>
       {step.redeemable !== false && (
-        <label className="check adventure__check">
-          <input
-            type="checkbox"
-            checked={redeemed}
-            onChange={async () => {
-              setError(null);
-              try {
-                await onRedeem(!redeemed);
-                setRedeemed(!redeemed);
-              } catch (e) {
-                setError(errorText(e));
-              }
-            }}
-          />
-          <span>Markera som använt</span>
-        </label>
+        <VoucherFooter
+          className="adventure__check"
+          checked={redeemed}
+          onToggle={async () => {
+            setError(null);
+            try {
+              await onRedeem(!redeemed);
+              setRedeemed(!redeemed);
+            } catch (e) {
+              setError(errorText(e));
+            }
+          }}
+        />
       )}
       {error && <Message tone="error">{error}</Message>}
       {next && (

@@ -234,7 +234,7 @@
   font-weight: 700;
 }
 .adventure--royal .adventure__check {
-  background: rgba(40, 6, 14, 0.8);
+  --ds-voucher-footer-bg: rgba(40, 6, 14, 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {
