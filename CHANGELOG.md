@@ -3,6 +3,11 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+### Incident 2026-12-05: äventyrsluckor trasiga några minuter i PROD
+- Orsak: migrering 7 (`answer_sounds`) byggde om `steps` med `json_set` och en underfråga med `json_group_array`. PROD:s SQLite tappade JSON-typen från underfrågan, så `steps` sparades som text i alla 8 äventyrsblock. Lokalt behölls typen, så felet syntes inte i TEST.
+- Påverkan: lucka 2, 4 och 5 (äventyren) kunde inte visas i ett par minuter efter deployen. Inga framsteg eller öppnade luckor gick förlorade (13 äventyrsframsteg och 26 öppningar före och efter).
+- Åtgärd: migrering 8 (`repair_adventure_steps_json`) gör om texten till en lista, testad på en kopia med identiskt resultat. Migrering 7 omsluts nu av `json()`. Backup togs före båda deployerna.
+- Lärdom: migreringar verifieras mot en kopia av aktuell PROD-data före deployment (regel i `CLAUDE.md`).
 ### Ändrat
 - Svarsljud: en gemensam ljudhanterare för alla quiz och pussel. Admin → Ljud väljer standardljud för rätt och fel svar (med provlyssning), och varje steg kan välja Standard, ett eget ljud eller Avstängt. Kistorna har inget svarsljud och Trollformler i biblioteket har egna trollstavsljud. Dubbla ljud är borta.
 - Lucka 5, Sorteringshatten: dunsen och trumvirveln i början av hattens repliker är borttagna.
