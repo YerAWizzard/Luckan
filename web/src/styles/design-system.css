@@ -521,13 +521,12 @@
   justify-content: center;
   align-items: center;
   margin: 0;
-  padding-block: var(--ds-status-gap, var(--ds-space-5));
+  padding-block: clamp(var(--ds-space-3), 1.5dvh, var(--ds-space-4));
 }
 .ds-voucher-footer__check {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-3);
-  min-height: var(--ds-control-h);
   margin: 0;
   padding: var(--ds-space-2) var(--ds-space-5);
   border-radius: 999px;
