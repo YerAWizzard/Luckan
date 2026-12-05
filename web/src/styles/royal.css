@@ -266,3 +266,8 @@
   border-color: rgba(243, 198, 79, 0.45);
   background: rgba(20, 2, 8, 0.45);
 }
+
+/* Skattkammaren: instruktionstexten får använda mer av rutans bredd. */
+.adventure--royal .adventure__step--chest {
+  --step-measure: 78ch;
+}

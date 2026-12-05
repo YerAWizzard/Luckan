@@ -165,15 +165,21 @@ export function Chest({ step, digits, busy, last, act, onOpened, look = 'wood', 
               </div>
             ))}
           </div>
-          <button className="btn btn--primary btn--big" disabled={busy} onClick={() => void tryCode()}>
-            {step.button || 'Öppna kistan'}
-          </button>
           {wrong > 0 && (
             <p key={wrong} className="feedback no" role="status">
               {['Låset glöder till … och slocknar. Inte rätt symboler.', 'Kistan rör sig inte en millimeter. Försök igen!', 'Nästan kungligt, men inte riktigt.'][(wrong - 1) % 3]}
             </p>
           )}
-          <Hints step={step} busy={busy} act={act} />
+          <Hints
+            step={step}
+            busy={busy}
+            act={act}
+            primary={
+              <button className="btn btn--primary" disabled={busy} onClick={() => void tryCode()}>
+                {step.button || 'Öppna kistan'}
+              </button>
+            }
+          />
         </>
       ) : phase === 'locked' ? (
         <>
