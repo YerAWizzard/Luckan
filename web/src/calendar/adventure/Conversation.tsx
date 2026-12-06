@@ -10,14 +10,15 @@ const PLAYER = '{namn}';
 const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
 
 type Cue = { name: string; loop: boolean; together: boolean };
-type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag'; scene: string[]; hold: number };
+type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag'; scene: string[]; hold: number; show?: number };
 /**
  * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
  * repliken och [musik: svag] håller den extra låg (för musik som ska växa fram); [scen: namn] skickar en händelse
  * till scenen (onCue), t.ex. att staden vaknar. [vänta: 10] väntar så många sekunder (högst 60) efter repliken innan nästa
  * replik, eller knapparna, kommer – t.ex. för att låta musiken eller ett ljud höras ensamt en stund.
  */
-const TAG = /\s*\[(bild|musik|scen|vänta):\s*([A-Za-z0-9_-]+)\]\s*$/;
+/** [visa: n]: repliken visas n sekunder (i stället för beräknad lästid) innan nästa kommer. */
+const TAG = /\s*\[(bild|musik|scen|vänta|visa):\s*([A-Za-z0-9_.-]+)\]\s*$/;
 /** Ljudeffekt när repliken visas: [ljud: namn] sist i stycket (namn ur ljudbiblioteket, EFFECTS). */
 const CUE = /\s*\[ljud:\s*([a-z0-9-]+)(\s*,\s*upprepa)?(\s*,\s*samtidigt)?\]\s*$/;
 
@@ -44,6 +45,7 @@ function parse(text: string, names: string[]): Line[] {
       let swell: Line['swell'];
       const scene: string[] = [];
       let hold = 0;
+      let show: number | undefined;
       for (let found = true; found; ) {
         const c = CUE.exec(p);
         const t = c ? null : TAG.exec(p);
@@ -55,12 +57,13 @@ function parse(text: string, names: string[]): Line[] {
           if (t[1] === 'bild') image = t[2];
           else if (t[1] === 'scen') scene.unshift(t[2]);
           else if (t[1] === 'vänta') hold = Math.min(60, Number(t[2]) || 0) * 1000;
+          else if (t[1] === 'visa') show = Math.min(60, Math.max(0, Number(t[2]) || 0)) * 1000;
           else if (t[2] === 'fram' || t[2] === 'svag') swell = t[2];
           p = p.replace(TAG, '');
         }
       }
       const m = /^([^:\n]{1,40}):\s*([\s\S]+)$/.exec(p);
-      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, swell, scene, hold } : { speaker: null, text: p, cues, image, swell, scene, hold };
+      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, swell, scene, hold, show } : { speaker: null, text: p, cues, image, swell, scene, hold, show };
     });
 }
 
@@ -151,8 +154,10 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       // Nästa replik kommer först när rösten och ljudeffekten har spelat klart och repliken hunnit läsas.
       void Promise.all([voice, effects]).then(() => {
         if (cancelled) return;
-        const read = shown === 0 ? delay : (spoken ? 500 : readingTime(lines[shown - 1]?.text ?? '')) - (Date.now() - started);
-        t = window.setTimeout(() => setShown((n) => n + 1), Math.max(audio || spoken ? 500 : 0, read) + (lines[shown - 1]?.hold ?? 0));
+        const read = shown === 0 ? delay : (spoken ? 500 : (lines[shown - 1]?.show ?? readingTime(lines[shown - 1]?.text ?? ''))) - (Date.now() - started);
+        // Med [visa: n] bestämmer repliken själv sin tid: ingen extra halv sekund efter ljudet (t.ex. [visa: 0] [vänta: 0.1]).
+        const floor = lines[shown - 1]?.show !== undefined ? 0 : audio || spoken ? 500 : 0;
+        t = window.setTimeout(() => setShown((n) => n + 1), Math.max(floor, read) + (lines[shown - 1]?.hold ?? 0));
       });
     }, 0);
     return () => {

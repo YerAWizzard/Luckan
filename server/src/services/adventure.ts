@@ -10,9 +10,9 @@ import { stepSound } from '../routes/settings.js';
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'shrek'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
@@ -41,6 +41,12 @@ const base = {
   /** Svarsljud vid rätt och fel svar: '' = globalt standardljud, 'off' = inget, annars ett ljud ur biblioteket. Se docs/MODULES.md. */
   okSound: stepSound,
   failSound: stepSound,
+  /** Atmosfärsljud under scenen (AMBIENCES i web/src/calendar/sound.ts, t.ex. brasa-stuga). Tomt = inget. */
+  ambience: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default(''),
+  /** Musikens startposition i sekunder när stegets spår börjar (valfri, 0 = från början). Samma spår och start fortsätter utan omstart. */
+  musicStart: z.number().min(0).max(600).default(0),
+  /** Musikens nivå i steget i procent av spårets volym (valfri, 100 = oförändrad), t.ex. för att låta effekter höras tydligt. */
+  musicVolume: z.number().int().min(0).max(200).default(100),
 };
 
 /** Ett svar ur en lista. Facit lämnar servern först när utmaningen är klar. */
@@ -124,6 +130,21 @@ const stepSchema = z.discriminatedUnion('kind', [
       .object({ x: z.number().min(0).max(100).default(50), y: z.number().min(0).max(100).default(50), size: z.number().min(10).max(100).default(35) })
       .nullable()
       .default(null),
+    /**
+     * Ljusslinga runt rutan (generell): släckt tills samtalstaggen [scen: slinga] (eller direkt om taggen saknas), då
+     * tänds första lampan med ett klick och en ljusvåg går medurs runt rutan på seconds sekunder. Ljuden (ur EFFECTS,
+     * tomt = standard) och lamporna följer samma tidslinje. lamps = antal lampor (0 = efter rutans storlek).
+     */
+    garland: z
+      .object({
+        seconds: z.number().min(2).max(12).default(4),
+        lamps: z.number().int().min(0).max(120).default(0),
+        click: z.string().trim().max(40).default(''),
+        rise: z.string().trim().max(40).default(''),
+        finish: z.string().trim().max(40).default(''),
+      })
+      .nullable()
+      .default(null),
     /** Figurerna i vyvarianten conversation. Namnet {namn} är spelarens avatar och visas med spelarens namn. */
     cast: castSchema,
     /**
@@ -140,6 +161,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     ...base,
     kind: z.literal('rebus'),
     parts: z.array(partSchema).max(20).default([]),
+    /** Valfri text som visas först när alla bildledtrådar är lösta, tillsammans med bokstäverna och svarsfältet. Tomt = allt syns från början. */
+    afterText: str(1000),
     glyphs,
     answers: z.array(z.string().trim().min(1).max(100)).min(1, 'rebusen behöver minst en godkänd lösning').max(10),
     hints,
@@ -156,6 +179,8 @@ const stepSchema = z.discriminatedUnion('kind', [
       .max(8)
       .refine((p) => new Set(p.map((x) => x.item)).size === p.length, 'Två saker i pusslet heter likadant'),
     clues: z.array(z.string().trim().min(1).max(300)).max(12).default([]),
+    /** Layout: '' = ledtrådar och pussel under varandra (standard), split = ledtrådarna till vänster och pusslet till höger på desktop. */
+    layout: z.enum(['', 'split']).default(''),
     hints,
     digit,
     symbol,
@@ -176,6 +201,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     ...base,
     kind: z.literal('video'),
     button: str(60),
+    /** Höjdanpassning (useFitHeight i Video.tsx): startytan får höjden som blir över. Saknas = av (äldre steg oförändrade). */
+    fit: z.boolean().default(false),
     url: z.string().trim().max(500).refine((v) => videoSource(v) !== null, 'Ogiltig länk till YouTube eller Dailymotion'),
     /** Valfri observationsfråga om klippet. Rätt svar krävs för att gå vidare. */
     question: str(300),
@@ -315,6 +342,12 @@ const stepSchema = z.discriminatedUnion('kind', [
       .optional()
       .transform((v) => v ?? null),
     giftMediaId: media,
+    /** Julklappen i en egen ruta (valfri): etikett (t.ex. "Din julklapp"), namn och beskrivning. Bilden (giftMediaId) visas då i rutan. */
+    gift: z.object({ label: str(60), title: str(160), text: str(600) }).nullable().default(null),
+    /** En replik från en figur (valfri), med porträtt ur bildbiblioteket. */
+    quote: z.object({ name: str(60), text: str(300), mediaId: media }).nullable().default(null),
+    /** Hälsning sist på kortet, före nedräkningsraden (footer). */
+    closing: str(200),
     /** Om mottagaren får rutan "Markera som använt". Äldre sparade steg saknar fältet och har rutan. */
     redeemable: z.boolean().default(true),
   }),
@@ -439,6 +472,8 @@ function judge(data: AdventureData, step: Step, action: AdventureAction): boolea
     return action.type === 'choose' ? action.place === step.answer : null;
   }
   if (step.kind === 'spells') return action.type === 'part' ? !!step.rounds[action.index] && action.answer === String(step.rounds[action.index].correct) : null;
+  // Rebusens bildledtrådar (även när en klarad rebus spelas igen).
+  if (step.kind === 'rebus' && action.type === 'part') return !!step.parts[action.index] && sameAnswer(action.answer, step.parts[action.index].answer);
   if (action.type === 'arrange') return step.kind === 'puzzle' ? action.order.length === step.pairs.length && step.pairs.every((x, i) => x.item === action.order[i]) : null;
   if (action.type === 'logic')
     return step.kind === 'logic' ? action.rows.length === step.solution.length && step.solution.every((row, i) => row.length === action.rows[i]?.length && row.every((x, k) => x === action.rows[i][k])) : null;
@@ -768,6 +803,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.audioId) out.push({ id: s.audioId, kind: 'audio' });
     if (s.kind === 'sequence' && s.doneAudioId) out.push({ id: s.doneAudioId, kind: 'audio' });
     if (s.kind === 'reward' && s.giftMediaId) out.push({ id: s.giftMediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.quote?.mediaId) out.push({ id: s.quote.mediaId, kind: 'image' });
     if (s.kind === 'story' || s.kind === 'score') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
     // Bilder i samtalet: [bild: id] sist i ett stycke (Conversation.tsx).

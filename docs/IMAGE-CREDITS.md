@@ -172,3 +172,16 @@ Faktagranskning av quizet (2026-12-02): julkalendern sändes 1982 (SVT Play, jul
 ## Spelaravatarer
 
 `web/public/avatars/spelare-man.svg` och `spelare-kvinna.svg` är egna, enkla generiska figurer (SVG) skapade för projektet. Inga licensvillkor. Cyberbotarna i lucka 6 använder samma friställda Cyberman-bild som Cybermannen (se Doctor Who-avsnittet).
+
+## Lucka 11 (Shrek – Julkaos i träsket)
+
+- **Bakgrund:** Shreks träskhus i snö, stillbild ur Shrek the Halls (DreamWorks Animation, 2007, ©), beskuren ur användarens egen referensbild (kalenderkortet för lucka 11). Ligger i bildbiblioteket (lucka 11-miljön: `JpzTC1yCW7cSnUvA`; vid integration i TEST importeras den med `npm run library:import` och får ett nytt id som sätts i luckans JSON). 668×612 px, upphovsrättsskyddad, endast privat bruk, flaggas inför en eventuell offentlig lansering. Används i alla steg och för träsket som tänds (`awaken`, ljuset sprids från huset, x 45 %, y 58 %). Tidigare tillfällig bakgrund: "Slottsviken vinter" (Musicus, Wikimedia Commons, CC BY-SA 3.0, `ou_INNzhczmY8cMX`).
+- **Porträtt i samtalen (DreamWorks Animation, ©, endast privat bruk, flaggas inför en eventuell offentlig lansering):** kvadratiska ansiktsutsnitt för de runda bildrutorna, samma bild i alla steg. Åsnan och Pepparkaksgubben är friställda figurbilder som lagts på en ljus snötonad bakgrund.
+  - Shrek i tomteluva: julbild (DreamWorks Animation), beskuren ur användarens referensbild för lucka 11. Bildbibliotekets id i lucka 11-miljön: `UjVwNpaRqOvKnted` (220×220).
+  - Åsnan: officiell figurbild "Donkey (Shrek).png" via Wikipedia (https://en.wikipedia.org/wiki/File:Donkey_(Shrek).png, icke-fri bild), `BbPs34St9vb_Y2hu` (170×170).
+  - Pepparkaksgubben: officiell figurbild "GingerbreadManTransparent.png" via WikiShrek på Fandom (https://shrek.fandom.com/wiki/Gingerbread_Man), `nHpS-YYbhCpqb25J` (200×200).
+  - Vid integration i TEST importeras bilderna med `npm run library:import` (nya id sätts i luckans `cast`).
+- **Övriga miljöbilder från Shrek the Halls (DreamWorks Animation, ©):** inga utöver bakgrunden. Figurerna visas inte längre som platshållare med initial.
+- **Rebusens bilder:** emoji (systemets typsnitt), som i lucka 2 och 4.
+- **Typsnitt:** IM FELL English (redan i projektet, OFL) som sagoboksrubrik i temat `shrek`.
+- **Kandidatkällor för autentiska bilder (sökta 2026-12-06, inget hämtat):** Universal Pictures Home Entertainment, filmsida och presskit (https://www.universalpicturesathome.com/movies/shrek-the-halls); ABC Media Relations, pressbilder från ABC:s sändningar (dgepress.com, kräver pressinloggning); IMDb, foto- och videogalleri (https://www.imdb.com/title/tt0897387/); Shrek Wiki (fandom), galleri för Shrek the Halls (spärrar automatisk hämtning, HTTP 402); stillbilder ur de officiella klippen (TNT, Universal Pictures At Home). Nedladdningen väntar på att användaren själv godkänner den i chatten.

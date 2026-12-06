@@ -539,3 +539,63 @@
   font-size: 0.85rem;
   opacity: 0.8;
 }
+
+/* ===== Parpusslet (greveholm/Puzzle.tsx), generellt för alla teman och vyvarianter ===== */
+/* Ledtrådarna kan bockas av (ClueList, samma som logikrutnätet) men ligger kvar i pusslets ledtrådsruta (.gh-clues). */
+.gh-clues.logic-clues {
+  padding: 0.45rem 0.5rem;
+}
+.gh-clues.logic-clues li + li {
+  margin-top: 0.1rem;
+}
+.gh-clues.logic-clues button:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Layouten split (admin: Layout): mobil = ledtrådar, pussel och extraledtrådar under varandra;
+   desktop = ledtrådarna (och extraledtrådarna) till vänster, pusslet med sakerna att välja till höger. */
+.puzzle-layout--split {
+  display: grid;
+  grid-template-areas: 'clues' 'play' 'hints';
+  gap: var(--step-gap, 1rem);
+  align-items: start;
+}
+.puzzle-layout__clues {
+  grid-area: clues;
+  min-width: 0;
+}
+.puzzle-layout__play {
+  grid-area: play;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.5rem, 1.6dvh, 0.9rem);
+}
+.puzzle-layout__hints {
+  grid-area: hints;
+  min-width: 0;
+}
+.adventure__step .puzzle-layout--split :is(.logic-clues, .tree-puzzle, .gh-doors, .gh-chips, .gh-help, .feedback, .hints) {
+  margin-block: 0;
+}
+.puzzle-layout__play > :is(.gh-doors, .tree-puzzle) {
+  justify-self: stretch;
+}
+.puzzle-layout__play > * {
+  max-width: 100%;
+}
+@media (min-width: 900px) {
+  .puzzle-layout--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'clues play' 'hints play';
+    column-gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .adventure__step .puzzle-layout--split .logic-clues {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .adventure__step .puzzle-layout__hints .hints {
+    margin-inline: 0;
+  }
+}

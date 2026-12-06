@@ -81,8 +81,8 @@ export interface CalendarView {
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'shrek';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -158,6 +158,8 @@ export interface AdventureStepView {
   awaken?: { x: number; y: number; figures: string[] } | null;
   /** Frost som spricker vid [scen: spricka]. */
   frost?: { x: number; y: number; size: number } | null;
+  /** Ljusslinga runt rutan ([scen: slinga]), se LightGarland. */
+  garland?: { seconds: number; lamps?: number; click?: string; rise?: string; finish?: string } | null;
   /** Tonsekvensen: en följd per omgång, antal reglage, figurens repliker och musiken när allt är löst. */
   sequences?: number[][];
   tones?: number;
@@ -191,6 +193,8 @@ export interface AdventureStepView {
   trails?: { who: string; points: [number, number][] }[];
   found?: string;
   provider?: 'youtube' | 'dailymotion';
+  /** Video: höjdanpassad startyta (useFitHeight). Saknas = av. */
+  fit?: boolean;
   questions?: QuizQuestionView[];
   count?: number;
   offset?: number;
@@ -209,6 +213,11 @@ export interface AdventureStepView {
   text: string;
   scene: AdventureScene;
   music: AdventureMusic;
+  /** Atmosfärsljud under scenen (AMBIENCES i calendar/sound.ts). Tomt = inget. */
+  ambience?: string;
+  /** Musikens startposition (sekunder) och nivå i steget (procent av spårets volym). Valfria, se sound.play. */
+  musicStart?: number;
+  musicVolume?: number;
   mediaId: string | null;
   audioId: string | null;
   figureMediaId?: string | null;
@@ -228,6 +237,8 @@ export interface AdventureStepView {
   /** Symbollås på kistan: en etikett per hjul och symbolerna på hjulen. */
   lock?: { labels: string[]; options: string[] } | null;
   clues?: string[];
+  /** Parpusslets layout (admin): split = ledtrådarna till vänster och pusslet till höger på desktop. Tomt = under varandra. */
+  layout?: '' | 'split';
   slots?: string[];
   items?: string[];
   order?: string[] | null;
@@ -244,8 +255,13 @@ export interface AdventureStepView {
   footer?: string;
   validUntil?: string | null;
   giftMediaId?: string | null;
+  gift?: { label: string; title: string; text: string } | null;
+  quote?: { name: string; text: string; mediaId: string | null } | null;
+  closing?: string;
   redeemed?: boolean;
   redeemable?: boolean;
+  /** Rebus: text som visas, tillsammans med bokstäverna och svarsfältet, först när alla bildledtrådar är lösta. */
+  afterText?: string;
 }
 
 export interface AdventureView {
