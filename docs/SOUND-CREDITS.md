@@ -314,3 +314,10 @@ Shrek, Åsnan och Pepparkaksgubben: egna röster skapade med ElevenLabs Voice De
 ### Filmklipp (inbäddade från YouTube, inga nedladdningar)
 - "Donkey Crashes the Shrek Family's Christmas [CLIP]", TNT (officiell kanal): https://www.youtube.com/watch?v=Htqw-PBQnyU
 - "Shrek the Halls – 'Twas the Night Before Christmas… (Extended Preview)", Universal Pictures At Home (officiell kanal): https://www.youtube.com/watch?v=DFvmzwP6U_E
+
+## Lucka 7: Trolltider – En trollsk jul
+
+- **Musik (befintliga val, ingen ny fil):** `valley` (Enchanted Valley, Kevin MacLeod, CC BY 3.0) i gläntan och klippet, `journey` (Enchanted Journey) i rebusen, `frost` (Frost Waltz) i avslutningen och på julkortet. Seriens egen musik (ledmotivet av Lasse Dahlberg, Multitone/Warner Chappell) finns inte fritt; vill användaren ha den krävs en egen köpt kopia som läggs i `protected/trolltider/` och ett nytt `own`-musikval.
+- **Atmosfär:** `vinter-trask` (vintervind) i alla steg utom julkortet.
+- **Effekter (befintliga):** `snosteg-kort`, `knaper`, `vind`, `fniss`, `magi`, `trollstav-ratt`, `ljus-tand`, `julbjallror`, `riv`.
+- **Röster (ElevenLabs):** Vätten = befintliga "Sorting hat - svenska" (`qHsZ5ZYl4gJQdCsKnJe2`, äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5), Kleva = biblioteksrösten "Jessica - Playful, Bright, Warm" (`cgSgspJ2msm6clMCkdW9`), Dorabella = biblioteksrösten "Lily - Velvety Actress" (`pFZP5JQG7iQjIQuC4Bku`), spelaren = "Kvinnlig player". Alla `eleven_v3` med svenska (`language: sv`). Inga nya anpassade röster (användarens beslut 2026-12-06); Voice Design-proven i `data/local/rostprov/` används inte. Alla 15 repliker, även julkortets replik från Kleva, är inlästa och kontrollerade med `npx tsx data/lucka7/verifiering/kontroll.ts`. Dialogen är nyskriven, inget är hämtat ur serien.

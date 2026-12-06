@@ -60,3 +60,7 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Spelaren:** karaktären `spelaren-11` med samma röst som lucka 6 (`GxhG48btAIgw0y07fBFh`).
 - **Repliker:** `server/src/voice/lucka11.ts`, genererad ur `data/lucka11-shrek.json` med `data/lucka11/verifiering/repliker.mjs` (känslotaggar per replik). 68 repliker: Shrek 30, Åsnan 18, Pepparkaksgubben 9, spelaren 11. Kontroll: `node data/lucka11/verifiering/rostkontroll.mjs` (0 saknas).
 - **Inläsning:** `npm run voice:character -- --character shrek|asnan|pepparkaksgubben|spelaren-11`.
+
+## Vätten, Kleva, Dorabella och spelaren (lucka 7)
+- **Repliker:** `server/src/voice/lucka7.ts`, genererad ur `data/lucka7-trolltider.json` med `node data/lucka7/verifiering/repliker.mjs`.
+- **Röster:** Vätten = befintliga "Sorting hat - svenska" (`qHsZ5ZYl4gJQdCsKnJe2`, äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5), Kleva = biblioteksrösten "Jessica - Playful, Bright, Warm" (`cgSgspJ2msm6clMCkdW9`), Dorabella = biblioteksrösten "Lily - Velvety Actress" (`pFZP5JQG7iQjIQuC4Bku`), spelaren = "Kvinnlig player". Alla `eleven_v3` med svenska (`language: sv`). Inga nya anpassade röster (användarens beslut 2026-12-06); Voice Design-proven i `data/local/rostprov/` används inte. Alla 15 repliker, även julkortets replik från Kleva, är inlästa och kontrollerade med `npx tsx data/lucka7/verifiering/kontroll.ts`.

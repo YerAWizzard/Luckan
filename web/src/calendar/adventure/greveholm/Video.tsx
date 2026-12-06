@@ -8,6 +8,7 @@ import { ChoiceGrid } from '../quiz/QuizParts';
 
 const HOST = 'https://www.youtube-nocookie.com';
 const DAILYMOTION = 'https://www.dailymotion.com';
+const SVTPLAY = 'https://www.svtplay.se';
 /** Spelarens lägen enligt YouTube: 0 slut, 1 spelar, 2 pausad, 3 laddar, 5 köad. */
 const QUIET = [1, 3];
 const DONE = [0, 2];
@@ -28,8 +29,11 @@ interface Props {
 /** Spelaren laddas först när man trycker på spela. Filmen visas då i en biograf över hela sidan. */
 export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = false }: Props) {
   const dm = step.provider === 'dailymotion';
-  const site = dm ? 'Dailymotion' : 'YouTube';
-  const page = dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
+  // SVT Play går inte att bädda in (frame-ancestors bara svt.se): filmen öppnas på svtplay.se i en ny flik.
+  const svt = step.provider === 'svtplay';
+  const site = svt ? 'SVT Play' : dm ? 'Dailymotion' : 'YouTube';
+  const page = svt ? `${SVTPLAY}/video/${step.videoId}` : dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
+  useOutsideHold(svt);
   const [open, setOpen] = useState(false);
   /** Var filmen stängdes, så att den fortsätter där. */
   const at = useRef(0);
@@ -42,15 +46,25 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
       <section ref={card} className={`video-card ${fit ? 'video-card--fit' : ''}`} aria-label="Filmklipp">
         <div className="gh-tv">
-          <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
-            <span aria-hidden="true">▶</span>
-            Spela filmen
-            <small>Filmen visas från {site}</small>
-          </button>
+          {svt ? (
+            <a className="gh-tv__play" href={page} target="_blank" rel="noopener noreferrer" onClick={() => sound.hold(true)}>
+              <span aria-hidden="true">▶</span>
+              Spela filmen
+              <small>Öppnas på SVT Play i en ny flik ↗</small>
+            </a>
+          ) : (
+            <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
+              <span aria-hidden="true">▶</span>
+              Spela filmen
+              <small>Filmen visas från {site}</small>
+            </button>
+          )}
         </div>
-        <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
-          Fungerar inte filmen? Öppna den på {site} ↗
-        </a>
+        {!svt && (
+          <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
+            Fungerar inte filmen? Öppna den på {site} ↗
+          </a>
+        )}
       </section>
       {open && <Cinema step={step} at={at} onClose={() => setOpen(false)} />}
       {step.question && act && (hogwarts ? <HogwartsObservation step={step} busy={busy} act={act} /> : <Observation step={step} busy={busy} act={act} />)}
@@ -61,6 +75,26 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
       )}
     </>
   );
+}
+
+/**
+ * Film som öppnas i en annan flik (SVT Play): bakgrundsljudet är tyst medan man är borta och kommer tillbaka
+ * när luckan syns igen.
+ */
+function useOutsideHold(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const back = () => {
+      if (document.visibilityState === 'visible') sound.hold(false);
+    };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
+      sound.hold(false);
+    };
+  }, [on]);
 }
 
 /**
@@ -186,7 +220,9 @@ function HogwartsObservation({ step, busy, act }: { step: AdventureStepView; bus
 function Cinema({ step, at, onClose }: { step: AdventureStepView; at: { current: number }; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [start] = useState(() => Math.floor(at.current));
+  // Utsnitt (clipStart/clipEnd): filmen börjar tidigast vid clipStart; ett avbrutet klipp fortsätter där det var.
+  const [start] = useState(() => Math.max(Math.floor(at.current), step.clipStart ?? 0));
+  const end = step.clipEnd && step.clipEnd > start ? `&end=${step.clipEnd}` : '';
   const [upright, setUpright] = useState(false);
   const close = useRef(onClose);
   close.current = onClose;
@@ -262,7 +298,7 @@ function Cinema({ step, at, onClose }: { step: AdventureStepView; at: { current:
           src={
             dm
               ? `${DAILYMOTION}/embed/video/${step.videoId}?autoplay=1&queue-enable=false&ui-start-screen-info=0`
-              : `${HOST}/embed/${step.videoId}?rel=0&playsinline=1&autoplay=1&enablejsapi=1${start > 3 ? `&start=${start}` : ''}&origin=${encodeURIComponent(location.origin)}`
+              : `${HOST}/embed/${step.videoId}?rel=0&playsinline=1&autoplay=1&enablejsapi=1${start > 3 || step.clipStart ? `&start=${start}` : ''}${end}&origin=${encodeURIComponent(location.origin)}`
           }
           title={step.title || 'Film'}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"

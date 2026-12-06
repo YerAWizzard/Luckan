@@ -1,0 +1,169 @@
+/* Tema "trolltider" (lucka 7, En trollsk jul): mossgrönt, granmörker, snö och varmt sagoljus, som i John Bauers
+   trollskogar som Trolltider (1979) hämtade sin stämning från. Bara färger, typsnitt, ramar och ljuseffekter ovanpå
+   riktiga bilder (stegets bakgrundsbild); textstorlekar, knappmått och avstånd kommer från designsystemet.
+   Inga egenritade figurer eller föremål. Snöfallet är den gemensamma komponenten Snowfall. */
+@font-face {
+  font-family: 'Troll Saga';
+  src: url('/fonts/IMFeENrm28P.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Troll Saga';
+  font-style: italic;
+  src: url('/fonts/IMFeENit28P.ttf') format('truetype');
+  font-display: swap;
+}
+
+.adventure--trolltider {
+  --tt-moss: #6f7d3a;
+  --tt-fir: #1d2a1c;
+  --tt-deep: #121a12;
+  --tt-bark: #5b4126;
+  --tt-bark-dark: #2c1f12;
+  --tt-berry: #a3262a;
+  --tt-snow: #f6f7f1;
+  --tt-glow: #ffd98a;
+  --tt-font: 'Troll Saga', 'IM FELL English', Georgia, serif;
+  --ds-voucher-footer-bg: rgba(18, 26, 18, 0.9);
+  /* Meddelanden: varmt sagoljus på granmörker för lyckade moment, mörkt bärrött för fel, näver för ledtrådar. */
+  --msg-ok-fg: #ffeab0;
+  --msg-ok-bg: rgba(18, 26, 18, 0.94);
+  --msg-ok-line: var(--tt-glow);
+  --msg-error-fg: #fff1ec;
+  --msg-error-bg: rgba(104, 20, 22, 0.94);
+  --msg-error-line: #ff9b8a;
+  --msg-hint-fg: var(--tt-bark-dark);
+  --msg-hint-bg: #f1e8d2;
+  --msg-hint-line: var(--tt-bark);
+  --msg-font: var(--tt-font);
+  background: var(--tt-deep);
+}
+/* Vinterkväll i skogen: kall blå skymning uppifrån och ett varmt sken från gläntan nerifrån.
+   Målningen behåller sina färger; slöjan gör bara texten läsbar. */
+.adventure--trolltider .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 105%, rgba(255, 200, 110, 0.24), transparent 58%),
+    linear-gradient(rgba(170, 200, 235, 0.1), transparent 40%),
+    linear-gradient(rgba(14, 22, 16, 0.34), rgba(14, 22, 16, 0.66));
+}
+/* Snöfallet ligger över bakgrunden men under rutan. */
+.adventure--trolltider > .snow {
+  z-index: 0;
+}
+
+/* Rutan: mörk, halvgenomskinlig granskog med tunn ram i sagoljus och lätt frost i överkanten. */
+.adventure--trolltider .adventure__step {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(255, 217, 138, 0.42);
+  background:
+    linear-gradient(180deg, rgba(236, 246, 255, 0.08), transparent 26%),
+    linear-gradient(rgba(32, 46, 30, 0.86), rgba(16, 24, 16, 0.93));
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  backdrop-filter: blur(6px) saturate(1.05);
+  color: var(--tt-snow);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(16, 24, 16, 0.5),
+    0 14px 40px rgba(0, 0, 0, 0.45);
+}
+.adventure--trolltider .adventure__step::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(225, 240, 255, 0.18), transparent 70%);
+}
+/* Små glimtar av trollmagi som tänds och slocknar långsamt i överkanten (ljuseffekt, ingen illustration). */
+.adventure--trolltider .adventure__step::after {
+  content: '';
+  position: absolute;
+  inset: 10px 28px auto;
+  height: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fffbe6 0 1px, rgba(255, 217, 138, 0.8) 1.5px, transparent 3px) 0 50% / 46px 6px repeat-x,
+    radial-gradient(circle, #eef6ff 0 1px, rgba(180, 215, 255, 0.7) 1.5px, transparent 3px) 23px 50% / 46px 6px repeat-x;
+  opacity: 0.6;
+  filter: drop-shadow(0 0 3px rgba(255, 220, 140, 0.6));
+  animation: tt-glimmer 4s ease-in-out infinite alternate;
+}
+@media (min-width: 768px) {
+  .adventure--trolltider .adventure__step {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 0 0 1px rgba(16, 24, 16, 0.5),
+      0 0 40px rgba(255, 217, 138, 0.12),
+      0 20px 56px rgba(0, 0, 0, 0.5);
+  }
+  .adventure--trolltider .adventure__step::after {
+    inset: 12px 40px auto;
+  }
+}
+@keyframes tt-glimmer {
+  from { opacity: 0.35; }
+  to { opacity: 0.8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--trolltider .adventure__step::after {
+    animation: none;
+  }
+}
+
+.adventure--trolltider .adventure__step :is(h2, h3, h4) {
+  font-family: var(--tt-font);
+  color: #fffbea;
+  text-shadow: 0 2px 0 var(--tt-bark-dark), 0 0 18px rgba(255, 217, 138, 0.5);
+  /* IM Fell har låg x-höjd: kompensera den visuella storleken. */
+  --ds-font-scale: 1.08;
+}
+.adventure--trolltider .adventure__speaker {
+  background: linear-gradient(var(--tt-moss), #4c5a26);
+  color: #fff;
+}
+.adventure--trolltider .btn--primary {
+  background: linear-gradient(#5f7a34, #3c5220);
+  color: #fff;
+  border-color: var(--tt-glow);
+}
+.adventure--trolltider .btn--primary:not(:disabled):hover {
+  background: linear-gradient(#6d8a3c, #46602a);
+}
+.adventure--trolltider .btn--ghost {
+  border-color: var(--tt-glow);
+  color: var(--tt-snow);
+}
+.adventure--trolltider .adventure__nav button.is-active::before {
+  background: var(--tt-moss);
+  box-shadow: 0 0 0 2px var(--tt-glow), 0 0 10px var(--tt-glow);
+}
+.adventure--trolltider .scene__figure {
+  border-color: var(--tt-bark);
+}
+.adventure--trolltider .gh-tv {
+  border: 12px solid var(--tt-bark);
+  box-shadow: 0 0 0 3px var(--tt-moss), 0 0 0 6px var(--tt-glow), 0 0 40px rgba(255, 217, 138, 0.3);
+}
+.adventure--trolltider .ds-dialog {
+  border-color: var(--tt-bark);
+}
+/* Rebusen: bildledtrådarna på ljus näver med mörkt bläck. */
+.adventure--trolltider .gh-clues {
+  font-family: var(--tt-font);
+  background: #f1e8d2;
+  color: var(--tt-bark-dark);
+  box-shadow: inset 0 0 0 2px var(--tt-bark);
+}
+.adventure--trolltider .gh-chip {
+  border-color: var(--tt-glow);
+  background: #fbf3dc;
+  color: var(--tt-bark-dark);
+}
+.adventure--trolltider .gh-chip[aria-pressed='true'] {
+  border-color: var(--tt-moss);
+  background: #ffe2a0;
+  box-shadow: 0 0 0 3px rgba(111, 125, 58, 0.4), 0 0 18px rgba(255, 217, 138, 0.6);
+}
