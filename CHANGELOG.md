@@ -4,6 +4,7 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
+- Parallell utveckling av luckor i git worktrees: egen Vite-port per worktree (`VITE_PORT`, `VITE_PREVIEW_PORT` i `.env`), `scripts/worktree-init.mjs` (egen .env, databasögonblicksbild och datakatalog) och arbetssättet i `docs/PARALLELL-UTVECKLING.md`.
 - Lucka 6 (Doctor Who): hela äventyret med TARDIS-quiz, Ring en vän med samtal, quizresultat med Doktorns reaktion, tonpussel vid konsolen, tornet med frost som spricker, staden som vaknar, avslutning och voucher.
 - Generella moduler: tonsekvens (`sequence`), resultatintervall och frågegenomgång i quizresultatet (`score.bands`, `review`), samtalstaggarna `[vänta: n]` och `[scen: namn]`, staden vaknar (`awaken`), frost som spricker (`frost`), portingång (`entrance: gate`), spelarens avatar (Man/Kvinna, migrering 9 `user_player_gender`).
 - Doctor Who-ljud som är © BBC ligger i skyddad lagring (`protected/doctorwho/`).

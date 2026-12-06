@@ -161,3 +161,20 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - Arbeta lokalt. Inga commits, push eller publicering utan användarens godkännande i chatten.
 - Kör inte tester, typecheck eller webbläsarkontroller när användaren har sagt att hen testar själv.
 - Rör inte andra branches eller worktrees (t.ex. Däriflane) utan att användaren ber om det.
+
+### Parallell utveckling av luckor (git worktrees)
+Kommande luckor utvecklas parallellt, en lucka per branch och worktree, alla från basen `feat/luckor-bas`. Fullständig beskrivning (start, isolering, samordning, integration): `docs/PARALLELL-UTVECKLING.md`.
+
+| Lucka | Branch | Katalog | Webb / API | Data |
+|---|---|---|---|---|
+| TEST | `main` | `C:\Codex\Luckan\Adventskalendern` | 5274 / 4274 | `data/local` |
+| 7 | `feat/lucka-7` | `…\Adventskalendern-lucka7` | 5307 / 4307 | `data/lucka7` |
+| 9 | `feat/lucka-9` | `…\Adventskalendern-lucka9` | 5309 / 4309 | `data/lucka9` |
+| 10 | `feat/lucka-10` | `…\Adventskalendern-lucka10` | 5310 / 4310 | `data/lucka10` |
+| 11 | `feat/lucka-11` | `…\Adventskalendern-lucka11` | 5311 / 4311 | `data/lucka11` |
+
+- **Arbeta bara i den egna luckans worktree och branch.** Starta med `npm run dev` i worktreens rot; portar, datakatalog, cookie och `FAKE_NOW` kommer från worktreens `.env` (skapad av `scripts/worktree-init.mjs`).
+- **Ingen delad skrivbar data:** varje worktree har en egen SQLite-ögonblicksbild av TEST, egna uploads, egna `node_modules`. Peka aldrig `DATA_DIR` mot en annan miljö. TEST (5274, `main`) och PROD rörs inte från en luckworktree.
+- **Gemensamma moduler samordnas:** kontrollera registret i `docs/PARALLELL-UTVECKLING.md` och `docs/MODULES.md` först, registrera ändringen där, bygg generella moduler i en egen branch (`feat/modul-<namn>`) som luckorna mergar in i stället för att kopiera kod. Nya poster i gemensamma listor (`main.tsx`, `variants.ts`, `themes.tsx`, `sound.ts`) läggs sist.
+- **Migreringsnummer är reserverade:** `main`/moduler 10–69, lucka 7: 70–79, lucka 9: 90–99, lucka 10: 100–109, lucka 11: 110–119.
+- **Integration i `main`** sker först när användaren ber om det: `git merge main` i luckans worktree och lös konflikter där, kontrollera migreringsnummer, säkerhetskopiera TEST-databasen, `git merge --no-ff feat/lucka-<N>` lokalt i `main`, kopiera luckans JSON (`data/` är gitignorerad) och kör `npm run door:import` i TEST. Ingen push eller deploy utan separat godkännande.
