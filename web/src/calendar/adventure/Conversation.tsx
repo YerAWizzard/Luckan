@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { mediaUrl } from '../../api';
-import type { AdventureStepView } from '../../types';
+import type { AdventureStepView, ReplayButtonMode } from '../../types';
 import { Dialog } from './quiz/QuizParts';
 import { effectEnded, playEffect, sound } from '../sound';
 import { voiceUrl } from '../voice';
@@ -68,6 +68,12 @@ function parse(text: string, names: string[]): Line[] {
 }
 
 /**
+ * Luckans inställning för knappen Spela upp dialogen igen (äventyrets replayButton, väljs i admin under luckans
+ * övergripande inställningar). Gäller alla samtal i luckan; Adventure sätter värdet. Utan värde: after.
+ */
+export const ReplayButtonSetting = createContext<ReplayButtonMode>('after');
+
+/**
  * Vyvarianten conversation för berättelsesteget (variants.ts): figurerna i stegets cast till vänster och höger,
  * replikerna visas en i taget i designsystemets dialogruta och den som talar rör sig lätt. Klick visar nästa
  * replik direkt. Återanvändbar för alla luckor och teman. onDone anropas när allt visats.
@@ -82,6 +88,9 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
   const [shown, setShown] = useState(step.done ? lines.length : delay ? 0 : 1);
   /** Ökar vid Spela upp igen: replikerna monteras om (animationer) och timer, ljud och autoscroll startar om. */
   const [run, setRun] = useState(0);
+  /** Sant när hela dialogen är färdigspelad (sista repliken uppläst och dess [vänta: n] passerad), även vid återbesök. */
+  const [complete, setComplete] = useState(!!step.done);
+  const replayMode = useContext(ReplayButtonSetting);
   const latest = useRef<HTMLElement | null>(null);
   const finished = shown >= lines.length;
   const current = finished ? null : lines[shown - 1]?.speaker;
@@ -147,7 +156,11 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
         // Knapparna kommer när sista repliken har lästs upp (en upprepad effekt, t.ex. larmet, fortsätter under tiden).
         // [vänta: n] på sista repliken skjuter upp knapparna.
         void voice.then(() => {
-          if (!cancelled) t = window.setTimeout(onDone, line?.hold ?? 0);
+          if (!cancelled)
+            t = window.setTimeout(() => {
+              setComplete(true);
+              onDone();
+            }, line?.hold ?? 0);
         });
         return;
       }
@@ -178,12 +191,17 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
     sound.duck(!finished && shown > 0 && swell !== 'fram', swell === 'svag' ? FAINT_DUCK : DIALOG_DUCK, 'dialog');
   }, [finished, shown, lines]);
   useEffect(() => () => sound.duck(false, DIALOG_DUCK, 'dialog'), []);
+  // Fortsätter samtalet (t.ex. nej-grenen) är dialogen inte längre färdigspelad.
+  useEffect(() => {
+    if (!finished) setComplete(false);
+  }, [finished]);
 
   /** Spela upp dialogen igen från första repliken. Rör inte äventyrets framsteg. */
   const restart = () => {
     sound.stopEffects();
     onRestart?.();
     replay.current = false;
+    setComplete(false);
     setShown(1);
     setRun((r) => r + 1);
   };
@@ -231,7 +249,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
           ),
         )}
       </div>
-      {shown > 0 && (
+      {/* after (standard): helt dold medan dialogen pågår, även under återuppspelning; always: från första repliken; never: aldrig. */}
+      {(replayMode === 'always' ? shown > 0 : replayMode === 'after' && complete) && (
         <button
           type="button"
           className="btn btn--ghost btn--small ds-conversation__replay"

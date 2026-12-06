@@ -23,7 +23,7 @@ import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
 import { RebusGlyphs } from './RebusGlyphs';
-import { Conversation } from './Conversation';
+import { Conversation, ReplayButtonSetting } from './Conversation';
 import { voiceUrl } from '../voice';
 import { LightGarland } from './garland/LightGarland';
 import { playerAvatarSrc } from '../playerAvatar';
@@ -183,6 +183,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
 
   return (
     <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
+    <ReplayButtonSetting.Provider value={view.replayButton ?? 'after'}>
     <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${shrek ? 'adventure--shrek' : ''} ${portal ? 'is-portal' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
@@ -289,6 +290,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
         ))}
       </nav>
     </section>
+    </ReplayButtonSetting.Provider>
     </TitleRender.Provider>
   );
 }

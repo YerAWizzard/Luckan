@@ -264,9 +264,14 @@ export interface AdventureStepView {
   afterText?: string;
 }
 
+/** När knappen Spela upp dialogen igen visas i luckans samtal (luckans inställning, se Conversation). */
+export type ReplayButtonMode = 'after' | 'always' | 'never';
+
 export interface AdventureView {
   title: string;
   theme: AdventureTheme;
+  /** Saknas i äldre svar = after. */
+  replayButton?: ReplayButtonMode;
   digits: (number | null)[];
   /** Symboler till symbollåset; null tills de hittats. Äldre svar saknar fältet. */
   symbols?: (AdventureSymbol | null)[];

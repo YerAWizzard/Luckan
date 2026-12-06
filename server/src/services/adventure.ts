@@ -372,6 +372,11 @@ function checkLogic(s: { categories: { name: string; items: string[] }[]; soluti
 export const adventureSchema = z.object({
   title: str(200),
   theme: z.enum(THEMES).default('standard'),
+  /**
+   * När knappen Spela upp dialogen igen visas i luckans samtal (alla steg med vyvarianten conversation och quizets
+   * samtal): after = först när dialogen är färdigspelad (standard), always = så snart första repliken visas, never = aldrig.
+   */
+  replayButton: z.enum(['after', 'always', 'never']).default('after'),
   /** Hur många gånger varje livlina får användas, sammanlagt i alla quizrundor. */
   lifelines: lifelineConfigSchema,
   /** Egna kommentarer för quizet i den här luckan (valfritt). */
@@ -780,6 +785,8 @@ export function adventureView(data: AdventureData, progress: Progress, redeemed:
   return {
     title: data.title,
     theme: data.theme ?? 'standard',
+    /** Knappen Spela upp dialogen igen; äldre luckor utan fältet får standardvärdet. */
+    replayButton: data.replayButton ?? 'after',
     /** En plats per siffra i koden; null tills utmaningen är löst. */
     digits: digitSteps(data).map((s) => (progress.done.includes(s.id) ? s.digit : null)),
     /** En plats per symbol till symbollåset; null tills utmaningen är löst. */
