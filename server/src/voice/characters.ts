@@ -5,6 +5,7 @@
  */
 import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LUCKA6_RINGVAN_DOKTORN, LUCKA6_RESULTAT_DOKTORN, LUCKA6_RINGVAN_SPELAREN, LUCKA6_SPELAREN } from './lucka6.js';
 import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
+import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
 
 export interface VoiceVariant {
   id: string;
@@ -195,6 +196,69 @@ export const CHARACTERS: Record<string, Character> = {
     model: 'eleven_v3',
     lines: LUCKA11_SPELAREN.map(([t]) => t),
     say: Object.fromEntries(LUCKA11_SPELAREN),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 7 (Trolltider – En trollsk jul): befintliga röster ur kontot och ElevenLabs bibliotek (användarens beslut 2026-12-06:
+  // inga nya anpassade röster). Inga imitationer av seriens skådespelare. Varianterna nedan är bara de oanvända Voice Design-proven. Repliker i lucka7.ts (egen dialog, inget ur serien).
+  vatten: {
+    name: 'Vätten (lucka 7)',
+    // Befintlig röst "Sorting hat - svenska" (äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5).
+    voiceId: 'qHsZ5ZYl4gJQdCsKnJe2',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA7_VATTEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_VATTEN),
+    sample: 'Nämen, se där. En besökare i gläntan, mitt i december! Välkommen. Stampa av snön, så blir det inga blöta fotspår på min trappa. Det här är gläntan. Här bor trollen, fast de är inte större än en kotte. Man får titta noga, och man får vara lite tyst.',
+    variants: [
+      {
+        id: 'gammal',
+        label: 'Gammal, vänlig och lite knarrig husvätte',
+        description: 'A small, very old and kind Swedish household gnome who lives under the stairs: a warm, slightly creaky and soft-spoken elderly male voice, unhurried, gently humorous and a little fussy, like a grandfather telling a fairy tale by the fire. Not an imitation of any real actor.',
+      },
+    ],
+  },
+  kleva: {
+    name: 'Kleva (lucka 7)',
+    // Befintlig biblioteksröst "Jessica - Playful, Bright, Warm" (ljus, lekfull och busig), talar svenska via language sv.
+    voiceId: 'cgSgspJ2msm6clMCkdW9',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA7_KLEVA.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_KLEVA),
+    sample: 'Hallå där! Är det du som ska hjälpa oss? Säg att det är du! Varje år tänder fen gläntans julljus med ett trollord, men i natt blåste det så förskräckligt att ordet flög sin väg. Och nu får du en julklapp. Det har jag bestämt!',
+    variants: [
+      {
+        id: 'busig',
+        label: 'Liten, busig och ivrig trollflicka',
+        description: 'A tiny, lively and mischievous little female forest troll in a cosy Swedish fairy tale: bright, quick and eager, a bit bossy and full of giggles, warm-hearted and playful. Adult voice actress playing a small cartoon troll. Not an imitation of any real actor.',
+      },
+    ],
+  },
+  dorabella: {
+    name: 'Dorabella (lucka 7)',
+    // Befintlig biblioteksröst "Lily - Velvety Actress" (mjuk, vänlig och sagolik kvinnoröst), talar svenska via language sv.
+    voiceId: 'pFZP5JQG7iQjIQuC4Bku',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA7_DORABELLA.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_DORABELLA),
+    sample: 'Ljus! Där var det ju. Tack, kära vän. Jag har letat efter det ordet sedan i går kväll. Ljus över gläntan, ljus över snön, ljus i varje litet trollfönster. Den är lite magisk, din julklapp. Och det ingår fika.',
+    variants: [
+      {
+        id: 'skimrande',
+        label: 'Ljus, mild och skimrande fe',
+        description: 'A gentle, sweet and luminous female fairy voice from a Swedish winter fairy tale: soft, melodic and kind, slightly breathy with a sparkle of wonder and warmth, calm and graceful. Not an imitation of any real actor or singer.',
+      },
+    ],
+  },
+  'spelaren-7': {
+    name: 'Spelaren (kvinnlig, lucka 7)',
+    // Samma röst som spelaren i lucka 6 och 11 ("Kvinnlig player", befintlig svensk röst i användarens ElevenLabs-konto).
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: LUCKA7_SPELAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_SPELAREN),
     sample: '',
     variants: [],
   },

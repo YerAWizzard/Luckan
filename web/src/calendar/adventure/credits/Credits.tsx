@@ -103,8 +103,18 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (step.kind === 'sorting' && step.results?.some((r) => r.crest?.includes('/hogwarts/vapen-'))) out.push(HOUSE_CRESTS);
   for (const g of step.glyphs ?? []) if (g.pic && GLYPHS[g.pic]) out.push({ kind: 'Bild', ...GLYPHS[g.pic] });
   if (theme === 'shrek') out.push(...shrekCredits(step));
-  if (step.kind === 'video' && step.videoId)
-    out.push({ kind: 'Filmklipp', title: step.title || 'Filmklipp', author: 'Rättighetsinnehavaren, inbäddat från YouTube', source: `https://www.youtube.com/watch?v=${step.videoId}`, license: 'Visas via YouTubes inbäddning' });
+  if (theme === 'trolltider') out.push(...trolltiderCredits(step));
+  if (step.kind === 'video' && step.videoId) {
+    const svt = step.provider === 'svtplay';
+    const dm = step.provider === 'dailymotion';
+    out.push({
+      kind: 'Filmklipp',
+      title: step.title || 'Filmklipp',
+      author: svt ? 'SVT, på SVT Play' : `Rättighetsinnehavaren, inbäddat från ${dm ? 'Dailymotion' : 'YouTube'}`,
+      source: svt ? `https://www.svtplay.se/video/${step.videoId}` : dm ? `https://www.dailymotion.com/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`,
+      license: svt ? 'Länk till SVT Play (går inte att bädda in; kan bara ses i Sverige)' : `Visas via ${dm ? 'Dailymotions' : 'YouTubes'} inbäddning`,
+    });
+  }
   return out;
 }
 
@@ -193,4 +203,25 @@ export function CreditsInfo({ credits }: { credits: Credit[] }) {
       )}
     </div>
   );
+}
+
+/** Lucka 7 (Trolltider – En trollsk jul): seriens figurer, John Bauers målning som trollskog och lucka 7:s röster. */
+const TT_WORLD: Credit = { kind: 'Figurer', title: 'Vätten, Kleva och fen Dorabella ur Trolltider (SVT:s julkalender 1979)', author: 'Manus Maria och Camilla Gripe, regi Christina Lagerson, Sveriges Television', source: 'https://sv.wikipedia.org/wiki/Trolltider', license: '© SVT. Dialogen i luckan är nyskriven. Endast privat bruk' };
+const TT_BAUER: Credit = { kind: 'Bakgrund', title: 'Prinsessan och trollen (1913), akvarell', author: 'John Bauer, Nationalmuseum (via Google Art Project, Wikimedia Commons)', source: 'https://commons.wikimedia.org/wiki/File:John_Bauer_-_The_Princess_and_the_Trolls_-_Google_Art_Project.jpg', license: 'Public domain' };
+const TT_VOICES: Credit = { kind: 'Röster', title: 'Vätten, Kleva, Dorabella och spelaren (svenska repliker)', author: 'ElevenLabs (Voice Design och text-till-tal)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const TT_PORTRAITS: Record<string, Credit> = {
+  'Vätten': { kind: 'Porträtt', title: 'Vätten', author: 'Tillhandahållen av användaren (ursprung inte angivet)', source: '', license: 'Endast privat bruk' },
+  Kleva: { kind: 'Porträtt', title: 'Eva Rydberg som Kleva (beskuren pressbild)', author: 'Sveriges Television, via Aftonbladet Julkalendrarna', source: 'https://julkalendrarna.story.aftonbladet.se/files/2016/12/Trolltider.jpg', license: '© SVT. Endast privat bruk' },
+  Dorabella: { kind: 'Porträtt', title: 'Siw Malmkvist som fen Dorabella (beskuren)', author: 'Sveriges Television, via IMDb', source: 'https://www.imdb.com/title/tt0078705/mediaindex/', license: '© SVT. Endast privat bruk' },
+};
+function trolltiderCredits(step: AdventureStepView): Credit[] {
+  const out: Credit[] = [TT_WORLD];
+  // Bauermålningen har samma id i alla miljöer (lagd i biblioteket med fast id).
+  if (step.mediaId === 'TtBauer1913Glant') out.push(TT_BAUER);
+  if (step.variant === 'conversation' || step.kind === 'reward') out.push(TT_VOICES);
+  // Porträtten: de figurer i stegets cast som har bild, och figuren bakom julkortets replik (samma princip som i Shrek-luckan).
+  const names = new Set((step.cast ?? []).filter((c) => !c.alias && c.mediaId).map((c) => c.name));
+  if (step.quote?.mediaId) names.add(step.quote.name);
+  for (const n of names) if (TT_PORTRAITS[n]) out.push(TT_PORTRAITS[n]);
+  return out;
 }

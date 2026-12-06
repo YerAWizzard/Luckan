@@ -82,7 +82,7 @@ export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall';
 export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'shrek';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'shrek' | 'trolltider';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -192,9 +192,12 @@ export interface AdventureStepView {
   places?: { id: string; name: string; x: number; y: number; who: string; outside: boolean }[];
   trails?: { who: string; points: [number, number][] }[];
   found?: string;
-  provider?: 'youtube' | 'dailymotion';
+  provider?: 'youtube' | 'dailymotion' | 'svtplay';
   /** Video: höjdanpassad startyta (useFitHeight). Saknas = av. */
   fit?: boolean;
+  /** Video: valfritt utsnitt i sekunder (YouTube). Saknas = hela filmen. */
+  clipStart?: number | null;
+  clipEnd?: number | null;
   questions?: QuizQuestionView[];
   count?: number;
   offset?: number;

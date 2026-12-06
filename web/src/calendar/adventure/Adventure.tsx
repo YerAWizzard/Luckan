@@ -36,6 +36,7 @@ import { LetterHead, LetterSign, OwlPostGate } from './hogwarts/Letter';
 import { HogsmeadeVoucherArt } from './hogwarts/HogsmeadeVoucher';
 import { Dia } from './hogwarts/Diacritics';
 import { useAuth } from '../../auth';
+import { Snowfall } from '../../components/Snowfall';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 
 interface Props {
@@ -95,6 +96,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const hogwarts = view?.theme === 'hogwarts';
   const tardis = view?.theme === 'tardis';
   const shrek = view?.theme === 'shrek';
+  const trolltider = view?.theme === 'trolltider';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -184,10 +186,11 @@ export function Adventure({ block, calendarId, preview }: Props) {
   return (
     <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
     <ReplayButtonSetting.Provider value={view.replayButton ?? 'after'}>
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${shrek ? 'adventure--shrek' : ''} ${portal ? 'is-portal' : ''}`} aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${portal ? 'is-portal' : ''}`} aria-label={view.title || 'Juläventyr'}>
       <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
+      {trolltider && <Snowfall count={46} />}
       {step.kind === 'reward' && <Confetti key={step.id} />}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
       <CreditsInfo key={step.id} credits={stepCredits(step, view.theme, animated)} />
