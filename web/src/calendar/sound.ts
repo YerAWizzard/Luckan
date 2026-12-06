@@ -57,6 +57,18 @@ const TRACKS: Record<AdventureMusic, Track> = {
   'hp-potions': { src: own('potions'), volume: 0.28, own: true },
   'hp-wondrous': { src: own('wondrous'), volume: 0.22, own: true },
   'hp-christmas': { src: own('christmas'), volume: 0.24, own: true },
+  // Lucka 11 (Shrek): Harry Gregson-Williams och John Powell, Shrek (Original Motion Picture Score), egna köpta kopior i protected/shrek/.
+  'shrek-fairytale': { src: '/api/protected/shrek/fairytale.mp3', volume: 0.24, own: true },
+  'shrek-donkey': { src: '/api/protected/shrek/donkey-meets-shrek.mp3', volume: 0.22, own: true },
+  'shrek-guests': { src: '/api/protected/shrek/uninvited-guests.mp3', volume: 0.22, own: true },
+  'shrek-starry': { src: '/api/protected/shrek/starry-night.mp3', volume: 0.26, own: true },
+  'shrek-end': { src: '/api/protected/shrek/the-end.mp3', volume: 0.24, own: true },
+  'shrek-eating-alone': { src: '/api/protected/shrek/eating-alone.mp3', volume: 0.24, own: true },
+  'shrek-wrapping': { src: '/api/protected/shrek/christmas-wrapping.mp3', volume: 0.18, own: true },
+  // Fritt licensierad musik (CC BY 4.0), först använd i lucka 11. Källor: docs/SOUND-CREDITS.md.
+  'holiday-weasel': { src: file('holiday-weasel'), volume: 0.22 },
+  'sugarplum-dark': { src: file('sugarplum-dark'), volume: 0.22 },
+  frankincense: { src: file('frankincense'), volume: 0.22 },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -102,11 +114,34 @@ export const EFFECTS = {
   stenport: 'Tung stenport som skrapar upp',
   vind: 'Kall vind',
   'sigill-bryts': 'Sigill som bryts',
+  'asne-skratt': 'Åsnan: hysteriskt skratt med iha-gnägg',
+  'knack-tradorr': 'Tre tunga knackningar på en trädörr',
+  'dorr-small': 'Trädörr som smälls igen',
+  rap: 'Komiskt rap',
+  boing: 'Komiskt boing',
+  glidflojt: 'Glidflöjt nedåt (komiskt fall)',
+  snoboll: 'Snöboll som träffar',
+  'pynt-klirr': 'Glaspynt som klirrar (hängs i granen)',
+  'ljus-tand': 'Julbelysning tänds med glittrande klang',
+  knaper: 'Pepparkaka som knapras',
+  julbjallror: 'Julbjällror (släde)',
+  'dorr-knarr': 'Trädörr som knarrar upp',
+  brasa: 'Sprakande brasa',
+  burklock: 'Lock som skruvas av en burk',
+  applad: 'Några vänner jublar och applåderar',
+  'dorr-stangs': 'Trädörr som slås igen (tydlig smäll, inget knarr)',
+  fniss: 'Avlägset, lekfullt fnissande som kommer närmare',
+  'snosteg-kort': 'Några tunga steg i djup snö som stannar (ca 2,5 s)',
+  kaos: 'Komiskt kaos: kastruller, julpynt som ramlar, boing och papper (ca 3,9 s)',
+  ljusslinga: 'Mäktig ljusscen: tusentals julljus tänds i en glittrande crescendo (ca 5 s)',
+  'lampa-klick': 'Tydligt klick från en strömbrytare (första lampan tänds)',
+  'slinga-stegring': 'Magiskt juligt skimmer som stegras (ca 4 s, ljusvågen runt ramen)',
+  'slinga-final': 'Varmt, festligt avslut med klockor och glitter',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
 const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts' };
 /** Uppspelningstakt: snabbare = mer intensivt. */
@@ -132,12 +167,17 @@ class Sound {
   muted = readMuted();
   private music: HTMLAudioElement | null = null;
   private src: string | null = null;
+  /** Stegets musiknivå (andel av spårets volym), se play. */
+  private level = 1;
   private held = false;
   /** Aktiva sänkningar (t.ex. dialog, ljudeffekt): musiken följer den lägsta nivån. */
   private duckers = new Map<string, number>();
   private ramp = 0;
   /** Ljudeffekter som spelas just nu (stopEffects). */
   private active = new Set<HTMLAudioElement>();
+  /** Atmosfärsljudet (AMBIENCES): eget slingande lager under musiken, med samma sänkning, paus och volyminställning. */
+  private amb: HTMLAudioElement | null = null;
+  private ambName: Ambience | null = null;
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -146,6 +186,8 @@ class Sound {
     // Inställningarna (Inställningar i menyn) gäller direkt: volymen ändras och musiken pausas vid Av.
     soundLevels.subscribe(() => {
       if (this.music && this.src) this.music.volume = this.target(this.src);
+      if (this.amb) this.amb.volume = this.ambTarget();
+      if (soundLevels.music() === 0) this.amb?.pause();
       if (soundLevels.music() === 0) this.music?.pause();
       else this.resume();
       this.listeners.forEach((l) => l());
@@ -156,20 +198,41 @@ class Sound {
     document.addEventListener('visibilitychange', () => (document.hidden ? this.silence() : this.resume()));
   }
 
-  play(src: string | null) {
-    if (src === this.src) return;
+  /**
+   * Spelar stegets musik. Samma spår fortsätter utan omstart eller ny intoning (även mellan steg); bara nivån glider då
+   * till stegets volym. start: sekunder in i spåret när det börjar spelas (valfri, step.musicStart; gäller inte när
+   * spåret redan hörs). volume: stegets nivå som andel av spårets egen volym (valfri, step.musicVolume / 100).
+   */
+  play(src: string | null, opts?: { start?: number; volume?: number }) {
+    const start = Math.max(0, opts?.start ?? 0);
+    const level = Math.max(0, opts?.volume ?? 1);
+    if (src === this.src) {
+      if (level !== this.level) {
+        this.level = level;
+        this.retarget();
+      }
+      return;
+    }
+    this.level = level;
     this.src = src;
     this.fadeOut();
+    this.ambRetarget(AMBIENCE_FADE);
     if (src === CASTLE) castle.start();
     else castle.stop();
     if (!src) return;
     if (src === CASTLE) return this.resume();
     this.music = new Audio(src);
     this.music.loop = true;
+    if (start > 0) {
+      const el = this.music;
+      // Startpositionen sätts när längden är känd (aldrig förbi slutet); loopen börjar sedan om från början.
+      el.addEventListener('loadedmetadata', () => (el.currentTime = Math.min(start, Math.max(0, el.duration - 1))), { once: true });
+    }
     // Saknas filen blir det tyst; ingen annan musik spelas i stället.
     this.music.addEventListener('error', () => {
       if (missing.has(src)) return;
       missing.add(src);
+      this.ambRetarget(AMBIENCE_FADE);
       console.warn(`Musiken saknas: ${src}. Lägg in en egen kopia (admin: Egen musik, eller filen i web/public${src}).`);
     });
     // Musiken tonas in mjukt, och den förra tonas ut (fadeOut).
@@ -180,7 +243,24 @@ class Sound {
 
   /** Musikens volym: spårets egen nivå × inställd musikvolym där man är × sänkning medan någon pratar. */
   private target(src: string) {
-    return volumeOf(src) * soundLevels.music() * (this.duckers.size ? Math.min(...this.duckers.values()) : 1);
+    return Math.min(1, volumeOf(src) * this.level * soundLevels.music() * (this.duckers.size ? Math.min(...this.duckers.values()) : 1));
+  }
+
+  /** Musiken glider mjukt (en halv sekund) till aktuell målnivå, t.ex. vid dialog eller ny stegvolym. */
+  private retarget() {
+    const el = this.music;
+    if (!el || !this.src) return;
+    const from = el.volume;
+    const to = this.target(this.src);
+    const t0 = performance.now();
+    const run = ++this.ramp;
+    const tick = () => {
+      if (this.music !== el || this.ramp !== run) return;
+      const k = Math.min(1, (performance.now() - t0) / 500);
+      el.volume = from + (to - from) * k;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    tick();
   }
 
   private fadeIn(el: HTMLAudioElement, target: number) {
@@ -199,20 +279,40 @@ class Sound {
     if (on ? this.duckers.get(key) === level : !this.duckers.has(key)) return;
     if (on) this.duckers.set(key, level);
     else this.duckers.delete(key);
+    this.ambRetarget(500);
     // Mjukt, på en halv sekund, så att musiken inte hoppar när någon börjar eller slutar prata.
-    const el = this.music;
-    if (!el || !this.src) return;
-    const from = el.volume;
-    const to = this.target(this.src);
-    const t0 = performance.now();
-    const run = ++this.ramp;
-    const tick = () => {
-      if (this.music !== el || this.ramp !== run) return;
-      const k = Math.min(1, (performance.now() - t0) / 500);
-      el.volume = from + (to - from) * k;
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    tick();
+    this.retarget();
+  }
+
+  /**
+   * Atmosfärsljud för scenen (t.ex. brasa inomhus, vind utomhus). Samma namn fortsätter utan omstart; byte och tystnad
+   * tonas mjukt över (AMBIENCE_FADE). Följer musikvolymen och sänks under dialog precis som musiken.
+   */
+  ambience(name: string | null | undefined) {
+    const next = name && isAmbience(name) ? name : null;
+    if (next === this.ambName) return;
+    this.ambName = next;
+    const old = this.amb;
+    this.amb = null;
+    if (old) rampVolume(old, 0, AMBIENCE_FADE, () => stopAudio(old));
+    if (!next) return;
+    const a = new Audio(file(next));
+    a.loop = true;
+    a.volume = 0;
+    this.amb = a;
+    rampVolume(a, this.ambTarget(), AMBIENCE_FADE);
+    this.resume();
+  }
+
+  /** Atmosfärens nivå: registrets nivå × musikvolymen × dialogsänkningen, och AMBIENCE_UNDER_MUSIC när musik hörs samtidigt. */
+  private ambTarget() {
+    if (!this.ambName) return 0;
+    const withMusic = !!this.src && !missing.has(this.src);
+    return AMBIENCES[this.ambName].volume * (withMusic ? AMBIENCE_UNDER_MUSIC : 1) * soundLevels.music() * (this.duckers.size ? Math.min(...this.duckers.values()) : 1);
+  }
+
+  private ambRetarget(ms: number) {
+    if (this.amb) rampVolume(this.amb, this.ambTarget(), ms);
   }
 
   /** duck: musiken sänks medan effekten hörs och återgår sedan (t.ex. larm och signaler i dialogen). */
@@ -300,6 +400,7 @@ class Sound {
 
   private silence() {
     this.music?.pause();
+    this.amb?.pause();
     castle.setAudible(false);
     albert.setAudible(false);
   }
@@ -312,17 +413,19 @@ class Sound {
     castle.setAudible(true);
     albert.setAudible(true);
     if (this.music?.paused && soundLevels.music() > 0) void this.music.play().catch(() => undefined);
+    if (this.amb?.paused && soundLevels.music() > 0) void this.amb.play().catch(() => undefined);
   }
 
   private fadeOut() {
     const old = this.music;
     this.music = null;
     if (!old) return;
-    let steps = 8;
+    // Knappt en sekund, så att scenbyten glider över i stället för att klippas.
+    let steps = 16;
     const step = old.volume / steps;
     const fade = () => {
       old.volume = Math.max(0, old.volume - step);
-      if (--steps > 0) window.setTimeout(fade, 50);
+      if (--steps > 0) window.setTimeout(fade, 60);
       else {
         old.pause();
         old.removeAttribute('src');
@@ -343,10 +446,50 @@ function readMuted() {
 
 export const sound = new Sound();
 
+/**
+ * Atmosfärsljud (slingor i web/public/julljud, fritt licensierade; källor i docs/SOUND-CREDITS.md). Väljs per steg i admin
+ * (stegets ambience). volume är nivån före musikvolymen och dialogsänkningen. Nya slingor läggs sist.
+ */
+export const AMBIENCES = {
+  'brasa-stuga': { label: 'Sprakande brasa (inomhus)', volume: 0.32 },
+  'vinter-trask': { label: 'Vintervind och träsk (utomhus)', volume: 0.17 },
+} as const satisfies Record<string, { label: string; volume: number }>;
+export type Ambience = keyof typeof AMBIENCES;
+const isAmbience = (name: string): name is Ambience => name in AMBIENCES;
+const AMBIENCE_FADE = 1500;
+/**
+ * Atmosfären sänks till ungefär hälften när stegets musik hörs samtidigt, så att musiken bär scenen och atmosfären ligger
+ * under. Nivåerna i AMBIENCES är kalibrerade till samma upplevda ljudstyrka (cirka -34 LUFS före musikvolymen), se
+ * docs/SOUND-CREDITS.md.
+ */
+const AMBIENCE_UNDER_MUSIC = 0.5;
+
+/** Mjuk volymändring (en pågående ändring på samma element avbryts). */
+const ramps = new WeakMap<HTMLAudioElement, number>();
+function rampVolume(a: HTMLAudioElement, to: number, ms: number, done?: () => void) {
+  const from = a.volume;
+  const t0 = performance.now();
+  const run = (ramps.get(a) ?? 0) + 1;
+  ramps.set(a, run);
+  const tick = () => {
+    if (ramps.get(a) !== run) return;
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    if (k < 1) window.setTimeout(tick, 40);
+    else done?.();
+  };
+  tick();
+}
+function stopAudio(a: HTMLAudioElement) {
+  a.pause();
+  a.removeAttribute('src');
+  a.load();
+}
+
 /** Långa effekter tonas ut efter så här många sekunder, så att de inte ligger kvar över nästa steg. */
 /** Effekternas nivå (andel) medan en inspelad röst hörs. */
 const VOICE_OVER_EFFECTS = 0.35;
-const EFFECT_CLIP: Partial<Record<Effect, number>> = { 'tardis-avfard': 9, nodsignal: 5, 'cyberman-fotsteg': 6, 'tardis-spakar': 5, snosteg: 5, 'trott-pip': 2, platkrasch: 4, knackning: 3, hjartslag: 7, 'dovt-pip': 7, 'dalek-aktivering': 1.2, 'dalek-brum': 8, 'katt-andning': 5, 'katt-vaknar': 5, 'sno-knae': 1.5, 'katt-spinn': 6, 'klocktorn-slag': 11, 'is-spricker': 5, vind: 6 };
+const EFFECT_CLIP: Partial<Record<Effect, number>> = { 'tardis-avfard': 9, nodsignal: 5, 'cyberman-fotsteg': 6, 'tardis-spakar': 5, snosteg: 5, 'trott-pip': 2, platkrasch: 4, knackning: 3, hjartslag: 7, 'dovt-pip': 7, 'dalek-aktivering': 1.2, 'dalek-brum': 8, 'katt-andning': 5, 'katt-vaknar': 5, 'sno-knae': 1.5, 'katt-spinn': 6, 'klocktorn-slag': 11, 'is-spricker': 5, vind: 6, brasa: 6 };
 function fadeOut(a: HTMLAudioElement) {
   const step = a.volume / 10;
   const t = window.setInterval(() => {

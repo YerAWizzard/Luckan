@@ -222,3 +222,95 @@ Filmmusiken (`hp-*`, se `protected/hp/LASMIG.md`) kan väljas i admin i stället
 ## Röster i lucka 6 (ElevenLabs)
 
 Doktorns och spelarens repliker i `web/public/julljud/rost/` är genererade med ElevenLabs (`eleven_v3`) och användarens befintliga röster "Ze Doctor" och "Kvinnlig player", se `docs/VOICES.md`. Källa: ElevenLabs. Villkoren för kommersiell användning beror på abonnemanget. **Endast privat bruk** tills det är kontrollerat.
+
+## Lucka 11 (Shrek – Julkaos i träsket)
+
+### Musik (skyddad lagring, `protected/shrek/`, egna kopior krävs, endast privat bruk) – används inte längre i lucka 11 (2026-12-06), musikvalen finns kvar
+Shrek the Halls (2007) har ingen utgiven filmmusik. Lucka 11 använder därför spår ur *Shrek (Original Motion Picture Score)*, Harry Gregson-Williams och John Powell, Varèse Sarabande 2001 (© DreamWorks/Varèse Sarabande). Filerna följer inte med projektet; användaren lägger in egna köpta kopior (se `protected/shrek/LASMIG.md`). Saknas en fil är det tyst. Flaggas inför en eventuell offentlig lansering.
+
+| Musikval | Fil | Spår |
+|---|---|---|
+| `shrek-fairytale` | fairytale.mp3 | Fairytale |
+| `shrek-donkey` | donkey-meets-shrek.mp3 | Donkey Meets Shrek |
+| `shrek-guests` | uninvited-guests.mp3 | Uninvited Guests |
+| `shrek-starry` | starry-night.mp3 | Starry Night |
+| `shrek-end` | the-end.mp3 | Transformation / The End |
+| `shrek-eating-alone` | eating-alone.mp3 | Eating Alone (spår 4, samma album) |
+| `shrek-wrapping` | christmas-wrapping.mp3 | "Christmas Wrapping", The Waitresses (1981, ZE Records; © respektive rättighetsinnehavare). Låten spelas i *Shrek the Halls* (2007). Egen köpt kopia, endast privat bruk |
+
+### Fri musik (CC BY 4.0, `web/public/julljud/`, inlagd 2026-12-06 kväll)
+Användarens nedladdningar. På användarens beslut har lucka 11 bara dessa tre spår (inga Shrek-filer behövs). Valbara i alla luckor.
+
+| Musikval | Fil | Steg i lucka 11 | Spår | Upphov | Licens |
+|---|---|---|---|---|---|
+| `holiday-weasel` | holiday-weasel.mp3 (1:25) | asnan, klipp1, kaoset, listan, klipp2 | [Holiday Weasel](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900028) (ISRC USUAN1900028) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `sugarplum-dark` | sugarplum-dark.mp3 (2:05) | traskhuset, saknas, rebusen (start 10 s) | [Sugar Plum Dark Mix](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100623) (ISRC USUAN1100623) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `frankincense` | frankincense.mp3 (3:12) | granen, vandningen, traskljus (nivå 50 %), godjul, julkort | [Frankincense and Myrrh](https://www.scottbuckley.com.au/library/frankincense-and-myrrh/) (2021) | Scott Buckley (www.scottbuckley.com.au) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Ljudbalans i lucka 11 (mätt 2026-12-06)
+Integrerad ljudstyrka enligt ITU-R BS.1770 (filerna avkodade lokalt, K-vägning, gating). Referens: "Någon har julstämning" (`holiday-weasel`, spårvolym 0,22, steget 100 %), cirka -32,5 LUFS i spelet. Övriga steg utjämnas med stegets `musicVolume` (admin), inte genom att ändra filerna eller höja alla spår.
+
+| Fil | Integrerad | Topp | Spårvolym | Stegnivå i lucka 11 | I spelet |
+|---|---|---|---|---|---|
+| holiday-weasel.mp3 | -19,3 LUFS | -4,5 dBFS | 0,22 | 100 % (referens) | ca -32,5 LUFS |
+| sugarplum-dark.mp3 | -24,8 LUFS | -3,3 dBFS | 0,22 | 188 % (+5,5 dB) | ca -32,5 LUFS |
+| frankincense.mp3 | -17,1 LUFS | -1,8 dBFS | 0,22 | 78 % (-2,2 dB); Träsket tänds 50 % (avsiktligt ca 4 dB lägre för ljusslingans effekter) | ca -32,5 LUFS |
+| brasa-stuga.mp3 (atmosfär) | -24,2 LUFS | -1,0 dBFS | 0,32 | × 0,5 under musik | ca -40 LUFS |
+| vinter-trask.mp3 (atmosfär) | -18,8 LUFS | -1,0 dBFS | 0,17 (tidigare 0,26, kalibrerad till samma styrka som brasan) | × 0,5 under musik | ca -40 LUFS |
+
+Atmosfären ligger alltså cirka 7–8 dB under musiken i alla scener. Sänkningarna under dialog, röster och effekter (`duck`) gäller ovanpå.
+
+### Atmosfärsljud (Pixabay Sound Effects, Pixabay Content License, `web/public/julljud/`, 2026-12-06)
+Pixabay-licensen tillåter fri användning utan attribution; källorna anges ändå. Slingorna är klippta till sömlösa loopar (likeffektsövertoning, mono) och kodade till MP3 lokalt.
+
+| Atmosfär | Fil | Källor |
+|---|---|---|
+| `brasa-stuga` | brasa-stuga.mp3 (60 s) | "Fireplace Fire Crackling - Loop", SoundsForYou: https://pixabay.com/sound-effects/nature-fireplace-fire-crackling-loop-123930/ |
+| `vinter-trask` | vinter-trask.mp3 (38 s) | "Wind Blowing", SoundReality: https://pixabay.com/sound-effects/nature-wind-blowing-457954/ och, svagt under vinden, "Countryside Swamp Insects Environment", CapaholiczSFX: https://pixabay.com/sound-effects/nature-countryside-swamp-insects-environment-402579/ |
+
+### Ljudeffekter (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-06)
+Skapade med ElevenLabs (gratisversionen: ElevenLabs anges som källa, ingen kommersiell användning). Ligger i `web/public/julljud/`.
+
+| Effekt | Fil | Beskrivning |
+|---|---|---|
+| `asne-skratt` | asne-skratt.mp3 | Åsnans hysteriska skratt med iha-gnägg |
+| `knack-tradorr` | knack-tradorr.mp3 | Tre tunga knackningar på en trädörr |
+| `dorr-small` | dorr-small.mp3 | Trädörr som smälls igen |
+| `rap` | rap.mp3 | Komiskt rap |
+| `boing` | boing.mp3 | Komiskt boing (även fel svar i pusslen) |
+| `glidflojt` | glidflojt.mp3 | Glidflöjt nedåt |
+| `snoboll` | snoboll.mp3 | Snöboll som träffar |
+| `pynt-klirr` | pynt-klirr.mp3 | Glaspynt som klirrar (julgranspusslet) |
+| `ljus-tand` | ljus-tand.mp3 | Julbelysning som tänds (rätt svar i julgranspusslet, träsket tänds) |
+| `knaper` | knaper.mp3 | Pepparkaka som knapras |
+| `julbjallror` | julbjallror.mp3 | Julbjällror |
+| `dorr-knarr` | dorr-knarr.mp3 | Trädörr som knarrar upp (träskhuset) |
+| `brasa` | brasa.mp3 | Sprakande brasa (Något värmer i träsket) |
+| `burklock` | burklock.mp3 | Lock som skruvas av pepparkaksburken |
+| `applad` | applad.mp3 | Några vänner jublar och applåderar (rapet, God jul) |
+| `dorr-stangs` | dorr-stangs.mp3 | Trädörr som slås igen, tydlig smäll utan knarr (träskhuset) |
+| `snosteg-kort` | snosteg-kort.mp3 | Några tunga steg i djup snö som stannar (början av träskhuset) |
+| `ljusslinga` | ljusslinga.mp3 | Mäktig ljusscen: julljusen tänds över träsket (Träsket tänds) |
+| `lampa-klick` | lampa-klick.mp3 | Tydligt klick när första lampan i ljusslingan tänds |
+| `slinga-stegring` | slinga-stegring.mp3 | Magiskt juligt skimmer som stegras medan ljusvågen går runt rutan (ca 4 s) |
+| `slinga-final` | slinga-final.mp3 | Varmt, festligt avslut när hela slingan lyser |
+| `fniss` | fniss.mp3 | Avlägset, lekfullt fnissande (träskhuset, tillsammans med bjällrorna) |
+
+### Kaossekvensen `kaos` (Pixabay, 2026-12-06)
+`kaos.mp3` (ca 3,9 s, Listan som blev en röra) är en egen mix av fyra riktiga ljudinspelningar från Pixabay, fria att använda enligt [Pixabay Content License](https://pixabay.com/service/license-summary/) (ingen attribution krävs, anges ändå här). Mixad med Web Audio (utdrag, volym, korta toningar) och kodad till MP3 med Windows inbyggda kodare.
+
+| Del | Ljud | Upphov |
+|---|---|---|
+| Kastruller som skramlar (1,2–2,8 s ur originalet) | [Pots and Pans Clatter 1](https://pixabay.com/sound-effects/household-pots-and-pans-clatter-1-87352/) | freesound_community (Freesound) |
+| Julpynt som ramlar och går sönder (0–1,3 s) | [Glass Shattering and Falling](https://pixabay.com/sound-effects/film-special-effects-glass-shattering-and-falling-83039/) | freesound_community (Freesound) |
+| Kort cartoon-boing (0,1–0,9 s) | [Cartoon Spring Boing](https://pixabay.com/sound-effects/film-special-effects-cartoon-spring-boing-140378/) | Universfield |
+| Pappersprassel (0,15–1,05 s) | [Paper Rustle](https://pixabay.com/sound-effects/film-special-effects-paper-rustle-81855/) | freesound_community (Freesound) |
+
+Återanvänt: `knackning` (lucka 6, © BBC, skyddad lagring, endast privat bruk) och `snosteg`.
+
+### Röster
+Shrek, Åsnan och Pepparkaksgubben: egna röster skapade med ElevenLabs Voice Design 2026-12-06 (karaktärstyper, inga imitationer av filmens skådespelare). Spelaren: "Kvinnlig player" (samma som lucka 6). Se `docs/VOICES.md`. ElevenLabs anges som källa; ingen kommersiell användning.
+
+### Filmklipp (inbäddade från YouTube, inga nedladdningar)
+- "Donkey Crashes the Shrek Family's Christmas [CLIP]", TNT (officiell kanal): https://www.youtube.com/watch?v=Htqw-PBQnyU
+- "Shrek the Halls – 'Twas the Night Before Christmas… (Extended Preview)", Universal Pictures At Home (officiell kanal): https://www.youtube.com/watch?v=DFvmzwP6U_E

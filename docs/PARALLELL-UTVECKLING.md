@@ -8,16 +8,16 @@ och varje worktree har egen port, egen databas, egen datakatalog och egna `node_
 | Miljö | Branch | Katalog | Vite (webb) | API | Datakatalog | Cookie |
 |---|---|---|---|---|---|---|
 | **TEST** (orörd) | `main` | `C:\Codex\Luckan\Adventskalendern` | 5274 | 4274 | `data/local` | `adventskalendern_local_sid` |
-| Lucka 7 | `feat/lucka-7` | `C:\Codex\Luckan\Adventskalendern-lucka7` | 5307 | 4307 | `data/lucka7` | `adventskalendern_lucka7_sid` |
-| Lucka 9 | `feat/lucka-9` | `C:\Codex\Luckan\Adventskalendern-lucka9` | 5309 | 4309 | `data/lucka9` | `adventskalendern_lucka9_sid` |
-| Lucka 10 | `feat/lucka-10` | `C:\Codex\Luckan\Adventskalendern-lucka10` | 5310 | 4310 | `data/lucka10` | `adventskalendern_lucka10_sid` |
-| Lucka 11 | `feat/lucka-11` | `C:\Codex\Luckan\Adventskalendern-lucka11` | 5311 | 4311 | `data/lucka11` | `adventskalendern_lucka11_sid` |
+| Lucka 7 | `main` (ocommittad, byggs i TEST) | `C:\Codex\Luckan\Adventskalendern` | 5274 | 4274 | `data/local` | `adventskalendern_local_sid` |
+| Lucka 9 | `feat/lucka-9` | `C:\Codex\Luckan\Adventskalendern-lucka9` | 5279 | 4279 | `data/lucka9` | `adventskalendern_lucka9_sid` |
+| Lucka 10 | `feat/lucka-10` | `C:\Codex\Luckan\Adventskalendern-lucka10` | 5280 | 4280 | `data/lucka10` | `adventskalendern_lucka10_sid` |
+| Lucka 11 | `feat/lucka-11` | `C:\Codex\Luckan\Adventskalendern-lucka11` | 5281 | 4281 | `data/lucka11` | `adventskalendern_lucka11_sid` |
 
 - **Bas:** `feat/luckor-bas` = `main` (c3517de, lucka 6) + stöd för egna portar per worktree (`web/vite.config.ts` läser
   `VITE_PORT`, `VITE_PREVIEW_PORT` och `PORT` från `.env`), `scripts/worktree-init.mjs` och den här dokumentationen.
   Standardvärdena är oförändrade (5274/4274), så TEST påverkas inte.
 - Upptagna portar i övrigt: 5284 (Tomteslädens gamla worktree), 5294/4294 (Däriflane), 4275 (TEST på Contabo).
-  `vite preview` använder Vite-porten + 1000 (6307 osv.).
+  `vite preview` använder 6279, 6280 och 6281.
 - **PROD** (Contabo) berörs aldrig av worktrees.
 - `FAKE_NOW` är satt till luckans dag kl. 09.00 i respektive `.env`.
 - Cookien har eget namn per miljö, eftersom webbläsaren delar cookies mellan portar på `localhost`.
@@ -37,12 +37,12 @@ och varje worktree har egen port, egen databas, egen datakatalog och egna `node_
 ## Starta en miljö
 
 ```powershell
-cd C:\Codex\Luckan\Adventskalendern-lucka7
+cd C:\Codex\Luckan\Adventskalendern-lucka9
 npm run dev
 ```
 
-Öppna http://localhost:5307 (lucka 9: 5309, lucka 10: 5310, lucka 11: 5311). Varje miljö har även en post i
-`C:\Codex\Luckan\.claude\launch.json` (`lucka7`, `lucka9`, `lucka10`, `lucka11`) för förhandsvisningen i Claude.
+Öppna http://localhost:5279 (lucka 9), 5280 (lucka 10) eller 5281 (lucka 11). Varje miljö har även en post i
+`C:\Codex\Luckan\.claude\launch.json` (`lucka9`, `lucka10`, `lucka11`) för förhandsvisningen i Claude.
 
 Skript som läser `.env` (`npm run door:import`, `voice:character`, `backup` m.fl.) arbetar automatiskt mot
 worktreens egen datakatalog när de körs i worktreens rot.
@@ -100,6 +100,12 @@ funktionalitet:
 | Ändring | Fil/modul | Ägare (branch) | Status |
 |---|---|---|---|
 | Egen port per worktree | `web/vite.config.ts` | `feat/luckor-bas` | klar i basen |
+| Vyvariant `tree` för `puzzle` (bakåtkompatibel, standard `doors`), temat `shrek` | `greveholm/Puzzle.tsx`, `variants.ts`, `Adventure.tsx`, `styles/shrek.css`, `main.tsx` | `feat/lucka-11` | klar i lucka 11 |
+| Stegtyp `choice`, temat `liseberg` (lucka 7) | `choice/Choice.tsx`, `adventure.ts`, `types.ts`, `AdventureForm.tsx`, `Adventure.tsx`, `main.tsx` | `main` (ocommittad) | ögonblicksbild i lucka 9–11, se nedan |
+
+## Lucka 7 och ögonblicksbilden
+
+Lucka 7 byggs av användaren direkt i `main` och är inte committad. Worktrees för lucka 9–11 innehåller samma ändringar som **ocommittade** filer (patchen och listan över nya filer finns i `data/lucka7-snapshot/`), så att luckorna bygger på samma modulsystem. Vid integration: committa lucka 7 i `main` först; i luckans worktree återställs sedan lucka 7-filerna till `main`:s version (`git checkout main -- <fil>` för rena lucka 7-filer, för delade filer behålls luckans egna tillägg) innan luckan committas och mergas.
 
 ## Integrera en färdig lucka i main
 

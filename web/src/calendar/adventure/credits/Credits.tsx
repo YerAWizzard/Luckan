@@ -47,6 +47,9 @@ const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
 
 const HAGA: Omit<Credit, 'kind'> = { title: 'Haga Nygata i julbelysning', author: 'Andrzej Otrębski', source: 'https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 };
 
+/** Lucka 11: filmmusiken ur Shrek (2001), användarens egna köpta kopior i skyddad lagring. */
+const SHREK_SCORE = { author: 'Harry Gregson-Williams och John Powell (Varèse Sarabande, 2001)', source: 'https://en.wikipedia.org/wiki/Shrek_(score)', license: '© DreamWorks/Varèse Sarabande. Egen kopia, endast privat bruk' };
+
 const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   magic: { title: 'Dance of the Sugar Plum Fairies (Tjajkovskij)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Dance_of_the_Sugar_Plum_Fairies_%28ISRC_USUAN1100270%29.oga', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   sneaky: { title: 'Sneaky Snitch', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Sneaky_Snitch_by_Kevin_MacLeod.ogg', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
@@ -65,6 +68,14 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   journey: { title: 'Enchanted Journey', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   frost: { title: 'Frost Waltz', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   oratorio: { title: 'Jauchzet, frohlocket! (Bach, Juloratoriet)', author: 'United States Air Force Academy Band', source: 'https://commons.wikimedia.org/wiki/File:Jauchzet,_frohlocket!_-_Stellar_Brass_-_United_States_Air_Force_Academy_Band.mp3', license: PD },
+  'shrek-fairytale': { ...SHREK_SCORE, title: 'Fairytale (Shrek, Original Motion Picture Score)' },
+  'shrek-donkey': { ...SHREK_SCORE, title: 'Donkey Meets Shrek (Shrek, Original Motion Picture Score)' },
+  'shrek-guests': { ...SHREK_SCORE, title: 'Uninvited Guests (Shrek, Original Motion Picture Score)' },
+  'shrek-starry': { ...SHREK_SCORE, title: 'Starry Night (Shrek, Original Motion Picture Score)' },
+  'shrek-end': { ...SHREK_SCORE, title: 'Transformation / The End (Shrek, Original Motion Picture Score)' },
+  'holiday-weasel': { title: 'Holiday Weasel', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900028', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'sugarplum-dark': { title: 'Sugar Plum Dark Mix', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100623', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  frankincense: { title: 'Frankincense and Myrrh', author: 'Scott Buckley (www.scottbuckley.com.au)', source: 'https://www.scottbuckley.com.au/library/frankincense-and-myrrh/', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
@@ -91,8 +102,38 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (step.kind === 'sorting' && !step.hatImage) out.push(SORTING_HAT);
   if (step.kind === 'sorting' && step.results?.some((r) => r.crest?.includes('/hogwarts/vapen-'))) out.push(HOUSE_CRESTS);
   for (const g of step.glyphs ?? []) if (g.pic && GLYPHS[g.pic]) out.push({ kind: 'Bild', ...GLYPHS[g.pic] });
+  if (theme === 'shrek') out.push(...shrekCredits(step));
   if (step.kind === 'video' && step.videoId)
     out.push({ kind: 'Filmklipp', title: step.title || 'Filmklipp', author: 'Rättighetsinnehavaren, inbäddat från YouTube', source: `https://www.youtube.com/watch?v=${step.videoId}`, license: 'Visas via YouTubes inbäddning' });
+  return out;
+}
+
+/** Lucka 11 (Shrek): träskets bakgrund (stillbild ur Shrek the Halls; tidigare biblioteksbilden Slottsviken, CC BY-SA) och ljudeffekterna. */
+const SHREK_SWAMP: Credit = { kind: 'Bakgrund', title: 'Shreks träskhus i snö (Shrek the Halls, 2007)', author: 'DreamWorks Animation', source: 'https://www.imdb.com/title/tt0897387/', license: '© DreamWorks Animation. Endast privat bruk' };
+const SLOTTSVIKEN: Credit = { kind: 'Bakgrund', title: 'Slottsviken vinter (Mölndal)', author: 'Musicus, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Slottsviken_vinter.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 };
+const SHREK_SFX: Credit = { kind: 'Ljudeffekter', title: 'Åsnans skratt, knackningar, bjällror, rap, boing, glaspynt och julbelysning', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor (gratisversion: ej kommersiellt, ElevenLabs anges)' };
+const SHREK_VOICES: Credit = { kind: 'Röster', title: 'Shrek, Åsnan, Pepparkaksgubben och spelaren (svenska repliker)', author: 'ElevenLabs (Voice Design och text-till-tal)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor (gratisversion: ej kommersiellt, ElevenLabs anges)' };
+const SHREK_WORLD: Credit = { kind: 'Figurer', title: 'Shrek, Åsnan, Fiona, Mästerkatten och Pepparkaksgubben (Shrek the Halls, 2007)', author: 'DreamWorks Animation', source: 'https://en.wikipedia.org/wiki/Shrek_the_Halls', license: '© DreamWorks Animation. Fanhyllning, endast privat bruk' };
+const SHREK_PORTRAITS: Credit[] = [
+  { kind: 'Porträtt', title: 'Shrek i tomteluva', author: 'DreamWorks Animation', source: 'https://www.imdb.com/title/tt0897387/', license: '© DreamWorks Animation. Endast privat bruk' },
+  { kind: 'Porträtt', title: 'Åsnan (Donkey), officiell figurbild', author: 'DreamWorks Animation, via Wikipedia', source: 'https://en.wikipedia.org/wiki/File:Donkey_(Shrek).png', license: '© DreamWorks Animation. Endast privat bruk' },
+  { kind: 'Porträtt', title: 'Pepparkaksgubben (Gingy), officiell figurbild', author: 'DreamWorks Animation, via WikiShrek (Fandom)', source: 'https://shrek.fandom.com/wiki/Gingerbread_Man', license: '© DreamWorks Animation. Endast privat bruk' },
+];
+function shrekCredits(step: AdventureStepView): Credit[] {
+  const out: Credit[] = [SHREK_WORLD];
+  // Bildbibliotekets id skiljer sig mellan miljöer: Slottsviken känns igen på sitt id, övriga bakgrunder är stillbilder ur Shrek the Halls.
+  if (step.mediaId === 'ou_INNzhczmY8cMX') out.push(SLOTTSVIKEN);
+  else if (step.mediaId) out.push(SHREK_SWAMP);
+  // Porträtten i samtalen: bara de figurer som står i stegets cast. Figurer med alias (namnet är ännu okänt) nämns inte,
+  // så att informationsrutan inte avslöjar vem det är; bilden krediteras i de senare stegen.
+  const names = new Set((step.cast ?? []).filter((c) => !c.alias).map((c) => c.name));
+  // Repliken på julkortet (belöningens quote) har figurens porträtt och röst.
+  if (step.quote?.mediaId && step.quote.name) names.add(step.quote.name);
+  if (names.has('Shrek')) out.push(SHREK_PORTRAITS[0]);
+  if (names.has('Åsnan')) out.push(SHREK_PORTRAITS[1]);
+  if (names.has('Pepparkaksgubben')) out.push(SHREK_PORTRAITS[2]);
+  if (step.kind === 'story' || step.kind === 'score' || !!step.quote?.text) out.push(SHREK_VOICES);
+  out.push(SHREK_SFX);
   return out;
 }
 

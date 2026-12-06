@@ -54,3 +54,9 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Repliker:** 12 i `LUCKA6_MIRRNYX` (`lucka6.ts`), scenerna "vaknar" och "mirrnyx", med sparsamma taggar (`[purring]`, `[meows]`, `[regal]`, `[dry]` m.fl.).
 - **Avslutningen:** 17 nya repliker i `LUCKA6_MIRRNYX` (återföreningen, porten, tornet, staden som vaknar och kattfolkets jul).
 - **Obs:** `lucka6.ts` genereras delvis av ett skript för Doktorn och spelaren; listorna för Cyber och Mirrnyx ligger sist i filen och ska behållas vid omgenerering.
+
+## Shrek, Åsnan och Pepparkaksgubben (lucka 11)
+- **Röster (Voice Design, sparade i användarens ElevenLabs-konto 2026-12-06):** Shrek "Shrek (lucka 11) (brummig)" `DE5SA8LII7Avwl4ILqg3` (stor, djup, brummig, torr humor), Åsnan "Åsnan (lucka 11) (pratig)" `Le06c80fB0GCmrI4rhUg` (snabbpratande, överentusiastisk, fnissig), Pepparkaksgubben "Pepparkaksgubben (lucka 11) (pipig)" `dTd3X96T1WYq283Jz1ay` (liten, ljus, pipig och kaxig). Alla `eleven_v3`, `language_code: sv`. Beskrivningarna är karaktärstyper, inga imitationer av skådespelarna. Proven ligger i `data/local/rostprov/` i lucka 11-worktreen.
+- **Spelaren:** karaktären `spelaren-11` med samma röst som lucka 6 (`GxhG48btAIgw0y07fBFh`).
+- **Repliker:** `server/src/voice/lucka11.ts`, genererad ur `data/lucka11-shrek.json` med `data/lucka11/verifiering/repliker.mjs` (känslotaggar per replik). 68 repliker: Shrek 30, Åsnan 18, Pepparkaksgubben 9, spelaren 11. Kontroll: `node data/lucka11/verifiering/rostkontroll.mjs` (0 saknas).
+- **Inläsning:** `npm run voice:character -- --character shrek|asnan|pepparkaksgubben|spelaren-11`.

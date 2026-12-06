@@ -279,6 +279,30 @@
   background: linear-gradient(#ffe9a8, #e8ab35);
   color: #5a1410;
 }
+/* Rebus med afterText: texten, bokstäverna och svarsfältet tonar in när alla bildledtrådar är lösta,
+   med stegets vanliga rytm (--step-gap) som luft mellan bilderna, texten och brickorna. */
+.rebus__reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--step-gap, 1rem);
+  margin-top: var(--step-gap, 1rem);
+  animation: rebus-reveal 0.7s ease-out backwards;
+}
+.rebus__reveal > * {
+  margin-block: 0;
+}
+@keyframes rebus-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rebus__reveal {
+    animation: none;
+  }
+}
 .adventure .rebus__form input {
   flex: 1;
   min-width: 0;
@@ -363,6 +387,90 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.15rem;
+}
+
+/* Belöningens valfria delar (alla teman): julklappen i en egen ruta, en replik från en figur och en hälsning sist.
+   Mobil först: allt under varandra; temat byter färger och typsnitt. */
+.voucher__gift {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin: var(--step-gap, 1rem) auto;
+  padding: 1rem 1.1rem 1.1rem;
+  max-width: 34rem;
+  border: 2px dashed #d7a636;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.voucher__gift-image {
+  display: block;
+  width: min(100%, 300px);
+  max-height: 34dvh;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 0.3rem;
+}
+.voucher__gift-label {
+  padding: 0.2rem 0.85rem;
+  border-radius: 999px;
+  background: #a4161a;
+  color: #fff;
+  font-size: var(--ds-fs-link, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.adventure .voucher__gift-title {
+  margin: 0;
+  font-size: var(--ds-fs-question, 1.3rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.adventure .voucher__gift-text {
+  margin: 0;
+  max-width: 30rem;
+}
+.voucher__quote {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: var(--step-gap, 1rem) auto;
+  max-width: 34rem;
+  text-align: left;
+}
+.voucher__quote-face {
+  flex: none;
+  width: clamp(56px, 16vw, 84px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #d7a636, 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+.voucher__quote blockquote {
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.adventure .voucher__quote blockquote p {
+  margin: 0;
+  font-size: var(--ds-fs-dialog, 1.15rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+.voucher__quote figcaption {
+  margin-top: 0.2rem;
+  font-size: var(--ds-fs-link, 0.95rem);
+  font-weight: 700;
+}
+.adventure .voucher__closing {
+  margin: var(--step-gap, 1rem) 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--ds-fs-subtitle, 1.5rem);
+  font-weight: 700;
+  color: #a4161a;
 }
 
 /* Scener – bakgrunden ligger kvar när en lång rebus rullas */
@@ -1728,4 +1836,84 @@
 @media (prefers-reduced-motion: reduce) {
   .scene.is-ringing { animation: none; }
   .frost.is-cracking path { animation-duration: 0.01s, 0.01s; }
+}
+
+/* ===== Ljusslinga runt stegets ruta (garland/LightGarland.tsx, generell, alla teman) =====
+   Släckt tills samtalstaggen [scen: slinga]: första lampan tänds (delay 0), sedan en våg medurs (--lead + --f × --wave),
+   till sist blossar hela slingan upp (.is-complete) och fortsätter lysa. Bakom innehållet (z-index −1 i rutans
+   staplingskontext). Mobil: längs rutans kant; desktop: utanför rutan med plats för skenet. Färger: --garland-*. */
+.adventure__step:has(> .garland) {
+  position: relative;
+  isolation: isolate;
+}
+.garland {
+  --garland-red: #ff4a3d;
+  --garland-gold: #ffc94a;
+  --garland-green: #49d16b;
+  --garland-wire: rgba(28, 44, 20, 0.9);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+.garland__wire {
+  fill: none;
+  stroke: var(--garland-wire);
+  stroke-width: 1.6;
+}
+.garland__cap {
+  fill: #3b3a2a;
+}
+.garland__lamp {
+  color: var(--garland-gold);
+}
+.garland__lamp--red { color: var(--garland-red); }
+.garland__lamp--green { color: var(--garland-green); }
+/* Släckt: mörkt glas i lampans färg. */
+.garland__bulb {
+  fill: currentColor;
+  opacity: 0.28;
+  filter: saturate(0.4) brightness(0.55);
+}
+.garland.is-on .garland__bulb {
+  animation:
+    garland-on 0.45s ease-out calc(var(--first) * 0s + (1 - var(--first)) * (var(--lead) + var(--f) * var(--wave))) both,
+    garland-twinkle 2.8s ease-in-out calc(var(--lead) + var(--wave) + 1.2s + var(--f) * 1.5s) infinite alternate;
+}
+/* Avslutet: hela slingan blossar upp en gång och lyser sedan kvar. */
+.garland.is-complete {
+  animation: garland-burst 1.2s ease-out;
+}
+@keyframes garland-on {
+  0% { opacity: 0.28; filter: saturate(0.4) brightness(0.55); }
+  45% { opacity: 1; filter: brightness(1.9) drop-shadow(0 0 9px currentColor) drop-shadow(0 0 3px #fff6d8); }
+  100% { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 6px currentColor) drop-shadow(0 0 2px #fff6d8); }
+}
+@keyframes garland-twinkle {
+  from { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 6px currentColor) drop-shadow(0 0 2px #fff6d8); }
+  to { opacity: 0.82; filter: brightness(0.95) drop-shadow(0 0 4px currentColor); }
+}
+@keyframes garland-burst {
+  0% { filter: none; }
+  35% { filter: brightness(1.6) drop-shadow(0 0 14px rgba(255, 214, 120, 0.9)); }
+  100% { filter: none; }
+}
+@media (min-width: 768px) {
+  /* Utanför rutan, med luft för ljusskenet. */
+  .garland {
+    inset: -22px;
+    width: calc(100% + 44px);
+    height: calc(100% + 44px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland.is-on .garland__bulb {
+    animation: garland-on 0.01s linear both;
+  }
+  .garland.is-complete {
+    animation: none;
+  }
 }

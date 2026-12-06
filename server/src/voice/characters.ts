@@ -4,6 +4,7 @@
  * Sprak och Albert har kvar sina Piper-röster (scripts/robot-voice.py) och påverkas inte.
  */
 import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LUCKA6_RINGVAN_DOKTORN, LUCKA6_RESULTAT_DOKTORN, LUCKA6_RINGVAN_SPELAREN, LUCKA6_SPELAREN } from './lucka6.js';
+import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
 
 export interface VoiceVariant {
   id: string;
@@ -136,5 +137,65 @@ export const CHARACTERS: Record<string, Character> = {
         description: `A powerful, theatrical, creaky old male voice with great resonance, like an old storyteller in a vast stone hall. Thoughtful and dramatic; when announcing a Hogwarts house the voice becomes loud, powerful and triumphant. ${HAT_BASE}`,
       },
     ],
+  },
+  // Lucka 11 (Shrek – Julkaos i träsket): designade svenska röster (Voice Design), en variant var. Inga imitationer av
+  // filmens skådespelare, bara karaktärstyper. Sparade i användarens ElevenLabs-konto 2026-12-06 (--approve).
+  shrek: {
+    name: 'Shrek (lucka 11)',
+    voiceId: 'DE5SA8LII7Avwl4ILqg3',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA11_SHREK.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_SHREK),
+    sample: 'Ingen hemma! Det här är ett tomt träsk. Väldigt tomt. Väldigt ekande. Jag har en enda liten plan i år: julafton i lugn och ro. Ingen sång, inga gäster, inget glitter. Bara jag, en brasa och en kopp varmt snigelte. Är det för mycket begärt?',
+    variants: [
+      {
+        id: 'brummig',
+        label: 'Stor, djup och brummig med torr humor',
+        description: 'A huge, deep, warm but grumpy male voice of a big gentle swamp giant in a cartoon comedy. Gruff, slightly rough and rumbling, middle-aged, dry sarcastic humor, often sighing, unhurried; underneath it a soft heart. Not an imitation of any real actor. Speaks natural, fluent Swedish with a native Swedish accent.',
+      },
+    ],
+  },
+  asnan: {
+    name: 'Åsnan (lucka 11)',
+    voiceId: 'Le06c80fB0GCmrI4rhUg',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA11_ASNAN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_ASNAN),
+    sample: 'God juuul! Gissa vem som är här! Det är jag! Jag har gjort en lista: julklappar, julmat, julgran, julsånger, julbak, juldans, julmys och jul-jul! Vad är jul-jul? Det är som jul, fast två gånger! Ha ha ha!',
+    variants: [
+      {
+        id: 'pratig',
+        label: 'Snabbpratande, överentusiastisk och fnissig',
+        description: 'A fast-talking, hyperactive, high-energy adult male voice of a cartoon comedy sidekick: cheerful, bouncy, slightly raspy and nasal, cracks into giggles and squeals of excitement, talks a mile a minute. Not an imitation of any real actor. Speaks natural, fluent Swedish with a native Swedish accent.',
+      },
+    ],
+  },
+  pepparkaksgubben: {
+    name: 'Pepparkaksgubben (lucka 11)',
+    voiceId: 'dTd3X96T1WYq283Jz1ay',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA11_PEPPARKAKSGUBBEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_PEPPARKAKSGUBBEN),
+    sample: 'Hallå! Släpp ut mig! Det är trångt här inne! Tack, främling, du har varma händer och inga tänder på väg mot mig. Men vänta nu, vänta, vänta, vänta! Något fattas. Jag känner det ända in i degen! Jag är en kaka med principer!',
+    variants: [
+      {
+        id: 'pipig',
+        label: 'Liten, ljus, pipig och kaxig',
+        description: 'A tiny, very high-pitched, squeaky male voice of a small, feisty cartoon cookie man: quick, nasal, bossy and dramatic, with sudden outbursts and a brave little attitude. Not an imitation of any real actor. Speaks natural, fluent Swedish with a native Swedish accent.',
+      },
+    ],
+  },
+  'spelaren-11': {
+    name: 'Spelaren (kvinnlig, lucka 11)',
+    // Samma röst som spelaren i lucka 6 ("Kvinnlig player", befintlig svensk röst i användarens ElevenLabs-konto).
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: LUCKA11_SPELAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_SPELAREN),
+    sample: '',
+    variants: [],
   },
 };
