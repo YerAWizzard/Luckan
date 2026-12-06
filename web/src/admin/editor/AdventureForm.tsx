@@ -235,6 +235,14 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
           <option value="shrek">Shrek: Julkaos i träsket (träskgrönt, brunt, julrött och varmt ljus)</option>
         </select>
       </label>
+      <label className="field">
+        <span>Visa återuppspelningsknapp (Spela upp dialogen igen, gäller alla samtal i luckan)</span>
+        <select value={data.replayButton ?? 'after'} onChange={(e) => onChange({ ...data, replayButton: e.target.value })}>
+          <option value="after">Efter avslutad dialog (standard)</option>
+          <option value="always">Visa alltid</option>
+          <option value="never">Visa aldrig</option>
+        </select>
+      </label>
       {steps.some((s) => s.kind === 'quiz') && <LifelineFields value={data.lifelines} onChange={(lifelines) => onChange({ ...data, lifelines })} />}
       {steps.some((s) => s.kind === 'quiz') && <CommentFields value={data.comments} onChange={(comments) => onChange({ ...data, comments })} />}
       {steps.some((s) => s.kind === 'quiz') && <PhoneIntroFields value={data.phoneIntro} onChange={(phoneIntro) => onChange({ ...data, phoneIntro })} />}
