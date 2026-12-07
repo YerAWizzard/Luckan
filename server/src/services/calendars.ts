@@ -4,7 +4,7 @@ import { all, one, run, tx } from '../db/index.js';
 import { newId } from '../lib/crypto.js';
 import { addDays, addYears, daysBetween } from '../lib/dates.js';
 import { blockForAdmin, blockForRecipient, blockMediaIds, type ParsedBlock } from './blocks.js';
-import { adventureView, emptyProgress, progressSchema, readAdventure, type Progress } from './adventure.js';
+import { adventureView, emptyProgress, houseOf, progressSchema, readAdventure, usesHouse, type AdventureData, type House, type Progress } from './adventure.js';
 import { DEFAULT_ASPECT, defaultPositions } from './layout.js';
 import type { BlockRow, CalendarRow, DoorRow } from './rows.js';
 import { loadMediaRefs, parseJson } from './rows.js';
@@ -172,6 +172,31 @@ export function saveProgress(db: DB, userId: string, blockId: string, progress: 
   );
 }
 
+/**
+ * Spelarens elevhem i kalendern (generellt): sorteringsresultatet i det senast spelade äventyret med en sorteringshatt
+ * (svaren i adventure_progress.parts), eller null. Används av {elevhem} och stegens house i senare luckor.
+ */
+export function sortedHouse(db: DB, calendarId: string, userId: string): House | null {
+  const rows = all<{ data: string; progress: string }>(
+    db,
+    `SELECT b.data, p.progress FROM adventure_progress p JOIN content_blocks b ON b.id = p.block_id JOIN doors d ON d.id = b.door_id
+     WHERE p.user_id = ? AND d.calendar_id = ? AND b.type = 'adventure' ORDER BY p.updated_at DESC`,
+    userId,
+    calendarId,
+  );
+  for (const r of rows) {
+    const data = readAdventure(parseJson(r.data, { steps: [] }));
+    if (!Array.isArray(data.steps) || !data.steps.some((s) => s.kind === 'sorting')) continue;
+    const parsed = progressSchema.safeParse(parseJson(r.progress, {}));
+    const house = parsed.success ? houseOf(data, parsed.data) : null;
+    if (house) return house;
+  }
+  return null;
+}
+
+/** Elevhemmet bara för äventyr som använder det ({elevhem} eller house), annars undefined (inget extra uppslag). */
+export const houseFor = (db: DB, calendarId: string, userId: string, data: AdventureData) => (usesHouse(data) ? sortedHouse(db, calendarId, userId) : undefined);
+
 /** Innehållet bakom en lucka. audience styr om hemliga fält tas bort. */
 export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audience: { userId: string } | 'admin') {
   const blocks = all<BlockRow>(db, 'SELECT * FROM content_blocks WHERE door_id = ? ORDER BY position', door.id);
@@ -199,7 +224,7 @@ export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audien
           audience === 'admin'
             ? blockForAdmin(b.type, data)
             : b.type === 'adventure'
-              ? adventureView(readAdventure(data), loadProgress(db, audience.userId, b.id), redeemed.has(b.id))
+              ? adventureView(readAdventure(data), loadProgress(db, audience.userId, b.id), redeemed.has(b.id), houseFor(db, calendar.id, audience.userId, readAdventure(data)))
               : blockForRecipient(b.type, data, redeemed.has(b.id)),
       };
     }),

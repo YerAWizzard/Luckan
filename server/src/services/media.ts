@@ -19,6 +19,8 @@ export interface MediaMeta {
   sourceUrl?: string | null;
   license?: string | null;
   attribution?: string | null;
+  /** Fast id (bara skript för biblioteket), så att samma bild får samma id i flera miljöer. Tomt = nytt id. */
+  id?: string;
 }
 
 export function mediaPath(ctx: Ctx, m: Pick<MediaRow, 'storage_name'>): string {
@@ -34,7 +36,7 @@ export function storeMedia(ctx: Ctx, ownerId: string | null, buffer: Buffer, ori
   if (info.kind === 'image' && buffer.length > MAX_IMAGE_BYTES) throw badRequest('Bilden är för stor (max 15 MB)');
   if (info.kind === 'audio' && buffer.length > MAX_AUDIO_BYTES) throw badRequest('Ljudfilen är för stor (max 25 MB)');
 
-  const id = newId();
+  const id = meta.id || newId();
   const storageName = `${ownerId ?? 'library'}/${id}.${info.ext}`;
   const row: MediaRow = {
     id,

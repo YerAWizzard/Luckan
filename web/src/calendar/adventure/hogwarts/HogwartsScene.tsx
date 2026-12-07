@@ -6,7 +6,7 @@ import type { AdventureScene } from '../../../types';
  * till exempel snö över slottet, flytande ljus i Stora salen, ånga ur kitteln och svävande gnistor i biblioteket.
  * Källor och licenser: docs/IMAGE-CREDITS.md och informationsrutan (credits/Credits.tsx).
  */
-export const HOGWARTS_SCENES = ['hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
+export const HOGWARTS_SCENES = ['hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
 type Name = (typeof HOGWARTS_SCENES)[number];
 export const isHogwartsScene = (s: AdventureScene): s is Name => (HOGWARTS_SCENES as readonly string[]).includes(s);
 
@@ -19,6 +19,12 @@ const SCENES: Record<Name, { image: string; snow: boolean; candles: boolean; mot
   christmastree: { image: '/hogwarts/julgran.jpg', snow: true, candles: false, motes: true, steam: false },
   // Filmens riktiga Stora sal (kulissen i Warner Bros. Studio Tour). Godkänd av användaren; byt inte utan instruktion.
   sortinghall: { image: '/hogwarts/stora-salen-studio.jpg', snow: true, candles: true, motes: true, steam: false },
+  // Lucka 10 (Mysteriet i Hogwarts hemliga korridorer): skärmbilder ur spelet Hogwarts Legacy. Licensen är inte verifierad,
+  // så de ligger i skyddad lagring (endast privat bruk, se IMAGE-CREDITS.md).
+  'hw-night': { image: '/api/protected/hogwarts/slott-natt.jpg', snow: true, candles: false, motes: false, steam: false },
+  'hw-stairs': { image: '/api/protected/hogwarts/trappor.jpg', snow: false, candles: true, motes: true, steam: false },
+  requirement: { image: '/api/protected/hogwarts/vid-behov-rummet.jpg', snow: false, candles: false, motes: true, steam: false },
+  'greathall-lit': { image: '/api/protected/hogwarts/stora-salen-ljus.jpg', snow: true, candles: false, motes: true, steam: false },
 };
 
 export const hogwartsImage = (scene: AdventureScene) => (isHogwartsScene(scene) ? SCENES[scene].image : null);

@@ -9,8 +9,8 @@ import { stepSound } from '../routes/settings.js';
  * Servern håller reda på hur långt varje mottagare kommit. Ett steg skickas aldrig till klienten
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
-export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale'] as const;
+export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
 export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
@@ -158,6 +158,11 @@ const stepSchema = z.discriminatedUnion('kind', [
       .nullable()
       .optional()
       .transform((v) => v ?? null),
+    /**
+     * Visa spelarens elevhem (sorteringsresultatet från en tidigare lucka i kalendern) med vapen överst i steget.
+     * Utan sparat resultat visas skolans vapen. Se houseOf och {elevhem} i texten.
+     */
+    house: z.boolean().default(false),
   }),
   z.object({
     ...base,
@@ -320,6 +325,13 @@ const stepSchema = z.discriminatedUnion('kind', [
     clues: z.array(z.string().trim().min(1).max(300)).max(8).default([]),
     answer: id,
     found: str(400),
+    /**
+     * Vägval (vyvariant route, generellt): spelaren går från start längs gångarna (links, par av platsernas id) och
+     * ska följa exakt route (platsernas id i ordning, första = start, sista = answer). Tom route = vanlig karta.
+     */
+    start: z.string().regex(/^[A-Za-z0-9_-]{0,40}$/).default(''),
+    links: z.array(z.tuple([id, id])).max(40).default([]),
+    route: z.array(id).max(8).default([]),
     hints,
     digit,
     symbol,
@@ -341,6 +353,24 @@ const stepSchema = z.discriminatedUnion('kind', [
       .default({ intro: '', rounds: [], wrong: '', done: '' }),
     /** Musik som börjar när allt är löst (t.ex. sången som återskapats). */
     doneAudioId: media,
+    button: str(60),
+  }),
+  /**
+   * Minnespussel (generellt): brickor med symboler (bild eller ikon) i par, utlagda i en fast blandad ordning
+   * (memoryDeck). Spelaren vänder två i taget; varje symbol kan ha ett eget ljud. Klart när servern fått alla par.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('memory'),
+    cards: z
+      .array(z.object({ id, label: z.string().trim().min(1).max(60), image: str(300), icon: str(40), sound: stepSound }))
+      .min(2)
+      .max(10)
+      .refine((c) => new Set(c.map((x) => x.id)).size === c.length, 'Två brickor i minnespusslet har samma id'),
+    /** Ljud när en bricka vänds ('' = inget). */
+    flipSound: stepSound,
+    /** Text när alla par är hittade. */
+    found: str(600),
     button: str(60),
   }),
   /** Ett inslaget paket. Det som kommer efter skickas först när paketet öppnats. */
@@ -457,6 +487,14 @@ export const adventureSchema = z.object({
     if (s.kind === 'map' && !s.places.some((p) => p.id === s.answer)) issue('Kartans gömställe finns inte bland platserna');
     if (s.kind === 'map' && s.unlock && s.unlock.correct >= s.unlock.options.length) issue('Kartans lösenord har inget rätt svar');
     if (s.kind === 'sorting' && s.prompts.some((q) => q.options.some((o) => !s.results.some((r) => r.id === o.result)))) issue('Ett svar hos sorteringshatten pekar på ett resultat som saknas');
+    if (s.kind === 'map' && s.route.length) {
+      const known = (p: string) => s.places.some((x) => x.id === p);
+      const linked = (a: string, b: string) => s.links.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+      if (s.route.length < 2 || s.route[0] !== s.start || s.route[s.route.length - 1] !== s.answer) issue('Kartans väg ska börja i start och sluta i gömstället');
+      if (s.route.some((p) => !known(p)) || s.links.some(([a, b]) => !known(a) || !known(b))) issue('Kartans väg eller gångar använder en plats som saknas');
+      if (s.route.some((p, i) => i > 0 && !linked(s.route[i - 1], p))) issue('Kartans väg går mellan platser som inte har någon gång emellan');
+      if (new Set(s.route).size !== s.route.length) issue('Kartans väg besöker samma plats två gånger');
+    }
   }
   for (const s of data.steps)
     if (s.kind === 'video' && s.question && (s.options.length < 2 || s.correct === null || s.correct >= s.options.length))
@@ -536,12 +574,15 @@ const asksQuestion = (s: Step) => s.kind === 'video' && !!s.question;
 /** Om ett svar på en utmaning stämmer. null när handlingen inte prövar något svar. */
 function judge(data: AdventureData, step: Step, action: AdventureAction): boolean | null {
   if (step.kind === 'sequence') return action.type === 'answer' ? action.answer === sequenceAnswer(step) : null;
+  if (step.kind === 'memory') return action.type === 'answer' ? memorySolved(step, action.answer) : null;
   if (step.kind === 'video') return asksQuestion(step) && action.type === 'answer' ? action.answer === String(step.correct) : null;
   if (!isChallenge(step)) return null;
   if (step.kind === 'potion') return action.type === 'arrange' ? action.order.length === step.answer.length && potionHits(step.answer, action.order) === step.answer.length : null;
   if (step.kind === 'map') {
     if (action.type === 'part' && action.index === -1) return step.unlock ? action.answer === String(step.unlock.correct) : null;
-    return action.type === 'choose' ? action.place === step.answer : null;
+    // Vägval: hela vägen prövas på en gång. Med väg går det inte att bara peka ut gömstället.
+    if (action.type === 'arrange') return step.route.length ? action.order.length === step.route.length && step.route.every((p, i) => action.order[i] === p) : null;
+    return action.type === 'choose' && !step.route.length ? action.place === step.answer : null;
   }
   if (step.kind === 'spells') return action.type === 'part' ? !!step.rounds[action.index] && action.answer === String(step.rounds[action.index].correct) : null;
   // Rebusens bildledtrådar (även när en klarad rebus spelas igen).
@@ -553,6 +594,61 @@ function judge(data: AdventureData, step: Step, action: AdventureAction): boolea
   if (step.kind === 'chest') return step.lock ? action.answer === step.lock.answer.join(LOCK_SEPARATOR) : action.answer === digitSteps(data).map((s) => s.digit).join('');
   return step.answers.some((a) => sameAnswer(action.answer, a));
 }
+
+type MemoryStep = Extract<Step, { kind: 'memory' }>;
+/** Minnespusslets brickor: position → brickans index i cards (varje bricka två gånger), i en fast blandad ordning. */
+export const memoryDeck = (s: { id: string; cards: unknown[] }) => displayOrder(s.cards.length * 2, `${s.id}:memory`).map((i) => i % s.cards.length);
+/** Minnespusslets svar: alla par som positioner, t.ex. "0-5,1-3,…". Varje position en gång och varje par samma symbol. */
+export function memorySolved(s: MemoryStep, answer: string) {
+  const deck = memoryDeck(s);
+  const pairs = answer.split(',').map((p) => p.split('-').map(Number));
+  const seen = new Set<number>();
+  for (const pair of pairs) {
+    if (pair.length !== 2 || pair.some((x) => !Number.isInteger(x) || x < 0 || x >= deck.length || seen.has(x)) || pair[0] === pair[1]) return false;
+    if (deck[pair[0]] !== deck[pair[1]]) return false;
+    pair.forEach((x) => seen.add(x));
+  }
+  return seen.size === deck.length;
+}
+
+type SortingStep = Extract<Step, { kind: 'sorting' }>;
+/** Sorteringshattens svar ("0,2,1,3": valt alternativ per fråga) om de är giltiga, annars null. */
+function sortingAnswers(s: SortingStep, answer: string): number[] | null {
+  const a = answer.split(',').map(Number);
+  return a.length === s.prompts.length && a.every((x, i) => Number.isInteger(x) && x >= 0 && x < s.prompts[i].options.length) ? a : null;
+}
+
+/** Spelarens elevhem (generellt: sorteringsresultatet), för {elevhem} och stegets house i senare luckor. */
+export type House = { id: string; title: string; color: string; crest: string };
+/** Samma räkning som categoryResult i webbläsaren (quiz/engine.ts): flest svar vinner, lika avgörs av senaste svaret. */
+function sortingResult(s: SortingStep, answers: number[]): House | null {
+  const count = new Map<string, number>();
+  let lastPick = '';
+  answers.forEach((a, q) => {
+    const r = s.prompts[q]?.options[a]?.result;
+    if (!r) return;
+    count.set(r, (count.get(r) ?? 0) + 1);
+    lastPick = r;
+  });
+  if (!count.size) return null;
+  const best = Math.max(...count.values());
+  const tied = [...count.entries()].filter(([, n]) => n === best).map(([r]) => r);
+  const id = tied.includes(lastPick) ? lastPick : tied[0];
+  const r = s.results.find((x) => x.id === id);
+  return r ? { id: r.id, title: r.title, color: r.color, crest: r.crest } : null;
+}
+/** Elevhemmet som spelaren sorterades till i ett äventyr (svaren sparas i progress.parts), eller null. */
+export function houseOf(data: AdventureData, progress: Progress): House | null {
+  for (const s of data.steps) {
+    const a = progress.parts[s.id];
+    if (s.kind === 'sorting' && a && sortingAnswers(s, a.join(','))) return sortingResult(s, a);
+  }
+  return null;
+}
+/** {elevhem} eller {elevhem|reservtext} i texterna: elevhemmets namn, annars reservtexten (standard "ditt elevhem"). */
+const HOUSE_TAG = /\{elevhem(?:\|([^}]*))?\}/g;
+export const usesHouse = (data: AdventureData) => data.steps.some((s) => s.kind === 'story' && s.house) || /\{elevhem[|}]/.test(JSON.stringify(data.steps));
+const fillHouse = (text: string, house: House | null) => text.replace(HOUSE_TAG, (_, fallback?: string) => house?.title ?? fallback ?? 'ditt elevhem');
 
 /** Tonsekvensens svar: alla omgångars följder, t.ex. "0213|421031". */
 export const sequenceAnswer = (s: { sequences: number[][] }) => s.sequences.map((q) => q.join('')).join('|');
@@ -643,7 +739,13 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
       if (Number.isInteger(i) && old.alternatives[i]) p.parts[old.id] = [i];
       return { progress: p, correct: null };
     }
-    if (old && p.done.includes(old.id) && (isChallenge(old) || asksQuestion(old) || old.kind === 'sequence')) {
+    // Sorteringshattens svar sparas (även i efterhand), så att senare luckor kan använda elevhemmet (houseOf).
+    if (old && p.done.includes(old.id) && old.kind === 'sorting' && action.type === 'answer') {
+      const a = sortingAnswers(old, action.answer);
+      if (a) p.parts[old.id] = a;
+      return { progress: p, correct: null };
+    }
+    if (old && p.done.includes(old.id) && (isChallenge(old) || asksQuestion(old) || old.kind === 'sequence' || old.kind === 'memory')) {
       if (action.type === 'hint' && isChallenge(old)) p.hints[old.id] = Math.min(old.hints.length, (p.hints[old.id] ?? 0) + 1);
       return { progress: p, correct: judge(data, old, action) };
     }
@@ -685,7 +787,12 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (action.type === 'next' && (p.parts[step.id] ?? []).length && index < data.steps.length - 1) complete();
     return { progress: p, correct: null };
   }
-  if (asksQuestion(step) || step.kind === 'sequence') {
+  if (step.kind === 'sorting' && action.type === 'answer') {
+    const a = sortingAnswers(step, action.answer);
+    if (a) p.parts[step.id] = a;
+    return { progress: p, correct: null };
+  }
+  if (asksQuestion(step) || step.kind === 'sequence' || step.kind === 'memory') {
     const correct = judge(data, step, action);
     if (correct) complete();
     return { progress: p, correct };
@@ -719,6 +826,12 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (correct && !(p.parts[step.id] ?? []).includes(-1)) p.parts[step.id] = [...(p.parts[step.id] ?? []), -1];
     return { progress: p, correct };
   }
+  if (step.kind === 'map' && action.type === 'arrange') {
+    if (step.unlock && !(p.parts[step.id] ?? []).includes(-1)) return { progress: p, correct: null };
+    const correct = judge(data, step, action);
+    if (correct) complete();
+    return { progress: p, correct };
+  }
   if (step.kind === 'map' && action.type === 'choose') {
     // Kartan måste vara väckt först.
     if (step.unlock && !(p.parts[step.id] ?? []).includes(-1)) return { progress: p, correct: null };
@@ -743,7 +856,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
 // ---- Testverktyg (behörighet per kalender och användare, se calendar_test_users) ----
 
 /** Steg som testverktygen kan fylla i och skicka in (utmaningar och frågor med rätt svar). */
-export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz';
+export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz' || s.kind === 'memory';
 /** Steg som kan nollställas: de ifyllbara och quizresultatet (då börjar quizet om, som Försök igen). */
 export const testResettable = (s: Step) => testFillable(s) || s.kind === 'score';
 
@@ -763,7 +876,18 @@ export function testSolution(data: AdventureData, step: Step): Record<string, un
     case 'spells':
       return { rounds: step.rounds.map((r) => r.correct) };
     case 'map':
-      return { unlock: step.unlock ? step.unlock.correct : null, place: step.answer };
+      return { unlock: step.unlock ? step.unlock.correct : null, place: step.answer, route: step.route };
+    case 'memory': {
+      // Paren som positioner i brickornas ordning (memoryDeck).
+      const deck = memoryDeck(step);
+      const pairs: [number, number][] = [];
+      deck.forEach((c, i) => {
+        if (pairs.some((p) => p.includes(i))) return;
+        const j = deck.indexOf(c, i + 1);
+        if (j > 0) pairs.push([i, j]);
+      });
+      return { pairs };
+    }
     case 'sequence':
       return { answer: sequenceAnswer(step) };
     case 'video':
@@ -884,6 +1008,8 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
     return { ...step, done, chosen: typeof i === 'number' && step.alternatives[i] ? i : null };
   }
   if (step.kind === 'story' || step.kind === 'gift' || step.kind === 'sequence') return { ...step, done };
+  // Minnespusslet: brickornas ordning är inte hemlig (den syns när man vänder), men klart blir det först på servern.
+  if (step.kind === 'memory') return { ...step, done, deck: memoryDeck(step) };
   if (step.kind === 'video') {
     const { url, correct, bonus, ...rest } = step;
     const source = videoSource(url);
@@ -924,7 +1050,8 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       answers: review && finished ? quizReview(data, progress) : null,
     };
   }
-  if (step.kind === 'sorting') return { ...step, done };
+  // saved: svaren finns på servern (för elevhemmet i senare luckor); annars skickar webbläsaren sina sparade svar.
+  if (step.kind === 'sorting') return { ...step, done, saved: !!progress.parts[step.id]?.length };
   const shownHints = { hintCount: step.hints.length, hints: step.hints.slice(0, progress.hints[step.id] ?? 0) };
   if (step.kind === 'potion') {
     const { answer, digit, symbol, ...rest } = step;
@@ -943,7 +1070,7 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
     };
   }
   if (step.kind === 'map') {
-    const { unlock, places, trails, clues, answer, found, digit, symbol, ...rest } = step;
+    const { unlock, places, trails, clues, answer, found, digit, symbol, route, links, start, ...rest } = step;
     const awake = !unlock || (progress.parts[step.id] ?? []).includes(-1) || done;
     return {
       ...rest,
@@ -959,6 +1086,11 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       clues: awake ? clues : [],
       solution: done ? answer : null,
       found: done ? found : '',
+      // Vägval: gångarna och startplatsen syns, vägen först när den är hittad.
+      start: awake ? start : '',
+      links: awake ? links : [],
+      routed: route.length > 0,
+      route: done ? route : null,
     };
   }
   if (step.kind === 'chest') {
@@ -1011,9 +1143,14 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
 }
 
 /** Det mottagaren får se: avklarade steg och det aktuella, aldrig de som kommer sedan. */
-export function adventureView(data: AdventureData, progress: Progress, redeemed: boolean) {
+export function adventureView(data: AdventureData, progress: Progress, redeemed: boolean, house?: House | null) {
   const index = currentIndex(data, progress);
+  // Elevhemmet från en tidigare lucka: {elevhem} i rubriker och texter, och house för stegens elevhemsvapen.
+  const steps = data.steps.slice(0, index + 1).map((s) => stepView(data, s, progress, redeemed));
+  const filled = usesHouse(data);
+  const withHouse = house !== undefined && filled;
   return {
+    ...(withHouse ? { house } : {}),
     title: data.title,
     theme: data.theme ?? 'standard',
     /** Knappen Spela upp dialogen igen; äldre luckor utan fältet får standardvärdet. */
@@ -1024,7 +1161,9 @@ export function adventureView(data: AdventureData, progress: Progress, redeemed:
     symbols: symbolSteps(data).map((s) => (progress.done.includes(s.id) ? s.symbol : null)),
     total: data.steps.length,
     current: index,
-    steps: data.steps.slice(0, index + 1).map((s) => stepView(data, s, progress, redeemed)),
+    steps: filled
+      ? steps.map((s) => ({ ...s, title: fillHouse(s.title, house ?? null), text: fillHouse(s.text, house ?? null), ...('declineText' in s && typeof s.declineText === 'string' ? { declineText: fillHouse(s.declineText, house ?? null) } : {}) }))
+      : steps,
     quiz: quizSteps(data).length
       ? { ...quizScore(data, progress), pass: scoreStep(data)?.pass ?? null, attempt: progress.quiz.attempt, lifelines: lifelinesLeft(progress.quiz, lifelineConfig(data)), comments: data.comments ?? null, phoneIntro: data.phoneIntro?.text ? data.phoneIntro : null }
       : null,

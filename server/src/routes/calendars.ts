@@ -7,7 +7,7 @@ import { logSecurity } from '../lib/audit.js';
 import { HttpError, notFound, param, parseBody } from '../lib/http.js';
 import { computeDoorStates, getAccessibleCalendar, listAccessibleCalendars } from '../services/access.js';
 import { actionSchema, adventureView, applyAction, finishQuiz, quizTestRange, readAdventure, resetStep, rewardReached, rewardRedeemable, stepReached, testFillable, testResettable, testSolution } from '../services/adventure.js';
-import { doorContent, findBlockInCalendar, loadProgress, saveProgress } from '../services/calendars.js';
+import { doorContent, findBlockInCalendar, houseFor, loadProgress, saveProgress } from '../services/calendars.js';
 import { normalizeAnswer } from '../services/blocks.js';
 import { buildCalendarView } from '../services/view.js';
 import { todayIn } from '../lib/dates.js';
@@ -145,7 +145,7 @@ export function calendarRoutes(ctx: Ctx): Router {
     const { progress, correct } = applyAction(adventure, loadProgress(ctx.db, a.user.id, block.id), action);
     saveProgress(ctx.db, a.user.id, block.id, progress);
     const redeemed = !!one(ctx.db, 'SELECT 1 FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
-    res.json({ correct, adventure: adventureView(adventure, progress, redeemed) });
+    res.json({ correct, adventure: adventureView(adventure, progress, redeemed, houseFor(ctx.db, String(req.params.calendarId), a.user.id, adventure)) });
   });
 
   // ---- Testverktyg: Autofyll, Slutför och Nollställ (behörighet per kalender och användare, avstängd som standard) ----
@@ -184,13 +184,13 @@ export function calendarRoutes(ctx: Ctx): Router {
       if (step.kind !== 'quiz') throw new HttpError(400, 'Steget är inte ett quiz');
       const next = finishQuiz(adventure, progress, b.correct ?? quizTestRange(adventure, progress).max);
       saveProgress(ctx.db, a.user.id, block.id, next);
-      res.json({ adventure: adventureView(adventure, next, redeemed) });
+      res.json({ adventure: adventureView(adventure, next, redeemed, houseFor(ctx.db, String(req.params.calendarId), a.user.id, adventure)) });
       return;
     }
     if (!testResettable(step)) throw new HttpError(400, 'Steget kan inte nollställas');
     const next = resetStep(adventure, progress, step.id);
     saveProgress(ctx.db, a.user.id, block.id, next);
-    res.json({ adventure: adventureView(adventure, next, redeemed) });
+    res.json({ adventure: adventureView(adventure, next, redeemed, houseFor(ctx.db, String(req.params.calendarId), a.user.id, adventure)) });
   });
 
   r.put('/:calendarId/blocks/:blockId/redeemed', (req, res) => {

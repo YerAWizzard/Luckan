@@ -249,3 +249,17 @@ Typsnitt i temat `bean` (`web/src/styles/bean.css`): EB Garamond (brödtext) och
 Rubriktypsnittet är [Mountains of Christmas](https://github.com/google/fonts/tree/main/apache/mountainsofchristmas) (Tart Workshop, Apache License 2.0, `web/public/fonts/MountainsofChristmas-Bold.ttf` med licenstexten `Apache-MountainsofChristmas.txt` bredvid), laddat lokalt.
 
 **Önskat autentiskt material (inte nedladdat, kräver användarens godkännande):** filmstillbilder av Kevin, Harry och Marv (avatarer), fällorna (strykjärnet, blåslampan, färgburkarna) och McCallister-huset i julskrud. Kandidatkällor: Home Alone Wiki på Fandom (homealone.fandom.com, filer som `Kevin_ha1.jpg`, `Harry-Lyme.jpg`, `Marv_Murchins.jpg`, `Fire_Booby_Trap.jpeg`, `Paint_cans.png`, `Mccallister_house_home_alone.jpg`), 20th Century Studios pressmaterial, eller stillbilder ur användarens egen Blu-ray/DVD. Läggs i `protected/homealone/` eller laddas upp i admin.
+
+
+## Lucka 10 (Mysteriet i Hogwarts hemliga korridorer)
+| Fil | Används till | Källa | Licens |
+|---|---|---|---|
+| protected/hogwarts/slott-natt.jpg (scen `hw-night`) | Hogwarts i snö en vinternatt | Skärmbild ur spelet Hogwarts Legacy (Avalanche Software / Warner Bros. Games, 2023) | © Warner Bros. Licensen inte verifierad: **endast privat bruk** |
+| protected/hogwarts/trappor.jpg (`hw-stairs`) | De rörliga trapporna | Hogwarts Legacy, skärmbild | som ovan |
+| protected/hogwarts/vid-behov-rummet.jpg (`requirement`) | Vid behov-rummet | Hogwarts Legacy, skärmbild | som ovan |
+| protected/hogwarts/stora-salen-ljus.jpg (`greathall-lit`) | Stora salen med svävande ljus | Hogwarts Legacy, skärmbild | som ovan |
+| protected/hogwarts/marodorkartan.jpg | Kartans bakgrund (`map`, variant `route`) | Foto av filmrekvisitan Marodörkartan, källan inte dokumenterad | © Warner Bros. **Endast privat bruk** |
+| Biblioteksbild `Hp10Hatten` | Sorteringshattens porträtt i samtalen | hogwarts/sorteringshatten.jpg (Suzelfe, CC BY-SA 4.0, se lucka 5) | CC BY-SA 4.0 |
+
+⚠ **Flaggat för granskning:** de fem bilderna ovan låg tidigare i `web/public/hogwarts` men flyttades 2026-12-07 till skyddad lagring (`protected/hogwarts/`, gitignorerad, adress `/api/protected/hogwarts/…`), eftersom licensen inte är verifierad. De måste kopieras manuellt till varje miljö (TEST: `Adventskalendern/protected/hogwarts/`) och bytas ut före en offentlig lansering. Minnespusslet använder elevhemmens vapen, Hogwartsvapnet och sorteringshatten.jpg (se lucka 5).
+

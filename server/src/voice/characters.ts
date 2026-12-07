@@ -4,6 +4,7 @@
  * Sprak och Albert har kvar sina Piper-röster (scripts/robot-voice.py) och påverkas inte.
  */
 import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LUCKA6_RINGVAN_DOKTORN, LUCKA6_RESULTAT_DOKTORN, LUCKA6_RINGVAN_SPELAREN, LUCKA6_SPELAREN } from './lucka6.js';
+import { LUCKA10_HATTEN, LUCKA10_SPELAREN } from './lucka10.js';
 import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
 import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
 import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
@@ -140,6 +141,27 @@ export const CHARACTERS: Record<string, Character> = {
         description: `A powerful, theatrical, creaky old male voice with great resonance, like an old storyteller in a vast stone hall. Thoughtful and dramatic; when announcing a Hogwarts house the voice becomes loud, powerful and triumphant. ${HAT_BASE}`,
       },
     ],
+  },
+  // Lucka 10 (Mysteriet i Hogwarts hemliga korridorer): Sorteringshattens befintliga röst och spelarens röst (som lucka 6 och 11).
+  'hatten-10': {
+    name: 'Sorteringshatten (lucka 10)',
+    voiceId: 'qHsZ5ZYl4gJQdCsKnJe2',
+    model: 'eleven_v3',
+    language: 'sv',
+    settings: { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 1 },
+    lines: LUCKA10_HATTEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA10_HATTEN),
+    sample: '',
+    variants: [],
+  },
+  'spelaren-10': {
+    name: 'Spelaren (kvinnlig, lucka 10)',
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: LUCKA10_SPELAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA10_SPELAREN),
+    sample: '',
+    variants: [],
   },
   // Lucka 11 (Shrek – Julkaos i träsket): designade svenska röster (Voice Design), en variant var. Inga imitationer av
   // filmens skådespelare, bara karaktärstyper. Sparade i användarens ElevenLabs-konto 2026-12-06 (--approve).

@@ -15,7 +15,7 @@ const flakes = Array.from({ length: 26 }, (_, i) => ({
 }) as CSSProperties);
 
 /** Vilken animation varje scen spelar. Bakgrunden är kalenderns egen målning. */
-const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null, palace: null, moonlight: 'slade', santashop: null, ballroom: null, salon: null, treasury: null, bedchamber: null, hogwarts: null, greathall: null, potions: null, library: null, 'corridor-hw': null, christmastree: null, sortinghall: null };
+const ACTOR: Record<AdventureScene, string | null> = { workshop: 'spis', night: 'snoglob', cave: 'tjuv', celebration: 'tomte-paket', castle: null, corridor: null, cellar: null, haga: null, studio: null, palace: null, moonlight: 'slade', santashop: null, ballroom: null, salon: null, treasury: null, bedchamber: null, hogwarts: null, greathall: null, potions: null, library: null, 'corridor-hw': null, christmastree: null, sortinghall: null, 'hw-night': null, 'hw-stairs': null, requirement: null, 'greathall-lit': null };
 
 type Awaken = NonNullable<AdventureStepView['awaken']>;
 
@@ -107,16 +107,18 @@ function Frost({ spot, cracking }: { spot: FrostSpot; cracking: boolean }) {
 
 export function Scene({ scene, mediaId, awaken = null, frost = null, cues = [] }: { scene: AdventureScene; mediaId: string | null; awaken?: Awaken | null; frost?: FrostSpot | null; cues?: string[] }) {
   if (!mediaId && (scene === 'haga' || scene === 'studio')) return <AlbertScene scene={scene} />;
-  if (!mediaId && isRoyalScene(scene)) return <RoyalScene scene={scene} />;
-  if (!mediaId && isHogwartsScene(scene)) return <HogwartsScene scene={scene} />;
+  if (!mediaId && isRoyalScene(scene) && !awaken) return <RoyalScene scene={scene} />;
+  // Staden vaknar fungerar även med temats inbyggda bild (t.ex. Stora salen i lucka 10), inte bara med egen bakgrund.
+  const photo = mediaId ? mediaUrl(mediaId) : awaken ? (royalImage(scene) ?? hogwartsImage(scene)) : null;
+  if (!mediaId && isHogwartsScene(scene) && !photo) return <HogwartsScene scene={scene} />;
   if (!mediaId && (scene === 'castle' || scene === 'corridor' || scene === 'cellar')) return <CastleScene scene={scene} />;
   // Senaste scenhändelsen ([scen: namn]) som klass och ett nytt lager per händelse, så att temats CSS kan animera den
   // (t.ex. skak, blixt och ljudord i lucka 9). Utan regler i temat syns ingenting.
   const latest = cues[cues.length - 1];
   return (
-    <div className={`scene scene--${scene} ${awaken && mediaId ? 'scene--awaken' : ''} ${frost && cues.includes('spricka') ? 'is-ringing' : ''} ${latest ? `scene--cue-${latest}` : ''}`} aria-hidden="true">
-      <div className="scene__photo" style={mediaId ? { backgroundImage: `url(${mediaUrl(mediaId)})` } : undefined} />
-      {awaken && mediaId && <Awakening src={mediaUrl(mediaId)} awaken={awaken} cues={cues} />}
+    <div className={`scene scene--${scene} ${awaken && photo ? 'scene--awaken' : ''} ${frost && cues.includes('spricka') ? 'is-ringing' : ''} ${latest ? `scene--cue-${latest}` : ''}`} aria-hidden="true">
+      <div className="scene__photo" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
+      {awaken && photo && <Awakening src={photo} awaken={awaken} cues={cues} />}
       {frost && mediaId && <Frost spot={frost} cracking={cues.includes('spricka')} />}
       <div className="scene__shade" />
       {scene === 'celebration' && <div className="scene__rays" />}

@@ -114,6 +114,20 @@ function KevinHint({ text }: { text: string }) {
   );
 }
 
+/** Ledtråden från Sorteringshatten. */
+function HatHint({ text }: { text: string }) {
+  return (
+    <div className="ah-albert" role="status">
+      <span className="ah-albert__face ah-albert__face--icon" aria-hidden="true">
+        🎩
+      </span>
+      <p className="ah-bubble">
+        <strong>Sorteringshatten:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
 /** Ensam hemma (lucka 9): Kevin kommenterar svaren; programledarens ledtråd är Kevins ledtråd. */
 const homealoneTheme: QuizTheme = {
   ...standard,
@@ -122,7 +136,10 @@ const homealoneTheme: QuizTheme = {
   prize: 'julklappen under granen',
 };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme };
+/** Hogwarts (lucka 10): Sorteringshatten ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
+const hogwartsTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🎩', label: 'Fråga Hatten' } }, Hint: HatHint, prize: 'julhälsningen' };
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

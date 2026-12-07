@@ -439,3 +439,34 @@ Kevin (`uXGWk2cfcLvNxDxc6u5U`), Harry (`Bx1NQbPad2dsrVudYE4P`) och Marv (`F3pAhI
 
 ### Filmklipp
 Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" och "Booby Traps (3/5)", *Home Alone* (1990), © Twentieth Century Fox.
+
+
+## Lucka 10: Mysteriet i Hogwarts hemliga korridorer
+
+### Musik (befintliga och fria filer, ingen AI-musik)
+| Steg | Spår | Fil |
+|---|---|---|
+| Den mörka julaftonen | `midnight` | protected/musik (se lucka 5) |
+| Kartan | `sneaky` | smygande.mp3 |
+| Bakom ekdörren | `wizard` | hw-trollkarl.mp3 |
+| Minnespusslet | `magic` | magi.mp3 |
+| Babblarn och quizet, resultatet | `weasel`, `holiday-weasel` | hw-vessla.mp3, holiday-weasel.mp3 |
+| Stora salen | `valley` | hw-dalen.mp3 |
+| Julhälsningen | `bells` | hw-klockor.mp3 |
+
+Harry Potter-filmmusiken (`hp-*`, `hp-cloak`) används inte: filerna finns inte i `protected/hp/`.
+
+### Atmosfär (ElevenLabs Sound Effects, `npm run sfx -- --loop`, 2026-12-07)
+| Namn | Fil | Prompt (förkortad) | Volym |
+|---|---|---|---|
+| `slott-korridor` | slott-korridor.mp3 (22 s, sömlös slinga) | "empty medieval stone castle corridor at night in winter: distant wind, crackling torches, echo" | 0,55 |
+| `stora-salen` | stora-salen.mp3 (22 s, sömlös slinga) | "huge medieval great hall at a Christmas feast: distant murmur, clinking goblets, fireplace" | 0,5 |
+
+Nivåerna är satta som varuhus-slingan (samma källa och prompttyp), inte uppmätta: ffmpeg med mp3-stöd saknades. Mät gärna med `ebur128` och justera `AMBIENCES` i `web/src/calendar/sound.ts`. Villkor: ElevenLabs.
+
+### Ljudeffekter
+`fotsteg-sten`, `viskningar`, `dorr-knarr-hp`, `trollformel`, `poltergeist-fniss`, `lejonvral`, `gravling`, `ornskri`, `ormvas`, `kort-vand` och `ljus-tands` är skapade med ElevenLabs Sound Effects (`npm run sfx`, 2026-12-06). `celesta` och `uggla` återanvänder hw-celesta.mp3 och hw-uggla.mp3 från lucka 5 (se ovan).
+
+### Röster
+Sorteringshatten (`hatten-10`): användarens befintliga röst "Sorting hat - svenska" (samma som i lucka 5). Spelaren (`spelaren-10`): samma röst som i lucka 6 och 11. Repliker i `server/src/voice/lucka10.ts` (eleven_v3), 27 filer i `web/public/julljud/rost`. Babblarn talar bara i berättartexten (ingen röst).
+
