@@ -10,7 +10,7 @@ import { stepSound } from '../routes/settings.js';
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
 export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };

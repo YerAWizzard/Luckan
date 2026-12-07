@@ -114,9 +114,10 @@ Undersökt originalmaterial som **inte** används (2026-12-01):
 | ah-connect.mp3 (uppkoppling och Spraks räknande) | [Dial up connection (short)](https://commons.wikimedia.org/wiki/File:Dial_up_connection_(short).oga), MP3 från Commons | Ezwa (PDsounds) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | ah-busy.mp3 (Sprak lägger på) | [Toy phone line busy](https://commons.wikimedia.org/wiki/File:Toy_phone_line_busy.ogg), MP3 från Commons | stephan (PDsounds) | Public domain |
 | ah-drum.mp3 (trumvirvel vid låst svar) | [Assorted rimshots – 4-second roll](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_assorted_rimshots_-_4-second_roll.wav), MP3 från Commons | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| protected/musik/haga-jul.mp3 (musiken `haga-jul`: välkomstsidan, de tre filmsidorna och paketet) | [Juleaften, aah hvor er du sød / Nu er det jul igen](https://archive.org/details/78_juleaften-aah-hvor-er-du-sd-nu-er-det-jul-igen_det-gule-pals-orkester_gbia7038556a), 78-varvare (Winner), digitaliserad av Great 78 Project / Leif Druedahl-samlingen på Internet Archive | Det gule Palæs orkester, Köpenhamn (instrumental salongsorkester, inspelningsår okänt, före 1963) | Ingen licens angiven. Melodierna är traditionella och inspelningens närstående rättigheter har troligen löpt ut (EU, inspelningar före 1963), men arrangemanget kan vara skyddat. **Endast privat bruk**, skyddad lagring. Granskas före offentlig lansering |
 | ah-crash.mp3 (50/50) | [Crash cymbal](https://commons.wikimedia.org/wiki/File:Crash_cymbal.ogg), MP3 från Commons | Clngre | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
-Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttagen. Haga-sidorna, filmerna, resultatet och paketet är utan bakgrundsmusik; bara quizet har musik (O Tannenbaum). Telefonsignalen spelas på låg volym. Ingen instrumental inspelning av Nu är det jul igen eller Räven raskar över isen med fri licens hittades (bara sjungna arkivinspelningar). Ringsignal, uppkoppling, räknande, upptagetton, trumvirvel och cymbal är inspelningar; bara en bit av varje spelas. Korta pip, glitch, snäpp och glitter är fortfarande syntetiska (ingen fri inspelning hittades). Vinstljudet är godkänt och behålls.
+Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttagen. Sedan 2026-12-07 (på användarens begäran) har Haga-sidorna, filmsidorna och paketet musiken `haga-jul` (78-varvaren ovan), resultatet fortsätter med quizets O Tannenbaum (`tension`) och vouchern har Deck the Halls (`triumph`). Under filmerna pausas musiken som vanligt. Telefonsignalen spelas på låg volym. Ingen instrumental inspelning av Nu är det jul igen eller Räven raskar över isen med fri licens hittades (bara sjungna arkivinspelningar). Ringsignal, uppkoppling, räknande, upptagetton, trumvirvel och cymbal är inspelningar; bara en bit av varje spelas. Korta pip, glitch, snäpp och glitter är fortfarande syntetiska (ingen fri inspelning hittades). Vinstljudet är godkänt och behålls.
 
 Spraks röst (Ring en vän) och Alberts "Hebbe lille!": 141 färdiga ljudfiler i web/public/julljud/rost/ (16 kHz WAV, namn = textens kontrollsumma, listade i index.json). Gjorda offline med [Piper](https://github.com/OHF-voice/piper1-gpl) 1.8.0 och rösten [sv_SE-nst-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/sv/sv_SE/nst/medium), tränad av KBLab (Kungliga biblioteket) på NST-data från Språkbanken, licens CC0 enligt modellkortet. Piper (GPL-3.0) körs bara lokalt för att skapa filerna och ingår inte i appen; ingen talsyntes körs i PROD. Robotkaraktären (fem halvtoner upp, lätt plåtklang, tvekande pauser vid "...", bip-bop, tankevisslingar och glada pip) skapas i scripts/robot-voice.py; bip-ljuden är genererade, inga inspelningar. Nya repliker: npm run voice:lines -- --file <lucka.json> --generate (Piper i %LOCALAPPDATA%/adventskalendern-piper eller PIPER_HOME). Samma text återanvänder samma fil i kommande luckor.
 
@@ -126,7 +127,7 @@ Undersökt originalmaterial som **inte** används (2026-12-02):
 
 | Material | Rättighetsläge | Beslut |
 |---|---|---|
-| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Används inte. Ingen bakgrundsmusik på Haga-sidorna |
+| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Används inte. Haga-sidorna har i stället en gammal 78-varvare med Nu är det jul igen (`haga-jul`, se ovan) |
 | Alberts repliker, t.ex. "Hebbe lille!" (Sten-Åke Cederhök) | Del av SVT:s program, ingen fri licens | Text och talsyntes i stället. Originalrösten hörs bara i de inbäddade filmerna |
 | Spraks röst från Mysteriet på Greveholm | Del av SVT:s program | Används inte. Undertexter tills Spraks förinspelade röst finns (BACKLOG #17) |
 
@@ -388,3 +389,14 @@ ElevenLabs, befintliga röster (se `docs/VOICES.md`). Sprak (Ring en vän) läse
 - Extraklippet under filmrutan ("Är du på extra Mr. Beanig humor?"): [Christmas Shopping | Funny Clip | Classic Mr. Bean](https://www.youtube.com/watch?v=W91IK06uv5E), officiella kanalen Classic Mr Bean, 5:25, spelas i samma biograf (`bonus` på videosteget).
 - Kalkonen: [Christmas Turkey | Mr. Bean Official](https://www.youtube.com/watch?v=aFgLrWiNHFc), utsnitt 2:30–4:00 (`clipStart` 150, `clipEnd` 240).
 Uppladdaren kontrollerad via YouTube oEmbed (författare "Mr Bean"). © Tiger Aspect; visas bara via YouTubes inbäddning.
+
+### Lucka 3: bearbetning och ljudstyrka för `haga-jul` (2026-12-07)
+
+Originalet (mp3 från Internet Archive, 2:51, stereo från en monoskiva) är bearbetat utan filter: 1,95 s tystnad och nålbrus i början borttagen, likspänningsförskjutning borttagen, mono, +6 dB, 0,4 s intoning och 2 s uttoning, 128 kbit/s. Knaster och sus från skivan är kvar (autentiskt).
+
+Integrerad ljudstyrka enligt ITU-R BS.1770 (pyloudnorm, avkodat med miniaudio). Med den mätningen ligger referensen holiday-weasel.mp3 på -17,5 LUFS (-19,3 med mätningen i tabellen för lucka 11), alltså ca -30,7 LUFS i spelet med spårvolym 0,22.
+
+| Fil | Mätt | Spårvolym | Steg | I spelet (ungefär) |
+|---|---|---|---|---|
+| haga-jul.mp3 | -25,1 LUFS, topp -7,3 dBFS | 0,5 | 100 % | ca -31,1 LUFS (samma nivå som referensen, inom 0,5 dB) |
+| o-tannenbaum.mp3 (quizet och resultatet i lucka 3, oförändrat) | -22,7 LUFS | 0,3 (standard) | 100 % | ca -33,2 LUFS |

@@ -78,6 +78,9 @@ const TRACKS: Record<AdventureMusic, Track> = {
   frankincense: { src: file('frankincense'), volume: 0.22 },
   // Lucka 8: Kevin MacLeod, We Wish You a Merry Christmas (CC BY 3.0, samma fil som luckmusiken). Volymen ger samma upplevda nivå som holiday-weasel.
   'merry-christmas': { src: file('god-jul'), volume: 0.16 },
+  // Lucka 3 (Haga): Det gule Palæs orkester, Juleaften, åh hvor er du sød / Nu er det jul igen (78-varvare). Skyddad lagring
+  // (rättighetsstatus oklar, endast privat bruk), läggs i protected/musik/. Volymen ger samma upplevda nivå som holiday-weasel.
+  'haga-jul': { src: '/api/protected/musik/haga-jul.mp3', volume: 0.5 },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';

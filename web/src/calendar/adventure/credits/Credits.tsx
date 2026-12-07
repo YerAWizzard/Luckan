@@ -77,6 +77,7 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'sugarplum-dark': { title: 'Sugar Plum Dark Mix', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100623', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
   frankincense: { title: 'Frankincense and Myrrh', author: 'Scott Buckley (www.scottbuckley.com.au)', source: 'https://www.scottbuckley.com.au/library/frankincense-and-myrrh/', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
   'merry-christmas': { title: 'We Wish You a Merry Christmas', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  'haga-jul': { title: 'Juleaften, åh hvor er du sød / Nu er det jul igen (78-varvare)', author: 'Det gule Palæs orkester, Köpenhamn (Winner)', source: 'https://archive.org/details/78_juleaften-aah-hvor-er-du-sd-nu-er-det-jul-igen_det-gule-pals-orkester_gbia7038556a', license: 'Äldre inspelning, traditionella melodier. Endast privat bruk' },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
