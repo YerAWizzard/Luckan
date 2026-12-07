@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { mediaUrl } from '../../api';
 import type { AdventureStepView } from '../../types';
-import { sound } from '../sound';
+import { sound, type Playback } from '../sound';
 import { voiceUrl } from '../voice';
 import { Dialog } from './quiz/QuizParts';
 import { splitSub, Subtitle } from './subtitle';
@@ -18,7 +18,7 @@ export function Reaction({ step, line, mood, speak, delay = 700 }: { step: Adven
   useEffect(() => {
     if (!speak || !said.text) return;
     let live = true;
-    let spoken: HTMLAudioElement | null = null;
+    let spoken: Playback | null = null;
     const t = window.setTimeout(() => {
       void voiceUrl(said.text).then((url) => {
         if (live && url) spoken = sound.voice(url);

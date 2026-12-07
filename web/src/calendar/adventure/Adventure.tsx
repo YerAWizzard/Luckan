@@ -11,7 +11,7 @@ import { Puzzle } from './greveholm/Puzzle';
 import { Video } from './greveholm/Video';
 import { castle } from './greveholm/castleAudio';
 import { Actor, Banner, Confetti, hasActor, Scene } from './Scene';
-import { adventureTrack, answerSound, effectPulses, effectSeconds, playEffect, sound } from '../sound';
+import { adventureTrack, answerSound, effectPulses, effectSeconds, playEffect, sound, type Playback } from '../sound';
 import { albert } from './albert/albertAudio';
 import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
@@ -576,7 +576,7 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
   useEffect(() => {
     if (!quoteText) return;
     let live = true;
-    let spoken: HTMLAudioElement | null = null;
+    let spoken: Playback | null = null;
     const t = window.setTimeout(() => {
       void voiceUrl(quoteText).then((url) => {
         if (live && url) spoken = sound.voice(url);

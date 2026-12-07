@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { usePrefersReducedMotion } from '../../stage';
-import { sound } from '../../sound';
+import { sound, type Playback } from '../../sound';
 import { albert, wait } from './albertAudio';
 import { mediaUrl } from '../../../api';
 import { voiceUrl } from '../../voice';
@@ -85,7 +85,7 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
   const [count, setCount] = useState(reduced ? score : 0);
   /** Felbesvarade frågor vars rätta svar visats: svaret avslöjas först efter klick (gäller alla luckor). */
   const [revealed, setRevealed] = useState<number[]>([]);
-  const spoken = useRef<HTMLAudioElement | null>(null);
+  const spoken = useRef<Playback | null>(null);
   useEffect(() => {
     if (reduced) return setCount(score);
     let n = 0;

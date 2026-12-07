@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { mediaUrl } from '../../api';
 import type { AdventureStepView, ReplayButtonMode } from '../../types';
 import { Dialog } from './quiz/QuizParts';
-import { effectEnded, playEffect, sound } from '../sound';
+import { effectEnded, playEffect, sound, type Playback } from '../sound';
 import { voiceUrl } from '../voice';
 /** [undertext: …] sist i stycket: översättning som visas under repliken (rösten läser repliken, inte undertexten). */
 import { SUB } from './subtitle';
@@ -119,7 +119,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
   useEffect(() => {
     let cancelled = false;
     let t = 0;
-    let spoken: HTMLAudioElement | null = null;
+    let spoken: Playback | null = null;
     // Start i nästa tick: React kör effekter två gånger vid montering i utvecklingsläget (StrictMode). Den första,
     // avbrutna körningen hinner då aldrig starta, så första repliken får sin röst och sina ljud även i TEST.
     const begin = window.setTimeout(() => {
@@ -127,7 +127,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       const key = `${run}-${shown}`;
       const line = shown > 0 && !replay.current && played.current !== key ? lines[shown - 1] : undefined;
       played.current = key;
-      let audio: HTMLAudioElement | null = null;
+      let audio: Playback | null = null;
       // Ljudtaggarna spelas i tur och ordning; en upprepad effekt (sist) väntar man inte på.
       const effects = (async () => {
         // ", samtidigt" startar effekten tillsammans med föregående i stället för efter den.
@@ -185,7 +185,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       window.clearTimeout(begin);
       window.clearTimeout(t);
       // Klick till nästa replik: rösten tystnar i stället för att prata i munnen på nästa (sista repliken får tala klart).
-      if (!finished) (spoken as HTMLAudioElement | null)?.pause();
+      if (!finished) (spoken as Playback | null)?.pause();
     };
   }, [shown, run, declined]); // eslint-disable-line react-hooks/exhaustive-deps
   // Autoscroll: den senaste repliken glider mjukt in mitt i bild.

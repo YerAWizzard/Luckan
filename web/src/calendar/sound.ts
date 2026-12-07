@@ -4,6 +4,13 @@ import { castle } from './adventure/greveholm/castleAudio';
 import { albert } from './adventure/albert/albertAudio';
 import type { AdventureMusic, DoorContent } from '../types';
 import { soundLevels } from './soundSettings';
+import { getVolume, mediaWantsSound, playVoice, releaseMedia, setVolume, type VoicePlayer } from './audioEngine';
+
+/** Ett ljud som spelas: en ljudeffekt (HTMLAudioElement) eller en replik (VoicePlayer, audioEngine.ts). */
+export type Playback = HTMLAudioElement | VoicePlayer;
+/** Volym för en pågående uppspelning: ljudelement via setVolume/getVolume (iOS, se audioEngine.ts), repliker direkt. */
+const volumeOfPlayback = (p: Playback) => (p instanceof HTMLMediaElement ? getVolume(p) : p.volume);
+const setPlaybackVolume = (p: Playback, v: number) => (p instanceof HTMLMediaElement ? setVolume(p, v) : void (p.volume = v));
 
 /** Färdiga inspelningar i /julljud. Källor och licenser: docs/SOUND-CREDITS.md. */
 const file = (name: string) => `/julljud/${name}.mp3`;
@@ -196,7 +203,7 @@ class Sound {
   private duckers = new Map<string, number>();
   private ramp = 0;
   /** Ljudeffekter som spelas just nu (stopEffects). */
-  private active = new Set<HTMLAudioElement>();
+  private active = new Set<Playback>();
   /** Atmosfärsljudet (AMBIENCES): eget slingande lager under musiken, med samma sänkning, paus och volyminställning. */
   private amb: HTMLAudioElement | null = null;
   private ambName: Ambience | null = null;
@@ -207,8 +214,8 @@ class Sound {
     albert.setAudible(!this.muted && !document.hidden);
     // Inställningarna (Inställningar i menyn) gäller direkt: volymen ändras och musiken pausas vid Av.
     soundLevels.subscribe(() => {
-      if (this.music && this.src) this.music.volume = this.target(this.src);
-      if (this.amb) this.amb.volume = this.ambTarget();
+      if (this.music && this.src) setVolume(this.music, this.target(this.src));
+      if (this.amb) setVolume(this.amb, this.ambTarget());
       if (soundLevels.music() === 0) this.amb?.pause();
       if (soundLevels.music() === 0) this.music?.pause();
       else this.resume();
@@ -258,7 +265,7 @@ class Sound {
       console.warn(`Musiken saknas: ${src}. Lägg in en egen kopia (admin: Egen musik, eller filen i web/public${src}).`);
     });
     // Musiken tonas in mjukt, och den förra tonas ut (fadeOut).
-    this.music.volume = 0;
+    setVolume(this.music, 0);
     this.fadeIn(this.music, this.target(src));
     this.resume();
   }
@@ -272,14 +279,14 @@ class Sound {
   private retarget() {
     const el = this.music;
     if (!el || !this.src) return;
-    const from = el.volume;
+    const from = getVolume(el);
     const to = this.target(this.src);
     const t0 = performance.now();
     const run = ++this.ramp;
     const tick = () => {
       if (this.music !== el || this.ramp !== run) return;
       const k = Math.min(1, (performance.now() - t0) / 500);
-      el.volume = from + (to - from) * k;
+      setVolume(el, from + (to - from) * k);
       if (k < 1) requestAnimationFrame(tick);
     };
     tick();
@@ -290,7 +297,7 @@ class Sound {
     const step = target / steps;
     const tick = () => {
       if (this.music !== el) return;
-      el.volume = Math.min(target, el.volume + step);
+      setVolume(el, Math.min(target, getVolume(el) + step));
       if (--steps > 0) window.setTimeout(tick, 60);
     };
     window.setTimeout(tick, 60);
@@ -320,7 +327,7 @@ class Sound {
     if (!next) return;
     const a = new Audio(file(next));
     a.loop = true;
-    a.volume = 0;
+    setVolume(a, 0);
     this.amb = a;
     rampVolume(a, this.ambTarget(), AMBIENCE_FADE);
     this.resume();
@@ -342,12 +349,16 @@ class Sound {
     const level = soundLevels.effects();
     if (this.muted || this.held || level === 0) return null;
     const a = new Audio(effectFile(EFFECT_FILE[name] ?? name));
-    a.volume = Math.min(1, (EFFECT_VOLUME[name] ?? 0.7) * level);
+    setVolume(a, Math.min(1, (EFFECT_VOLUME[name] ?? 0.7) * level));
     a.playbackRate = EFFECT_RATE[name] ?? 1;
     a.loop = !!opts?.loop;
     void a.play().catch(() => undefined);
     this.active.add(a);
-    const forget = () => this.active.delete(a);
+    // En effekt spelas bara en gång: när den är klar eller stoppad kopplas den loss (ljudmotorn på iOS).
+    const forget = () => {
+      this.active.delete(a);
+      releaseMedia(a);
+    };
     a.addEventListener('ended', forget);
     a.addEventListener('pause', forget);
     const clip = EFFECT_CLIP[name];
@@ -363,23 +374,26 @@ class Sound {
     return a;
   }
 
-  /** En inspelad replik (voiceUrl) med effektvolymen; musiken sänks medan den hörs. Stoppas också av stopEffects. */
-  voice(src: string, duckLevel = DUCK): HTMLAudioElement | null {
+  /**
+   * En inspelad replik (voiceUrl) med effektvolymen; musiken sänks medan den hörs. Stoppas också av stopEffects.
+   * Spelas genom den gemensamma ljudmotorn (audioEngine.ts, Web Audio), aldrig med ett nytt HTMLAudioElement: repliker
+   * startas efter asynkrona anrop, utanför klicket, och spärras då på iOS. Repliken tar alltid sin riktiga längd.
+   */
+  voice(src: string, duckLevel = DUCK): VoicePlayer | null {
     const level = soundLevels.effects();
     if (this.muted || this.held || level === 0) return null;
-    const a = new Audio(src);
-    a.volume = Math.min(1, level);
-    void a.play().catch(() => a.dispatchEvent(new Event('error')));
+    const a = playVoice(src, Math.min(1, level));
+    if (!a) return null;
     // Effekter som redan hörs (t.ex. larmet) sänks medan någon talar, så att rösten aldrig överröstas.
-    const lowered = [...this.active].map((e) => [e, e.volume] as const);
-    for (const [e, v] of lowered) e.volume = v * VOICE_OVER_EFFECTS;
+    const lowered = [...this.active].map((e) => [e, volumeOfPlayback(e)] as const);
+    for (const [e, v] of lowered) setPlaybackVolume(e, v * VOICE_OVER_EFFECTS);
     this.active.add(a);
     const key = `rost-${++effectRuns}`;
     this.duck(true, duckLevel, key);
     const done = () => {
       this.active.delete(a);
       this.duck(false, duckLevel, key);
-      for (const [e, v] of lowered) e.volume = v;
+      for (const [e, v] of lowered) setPlaybackVolume(e, v);
     };
     for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, done);
     return a;
@@ -436,6 +450,7 @@ class Sound {
     albert.setAudible(true);
     if (this.music?.paused && soundLevels.music() > 0) void this.music.play().catch(() => undefined);
     if (this.amb?.paused && soundLevels.music() > 0) void this.amb.play().catch(() => undefined);
+    if ((this.music || this.amb) && soundLevels.music() > 0) mediaWantsSound();
   }
 
   private fadeOut() {
@@ -444,15 +459,11 @@ class Sound {
     if (!old) return;
     // Knappt en sekund, så att scenbyten glider över i stället för att klippas.
     let steps = 16;
-    const step = old.volume / steps;
+    const step = getVolume(old) / steps;
     const fade = () => {
-      old.volume = Math.max(0, old.volume - step);
+      setVolume(old, getVolume(old) - step);
       if (--steps > 0) window.setTimeout(fade, 60);
-      else {
-        old.pause();
-        old.removeAttribute('src');
-        old.load();
-      }
+      else stopAudio(old);
     };
     fade();
   }
@@ -491,14 +502,14 @@ const AMBIENCE_UNDER_MUSIC = 0.5;
 /** Mjuk volymändring (en pågående ändring på samma element avbryts). */
 const ramps = new WeakMap<HTMLAudioElement, number>();
 function rampVolume(a: HTMLAudioElement, to: number, ms: number, done?: () => void) {
-  const from = a.volume;
+  const from = getVolume(a);
   const t0 = performance.now();
   const run = (ramps.get(a) ?? 0) + 1;
   ramps.set(a, run);
   const tick = () => {
     if (ramps.get(a) !== run) return;
     const k = Math.min(1, (performance.now() - t0) / ms);
-    a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+    setVolume(a, from + (to - from) * k);
     if (k < 1) window.setTimeout(tick, 40);
     else done?.();
   };
@@ -508,6 +519,7 @@ function stopAudio(a: HTMLAudioElement) {
   a.pause();
   a.removeAttribute('src');
   a.load();
+  releaseMedia(a);
 }
 
 /** Långa effekter tonas ut efter så här många sekunder, så att de inte ligger kvar över nästa steg. */
@@ -515,10 +527,12 @@ function stopAudio(a: HTMLAudioElement) {
 const VOICE_OVER_EFFECTS = 0.35;
 const EFFECT_CLIP: Partial<Record<Effect, number>> = { 'tardis-avfard': 9, nodsignal: 5, 'cyberman-fotsteg': 6, 'tardis-spakar': 5, snosteg: 5, 'trott-pip': 2, platkrasch: 4, knackning: 3, hjartslag: 7, 'dovt-pip': 7, 'dalek-aktivering': 1.2, 'dalek-brum': 8, 'katt-andning': 5, 'katt-vaknar': 5, 'sno-knae': 1.5, 'katt-spinn': 6, 'klocktorn-slag': 11, 'is-spricker': 5, vind: 6, brasa: 6 };
 function fadeOut(a: HTMLAudioElement) {
-  const step = a.volume / 10;
+  // Tio steg, alltid: uttoningen tar slut även där volymen inte kan läsas tillbaka (iOS).
+  const step = getVolume(a) / 10;
+  let left = 10;
   const t = window.setInterval(() => {
-    a.volume = Math.max(0, a.volume - step);
-    if (a.volume <= 0.001) {
+    setVolume(a, getVolume(a) - step);
+    if (--left <= 0 || a.paused) {
       window.clearInterval(t);
       a.pause();
     }
@@ -538,7 +552,7 @@ export function playEffect(name: string | undefined, opts?: { duck?: boolean; lo
 }
 
 /** Löses när effekten har spelat klart (eller stoppats). */
-export function effectEnded(a: HTMLAudioElement | null) {
+export function effectEnded(a: Playback | null) {
   return new Promise<void>((resolve) => {
     if (!a || a.ended || a.paused) return resolve();
     for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, () => resolve(), { once: true });
@@ -549,7 +563,8 @@ export function effectEnded(a: HTMLAudioElement | null) {
 export function previewEffect(name: string) {
   if (!isEffect(name)) return;
   const a = new Audio(effectFile(EFFECT_FILE[name] ?? name));
-  a.volume = EFFECT_VOLUME[name] ?? 0.7;
+  setVolume(a, EFFECT_VOLUME[name] ?? 0.7);
+  a.addEventListener('ended', () => releaseMedia(a), { once: true });
   void a.play().catch(() => undefined);
 }
 

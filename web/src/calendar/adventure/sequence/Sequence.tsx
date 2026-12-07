@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AdventureAction, AdventureStepView } from '../../../types';
 import { mediaUrl } from '../../../api';
 import { usePrefersReducedMotion } from '../../stage';
-import { playEffect, sound } from '../../sound';
+import { audioContext } from '../../audioEngine';
+import { playEffect, sound, type Playback } from '../../sound';
 import { soundLevels } from '../../soundSettings';
 import { voiceUrl } from '../../voice';
 import { ActionRow, Dialog, Message } from '../quiz/QuizParts';
@@ -29,12 +30,15 @@ function partsOf(len: number): [number, number][] {
 type Phase = 'intro' | 'listen' | 'play' | 'wrong' | 'between' | 'done';
 type Act = (a: AdventureAction) => Promise<boolean | null>;
 
-let ctx: AudioContext | null = null;
-/** En mjuk, "sonisk" ton: sinus med lätt vibrato och en svag överton, som följer effektvolymen och ljudknappen. */
+/**
+ * En mjuk, "sonisk" ton: sinus med lätt vibrato och en svag överton, som följer effektvolymen och ljudknappen. Spelas i
+ * den gemensamma, upplåsta ljudmotorn: en egen AudioContext skapad utanför klicket förblir tyst på iOS.
+ */
 function tone(i: number, ms: number) {
   const level = soundLevels.effects();
   if (sound.muted || level === 0) return;
-  ctx ??= new AudioContext();
+  const ctx = audioContext();
+  if (!ctx) return;
   const t = ctx.currentTime;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, t);
@@ -82,7 +86,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
   const [lit, setLit] = useState<number | null>(null);
   const [said, setSaid] = useState(step.done ? lines.done : lines.intro);
   const run = useRef(0);
-  const spoken = useRef<HTMLAudioElement | null>(null);
+  const spoken = useRef<Playback | null>(null);
   /** Pågående replik: tonerna börjar aldrig förrän den är klar. */
   const talking = useRef<Promise<void>>(Promise.resolve());
 

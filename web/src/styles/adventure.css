@@ -37,6 +37,36 @@
   font-size: 1.2rem;
   cursor: pointer;
 }
+/* Spärrat ljud (audioEngine.ts, t.ex. iOS): knappen pulserar och en etikett uppmanar till ett klick som återupptar
+   ljudet. Knappen är redan positionerad (sticky eller fixed), så etiketten placeras intill den. */
+.sound-button.is-blocked {
+  box-shadow: 0 0 0 3px #ffd36a;
+  animation: sound-blocked 1.6s ease-in-out infinite;
+}
+.sound-button__hint {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@keyframes sound-blocked {
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 211, 106, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-button.is-blocked {
+    animation: none;
+  }
+}
 .sound-button--sheet {
   position: sticky;
   z-index: 6;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import type { AdventureStepView } from '../../../types';
-import { sound } from '../../sound';
+import { sound, type Playback } from '../../sound';
 import { voiceUrl } from '../../voice';
 import { usePrefersReducedMotion } from '../../stage';
 
@@ -66,7 +66,7 @@ function useRandomVoices(lines: string[], open: boolean) {
     if (!open || !lines.length) return;
     let live = true;
     let timer = 0;
-    let current: HTMLAudioElement | null = null;
+    let current: Playback | null = null;
     let last = -1;
     sound.duck(true, OPEN_DUCK, 'halsning');
     const next = (wait: number) => {
