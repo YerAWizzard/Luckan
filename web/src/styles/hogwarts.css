@@ -2415,3 +2415,187 @@
 .adventure .adventure__step .hw-place__who {
   font-size: clamp(0.64rem, 2.5cqi, 0.92rem);
 }
+
+/* ---------- Lucka 10: vägvalet på Marodörkartan (kartan, vyvariant route) ----------
+   Fotot av kartan (filmrekvisitan) ligger under; gångar, platser och fotspår läggs ovanpå i bläck. */
+.hw-map--route {
+  background: #e9d3a1;
+}
+.hw-map__photo {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  filter: saturate(0.9);
+}
+.hw-map--route::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(244, 227, 189, 0.55), rgba(244, 227, 189, 0.78));
+}
+.hw-map--route .hw-map__ink,
+.hw-map--route .hw-place {
+  z-index: 1;
+}
+.hw-map__corridor {
+  stroke: #5a3418;
+  stroke-width: 0.5;
+  stroke-dasharray: 1.4 1;
+  opacity: 0.75;
+}
+.hw-foot {
+  fill: #3a2010;
+  animation: hw-foot-in 0.35s var(--d) ease-out backwards;
+}
+@keyframes hw-foot-in {
+  from {
+    opacity: 0;
+  }
+}
+.hw-foot--mystery {
+  fill: #6a2a14;
+  animation: hw-foot-fade 3.6s var(--d) ease-in-out infinite;
+}
+@keyframes hw-foot-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 0.55;
+  }
+}
+.hw-foot--found {
+  fill: var(--hw-scarlet);
+}
+.hw-map--route .hw-place.is-here .hw-place__dot {
+  background: var(--hw-scarlet);
+  border-color: var(--hw-scarlet);
+  box-shadow: 0 0 0 4px rgba(122, 20, 32, 0.28);
+}
+.hw-map--route .hw-place.is-visited:not(.is-here) .hw-place__dot {
+  background: #5a3418;
+}
+.hw-map--route .hw-place.is-next .hw-place__dot {
+  animation: hw-next 1.4s ease-in-out infinite;
+}
+@keyframes hw-next {
+  50% {
+    box-shadow: 0 0 0 5px rgba(240, 200, 96, 0.75);
+  }
+}
+.hw-map--route .hw-place:not(.is-next):not(.is-here):not(.is-visited):not(.is-found) {
+  opacity: 0.7;
+}
+.hw-route__where {
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- Lucka 10: elevhemsmärket (berättelsens house) ---------- */
+.hw-house-badge {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0 auto var(--step-gap);
+  animation: hw-pop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.hw-house-badge__crest {
+  width: clamp(64px, 12dvh, 110px);
+  height: auto;
+  filter: drop-shadow(0 0 14px var(--house, var(--hw-gold)));
+}
+.hw-house-badge__name {
+  padding: 2px 14px;
+  border: 1px solid var(--house, var(--hw-gold));
+  border-radius: 999px;
+  font-family: var(--hw-title);
+  letter-spacing: 0.06em;
+  color: var(--hw-gold);
+}
+
+/* ---------- Lucka 10: minnespusslet i Hogwartsfärger (elevhemmens vapen på pergament) ---------- */
+.adventure--hogwarts .mem-board {
+  --mem-back: linear-gradient(160deg, #5a1420, #2a0a10);
+  --mem-face: var(--hw-parchment);
+  --mem-line: var(--hw-gold);
+  --mem-glow: var(--hw-gold);
+  --mem-ink: var(--hw-ink);
+}
+.adventure--hogwarts .mem-card__back {
+  background: radial-gradient(circle, rgba(240, 200, 96, 0.35) 0 22%, transparent 23%) center / 100% no-repeat, var(--mem-back);
+}
+.adventure--hogwarts .mem-card__back::after {
+  content: 'H';
+  font-family: var(--hw-title);
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  color: var(--hw-gold);
+}
+.adventure--hogwarts .mem-card__label {
+  font-family: var(--hw-title);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-foot,
+  .hw-foot--mystery,
+  .hw-map--route .hw-place.is-next .hw-place__dot,
+  .hw-house-badge {
+    animation: none;
+  }
+  .hw-foot--mystery {
+    opacity: 0.4;
+  }
+}
+
+/* Quizet i Hogwarts (lucka 10): midnattsblått och karmosin med guldkant, Cinzel i frågan. Samma mått och
+   placering som designsystemets quiz; bara färger och typsnitt byts. */
+.adventure--hogwarts {
+  --ah-gold: var(--hw-gold);
+}
+.adventure--hogwarts .ah-question {
+  background: linear-gradient(180deg, #8a1a26, #4a0b13);
+  box-shadow: inset 0 3px 0 rgba(240, 200, 96, 0.75), inset 0 -3px 0 rgba(240, 200, 96, 0.75);
+}
+.adventure--hogwarts .ah-question h3 {
+  font-family: var(--hw-title);
+}
+.adventure--hogwarts .ah-question__number,
+.adventure--hogwarts .ah-locked {
+  color: var(--hw-gold);
+  font-family: var(--hw-title);
+}
+.adventure--hogwarts .ah-option {
+  background: linear-gradient(180deg, #1d2a52, #0b1230);
+  box-shadow: inset 0 2px 0 rgba(240, 200, 96, 0.55), inset 0 -2px 0 rgba(240, 200, 96, 0.55);
+  font-family: var(--hw-text);
+}
+.adventure--hogwarts .ah-option.is-locked {
+  background: linear-gradient(180deg, #f6d77e, #a97a22);
+  color: #241505;
+}
+.adventure--hogwarts .ah-option.is-right {
+  background: linear-gradient(180deg, #f0c860, #8a6114);
+  color: #1d1203;
+}
+.adventure--hogwarts .ah-option.is-wrong {
+  background: linear-gradient(180deg, #7a1420, #3a0710);
+}
+.adventure--hogwarts .ah-lifeline {
+  background: radial-gradient(circle at 50% 30%, #2a3a6e, #0b1230);
+  font-family: var(--hw-text);
+}
+.adventure--hogwarts .ah-ladder li.is-pass,
+.adventure--hogwarts .ah-ladder__pass::before {
+  border-color: var(--hw-gold);
+}
+.adventure--hogwarts .ah-verdict {
+  background: rgba(29, 42, 82, 0.55);
+  border-color: var(--hw-gold);
+  font-family: var(--hw-text);
+}
+.adventure--hogwarts .ah-verdict.is-wrong {
+  background: rgba(74, 11, 19, 0.55);
+  border-color: #d06a76;
+}

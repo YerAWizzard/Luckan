@@ -226,7 +226,7 @@ function FindMap({ step, busy, last, act, onNext }: Props) {
 }
 
 /** Bilden under vägvalet: stegets figurbild om den är vald i admin, annars fotot av filmrekvisitan (IMAGE-CREDITS.md). */
-const ROUTE_PHOTO = '/hogwarts/marodorkartan.jpg';
+const ROUTE_PHOTO = '/api/protected/hogwarts/marodorkartan.jpg';
 
 /** Fotspår längs en sträcka i kartans koordinater (x 0–100, y 0–140): vänster och höger fot om vartannat. */
 function footprints(a: [number, number], b: [number, number], spacing = 3.2) {
@@ -285,11 +285,26 @@ function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
     playEffect('fotsteg-sten');
   }
 
-  async function follow() {
-    const ok = await act({ type: 'arrange', stepId: step.id, order: path });
+  async function follow(order = path) {
+    const ok = await act({ type: 'arrange', stepId: step.id, order });
     if (ok === false) setWrong((w) => w + 1);
     if (ok) hogwarts.effect('sparkle');
   }
+  // Testverktyg: Autofyll går vägen fram till platsen före gömstället, Slutför går hela vägen och prövar den som vanligt.
+  const routeOf = (s: Record<string, unknown>) => (Array.isArray(s.route) ? (s.route as string[]) : []);
+  useTestHandle({
+    fill: (s) => {
+      const r = routeOf(s);
+      if (r.length > 1) setPath(r.slice(0, -1));
+    },
+    submit: (s) => {
+      const r = routeOf(s);
+      if (!r.length || step.done) return;
+      setPath(r);
+      return follow(r);
+    },
+  });
+
 
   return (
     <>

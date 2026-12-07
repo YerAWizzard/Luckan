@@ -19,11 +19,12 @@ const SCENES: Record<Name, { image: string; snow: boolean; candles: boolean; mot
   christmastree: { image: '/hogwarts/julgran.jpg', snow: true, candles: false, motes: true, steam: false },
   // Filmens riktiga Stora sal (kulissen i Warner Bros. Studio Tour). Godkänd av användaren; byt inte utan instruktion.
   sortinghall: { image: '/hogwarts/stora-salen-studio.jpg', snow: true, candles: true, motes: true, steam: false },
-  // Lucka 10 (Mysteriet i Hogwarts hemliga korridorer): bilder ur Hogwarts Legacy (CC BY 3.0, se IMAGE-CREDITS.md).
-  'hw-night': { image: '/hogwarts/slott-natt.jpg', snow: true, candles: false, motes: false, steam: false },
-  'hw-stairs': { image: '/hogwarts/trappor.jpg', snow: false, candles: true, motes: true, steam: false },
-  requirement: { image: '/hogwarts/vid-behov-rummet.jpg', snow: false, candles: false, motes: true, steam: false },
-  'greathall-lit': { image: '/hogwarts/stora-salen-ljus.jpg', snow: true, candles: false, motes: true, steam: false },
+  // Lucka 10 (Mysteriet i Hogwarts hemliga korridorer): skärmbilder ur spelet Hogwarts Legacy. Licensen är inte verifierad,
+  // så de ligger i skyddad lagring (endast privat bruk, se IMAGE-CREDITS.md).
+  'hw-night': { image: '/api/protected/hogwarts/slott-natt.jpg', snow: true, candles: false, motes: false, steam: false },
+  'hw-stairs': { image: '/api/protected/hogwarts/trappor.jpg', snow: false, candles: true, motes: true, steam: false },
+  requirement: { image: '/api/protected/hogwarts/vid-behov-rummet.jpg', snow: false, candles: false, motes: true, steam: false },
+  'greathall-lit': { image: '/api/protected/hogwarts/stora-salen-ljus.jpg', snow: true, candles: false, motes: true, steam: false },
 };
 
 export const hogwartsImage = (scene: AdventureScene) => (isHogwartsScene(scene) ? SCENES[scene].image : null);

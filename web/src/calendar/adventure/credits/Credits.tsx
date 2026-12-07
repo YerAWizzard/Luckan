@@ -35,6 +35,9 @@ const SCENES: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
 };
 
 const CC_BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
+/** Lucka 10: skärmbilder ur Hogwarts Legacy, licensen inte verifierad (IMAGE-CREDITS.md). */
+const LEGACY_SHOT = { author: 'Avalanche Software / Warner Bros. Games (Hogwarts Legacy, 2023), skärmbild', source: 'https://www.hogwartslegacy.com/', license: '© Warner Bros. Licensen inte verifierad, skyddad lagring, endast privat bruk' };
+
 const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
   hogwarts: { title: 'Burg Hohenzollern im Winter', author: 'Björn Appel', source: 'https://commons.wikimedia.org/wiki/File:Burg-Hohenzollern-Winter.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
   greathall: { title: "Hogwart's Great Hall, Warner Bros Harry Potter Studio, London", author: 'Ank Kumar', source: 'https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg', license: 'CC BY-SA 4.0' },
@@ -42,6 +45,11 @@ const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
   library: { title: "Duke Humfrey's Library, Bodleian Library, Oxford", author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Duke_Humfrey%27s_Library_Interior_3,_Bodleian_Library,_Oxford,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
   'corridor-hw': { title: 'Gloucester Cathedral Cloister', author: 'David Iliff', source: 'https://commons.wikimedia.org/wiki/File:Gloucester_Cathedral_Cloister,_Gloucestershire,_UK_-_Diliff.jpg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 },
   sortinghall: { title: "Hogwart's Great Hall, Warner Bros Harry Potter Studio, London", author: 'Ank Kumar', source: 'https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg', license: 'CC BY-SA 4.0' },
+  // Lucka 10: skärmbilder ur spelet Hogwarts Legacy (skyddad lagring).
+  'hw-night': { title: 'Hogwarts i snö en vinternatt', ...LEGACY_SHOT },
+  'hw-stairs': { title: 'De rörliga trapporna', ...LEGACY_SHOT },
+  requirement: { title: 'Vid behov-rummet', ...LEGACY_SHOT },
+  'greathall-lit': { title: 'Stora salen med de svävande ljusen', ...LEGACY_SHOT },
   christmastree: { title: "Queen Victoria's Christmas Tree (Royal Collection)", author: 'William Corden d.y.', source: 'https://commons.wikimedia.org/wiki/File:William_Corden_the_Younger_(1819-1900)_-_Queen_Victoria%27s_Christmas_Tree_-_RCIN_402566_-_Royal_Collection.jpg', license: PD },
 };
 
@@ -107,6 +115,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'shrek') out.push(...shrekCredits(step));
   if (theme === 'trolltider') out.push(...trolltiderCredits(step));
   if (theme === 'bean') out.push(...beanCredits(step));
+  if (theme === 'hogwarts') out.push(...hp10Credits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
     const dm = step.provider === 'dailymotion';
@@ -132,6 +141,22 @@ const SHREK_PORTRAITS: Credit[] = [
   { kind: 'Porträtt', title: 'Åsnan (Donkey), officiell figurbild', author: 'DreamWorks Animation, via Wikipedia', source: 'https://en.wikipedia.org/wiki/File:Donkey_(Shrek).png', license: '© DreamWorks Animation. Endast privat bruk' },
   { kind: 'Porträtt', title: 'Pepparkaksgubben (Gingy), officiell figurbild', author: 'DreamWorks Animation, via WikiShrek (Fandom)', source: 'https://shrek.fandom.com/wiki/Gingerbread_Man', license: '© DreamWorks Animation. Endast privat bruk' },
 ];
+/** Lucka 10 (Mysteriet i Hogwarts hemliga korridorer): kartan, minnespusslets vapen, Sorteringshattens röst och effekterna. */
+const MARAUDERS_MAP: Credit = { kind: 'Bild', title: 'Marodörkartan (filmrekvisitan), foto', author: 'Okänd fotograf (källan inte dokumenterad)', source: 'https://www.wbstudiotour.co.uk/', license: '© Warner Bros. Skyddad lagring, endast privat bruk' };
+const HP10_VOICES: Credit = { kind: 'Röster', title: 'Sorteringshatten och spelaren', author: 'ElevenLabs (användarens sparade röster)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor' };
+const HP10_SFX: Credit = { kind: 'Ljudeffekter', title: 'Stenkorridor, viskningar, dörr, poltergeist, elevhemmens djur och ljus som tänds (genererade)', author: 'ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor' };
+const HP10_SCENES = ['hw-night', 'hw-stairs', 'requirement', 'greathall-lit'];
+function hp10Credits(step: AdventureStepView): Credit[] {
+  if (!HP10_SCENES.includes(step.scene) && step.kind !== 'memory' && !step.routed) return [];
+  const out: Credit[] = [];
+  if (step.kind === 'map' && step.routed && !step.figureMediaId) out.push(MARAUDERS_MAP);
+  if (step.kind === 'memory' && step.cards?.some((k) => k.image.includes('/hogwarts/vapen-'))) out.push(HOUSE_CRESTS);
+  if ((step.cast ?? []).some((c) => c.name === 'Sorteringshatten')) out.push(SORTING_HAT);
+  if (step.kind === 'story' || step.kind === 'score') out.push(HP10_VOICES);
+  out.push(HP10_SFX);
+  return out;
+}
+
 function shrekCredits(step: AdventureStepView): Credit[] {
   const out: Credit[] = [SHREK_WORLD];
   // Bildbibliotekets id skiljer sig mellan miljöer: Slottsviken känns igen på sitt id, övriga bakgrunder är stillbilder ur Shrek the Halls.

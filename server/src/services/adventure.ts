@@ -856,7 +856,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
 // ---- Testverktyg (behörighet per kalender och användare, se calendar_test_users) ----
 
 /** Steg som testverktygen kan fylla i och skicka in (utmaningar och frågor med rätt svar). */
-export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz';
+export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz' || s.kind === 'memory';
 /** Steg som kan nollställas: de ifyllbara och quizresultatet (då börjar quizet om, som Försök igen). */
 export const testResettable = (s: Step) => testFillable(s) || s.kind === 'score';
 
@@ -876,7 +876,18 @@ export function testSolution(data: AdventureData, step: Step): Record<string, un
     case 'spells':
       return { rounds: step.rounds.map((r) => r.correct) };
     case 'map':
-      return { unlock: step.unlock ? step.unlock.correct : null, place: step.answer };
+      return { unlock: step.unlock ? step.unlock.correct : null, place: step.answer, route: step.route };
+    case 'memory': {
+      // Paren som positioner i brickornas ordning (memoryDeck).
+      const deck = memoryDeck(step);
+      const pairs: [number, number][] = [];
+      deck.forEach((c, i) => {
+        if (pairs.some((p) => p.includes(i))) return;
+        const j = deck.indexOf(c, i + 1);
+        if (j > 0) pairs.push([i, j]);
+      });
+      return { pairs };
+    }
     case 'sequence':
       return { answer: sequenceAnswer(step) };
     case 'video':

@@ -44,7 +44,12 @@ function actionsFor(data: AdventureData, step: Step, s: Record<string, unknown>)
     case 'spells':
       return (s.rounds as number[]).map((c, index) => ({ type: 'part', stepId: id, index, answer: String(c) }));
     case 'map':
-      return [...(s.unlock === null ? [] : [{ type: 'part' as const, stepId: id, index: -1, answer: String(s.unlock) }]), { type: 'choose', stepId: id, place: String(s.place) }];
+      return [
+        ...(s.unlock === null ? [] : [{ type: 'part' as const, stepId: id, index: -1, answer: String(s.unlock) }]),
+        (s.route as string[]).length ? { type: 'arrange' as const, stepId: id, order: s.route as string[] } : { type: 'choose' as const, stepId: id, place: String(s.place) },
+      ];
+    case 'memory':
+      return [{ type: 'answer', stepId: id, answer: (s.pairs as number[][]).map((p) => p.join('-')).join(',') }];
     case 'sequence':
       return [{ type: 'answer', stepId: id, answer: String(s.answer) }];
     case 'video':

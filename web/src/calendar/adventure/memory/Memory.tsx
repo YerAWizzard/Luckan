@@ -7,6 +7,7 @@ import { useSaved } from '../progress/Saved';
 import { Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
 import { SymbolIcon } from '../symbols/Symbols';
+import { useTestHandle } from '../testing/TestTools';
 
 interface Props {
   step: AdventureStepView;
@@ -71,6 +72,25 @@ export function Memory({ step, busy, last, act, onNext, storageKey }: Props) {
     }
     timer.current = window.setTimeout(() => setOpen([]), reducedMotion() ? 700 : PEEK_MS);
   }
+
+  // Testverktyg: Autofyll vänder upp alla par utom det sista, Slutför vänder upp alla och skickar in dem som vanligt.
+  const solution = (s: Record<string, unknown>) => (Array.isArray(s.pairs) ? (s.pairs as [number, number][]) : []);
+  useTestHandle({
+    fill: (s) => {
+      const all = solution(s);
+      setPairs(all.slice(0, Math.max(0, all.length - 1)));
+      setOpen([]);
+    },
+    submit: (s) => {
+      const all = solution(s);
+      if (!all.length || step.done) return;
+      setPairs(all);
+      setOpen([]);
+      setFresh(all[all.length - 1]);
+      playEffect(cards[deck[all[all.length - 1][0]]]?.sound, { duck: true });
+      return submit(all);
+    },
+  });
 
   function restart() {
     window.clearTimeout(timer.current);

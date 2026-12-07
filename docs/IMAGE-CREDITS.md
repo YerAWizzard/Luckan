@@ -235,3 +235,16 @@ Alla bilder ligger i bildbiblioteket med fasta id:n (`library/<id>.jpg`), inlagd
 Typsnitt i temat `bean` (`web/src/styles/bean.css`): EB Garamond (brödtext) och IM FELL English (rubriker), båda redan i `web/public/fonts/` (SIL OFL). Ljusslingan i rutans överkant är en CSS-ljuseffekt, ingen illustration.
 
 **Granskas före en eventuell offentlig lansering:** de fem bilderna från Tiger Aspect (YouTube-miniatyrerna och Beans porträtt). Fritt licensierade alternativ: stillbilder ur "Can't Sleep Bean (Mr Bean Full Episode).webm" på Wikimedia Commons (CC BY 3.0).
+
+## Lucka 10 (Mysteriet i Hogwarts hemliga korridorer)
+| Fil | Används till | Källa | Licens |
+|---|---|---|---|
+| protected/hogwarts/slott-natt.jpg (scen `hw-night`) | Hogwarts i snö en vinternatt | Skärmbild ur spelet Hogwarts Legacy (Avalanche Software / Warner Bros. Games, 2023) | © Warner Bros. Licensen inte verifierad: **endast privat bruk** |
+| protected/hogwarts/trappor.jpg (`hw-stairs`) | De rörliga trapporna | Hogwarts Legacy, skärmbild | som ovan |
+| protected/hogwarts/vid-behov-rummet.jpg (`requirement`) | Vid behov-rummet | Hogwarts Legacy, skärmbild | som ovan |
+| protected/hogwarts/stora-salen-ljus.jpg (`greathall-lit`) | Stora salen med svävande ljus | Hogwarts Legacy, skärmbild | som ovan |
+| protected/hogwarts/marodorkartan.jpg | Kartans bakgrund (`map`, variant `route`) | Foto av filmrekvisitan Marodörkartan, källan inte dokumenterad | © Warner Bros. **Endast privat bruk** |
+| Biblioteksbild `Hp10Hatten` | Sorteringshattens porträtt i samtalen | hogwarts/sorteringshatten.jpg (Suzelfe, CC BY-SA 4.0, se lucka 5) | CC BY-SA 4.0 |
+
+⚠ **Flaggat för granskning:** de fem bilderna ovan låg tidigare i `web/public/hogwarts` men flyttades 2026-12-07 till skyddad lagring (`protected/hogwarts/`, gitignorerad, adress `/api/protected/hogwarts/…`), eftersom licensen inte är verifierad. De måste kopieras manuellt till varje miljö (TEST: `Adventskalendern/protected/hogwarts/`) och bytas ut före en offentlig lansering. Minnespusslet använder elevhemmens vapen, Hogwartsvapnet och sorteringshatten.jpg (se lucka 5).
+

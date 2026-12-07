@@ -507,6 +507,9 @@ export const AMBIENCES = {
   'vinter-trask': { label: 'Vintervind och träsk (utomhus)', volume: 0.17 },
   // Lucka 8: varuhus i julrusch (ElevenLabs Sound Effects, sömlös loop, -30,3 LUFS; kalibrerad till samma styrka som brasan).
   varuhus: { label: 'Varuhus i julrusch: sorl, kassor och avlägsen mässingsorkester (inomhus)', volume: 0.65 },
+  // Lucka 10: slottet nattetid och Stora salen (ElevenLabs Sound Effects, sömlösa slingor på 22 s; nivån satt som varuhus, inte uppmätt).
+  'slott-korridor': { label: 'Stenkorridor i ett slott en vinternatt: vind, facklor och eko (inomhus)', volume: 0.55 },
+  'stora-salen': { label: 'Stora salen vid julmiddagen: avlägset sorl, bägare och brasa (inomhus)', volume: 0.5 },
 } as const satisfies Record<string, { label: string; volume: number }>;
 export type Ambience = keyof typeof AMBIENCES;
 const isAmbience = (name: string): name is Ambience => name in AMBIENCES;

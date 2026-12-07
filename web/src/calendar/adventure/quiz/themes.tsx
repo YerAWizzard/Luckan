@@ -100,7 +100,24 @@ const lisebergTheme: QuizTheme = {
 /** Mr. Bean (lucka 8): samma quiz; programledarens ledtråd heter bara Ledtråd, som i en brittisk julfrågesport. */
 const beanTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔎', label: 'Ledtråd' } }, prize: 'julkortet' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme };
+/** Ledtråden från Sorteringshatten. */
+function HatHint({ text }: { text: string }) {
+  return (
+    <div className="ah-albert" role="status">
+      <span className="ah-albert__face ah-albert__face--icon" aria-hidden="true">
+        🎩
+      </span>
+      <p className="ah-bubble">
+        <strong>Sorteringshatten:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
+/** Hogwarts (lucka 10): Sorteringshatten ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
+const hogwartsTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🎩', label: 'Fråga Hatten' } }, Hint: HatHint, prize: 'julhälsningen' };
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, hogwarts: hogwartsTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;
