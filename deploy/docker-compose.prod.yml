@@ -15,7 +15,7 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
-    image: onsdagsluckan:${APP_VERSION:-0.1.0}
+    image: onsdagsluckan:${APP_VERSION:-0.2.0}
     container_name: onsdagsluckan-prod
     restart: unless-stopped
     # Kör som deploy-användaren på värden så att datakatalogen kan ägas av den (inte root/uid 1000).
