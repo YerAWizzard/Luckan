@@ -1,7 +1,10 @@
 import { albert } from '../albert/albertAudio';
 import { AlbertFigure } from '../albert/Art';
 import { Phone } from '../albert/Phone';
+import { useEffect } from 'react';
 import type { AdventureTheme } from '../../../types';
+import { sound } from '../../sound';
+import { voiceUrl } from '../../voice';
 import { ChristmasDecor, TardisDecor } from './Quiz';
 import type { QuizTheme, QuizThemes } from './theme';
 
@@ -139,7 +142,33 @@ const homealoneTheme: QuizTheme = {
 /** Hogwarts (lucka 10): Sorteringshatten ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
 const hogwartsTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🎩', label: 'Fråga Hatten' } }, Hint: HatHint, prize: 'julhälsningen' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme };
+/** Ledtråden från Krampus (lucka 12): hans porträtt ur bildbiblioteket och repliken med inspelad röst (om filen finns). */
+function KrampusHint({ text }: { text: string }) {
+  useEffect(() => {
+    let live = true;
+    let spoken: ReturnType<typeof sound.voice> = null;
+    void voiceUrl(text).then((url) => {
+      if (live && url) spoken = sound.voice(url);
+    });
+    return () => {
+      live = false;
+      spoken?.pause();
+    };
+  }, [text]);
+  return (
+    <div className="ah-albert kr-hint" role="status">
+      <img className="kr-hint__face" src="/api/media/Kr12KrampusPortratt/file" alt="" aria-hidden="true" />
+      <p className="ah-bubble">
+        <strong>Krampus:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
+/** Krampus (lucka 12): Krampus ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
+const krampusTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔔', label: 'Fråga Krampus' } }, Hint: KrampusHint, prize: 'julkortet' };
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

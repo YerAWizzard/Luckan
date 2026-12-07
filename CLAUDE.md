@@ -157,6 +157,25 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - Uppdatera `docs/MODULES.md` när en modul eller vyvariant tillkommer.
 - **Svarsljud (rätt/fel) har en enda hanterare** (`answerSound` i `web/src/calendar/sound.ts`) och är konfigurerbara: globala standardljud i Admin → Ljud och per steg Standard, Eget eller Avstängt. Lägg aldrig till hårdkodade rätt/fel-ljud eller undantag per lucka eller stegtyp i komponenter eller teman; nya ljud läggs i det gemensamma ljudbiblioteket (`EFFECTS`). Framtida moduler använder samma bibliotek och hanterare. Luckornas JSON-filer i `data/` ska innehålla stegens ljudval (`okSound`, `failSound`) så att de bevaras vid import.
 
+### Berättelseregler (permanent regel, 2026-12-07)
+Gäller alla nya luckor (från lucka 12). Godkända luckor ändras inte i efterhand för att följa dem.
+- **Användaren är normalt inte en karaktär i berättelsen.** Inga repliker, voicelines eller avatar/profilbild för spelaren (`{namn}` i `cast`).
+- Karaktärerna pratar med varandra eller vänder sig direkt till besökaren ("du").
+- Användaren deltar främst genom de interaktiva utmaningarna (pussel, quiz, spelmoment).
+- Undantag bara när deltagandet verkligen tillför något, t.ex. ett framtida juläventyr hos familjen Weasley på The Burrow.
+- Prioritera levande handling (repliker, ljud, scenhändelser) framför långa berättartexter.
+- Avslutningar ska vara minnesvärda (animation, ljud, en sista komisk eller rörande vändning), inte bara statiska textrutor.
+
+### Gemensamma kvalitetskrav för nya luckor (2026-12-07)
+Kvalitetsreferenser: lucka 11 (Shrek) och lucka 8 (Mr. Bean).
+- Bakgrundsmusik genom hela luckan, balanserade nivåer (`musicVolume`, LUFS-tabellen i `docs/SOUND-CREDITS.md`), atmosfärsljud och synkroniserade ljudeffekter.
+- Kompletta karaktärsanpassade voicelines för alla repliker (även resultatets reaktioner och julkortets citat).
+- Tematiska ikoner, karaktärsbilder och bakgrundsbilder. Inga placeholders och ingen generisk AI-musik.
+- Konsekvent CSS, typografi, marginaler och knappstorlekar enligt designsystemet; mobilanpassning enligt reglerna ovan.
+- Fungerande testverktyg (`testSolution` och `useTestHandle`) för varje utmaning.
+- Dokumenterade källor och rättigheter (credits-filerna och informationsrutan).
+- Inga nya fysiska gåvor eller upplevelsevouchers utan att användaren uttryckligen ber om det; avsluta hellre med ett julkort (`reward` med `redeemable: false`).
+
 ### Voucherstandard (permanent regel, 2026-12-07)
 Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina vouchers (menyn i kalendern) och presentkort och kuponger i luckorna. Ett gemensamt kort: `web/src/calendar/VoucherCard.tsx`, CSS `.vcard` i `design-system.css`, data från `GET /api/calendars/:id/vouchers` (`server/src/services/vouchers.ts`). Luckornas egna temade belöningskort (`reward` i äventyren) påverkas inte.
 - **Typografisk hierarki, uppifrån:**
@@ -229,5 +248,5 @@ Kommande luckor utvecklas parallellt, en lucka per branch och worktree, från `m
 - **Arbeta bara i den egna luckans worktree och branch.** Starta med `npm run dev` i worktreens rot; portar, datakatalog, cookie och `FAKE_NOW` kommer från worktreens `.env` (skapad av `scripts/worktree-init.mjs`).
 - **Ingen delad skrivbar data:** varje worktree har en egen SQLite-ögonblicksbild av TEST, egna uploads, egna `node_modules`. Peka aldrig `DATA_DIR` mot en annan miljö. TEST (5274, `main`) och PROD rörs inte från en luckworktree.
 - **Gemensamma moduler samordnas:** kontrollera registret i `docs/PARALLELL-UTVECKLING.md` och `docs/MODULES.md` först, registrera ändringen där, bygg generella moduler i en egen branch (`feat/modul-<namn>`) som luckorna mergar in i stället för att kopiera kod. Nya poster i gemensamma listor (`main.tsx`, `variants.ts`, `themes.tsx`, `sound.ts`) läggs sist.
-- **Migreringsnummer är reserverade:** `main`/moduler 10–69, lucka 7: 70–79, lucka 9: 90–99, lucka 10: 100–109, lucka 11: 110–119.
+- **Migreringsnummer är reserverade:** `main`/moduler 10–69, lucka 7: 70–79, lucka 9: 90–99, lucka 10: 100–109, lucka 11: 110–119, lucka 12: 120–129, lucka 13: 130–139.
 - **Integration i `main`** sker först när användaren ber om det: `git merge main` i luckans worktree och lös konflikter där, kontrollera migreringsnummer, säkerhetskopiera TEST-databasen, `git merge --no-ff feat/lucka-<N>` lokalt i `main`, kopiera luckans JSON (`data/` är gitignorerad) och kör `npm run door:import` i TEST. Ingen push eller deploy utan separat godkännande.

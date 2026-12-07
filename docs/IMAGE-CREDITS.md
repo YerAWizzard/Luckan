@@ -264,3 +264,23 @@ Rubriktypsnittet är [Mountains of Christmas](https://github.com/google/fonts/tr
 
 ⚠ **Flaggat för granskning:** de fem bilderna ovan låg tidigare i `web/public/hogwarts` men flyttades 2026-12-07 till skyddad lagring (`protected/hogwarts/`, gitignorerad, adress `/api/protected/hogwarts/…`), eftersom licensen inte är verifierad. De måste kopieras manuellt till varje miljö (TEST: `Adventskalendern/protected/hogwarts/`) och bytas ut före en offentlig lansering. Minnespusslet använder elevhemmens vapen, Hogwartsvapnet och sorteringshatten.jpg (se lucka 5).
 
+
+## Lucka 12 (Den missförstådda Krampus)
+
+Alla bilder ligger i bildbiblioteket med fasta id (`npm run library:import -- --id …`, källfilerna i `data/lucka12/bilder/`), så att samma id fungerar i worktreen, TEST och PROD. Porträtten är beskurna ur äldre vykort i originalfärg.
+
+| Id | Används | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| `Kr12BgNatt` (1600 × 1066) | Vinternatten (byn som vaknar, `awaken`) | [Winter town (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Winter_town_(Unsplash).jpg) (Hallstatt) | Daniela Castro | CC0 |
+| `Kr12BgByn` | Krampus entré | [Hallstatt winter.jpg](https://commons.wikimedia.org/wiki/File:Hallstatt_winter.jpg) | Thomas Fabian | CC BY-SA 2.0 |
+| `Kr12BgKrampuslauf` | Legenden, filmsteget | [Poertschach Krampuslauf 30112012 788.jpg](https://commons.wikimedia.org/wiki/File:Poertschach_Krampuslauf_30112012_788.jpg) | Johann Jaritz | CC BY-SA 3.0 AT |
+| `Kr12BgMarknad` | Julklappskaoset, logikpusslet | [Christkindlmarkt Innsbruck Altstadt.jpg](https://commons.wikimedia.org/wiki/File:Christkindlmarkt_Innsbruck_Altstadt.jpg) | Simon Legner | CC BY-SA 4.0 |
+| `Kr12BgMarknadFlod` | Klockspelet | [Christkindlmarkt Innsbruck Marktplatz (20171221 183104).jpg](https://commons.wikimedia.org/wiki/File:Christkindlmarkt_Innsbruck_Marktplatz_(20171221_183104).jpg) | Simon Legner | CC BY-SA 4.0 |
+| `Kr12BgStube1909` | Quizet, resultatet | [Jakob Josef Koganowsky Stube mit Kachelofen 1909.jpg](https://commons.wikimedia.org/wiki/File:Jakob_Josef_Koganowsky_Stube_mit_Kachelofen_1909.jpg) | Jakob Josef Koganowsky | Public domain |
+| `Kr12BgStuga` | Finalen (med spis-animationen `banner: 'spis'`), julkortet | [Montafon 202 Gaschurn Lukas-Tschofen-Stube (fcm).jpg](https://commons.wikimedia.org/wiki/File:Montafon_202_Gaschurn_Lukas-Tschofen-Stube_(fcm).jpg) | Frank C. Müller | CC BY-SA 3.0 |
+| `Kr12KrampusPortratt` (400 × 400) | Krampus porträtt (samtal, quizledtråd, resultat, julkortets citat) | [Krampus 1900s 3.jpg](https://commons.wikimedia.org/wiki/File:Krampus_1900s_3.jpg), vykort ca 1900, beskuret | Okänd | Public domain |
+| `Kr12NikolausPortratt` (400 × 400) | Nikolaus porträtt | [Nikolaus und Krampus.jpg](https://commons.wikimedia.org/wiki/File:Nikolaus_und_Krampus.jpg), vykort tidigt 1900-tal, beskuret | Okänd | Public domain |
+| `Kr12Julkort` (400 × 539) | Julkortet (klickbart) | Samma vykort, helt | Okänd | Public domain |
+| `Kr12JulkortWacik` (1280 × 1677) | Julhälsningens popup | [Franz Wacik Krampus und Nikolo.jpg](https://commons.wikimedia.org/wiki/File:Franz_Wacik_Krampus_und_Nikolo.jpg) (1922) | Franz Wacik | Public domain |
+
+Typsnitt: Grenze Gotisch (`web/public/fonts/GrenzeGotisch-Variable.ttf`, Omnibus-Type, SIL OFL 1.1, licens i `OFL-GrenzeGotisch.txt`). Filmklipp (inbäddat): AP, "Traditional Krampus run delights spectators in Austria" (YouTube `Fb6RKRRSQoU`) och extralänken DW Cultures "Krampus: The creepiest Christmas creature you'll ever meet" (`eH3kVX6_CKk`).

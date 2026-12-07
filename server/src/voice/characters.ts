@@ -8,6 +8,7 @@ import { LUCKA10_HATTEN, LUCKA10_SPELAREN } from './lucka10.js';
 import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
 import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
 import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
+import { LUCKA12_KRAMPUS, LUCKA12_NIKOLAUS } from './lucka12.js';
 import { LUCKA9_BUZZ, LUCKA9_HARRY, LUCKA9_KEVIN, LUCKA9_MARV } from './lucka9.js';
 
 export interface VoiceVariant {
@@ -365,6 +366,30 @@ export const CHARACTERS: Record<string, Character> = {
     language: 'en',
     lines: LUCKA9_BUZZ.map(([t]) => t),
     say: Object.fromEntries(LUCKA9_BUZZ),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 12 (Den missförstådda Krampus): befintliga förinställda röster (kontot har nått gränsen på 10 egna röster
+  // 2026-12-07, Voice Design-proven i data/local/rostprov/ kunde inte sparas). Karaktären bärs av känslotaggarna.
+  krampus: {
+    name: 'Krampus (lucka 12)',
+    // Brian – Deep, Resonant and Comforting (förinställd röst): djup, mjuk under ytan.
+    voiceId: 'nPczCjzI2devNBz1zQrb',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA12_KRAMPUS.map(([t]) => t),
+    say: Object.fromEntries(LUCKA12_KRAMPUS),
+    sample: '',
+    variants: [],
+  },
+  nikolaus: {
+    name: 'Sankt Nikolaus (lucka 12)',
+    // Bill – Wise, Mature, Balanced (förinställd röst): gammal, lugn och värdig.
+    voiceId: 'pqHfZKP75CvOlQylNhV4',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA12_NIKOLAUS.map(([t]) => t),
+    say: Object.fromEntries(LUCKA12_NIKOLAUS),
     sample: '',
     variants: [],
   },

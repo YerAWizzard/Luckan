@@ -90,6 +90,8 @@ funktionalitet:
    | Lucka 9 | 90–99 |
    | Lucka 10 | 100–109 |
    | Lucka 11 | 110–119 |
+   | Lucka 12 | 120–129 |
+   | Lucka 13 | 130–139 |
 
    Luckans innehåll ska i första hand gå via luckans JSON och `npm run door:import`, inte via migreringar.
    Säkerhetskopiera worktreens databas före varje migrering (regeln i `CLAUDE.md` gäller även här).
@@ -100,6 +102,7 @@ funktionalitet:
 |---|---|---|---|
 | Egen port per worktree | `web/vite.config.ts` | `feat/luckor-bas` | klar i basen |
 | Vyvariant `tree` för `puzzle` (bakåtkompatibel, standard `doors`), temat `shrek` | `greveholm/Puzzle.tsx`, `variants.ts`, `Adventure.tsx`, `styles/shrek.css`, `main.tsx` | `feat/lucka-11` | klar i lucka 11 |
+| Temat `krampus`, quiztemat med röstad ledtråd (`KrampusHint`), fyra musikspår, åtta effekter och atmosfären `alpby-natt` (bara nya poster sist i listorna) | `krampus.css`, `main.tsx`, `Adventure.tsx`, `quiz/themes.tsx`, `sound.ts`, `types.ts`, `adventure.ts` (`THEMES`, `MUSIC`), `AdventureForm.tsx`, `Credits.tsx` | `feat/lucka-12` | klar i lucka 12 |
 | Stegtyp `choice`, temat `liseberg` (lucka 7) | `choice/Choice.tsx`, `adventure.ts`, `types.ts`, `AdventureForm.tsx`, `Adventure.tsx`, `main.tsx` | `main` (`2aa8054`) | committad som vilande modul 2026-12-07; lucka 15 i PROD för granskning |
 
 ## Liseberg-ögonblicksbilden (historik)

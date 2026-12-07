@@ -1,0 +1,310 @@
+/* Tema "krampus" (lucka 12, Den missförstådda Krampus): en alpby i snö på Krampusnacht – granmörkt, sotigt brunt
+   timmer, varmt lyktguld, julrött och snövitt, rubriker i gotisk stil som på de gamla Krampus-vykorten.
+   Bara färger, typsnitt, ramar och ljuseffekter ovanpå riktiga bilder (stegets bakgrundsbild); textstorlekar,
+   knappmått och avstånd kommer från designsystemet. Inga egenritade figurer eller föremål.
+   Scenlagret (adventure--cue-*) styrs av [scen: x] i dialogen: krampus, ras, sot, slade. */
+@font-face {
+  font-family: 'Krampus Gotisch';
+  src: url('/fonts/GrenzeGotisch-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Krampus Garamond';
+  src: url('/fonts/EBGaramond-Variable.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+.adventure--krampus {
+  --kr-pine: #14241c;
+  --kr-pine-deep: #0b1510;
+  --kr-wood: #3b2416;
+  --kr-wood-dark: #22140b;
+  --kr-red: #a3201f;
+  --kr-red-dark: #5f0f0e;
+  --kr-gold: #e3b25c;
+  --kr-gold-light: #ffdc96;
+  --kr-snow: #f6f1e6;
+  --kr-ink: #2a180c;
+  --ah-gold: var(--kr-gold-light);
+  --kr-font: 'Krampus Garamond', 'EB Garamond', Georgia, serif;
+  --kr-display: 'Krampus Gotisch', 'Grenze Gotisch', 'Krampus Garamond', Georgia, serif;
+  --ds-voucher-footer-bg: rgba(20, 36, 28, 0.92);
+  /* Meddelanden: lyktguld på granmörkt för lyckade moment, snövitt på julrött för fel, snövitt kort för ledtrådar. */
+  --msg-ok-fg: #ffe6ad;
+  --msg-ok-bg: rgba(11, 21, 16, 0.95);
+  --msg-ok-line: var(--kr-gold);
+  --msg-error-fg: #fff4ec;
+  --msg-error-bg: rgba(95, 15, 14, 0.95);
+  --msg-error-line: #f2a493;
+  --msg-hint-fg: var(--kr-ink);
+  --msg-hint-bg: var(--kr-snow);
+  --msg-hint-line: var(--kr-red);
+  --msg-font: var(--kr-font);
+  --lifeline-count-bg: var(--kr-gold);
+  --lifeline-count-fg: var(--kr-pine-deep);
+  background: var(--kr-pine-deep);
+  font-family: var(--kr-font);
+}
+/* Kall natt uppifrån och varmt lyktsken nerifrån, så att fotot behåller sina färger men texten blir läsbar. */
+.adventure--krampus .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(255, 180, 90, 0.24), transparent 60%),
+    linear-gradient(rgba(8, 14, 24, 0.42), rgba(10, 14, 12, 0.68));
+}
+.adventure--krampus > .snow {
+  z-index: 0;
+}
+
+/* Rutan: granmörkt timmer med snö på överkanten och en tunn lyktguldram, som en gammal stugvägg. */
+.adventure--krampus .adventure__step {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(227, 178, 92, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 10%),
+    linear-gradient(180deg, rgba(255, 226, 170, 0.06), transparent 30%),
+    linear-gradient(rgba(26, 40, 31, 0.9), rgba(11, 21, 16, 0.95));
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  backdrop-filter: blur(6px) saturate(1.05);
+  color: var(--kr-snow);
+  box-shadow:
+    inset 0 3px 0 rgba(246, 241, 230, 0.75),
+    inset 0 0 0 4px rgba(11, 21, 16, 0.9),
+    inset 0 0 0 5px rgba(227, 178, 92, 0.42),
+    0 14px 40px rgba(0, 0, 0, 0.5);
+}
+/* Lyktsken i överkanten: tre varma ljuspunkter som fladdrar svagt i otakt (ljuseffekt, inga föremål). */
+.adventure--krampus .adventure__step::after {
+  content: '';
+  position: absolute;
+  inset: 10px 28px auto;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff3d0 0 1px, rgba(255, 184, 90, 0.9) 2px, transparent 5px) 0 50% / 90px 10px repeat-x,
+    radial-gradient(circle, #fff3d0 0 1px, rgba(255, 150, 70, 0.75) 2px, transparent 5px) 45px 50% / 90px 10px repeat-x;
+  opacity: 0.65;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 110, 0.8));
+  animation: kr-flicker 2.6s ease-in-out infinite alternate;
+}
+@media (min-width: 768px) {
+  .adventure--krampus .adventure__step {
+    box-shadow:
+      inset 0 4px 0 rgba(246, 241, 230, 0.75),
+      inset 0 0 0 5px rgba(11, 21, 16, 0.9),
+      inset 0 0 0 6px rgba(227, 178, 92, 0.42),
+      0 0 44px rgba(255, 190, 110, 0.12),
+      0 20px 56px rgba(0, 0, 0, 0.55);
+  }
+  .adventure--krampus .adventure__step::after {
+    inset: 12px 44px auto;
+  }
+}
+@keyframes kr-flicker {
+  0% { opacity: 0.45; }
+  40% { opacity: 0.8; }
+  55% { opacity: 0.55; }
+  100% { opacity: 0.85; }
+}
+
+.adventure--krampus .adventure__step :is(h2, h3, h4) {
+  font-family: var(--kr-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff3d6;
+  text-shadow: 0 2px 0 var(--kr-red-dark), 0 0 18px rgba(255, 220, 150, 0.4);
+  /* Grenze Gotisch är smal: kompensera den visuella storleken. */
+  --ds-font-scale: 1.1;
+}
+/* Julkortet är ljust: rubriken får julrött bläck med tunn guldkant (kontrast röd mot snövitt > 7:1). */
+.adventure--krampus .adventure__step .voucher h3 {
+  color: var(--kr-red);
+  text-shadow: -1px -1px 0 var(--kr-gold), 1px -1px 0 var(--kr-gold), -1px 1px 0 var(--kr-gold), 1px 1px 0 var(--kr-gold), 0 3px 0 var(--kr-red-dark);
+}
+.adventure--krampus .adventure__speaker {
+  background: linear-gradient(var(--kr-red), var(--kr-red-dark));
+  color: #fff;
+}
+.adventure--krampus .btn--primary {
+  background: linear-gradient(#b0272a, #7a1515);
+  color: #fff;
+  border-color: var(--kr-gold);
+}
+.adventure--krampus .btn--primary:not(:disabled):hover {
+  background: linear-gradient(#c03134, #8a1b1b);
+}
+.adventure--krampus .btn--ghost {
+  border-color: var(--kr-gold);
+  color: var(--kr-snow);
+}
+.adventure--krampus .adventure__nav button.is-active::before {
+  background: var(--kr-red);
+  box-shadow: 0 0 0 2px var(--kr-gold), 0 0 10px var(--kr-gold);
+}
+.adventure--krampus :is(.scene__figure, .ds-dialog) {
+  border-color: var(--kr-gold);
+}
+.adventure--krampus .gh-tv {
+  border: 12px solid var(--kr-wood);
+  box-shadow: 0 0 0 3px var(--kr-red), 0 0 0 6px var(--kr-gold), 0 0 40px rgba(255, 190, 110, 0.3);
+}
+
+/* Logikpusslet: ledtrådarna på ett snövitt pepparkakskort med mörkt bläck och röd kant. */
+.adventure--krampus :is(.gh-clues, .logic-clues) {
+  font-family: var(--kr-font);
+}
+.adventure--krampus .gh-clues {
+  background: var(--kr-snow);
+  color: var(--kr-ink);
+  box-shadow: inset 0 0 0 2px var(--kr-red), inset 0 0 0 5px var(--kr-snow), inset 0 0 0 6px var(--kr-gold);
+}
+.adventure--krampus .logic-clues button::before {
+  background: var(--kr-red);
+  color: #fff;
+}
+.adventure--krampus .logic-grid caption {
+  color: var(--kr-gold-light);
+}
+.adventure--krampus .logic-cell {
+  color: var(--kr-gold-light);
+}
+.adventure--krampus .gh-chip {
+  border-color: var(--kr-gold);
+  background: #fbf4e2;
+  color: var(--kr-ink);
+}
+.adventure--krampus .gh-chip[aria-pressed='true'] {
+  border-color: var(--kr-red);
+  background: #ffd98c;
+  box-shadow: 0 0 0 3px rgba(163, 32, 31, 0.35), 0 0 18px rgba(255, 220, 150, 0.6);
+}
+
+/* Klockspelet (tonsekvensen): mörkt trä med guldram, reglagen lyser som lyktor. */
+.adventure--krampus .seq {
+  --seq-c-0: #e3b25c;
+  --seq-c-1: #c8402f;
+  --seq-c-2: #f6f1e6;
+  --seq-c-3: #7aa86a;
+  --seq-c-4: #e98a3a;
+  --seq-c-5: #b98ad8;
+}
+.adventure--krampus .seq__rounds .is-done {
+  background: var(--kr-gold);
+  box-shadow: 0 0 10px var(--kr-gold);
+}
+.adventure--krampus .seq__core {
+  background: radial-gradient(circle, #fff6dc 0 10%, #ffcf7a 30%, rgba(200, 90, 40, 0.5) 60%, transparent 72%);
+}
+.adventure--krampus .seq__console {
+  background: radial-gradient(circle, rgba(70, 40, 20, 0.92) 0 30%, rgba(45, 26, 14, 0.94) 31% 64%, rgba(25, 14, 8, 0.96) 65%);
+  box-shadow: 0 0 0 3px var(--kr-wood), 0 0 0 6px rgba(227, 178, 92, 0.55), 0 0 40px rgba(255, 190, 110, 0.25), inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Quizresultatet. */
+.adventure--krampus .ah-score {
+  border-color: var(--kr-gold);
+  background: var(--kr-pine-deep);
+  font-family: var(--kr-display);
+}
+.adventure--krampus .ah-score b {
+  color: var(--kr-gold-light);
+}
+
+/* Extralänken under filmen: ett snövitt kort med röd kant. */
+.adventure--krampus .video-bonus {
+  --bonus-bg: var(--kr-snow);
+  --bonus-fg: var(--kr-ink);
+  --bonus-line: var(--kr-red);
+  --bonus-kicker-font: var(--kr-display);
+  --bonus-kicker-fg: var(--kr-red-dark);
+  --bonus-link: var(--kr-red-dark);
+  --bonus-icon-bg: var(--kr-red);
+  --bonus-icon-fg: #fff;
+  box-shadow: 0 0 0 4px var(--kr-snow), 0 0 0 6px var(--kr-gold), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== Scenlagret. Alla rörelser slutar i utgångsläget (backwards) så att text och bilder inte ligger kvar
+   skalade. Bara rörelse på de riktiga porträtten och rutan, inga egenritade föremål. ===== */
+
+/* [scen: krampus]: Krampus kliver fram ur snöyran – ett tungt, dramatiskt kliv med skakning. */
+.adventure--krampus.adventure--cue-krampus .ds-avatar[data-figure='Krampus'] {
+  animation: kr-entre 1.4s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+@keyframes kr-entre {
+  0% { transform: translateY(30px) scale(0.6); opacity: 0; filter: brightness(0.2); }
+  45% { transform: translateY(-10px) scale(1.18); opacity: 1; filter: brightness(0.6); }
+  60%, 80% { transform: translateX(-4px) scale(1.12) rotate(-3deg); filter: none; }
+  70%, 90% { transform: translateX(4px) scale(1.12) rotate(3deg); }
+  100% { transform: none; }
+}
+/* [scen: ras]: snödrivan rasar från taket – rutan skakar och ett vitt pudersken sveper ner. */
+.adventure--krampus.adventure--cue-ras .adventure__step {
+  animation: kr-shake 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.adventure--krampus.adventure--cue-ras .ds-avatar[data-figure='Sankt Nikolaus'] {
+  animation: kr-begravd 2.2s ease-in-out backwards;
+}
+@keyframes kr-shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 1px, 0); }
+  30%, 50%, 70% { transform: translate3d(-7px, -1px, 0); }
+  40%, 60% { transform: translate3d(7px, 1px, 0); }
+}
+/* Nikolaus försvinner under snön och kravlar upp igen. */
+@keyframes kr-begravd {
+  0% { transform: none; filter: none; }
+  20% { transform: translateY(18px) scale(0.92, 0.85); filter: brightness(2.2) saturate(0.2); }
+  70% { transform: translateY(14px) scale(0.94, 0.88); filter: brightness(1.9) saturate(0.3); }
+  85% { transform: translateY(-6px) rotate(-4deg); filter: brightness(1.2); }
+  100% { transform: none; filter: none; }
+}
+/* [scen: sot]: jättenysningen blåser sot ur spisen – rutan skakar och Nikolaus blir sotig en stund. */
+.adventure--krampus.adventure--cue-sot .adventure__step {
+  animation: kr-shake 0.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.adventure--krampus.adventure--cue-sot .ds-avatar[data-figure='Sankt Nikolaus'] {
+  animation: kr-sotig 4.5s ease-in-out backwards;
+}
+@keyframes kr-sotig {
+  0% { filter: none; transform: none; }
+  12% { filter: brightness(0.25) contrast(1.4); transform: scale(1.06) rotate(-3deg); }
+  80% { filter: brightness(0.3) contrast(1.3); transform: none; }
+  100% { filter: none; transform: none; }
+}
+/* [scen: slade]: Krampus rusar ut efter släden. */
+.adventure--krampus.adventure--cue-slade .ds-avatar[data-figure='Krampus'] {
+  animation: kr-rusar 2.8s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+@keyframes kr-rusar {
+  0% { transform: none; opacity: 1; }
+  25% { transform: translateX(160%) rotate(12deg); opacity: 0; }
+  75% { transform: translateX(-160%) rotate(-12deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* Krampus ledtråd i quizet: porträttet (vykort ca 1900) i en rund guldram, i originalfärg. */
+.kr-hint__face {
+  flex: 0 0 auto;
+  width: clamp(64px, 12dvh, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--kr-gold, #e3b25c);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  animation: kr-hint-hopp 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@keyframes kr-hint-hopp {
+  0% { transform: translateY(18px) scale(0.7); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure--krampus .adventure__step::after,
+  .adventure--krampus[class*='adventure--cue-'] .adventure__step,
+  .adventure--krampus[class*='adventure--cue-'] .ds-avatar,
+  .kr-hint__face {
+    animation: none;
+  }
+}
