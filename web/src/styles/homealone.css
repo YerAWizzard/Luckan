@@ -19,6 +19,12 @@
   --msg-ok-fg: #fff0bf;
   --msg-ok-bg: rgba(6, 42, 25, 0.94);
   --msg-ok-line: var(--ha-gold);
+  --msg-error-fg: #fff1ec;
+  --msg-error-bg: rgba(110, 10, 24, 0.95);
+  --msg-error-line: #ff9b8a;
+  --msg-hint-fg: #2a1d05;
+  --msg-hint-bg: var(--ha-cream);
+  --msg-hint-line: var(--ha-red);
   background: var(--ha-green-deep);
 }
 .adventure--homealone .scene__shade {
@@ -238,6 +244,52 @@
     filter: hue-rotate(180deg);
     opacity: 0;
   }
+}
+
+/* Desktop: lite bredare ram och ljusslingan längre in från hörnen. */
+@media (min-width: 768px) {
+  .adventure--homealone .adventure__step {
+    box-shadow:
+      inset 0 0 0 6px rgba(6, 42, 25, 0.9),
+      inset 0 0 0 8px rgba(255, 207, 90, 0.55),
+      0 0 60px rgba(255, 190, 90, 0.22),
+      0 24px 70px rgba(0, 0, 0, 0.55);
+  }
+  .adventure--homealone .adventure__step::before {
+    inset: -9px 32px auto;
+  }
+}
+
+/* Samtalet: dialogrutan med julröd kant. */
+.adventure--homealone .ds-dialog {
+  border-color: var(--ha-red);
+}
+
+/* Belöningen: ett amerikanskt julkort, krämvitt med röd och grön dubbelram. */
+.adventure--homealone .voucher {
+  color: #2a1d05;
+  background: linear-gradient(135deg, #fffdf4, #f6ebcf);
+  box-shadow:
+    inset 0 0 0 4px var(--ha-green),
+    inset 0 0 0 10px #fffdf4,
+    inset 0 0 0 13px var(--ha-red),
+    0 0 80px rgba(255, 207, 90, 0.4);
+}
+.adventure--homealone .voucher :is(h3, .voucher__kicker) {
+  font-family: 'Mountains of Christmas', var(--font-display);
+  color: var(--ha-red);
+  text-shadow: none;
+}
+.adventure--homealone .voucher__value {
+  color: var(--ha-green);
+}
+.adventure--homealone .voucher__footer {
+  display: inline-block;
+  padding: 0.35rem 1.2rem;
+  border-radius: 999px;
+  background: var(--ha-green);
+  color: #fff;
+  font-style: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
