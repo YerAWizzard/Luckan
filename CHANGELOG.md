@@ -3,8 +3,10 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
-> Status 2026-12-07 kväll: användaren har testat och godkänt luckorna 1–8 (ljud, animationer, utmaningar), testverktygen med Autofyll, Stäng lucka och Mina vouchers med voucherstandarden (version 1). Allt väntar på nästa samlade PROD-release (se `HANDOVER.md`, avsnitt 9). Lucka 15 (Liseberg) är inte godkänd för release.
+> Status 2026-12-07 sen kväll: användaren har testat och godkänt luckorna 1–8 och 11 (ljud, animationer, utmaningar), testverktygen med Autofyll, Stäng lucka och Mina vouchers med voucherstandarden (version 1). Allt är committat per ämne i lokal `main` (`6bd200c`) och väntar på nästa samlade PROD-release (se `HANDOVER.md`, avsnitt 13). Migrering 10 är provkörd mot en kopia av PROD-databasen utan anmärkning. Lucka 15 (Liseberg) ingår bara som vilande kod och importeras inte.
 ### Tillagt
+- Stegtypen `choice` och temat `liseberg` som vilande modul (koden för lucka 15; luckan publiceras inte).
+- Lucka 25:s animation med öppna spisen och fåtöljen (`spis`) är dokumenterad som återanvändbar (`docs/MODULES.md`: stegfältet `banner` eller scenen `workshop`) och skyddad mot oavsiktlig omfördelning i `Festive.tsx`.
 - Admin: Stäng lucka (för test). En öppnad lucka räknas som oöppnad igen och mottagarens framsteg i den tas bort (`DELETE /api/calendars/:id/doors/:doorId/opening`, bara admin, loggas som `door_reset`).
 - Lucka 7: rubriken på julkortet är julröd med guldkontur, som lucka 8, så att den syns mot det ljusa kortet.
 - Voucherstandard: ett gemensamt voucherkort (`VoucherCard`, `.vcard`) för Mina vouchers och för presentkort och kuponger i luckorna. Överrad med typ och lucka, gåvan som största rubrik, tematisk underrubrik, kort beskrivning, och giltighet, kod och Markera som använd inuti kortet; lika höga kort och bilder i 16:9. Nya fält på belöningen, `voucherTitle` och `voucherText` (admin: "Mina vouchers: …"), härleds för äldre luckor. Luckorna 1 och 3–7 har gåvans namn som rubrik i översikten (t.ex. Middag på Pinchos, Filmkväll med varm choklad); innehåll, värden och giltighetstider är oförändrade.

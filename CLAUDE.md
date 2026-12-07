@@ -171,10 +171,10 @@ Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina 
 - Ändra aldrig gåvans innehåll, värde eller giltighetstid när kortet formateras om.
 
 ### Godkänt och fryst (permanent regel)
-- **Godkända luckor och delar ändras inte igen** utan att användaren ber om just den ändringen. Den aktuella listan över vad som är godkänt (luckor 1–7 och 11, designsystem, typografi, meddelanden, svarsljud, Dialog och röster, ljudmotorn för repliker m.m.) finns i `C:\Codex\Luckan\HANDOVER.md`, avsnitt 11.
+- **Godkända luckor och delar ändras inte igen** utan att användaren ber om just den ändringen. Den aktuella listan över vad som är godkänt (luckor 1–8 och 11, designsystem, typografi, meddelanden, svarsljud, Dialog och röster, ljudmotorn för repliker m.m.) finns i `C:\Codex\Luckan\HANDOVER.md`, avsnitt 11.
 - Gäller både funktion och utseende. Behöver en gemensam ändring röra en godkänd del: gör den bakåtkompatibel enligt reglerna ovan och kontrollera den godkända luckan efteråt.
 
-### Testverktyg (godkänt 2026-12-07, ocommittat)
+### Testverktyg (godkänt 2026-12-07, committat i `daaa6b8`)
 - Behörigheten "Testverktyg" sätts per användare och kalender (Admin → Julkalender → Redigera → fliken Mottagare, panelen Testverktyg; tabellen `calendar_test_users`). Den är avstängd som standard och kontrolleras alltid på servern (`testAllowed` i `server/src/routes/calendars.ts`). Knapparna Autofyll, Slutför och Nollställ ligger diskret under stegnavigeringen (`web/src/calendar/adventure/testing/TestTools.tsx`).
 - **Slutför går alltid genom utmaningens ordinarie skicka-funktion**, med alla animationer, ljud, repliker, bedömning och resultat. Ingen extra automatisk vidarebläddring.
 - Utmaningar i flera delar kan ge handtaget `submitAll` (Slutför alla): Trollformler (Slutför situation) och kartan (Slutför del). Tidigare delar löses tyst (`act(…, { deferSound: true })`), den sista genom det vanliga flödet.
@@ -182,7 +182,7 @@ Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina 
 - Ett äventyr där testverktyget har använts får `progress.test = true`. Inlösen registreras då inte som riktig vinst och skickar inga vinstnotiser.
 - **Nya utmaningar** (stegtyper med svar) ska få ett fall i `testSolution` (`server/src/services/adventure.ts`) och anropa `useTestHandle({ fill, submit })` i sin komponent, där `submit` återanvänder modulens vanliga skicka-funktion.
 - `server/test/testtools.test.ts` kontrollerar att varje utmaning i luckorna i `data/` löses med sin testlösning genom de vanliga åtgärderna. Kör den efter ändringar i en utmaning.
-- Status finns i `HANDOVER.md`, avsnitt 6. Arbetet är ocommittat i `main`; före PROD ska migrering 10 verifieras mot en PROD-kopia.
+- Status finns i `HANDOVER.md`, avsnitt 6. Migrering 10 är verifierad mot en PROD-kopia (2026-12-07); releaseplanen står i avsnitt 13.
 
 ### Utvecklingsregler
 - Läs och följ den här filen före varje ändring.
