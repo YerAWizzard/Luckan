@@ -100,7 +100,14 @@ const lisebergTheme: QuizTheme = {
 /** Mr. Bean (lucka 8): samma quiz; programledarens ledtråd heter bara Ledtråd, som i en brittisk julfrågesport. */
 const beanTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔎', label: 'Ledtråd' } }, prize: 'julkortet' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme };
+/** Ensam hemma (lucka 9): Kevin kommenterar svaren; programledarens ledtråd är Kevins ledtråd. */
+const homealoneTheme: QuizTheme = {
+  ...standard,
+  lifelines: { ...standard.lifelines, albert: { icon: '🔦', label: 'Kevins ledtråd' } },
+  prize: 'julklappen under granen',
+};
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

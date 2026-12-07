@@ -93,7 +93,7 @@ const HOUSE_CRESTS: Credit = { kind: 'Bild', title: 'Elevhemmens vapen (Blason G
 const SORTING_HAT: Credit = { kind: 'Bild', title: 'Le choixpeau magique (Sorting Hat), La Cité du Cinéma', author: 'Suzelfe, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:SortingHat_HarryPotterExhibition_CiteDuCinema_ParisSaintDenis(19).jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 };
 const HOMEALONE: Credit[] = [
   { kind: 'Röster', title: 'Kevin, Harry, Marv och spelaren (designade röster)', author: 'ElevenLabs (Voice Design, eleven_v3)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor' },
-  { kind: 'Ljudeffekter', title: 'Dörrklocka, steg, knackningar, fällor, polissiren m.m. (genererade)', author: 'ElevenLabs Sound Effects', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor' },
+  { kind: 'Ljudeffekter', title: 'Dörrklocka, steg, knackningar, fällor, polissiren och vinterkvällens atmosfär (genererade)', author: 'ElevenLabs Sound Effects', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor' },
   { kind: 'Typsnitt', title: 'Mountains of Christmas', author: 'Tart Workshop (Google Fonts)', source: 'https://fonts.google.com/specimen/Mountains+of+Christmas', license: 'Apache 2.0', licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0' },
 ];
 const LOTTIE: Credit = { kind: 'Animation', title: 'Animerad figur', author: 'LottieFiles', source: 'https://lottiefiles.com/', license: 'Lottie Simple License', licenseUrl: 'https://lottiefiles.com/page/license' };
