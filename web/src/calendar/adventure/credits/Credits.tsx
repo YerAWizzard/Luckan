@@ -85,6 +85,10 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'holiday-weasel': { title: 'Holiday Weasel', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900028', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
   'sugarplum-dark': { title: 'Sugar Plum Dark Mix', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100623', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
   frankincense: { title: 'Frankincense and Myrrh', author: 'Scott Buckley (www.scottbuckley.com.au)', source: 'https://www.scottbuckley.com.au/library/frankincense-and-myrrh/', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'kr-bergakungen': { title: 'In the Hall of the Mountain King (Grieg)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Hall_of_the_Mountain_King_(ISRC_USUAN1200072).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  'kr-deck': { title: 'Deck the Halls A', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Deck_the_Halls_A_(ISRC_USUAN1100263).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  'kr-stilla-natt': { title: 'Silent Night (Stille Nacht, Gruber 1818)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Silent_Night_(ISRC_USUAN1100075).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  'kr-jodler': { title: 'Andachtsjodler (traditionell alpin jul)', author: 'Info des Weltdachverbandes, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Andachtsjodler.ogg', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   'merry-christmas': { title: 'We Wish You a Merry Christmas', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   'haga-jul': { title: 'Juleaften, åh hvor er du sød / Nu er det jul igen (78-varvare)', author: 'Det gule Palæs orkester, Köpenhamn (Winner)', source: 'https://archive.org/details/78_juleaften-aah-hvor-er-du-sd-nu-er-det-jul-igen_det-gule-pals-orkester_gbia7038556a', license: 'Äldre inspelning, traditionella melodier. Endast privat bruk' },
   'ha-memory': { title: 'Somewhere in My Memory (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
@@ -128,6 +132,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'shrek') out.push(...shrekCredits(step));
   if (theme === 'trolltider') out.push(...trolltiderCredits(step));
   if (theme === 'bean') out.push(...beanCredits(step));
+  if (theme === 'krampus') out.push(...krampusCredits(step));
   if (theme === 'hogwarts') out.push(...hp10Credits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
@@ -313,5 +318,38 @@ function beanCredits(step: AdventureStepView): Credit[] {
   for (const id of ids) if (MB_MEDIA[id]) out.push(MB_MEDIA[id]);
   if (step.kind === 'story' || step.kind === 'score' || step.kind === 'quiz' || !!step.quote?.text || !!step.greeting?.lines.length) out.push(MB_VOICES);
   if (step.kind === 'story' || step.kind === 'puzzle' || step.kind === 'reward') out.push(MB_SFX);
+  return out;
+}
+
+/** Lucka 12 (Den missförstådda Krampus): bilder ur bildbiblioteket (fasta id), röster, ljudeffekter och typsnitt. */
+const KR_C = (kind: string, title: string, author: string, file: string, license: string, licenseUrl?: string): Credit => ({ kind, title, author: `${author}, Wikimedia Commons`, source: `https://commons.wikimedia.org/wiki/File:${file}`, license, licenseUrl });
+const KR_MEDIA: Record<string, Credit> = {
+  Kr12BgNatt: KR_C('Bakgrund', 'Hallstatt i vinterskymning', 'Daniela Castro (Unsplash)', 'Winter_town_(Unsplash).jpg', 'CC0'),
+  Kr12BgByn: KR_C('Bakgrund', 'Hallstatt i vinter', 'Thomas Fabian', 'Hallstatt_winter.jpg', 'CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/'),
+  Kr12BgKrampuslauf: KR_C('Bakgrund', 'Krampuslauf i Pörtschach 2012', 'Johann Jaritz', 'Poertschach_Krampuslauf_30112012_788.jpg', 'CC BY-SA 3.0 AT', 'https://creativecommons.org/licenses/by-sa/3.0/at/'),
+  Kr12BgMarknad: KR_C('Bakgrund', 'Christkindlmarkt i Innsbrucks gamla stad', 'Simon Legner', 'Christkindlmarkt_Innsbruck_Altstadt.jpg', 'CC BY-SA 4.0', CC_BY_SA_4),
+  Kr12BgMarknadFlod: KR_C('Bakgrund', 'Christkindlmarkt vid Marktplatz i Innsbruck', 'Simon Legner', 'Christkindlmarkt_Innsbruck_Marktplatz_(20171221_183104).jpg', 'CC BY-SA 4.0', CC_BY_SA_4),
+  Kr12BgStube1909: KR_C('Bakgrund', 'Stube mit Kachelofen (målning 1909)', 'Jakob Josef Koganowsky', 'Jakob_Josef_Koganowsky_Stube_mit_Kachelofen_1909.jpg', PD),
+  Kr12BgStuga: KR_C('Bakgrund', 'Lukas-Tschofen-Stube i Gaschurn, Montafon', 'Frank C. Müller', 'Montafon_202_Gaschurn_Lukas-Tschofen-Stube_(fcm).jpg', 'CC BY-SA 3.0', CC_BY_SA_3),
+  Kr12KrampusPortratt: KR_C('Porträtt', 'Krampus (vykort ca 1900, beskuret)', 'Okänd konstnär', 'Krampus_1900s_3.jpg', PD),
+  Kr12NikolausPortratt: KR_C('Porträtt', 'Sankt Nikolaus ur vykortet ”6. December” (beskuret)', 'Okänd konstnär', 'Nikolaus_und_Krampus.jpg', PD),
+  Kr12Julkort: KR_C('Julkort', 'Nikolaus und Krampus, ”6. December” (vykort, tidigt 1900-tal)', 'Okänd konstnär', 'Nikolaus_und_Krampus.jpg', PD),
+  Kr12JulkortWacik: KR_C('Julhälsning', 'Krampus und Nikolo (1922)', 'Franz Wacik', 'Franz_Wacik_Krampus_und_Nikolo.jpg', PD),
+};
+const KR_VOICES: Credit = { kind: 'Röster', title: 'Krampus och Sankt Nikolaus', author: 'ElevenLabs (förinställda röster Brian och Bill, eleven_v3)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const KR_SFX: Credit = { kind: 'Ljudeffekter', title: 'Kedjor, kyrkklocka, koskällor, vrål, nysning, snöras, klövar, släde och alpbyns natt', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const KR_FONT: Credit = { kind: 'Typsnitt', title: 'Grenze Gotisch', author: 'Omnibus-Type (Google Fonts)', source: 'https://fonts.google.com/specimen/Grenze+Gotisch', license: 'SIL Open Font License 1.1', licenseUrl: 'https://openfontlicense.org/' };
+function krampusCredits(step: AdventureStepView): Credit[] {
+  const ids = new Set<string>();
+  if (step.mediaId) ids.add(step.mediaId);
+  for (const c of step.cast ?? []) if (c.mediaId) ids.add(c.mediaId);
+  if (step.quote?.mediaId) ids.add(step.quote.mediaId);
+  if (step.giftMediaId) ids.add(step.giftMediaId);
+  if (step.greeting?.mediaId) ids.add(step.greeting.mediaId);
+  if (step.kind === 'quiz') ids.add('Kr12KrampusPortratt');
+  const out: Credit[] = [...ids].filter((id) => KR_MEDIA[id]).map((id) => KR_MEDIA[id]);
+  if (step.kind === 'story' || step.kind === 'score' || step.kind === 'quiz' || step.kind === 'sequence' || step.kind === 'reward') out.push(KR_VOICES);
+  if (step.kind === 'story' || step.kind === 'logic') out.push(KR_SFX);
+  out.push(KR_FONT);
   return out;
 }

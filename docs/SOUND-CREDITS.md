@@ -470,3 +470,23 @@ Nivåerna är satta som varuhus-slingan (samma källa och prompttyp), inte uppm�
 ### Röster
 Sorteringshatten (`hatten-10`): användarens befintliga röst "Sorting hat - svenska" (samma som i lucka 5). Spelaren (`spelaren-10`): samma röst som i lucka 6 och 11. Repliker i `server/src/voice/lucka10.ts` (eleven_v3), 27 filer i `web/public/julljud/rost`. Babblarn talar bara i berättartexten (ingen röst).
 
+
+## Lucka 12: Den missförstådda Krampus
+
+### Musik (`web/public/julljud/`, fri licens)
+| Fil / spår | Steg | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| kr-bergakungen.mp3 (`kr-bergakungen`) | vinternatt, krampus | [Hall of the Mountain King](https://commons.wikimedia.org/wiki/File:Hall_of_the_Mountain_King_(ISRC_USUAN1200072).mp3) (Grieg) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| (befintlig) `sugarplum-dark` | legenden, filmen | se lucka 11 | Kevin MacLeod | CC BY 4.0 |
+| kr-deck.mp3 (`kr-deck`) | kaoset, logikpusslet, klockorna | [Deck the Halls A](https://commons.wikimedia.org/wiki/File:Deck_the_Halls_A_(ISRC_USUAN1100263).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| (befintlig) `tension` (O Tannenbaum) | quizet, resultatet | se ovan | United States Air Force Heartland of America Band | Public domain |
+| kr-jodler.mp3 (`kr-jodler`) | finalen i stugan | [Andachtsjodler.ogg](https://commons.wikimedia.org/wiki/File:Andachtsjodler.ogg) (Commons MP3-omkodning), traditionell alpin julmelodi | Info des Weltdachverbandes | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| kr-stilla-natt.mp3 (`kr-stilla-natt`) | julkortet | [Silent Night](https://commons.wikimedia.org/wiki/File:Silent_Night_(ISRC_USUAN1100075).mp3) (Stille Nacht, Gruber 1818) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+Ljudnivåerna är inte uppmätta i LUFS (ingen ffmpeg på datorn 2026-12-07); spårvolymerna är satta som jämförbara Kevin MacLeod-spår (0,20–0,22) och `musicVolume` 100 % (legenden 188 % som `sugarplum-dark` i lucka 11). Mät och jämna ut vid granskningen. Klockspelet har ingen musik (tonerna bär steget).
+
+### Ljudeffekter och atmosfär (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-07)
+`kr-kedjor`, `kr-kyrkklocka`, `kr-skallror`, `kr-vral`, `kr-nysning`, `kr-snoras`, `kr-tramp`, `kr-slade` och atmosfären `alpby-natt` (sömlös slinga, 22 s). ElevenLabs villkor, icke-kommersiellt. Återanvända: `julbjallror`, `prassel`, `fniss`, `brasa`, `brak`, `brasa-stuga`.
+
+### Röster
+Krampus (Brian) och Sankt Nikolaus (Bill), förinställda ElevenLabs-röster med `eleven_v3` på svenska, se `docs/VOICES.md`.

@@ -118,6 +118,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const trolltider = view?.theme === 'trolltider';
   const bean = view?.theme === 'bean';
   const homealone = view?.theme === 'homealone';
+  const krampus = view?.theme === 'krampus';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -225,7 +226,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   return (
     <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
     <ReplayButtonSetting.Provider value={view.replayButton ?? 'after'}>
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${liseberg ? 'adventure--liseberg' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${bean ? 'adventure--bean' : ''} ${homealone ? 'adventure--homealone' : ''} ${portal ? 'is-portal' : ''} ${cues.map((c) => `adventure--cue-${c}`).join(' ')}`} aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${liseberg ? 'adventure--liseberg' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${bean ? 'adventure--bean' : ''} ${homealone ? 'adventure--homealone' : ''} ${krampus ? 'adventure--krampus' : ''} ${portal ? 'is-portal' : ''} ${cues.map((c) => `adventure--cue-${c}`).join(' ')}`} aria-label={view.title || 'Juläventyr'}>
       <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
