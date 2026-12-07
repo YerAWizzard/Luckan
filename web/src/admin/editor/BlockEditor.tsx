@@ -9,11 +9,11 @@ export const BLOCK_META: Record<BlockType, { label: string; icon: string; empty:
   greeting: { label: 'Hälsning', icon: '💌', empty: () => ({ title: '', text: '', mediaId: null }) },
   youtube: { label: 'YouTube', icon: '▶️', empty: () => ({ title: '', url: '' }) },
   rebus: { label: 'Rebus', icon: '🧩', empty: () => ({ title: '', puzzle: '', hint: '', answer: '' }) },
-  giftcard: { label: 'Presentkort', icon: '🎁', empty: () => ({ title: 'Presentkort', description: '', mediaId: null, value: '', code: '', validUntil: null }) },
+  giftcard: { label: 'Presentkort', icon: '🎁', empty: () => ({ title: 'Presentkort', description: '', mediaId: null, value: '', code: '', validUntil: null, redeemable: true }) },
   gallery: { label: 'Bildgalleri', icon: '🖼️', empty: () => ({ title: '', items: [] }) },
   audio: { label: 'Ljudhälsning', icon: '🎵', empty: () => ({ title: '', description: '', mediaId: null }) },
   quiz: { label: 'Quiz', icon: '❓', empty: () => ({ title: '', questions: [{ question: '', options: ['', ''], correctIndex: 0, feedback: '' }] }) },
-  coupon: { label: 'Kupong', icon: '🎟️', empty: () => ({ title: '', description: '', validUntil: null }) },
+  coupon: { label: 'Kupong', icon: '🎟️', empty: () => ({ title: '', description: '', validUntil: null, redeemable: true }) },
   link: { label: 'Extern länk', icon: '🔗', empty: () => ({ title: '', description: '', url: 'https://' }) },
   adventure: { label: 'Juläventyr i flera steg', icon: '🗺️', empty: emptyAdventure },
 };

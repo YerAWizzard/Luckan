@@ -209,7 +209,7 @@ function newStep(kind: Kind): Step {
       symbol: null,
     };
   if (kind === 'gift') return { ...base, scene: 'haga', music: 'accordion', button: '' };
-  return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null };
+  return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null, redeemable: true };
 }
 
 /** Grundmallen: introduktion → rebus → mellansekvens → rebus → belöning. */

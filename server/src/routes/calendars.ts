@@ -11,6 +11,7 @@ import { normalizeAnswer } from '../services/blocks.js';
 import { buildCalendarView } from '../services/view.js';
 import { todayIn } from '../lib/dates.js';
 import { parseJson } from '../services/rows.js';
+import { listVouchers } from '../services/vouchers.js';
 
 /** Mottagarens API. Alla kontroller av datum och tilldelning görs här på servern. */
 export function calendarRoutes(ctx: Ctx): Router {
@@ -140,6 +141,13 @@ export function calendarRoutes(ctx: Ctx): Router {
       run(ctx.db, 'DELETE FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
     }
     res.json({ redeemed });
+  });
+
+  /** Menyn → Mina vouchers: kuponger, presentkort och upplåsta belöningar i öppnade luckor. */
+  r.get('/:calendarId/vouchers', (req, res) => {
+    const a = auth(req);
+    const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
+    res.json({ vouchers: listVouchers(ctx.db, cal, a.user.id, ctx.now(), a.isAdmin) });
   });
 
   r.get('/:calendarId/history', (req, res) => {

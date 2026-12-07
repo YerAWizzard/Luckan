@@ -4,6 +4,7 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 ### Tillagt
+- Mina vouchers i kalenderns meny: alla kuponger, presentkort och upplåsta belöningar i öppnade luckor som kort (flikarna Att använda och Använda, lucka, värde, kod med Kopiera, Giltig t.o.m. och Gick ut). Oanvända sorteras efter närmast utgångsdatum. Nya kuponger, presentkort och belöningar har "Markera som använt" påslaget som standard (kan stängas av i admin). Markera som använd är samma markering som i luckan. Ny endpoint `GET /api/calendars/:id/vouchers` (`server/src/services/vouchers.ts`); inget visas från oöppnade luckor eller belöningar som inte är nådda, och ren julhälsning utan inlösen räknas inte.
 - Parallell utveckling av luckor i git worktrees: egen Vite-port per worktree (`VITE_PORT`, `VITE_PREVIEW_PORT` i `.env`), `scripts/worktree-init.mjs` (egen .env, databasögonblicksbild och datakatalog) och arbetssättet i `docs/PARALLELL-UTVECKLING.md`.
 - Lucka 6 (Doctor Who): hela äventyret med TARDIS-quiz, Ring en vän med samtal, quizresultat med Doktorns reaktion, tonpussel vid konsolen, tornet med frost som spricker, staden som vaknar, avslutning och voucher.
 - Generella moduler: tonsekvens (`sequence`), resultatintervall och frågegenomgång i quizresultatet (`score.bands`, `review`), samtalstaggarna `[vänta: n]` och `[scen: namn]`, staden vaknar (`awaken`), frost som spricker (`frost`), portingång (`entrance: gate`), spelarens avatar (Man/Kvinna, migrering 9 `user_player_gender`).

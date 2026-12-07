@@ -574,3 +574,103 @@
   outline: 3px solid currentColor;
   outline-offset: 2px;
 }
+
+/* ===== Mina vouchers (menyn i kalendern, calendar/VouchersDialog.tsx) =====
+   Korten återanvänder luckans presentkort och kuponger (.giftcard, .coupon, .stamp i calendar.css).
+   En kolumn på mobil, två från 768 px. */
+.modal:has(.vouchers) .modal__head h2 {
+  font-size: var(--ds-fs-subtitle);
+}
+.vouchers {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.vouchers__empty {
+  margin: 0;
+  padding: var(--ds-space-5) var(--ds-space-3);
+  text-align: center;
+  font-size: var(--ds-fs-body);
+  line-height: 1.45;
+}
+.vouchers__tabs {
+  display: flex;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+.vouchers__tabs button {
+  min-height: 2.5rem;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border: 2px solid var(--green, #1f5a3a);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--green-deep, #12301f);
+  font: inherit;
+  font-size: var(--ds-fs-link);
+  font-weight: 700;
+  cursor: pointer;
+}
+.vouchers__tabs button.is-active {
+  background: var(--green, #1f5a3a);
+  color: #fff;
+}
+.vouchers__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .vouchers__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.voucher-card {
+  display: grid;
+}
+.voucher-card .ds-voucher-footer__check {
+  background: transparent;
+  color: var(--ink);
+}
+.voucher-card__image {
+  max-height: 150px;
+}
+.voucher-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+}
+.voucher-card.is-redeemed .voucher-card__meta {
+  padding-right: 5.5rem; /* plats för stämpeln "Använd" */
+}
+.voucher-card__door {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.voucher-card__subtitle {
+  margin: 0 0 var(--ds-space-2);
+  font-weight: 700;
+}
+.voucher-card__text {
+  margin: 0 0 var(--ds-space-2);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.voucher-card__valid {
+  display: block;
+}
+.voucher-card.is-redeemed .giftcard,
+.voucher-card.is-redeemed .coupon {
+  filter: grayscale(0.6);
+}
+.voucher-card.is-expired .giftcard,
+.voucher-card.is-expired .coupon {
+  filter: grayscale(0.35);
+  opacity: 0.85;
+}

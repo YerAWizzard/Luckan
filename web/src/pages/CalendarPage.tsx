@@ -1,4 +1,5 @@
 import { SoundSettingsDialog, loadSoundSettings } from '../calendar/SoundSettingsDialog';
+import { VouchersDialog } from '../calendar/VouchersDialog';
 import { defaultSoundSettings, soundLevels } from '../calendar/soundSettings';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -15,6 +16,7 @@ export function CalendarPage() {
   const [error, setError] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [settings, setSettings] = useState(false);
+  const [vouchers, setVouchers] = useState(false);
   // Användarens sparade ljudinställningar gäller från start.
   useEffect(() => {
     if (me) void loadSoundSettings();
@@ -91,6 +93,15 @@ export function CalendarPage() {
               <div className="bar__menu" role="menu">
                 <span className="bar__menu-user">{me?.displayName}</span>
                 <Link to="/kalendrar" role="menuitem">Mina kalendrar</Link>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setVouchers(true);
+                    setMenu(false);
+                  }}
+                >
+                  Mina vouchers
+                </button>
                 {me?.isAdmin && <Link to="/valj" role="menuitem">Administration</Link>}
                 <button
                   role="menuitem"
@@ -128,6 +139,7 @@ export function CalendarPage() {
       )}
     />
     {settings && <SoundSettingsDialog onClose={() => setSettings(false)} />}
+    {vouchers && <VouchersDialog calendarId={view.calendar.id} onClose={() => setVouchers(false)} />}
     </>
   );
 }
