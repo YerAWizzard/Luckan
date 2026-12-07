@@ -100,10 +100,25 @@ const lisebergTheme: QuizTheme = {
 /** Mr. Bean (lucka 8): samma quiz; programledarens ledtråd heter bara Ledtråd, som i en brittisk julfrågesport. */
 const beanTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔎', label: 'Ledtråd' } }, prize: 'julkortet' };
 
+/** Ledtråden från Kevin. */
+function KevinHint({ text }: { text: string }) {
+  return (
+    <div className="ah-albert" role="status">
+      <span className="ah-albert__face ah-albert__face--icon" aria-hidden="true">
+        🔦
+      </span>
+      <p className="ah-bubble">
+        <strong>Kevin:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
 /** Ensam hemma (lucka 9): Kevin kommenterar svaren; programledarens ledtråd är Kevins ledtråd. */
 const homealoneTheme: QuizTheme = {
   ...standard,
   lifelines: { ...standard.lifelines, albert: { icon: '🔦', label: 'Kevins ledtråd' } },
+  Hint: KevinHint,
   prize: 'julklappen under granen',
 };
 
