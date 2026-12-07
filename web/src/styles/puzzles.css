@@ -839,6 +839,9 @@
   .shelf-slot.is-placed .shelf-slot__img,
   .shelf-slot.is-placed .shelf-slot__who,
   .shelf-puzzle.is-done .shelf-slot {
+    animation: none;
+  }
+}
 /* Logik, vyvarianten floorplan (planritning): rum med platser att fylla och ett förråd av saker under.
    Neutral ritning; temat får byta färger. Textstorlekar från designsystemet. */
 .lg-plan {
