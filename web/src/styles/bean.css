@@ -21,6 +21,8 @@
   --bn-green-deep: #10241a;
   --bn-gold: #d9b25a;
   --bn-gold-light: #f6dc95;
+  /* Quizets guld (aktuell fråga i frågestegen, poängen). */
+  --ah-gold: var(--bn-gold-light);
   --bn-cream: #f8f0dd;
   --bn-ink: #2a1a10;
   --bn-font: 'Bean Garamond', 'EB Garamond', Georgia, serif;

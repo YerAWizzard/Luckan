@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { mediaUrl } from '../../../api';
 import { Paragraphs } from '../../Paragraphs';
@@ -21,6 +21,8 @@ interface Props {
   look?: 'doors' | 'tree' | 'shelf';
   /** Nyckel för avbockade ledtrådar i webbläsaren (savedKey('puzzle', …)). Utan nyckel minns de bara så länge steget visas. */
   storageKey?: string;
+  /** Äventyret: steget löstes nyss under det här besöket (även om pusslet byggts om efteråt, t.ex. Spela igen). */
+  solvedNow?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ interface Props {
  *   Radbryts på smala skärmar men behåller ordningen. Sakerna kan ha riktiga bilder (pairs[].mediaId → itemMedia).
  * Bilder på sakerna (valfria, alla vyer) visas på knapparna och på platserna; utan bilder ser vyerna ut som förut.
  */
-export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageKey }: Props) {
+export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageKey, solvedNow }: Props) {
   const slots = step.slots ?? [];
   const items = step.items ?? [];
   const tree = look === 'tree';
@@ -50,8 +52,23 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
   const [wrong, setWrong] = useState(0);
   /** Senast hängda sak, så att just den svänger till när den hängs upp. */
   const [hung, setHung] = useState<string | null>(null);
-  /** Löst under det här besöket: då läses figurens okLine upp (vid återbesök visas den bara). */
-  const [solvedHere, setSolvedHere] = useState(false);
+  /**
+   * Löst under det här besöket: då spelas figurens okLine upp (vid återbesök visas den bara, utan ljud).
+   * Två källor: steget var olöst när pusslet visades och är löst nu (vyn uppdaterar step.done före svaret från act),
+   * eller äventyret säger att steget nyss löstes (solvedNow). Det senare behövs när pusslet byggs om efter lösningen,
+   * t.ex. Spela igen → Lösningen visas: då är steget redan löst när pusslet visas, fast det just löstes.
+   */
+  const unsolvedAtStart = useRef(!step.done);
+  const solvedHere = step.done && (unsolvedAtStart.current || !!solvedNow);
+  /** Figurens rätt-reaktion har spelats klart: först då visas Fortsätt (ingen automatisk övergång). */
+  const [reacted, setReacted] = useState(false);
+  /** Fortsätt efter rätt-reaktionen: glider mjukt in i bild när dialogen är klar (direkt vid reducerad rörelse). */
+  const nextButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!reacted || !solvedHere) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    nextButton.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  }, [reacted]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Figurens repliker (admin, valfria). Finns de ersätter de stegets inbyggda återkoppling. */
   const okLine = step.okLine ?? '';
   const failLines = step.failLines ?? [];
@@ -85,7 +102,6 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
   async function check() {
     const r = await act({ type: 'arrange', stepId: step.id, order: placed.map((x) => x ?? '') });
     if (r === false) setWrong((w) => w + 1);
-    else if (r) setSolvedHere(true);
   }
 
   const label = (s: string, i: number) => `${s}: ${shown[i] ?? 'tom'}${picked ? `. ${tree ? 'Häng' : 'Ställ'} ${picked} här` : ''}`;
@@ -182,13 +198,13 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     <>
       {!wide && board}
       {okLine ? (
-        <Reaction step={step} line={okLine} mood="ok" speak={solvedHere} />
+        <Reaction step={step} line={okLine} mood="ok" speak={solvedHere} onDone={() => setReacted(true)} />
       ) : (
         <p className="feedback ok">{tree ? 'Granen är klar – och den är vacker! 🎄' : shelf ? 'Alla paket står i rätt ordning!' : 'Alldeles riktigt! 🎉'}</p>
       )}
       <DigitFound digit={step.digit} />
-      {!last && (
-        <button className="btn btn--primary btn--big" onClick={onNext}>
+      {!last && (!okLine || !solvedHere || reacted) && (
+        <button ref={nextButton} className="btn btn--primary btn--big" onClick={onNext}>
           Fortsätt
         </button>
       )}

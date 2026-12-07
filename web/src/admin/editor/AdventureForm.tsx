@@ -862,7 +862,7 @@ function PuzzleFields({ step, set }: { step: Step; set: (p: Partial<Step>) => vo
         value={step.cast ?? []}
         onChange={(cast) => set({ cast: (cast ?? []) as Step['cast'] })}
       />
-      <Text label="Replik när pusslet är löst" value={step.okLine ?? ''} onChange={(okLine) => set({ okLine })} />
+      <Text label='Replik när pusslet är löst (en replik, eller en sekvens: stycken med "Namn: replik" för figurerna ovan, [undertext: …], [ljud: effekt], [vänta: sekunder]; Fortsätt visas när sekvensen spelats klart)' value={step.okLine ?? ''} onChange={(okLine) => set({ okLine })} multiline />
       <Lines label="Repliker vid fel försök (en per rad, i tur och ordning, börjar om)" value={step.failLines ?? []} onChange={(failLines) => set({ failLines })} />
     </div>
   );
@@ -904,7 +904,7 @@ function QuizFields({ step, set }: { step: Step; set: (p: Partial<Step>) => void
               </select>
             </label>
             <div className="span-all">
-              <Text label="Alberts ledtråd (hjälper utan att säga svaret)" value={q.albert} onChange={(v) => setQ(i, { albert: v })} multiline />
+              <Text label="Ledtråd för livlinan Ledtråd / Fråga Albert (hjälper utan att säga svaret)" value={q.albert} onChange={(v) => setQ(i, { albert: v })} multiline />
             </div>
             <Text label="Kommentar vid rätt svar (valfri)" value={q.right} onChange={(v) => setQ(i, { right: v })} />
             <Text label="Kommentar vid fel svar (valfri)" value={q.wrong} onChange={(v) => setQ(i, { wrong: v })} />
@@ -975,7 +975,7 @@ function LifelineFields({ value, onChange }: { value?: LifelineConfig; onChange:
       <div className="form-grid">
         <Text label="50/50" type="number" value={String(v.fifty)} onChange={(s) => onChange({ ...v, fifty: num(s) })} />
         <Text label="Ring en vän (Sprak)" type="number" value={String(v.phone)} onChange={(s) => onChange({ ...v, phone: num(s) })} />
-        <Text label="Fråga Albert" type="number" value={String(v.albert)} onChange={(s) => onChange({ ...v, albert: num(s) })} />
+        <Text label="Ledtråd (Fråga Albert)" type="number" value={String(v.albert)} onChange={(s) => onChange({ ...v, albert: num(s) })} />
       </div>
       <p className="muted small">Livlinorna fylls på när mottagaren gör ett nytt försök efter för få rätt.</p>
     </fieldset>

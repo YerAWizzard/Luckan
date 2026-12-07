@@ -63,6 +63,12 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const [mode, setMode] = useState<RevisitMode | 'play'>('play');
   const [replays, setReplays] = useState(0);
   const [praise, setPraise] = useState(false);
+  /**
+   * Steget som just löstes (under det här besöket). Steget byggs om när det byter läge (t.ex. Spela igen → Lösningen
+   * visas), och då kan det inte själv se att det nyss var olöst; utan detta startade figurens rätt-reaktion i
+   * återbesöksläget (allt direkt, inget ljud). Nollställs vid stegbyte och ny omspelning.
+   */
+  const [solvedNow, setSolvedNow] = useState<string | null>(null);
   /** Brevsteg vars uggla redan har flugit in sedan luckan öppnades. Sparas inte, så ugglan kommer varje gång luckan öppnas. */
   const [owlPlayed, setOwlPlayed] = useState<string[]>([]);
   /** Scenhändelser från samtalet ([scen: namn]), t.ex. att staden vaknar. Nollställs när steget byts. */
@@ -122,12 +128,13 @@ export function Adventure({ block, calendarId, preview }: Props) {
       // Den gemensamma svarsljudshanteraren: stegets val (standard, eget ljud eller avstängt). Inga undantag per stegtyp.
       const answered = r.adventure.steps.find((s) => s.id === action.stepId);
       if (r.correct !== null && answered && !opts?.deferSound) void answerSound(answered, r.correct);
+      if (r.correct && answered?.done) setSolvedNow(answered.id);
       if (haunted && r.correct === false && action.type !== 'part') castle.effect(Math.random() < 0.5 ? 'laugh' : 'boo', 0.8);
       const moved = r.adventure.current !== view?.current;
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
       const found = (v?: AdventureView | null) => (v?.digits ?? []).filter((d) => d !== null).length + (v?.symbols ?? []).filter(Boolean).length;
-      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || (step?.kind === 'video' && action.type !== 'next') || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
+      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'puzzle' || (step?.kind === 'video' && action.type !== 'next') || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
@@ -142,6 +149,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     const target = view?.steps[i];
     setMode(target?.done && replayable(target) ? 'menu' : 'play');
     setPraise(false);
+    setSolvedNow(null);
     setIndex(i);
     setCues([]);
     top.current?.closest('.sheet')?.scrollTo({ top: 0 });
@@ -170,6 +178,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle']) writeSaved(key(what, step.id), undefined);
     setReplays((n) => n + 1);
     setPraise(false);
+    setSolvedNow(null);
     setMode('replay');
   };
   // Vyvariant för berättelsen: figuren (egen bild) materialiseras med blinkande sken och ett skak, sedan kommer texten.
@@ -248,14 +257,14 @@ export function Adventure({ block, calendarId, preview }: Props) {
               )}
               {step.kind === 'map' && <MagicMap step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(variantOf('quiz', step.variant, view.theme) === 'albert' ? 'albert' : view.theme === 'albert' ? 'standard' : view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} />}
-              {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
+              {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'sequence' && <Sequence step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'choice' && <Choice step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
               {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
-              {step.kind === 'puzzle' && <Puzzle step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
+              {step.kind === 'puzzle' && <Puzzle step={shown} solvedNow={solvedNow === step.id} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
               {step.kind === 'chest' && (
                 <Chest
                   step={shown}
@@ -592,12 +601,16 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
     <>
       <article className={`voucher ${art ? 'voucher--art' : ''} ${redeemed ? 'is-redeemed' : ''}`}>
         {art}
-        {step.giftMediaId && !gift ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
+        {step.giftMediaId && !gift && !step.greeting ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
         {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
         <StepTitle text={step.title} />
         {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
         {step.value && <p className="voucher__value">{step.value}</p>}
         <Paragraphs text={step.text} />
+        {/* Julhälsning utan julklappsruta: kortet och knappen står direkt under texten, utan ram runt. */}
+        {!gift && step.giftMediaId && step.greeting && (
+          <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={step.greeting.title || step.title} />
+        )}
         {gift && (
           <section className="voucher__gift">
             {step.giftMediaId && step.greeting ? (

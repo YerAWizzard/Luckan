@@ -84,6 +84,18 @@
   max-width: 40em;
   margin: var(--step-gap, var(--ds-space-3)) auto 0;
 }
+/* Hjälptext under en knapprad (t.ex. vad Försök igen innebär): läsbar men lågmäld. Ärver temats textfärg (syns på
+   både mörka och ljusa ytor) med något nedtonad styrka, länkstorlek, och luft mot knapparna ovanför. */
+.ds-note,
+.adventure .adventure__step .ds-note {
+  max-width: 36em;
+  margin: var(--ds-space-4, 1rem) auto 0;
+  color: inherit;
+  opacity: 0.85;
+  font-size: var(--ds-fs-link, 1rem);
+  line-height: 1.45;
+  text-align: center;
+}
 /* Alla knappar i raden: samma bredd (flex 1 1 0), höjd, padding och textstorlek, oavsett btn--small/btn--big.
    Selektorn med .adventure__step väger tyngre än step-layout.css, så att ingen knapp får egen marginal. */
 .ds-actions > .btn,

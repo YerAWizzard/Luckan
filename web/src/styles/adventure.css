@@ -1815,7 +1815,27 @@
     justify-items: center;
   }
 }
-/* Figurens reaktion i ett spelmoment (Reaction.tsx): kort skutt vid rätt, skak vid fel. */
+/* Figurens reaktion i ett spelmoment (Reaction.tsx): kort skutt vid rätt, skak vid fel. En sekvens visar replikerna
+   under varandra (samma dialogstorlek), scenanvisningar som kursiv brödtext. */
+.ds-reaction__lines {
+  display: grid;
+  gap: var(--ds-space-2, 0.5rem);
+  min-width: 0;
+}
+.ds-reaction__lines .ds-dialog {
+  margin: 0;
+}
+.ds-reaction__note {
+  margin: 0;
+  font-style: italic;
+  opacity: 0.85;
+  animation: adv-in 0.5s ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-reaction__note {
+    animation: none;
+  }
+}
 .ds-reaction {
   margin-block: var(--ds-status-gap, 1.25rem);
 }
@@ -2065,8 +2085,8 @@
 .greeting-card {
   display: grid;
   justify-items: center;
-  gap: var(--ds-space-3, 0.75rem);
-  margin: 0 auto 0.3rem;
+  gap: var(--step-gap, 1rem);
+  margin: var(--step-gap, 1rem) auto;
   padding: 0;
   border: 0;
   background: none;
@@ -2078,20 +2098,22 @@
   position: relative;
   display: block;
   border-radius: 12px;
-  box-shadow: 0 8px 22px rgba(60, 20, 10, 0.28);
   transition: translate 0.35s ease, box-shadow 0.35s ease;
 }
+/* Bilden visas hel med bevarade proportioner, utan egen ruta eller skugga; höjden följer fönstret så att avslutningen
+   (rubrik, text, kort, knapp, nedräkning) ryms utan scroll på desktop. */
 .greeting-card__art img {
   display: block;
   width: auto;
-  max-width: min(100%, 360px);
-  max-height: 56dvh;
+  height: auto;
+  max-width: min(100%, 420px);
+  max-height: clamp(220px, 42dvh, 440px);
   border-radius: 12px;
 }
 .greeting-card:hover .greeting-card__art,
 .greeting-card:focus-visible .greeting-card__art {
   translate: 0 -4px;
-  box-shadow: 0 14px 30px rgba(60, 20, 10, 0.32), 0 0 0 3px var(--greeting-glow, #d9b25a), 0 0 28px var(--greeting-glow, #d9b25a);
+  box-shadow: 0 0 0 3px var(--greeting-glow, #d9b25a), 0 0 28px var(--greeting-glow, #d9b25a);
 }
 .greeting-card:focus-visible {
   outline: none;

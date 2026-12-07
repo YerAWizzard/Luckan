@@ -179,7 +179,7 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
               </button>
             )}
           </ActionRow>
-          {choices.retry && <p className="muted small">Vid nytt försök börjar frågorna och livlinorna om. Resten av äventyret finns kvar.</p>}
+          {choices.retry && <p className="ds-note">Vid nytt försök börjar frågorna och livlinorna om. Resten av äventyret finns kvar.</p>}
         </>
       )}
       {settled && !choices && (

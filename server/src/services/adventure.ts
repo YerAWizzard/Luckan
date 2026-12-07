@@ -186,7 +186,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     layout: z.enum(['', 'split']).default(''),
     /** Valfri figur som kommenterar försöken (första i listan). okLine = när pusslet löses, failLines = en per fel försök i tur och ordning. [undertext: …] stöds. */
     cast: castSchema,
-    okLine: str(300),
+    /** okLine kan vara en hel sekvens (stycken med "Namn: replik", [undertext], [ljud], [vänta]); Fortsätt visas när den spelats klart. */
+    okLine: str(1500),
     failLines: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
     hints,
     digit,

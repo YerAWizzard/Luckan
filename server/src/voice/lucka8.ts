@@ -66,8 +66,16 @@ export const LUCKA8_BEAN_EN: [string, string][] = [
     "[hopeful] [pause] [pleading] You! Help? The shelf … right order. Please?"
   ],
   [
-    "Yes! Teddy says … perfect!",
-    "[ecstatic] [pause] [proudly] Yes! Teddy says … perfect!"
+    "Yes! Oh, yes! This is it! Thank you!",
+    "[ecstatic] [relieved] [excited] Yes! Oh, yes! This is it! Thank you!"
+  ],
+  [
+    "Hehehe…",
+    "[giggles] [mischievously] Hehehe…"
+  ],
+  [
+    "Say thank you, Teddy!",
+    "[encouraging] [whispering] Say thank you, Teddy!"
   ],
   [
     "No, no, no!",
@@ -138,10 +146,6 @@ export const LUCKA8_BEAN_EN: [string, string][] = [
     "[delighted] [surprised] Ah!"
   ],
   [
-    "Hehehe…",
-    "[giggles] [mischievously] Hehehe…"
-  ],
-  [
     "Yes, yes…",
     "[pleased] [mumbling] Yes, yes…"
   ],
@@ -204,6 +208,10 @@ export const LUCKA8_TEDDY: [string, string][] = [
   [
     "I wrote notes!",
     "[high-pitched squeaky falsetto] [silly] I wrote notes!"
+  ],
+  [
+    "Thank you!",
+    "[high-pitched squeaky falsetto] [shy] [silly] Thank you!"
   ],
   [
     "Merry Christmas, Irma!",
