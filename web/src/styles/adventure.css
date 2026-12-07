@@ -37,6 +37,36 @@
   font-size: 1.2rem;
   cursor: pointer;
 }
+/* Spärrat ljud (audioEngine.ts, t.ex. iOS): knappen pulserar och en etikett uppmanar till ett klick som återupptar
+   ljudet. Knappen är redan positionerad (sticky eller fixed), så etiketten placeras intill den. */
+.sound-button.is-blocked {
+  box-shadow: 0 0 0 3px #ffd36a;
+  animation: sound-blocked 1.6s ease-in-out infinite;
+}
+.sound-button__hint {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@keyframes sound-blocked {
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 211, 106, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-button.is-blocked {
+    animation: none;
+  }
+}
 .sound-button--sheet {
   position: sticky;
   z-index: 6;
@@ -279,6 +309,30 @@
   background: linear-gradient(#ffe9a8, #e8ab35);
   color: #5a1410;
 }
+/* Rebus med afterText: texten, bokstäverna och svarsfältet tonar in när alla bildledtrådar är lösta,
+   med stegets vanliga rytm (--step-gap) som luft mellan bilderna, texten och brickorna. */
+.rebus__reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--step-gap, 1rem);
+  margin-top: var(--step-gap, 1rem);
+  animation: rebus-reveal 0.7s ease-out backwards;
+}
+.rebus__reveal > * {
+  margin-block: 0;
+}
+@keyframes rebus-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rebus__reveal {
+    animation: none;
+  }
+}
 .adventure .rebus__form input {
   flex: 1;
   min-width: 0;
@@ -363,6 +417,90 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.15rem;
+}
+
+/* Belöningens valfria delar (alla teman): julklappen i en egen ruta, en replik från en figur och en hälsning sist.
+   Mobil först: allt under varandra; temat byter färger och typsnitt. */
+.voucher__gift {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  margin: var(--step-gap, 1rem) auto;
+  padding: 1rem 1.1rem 1.1rem;
+  max-width: 34rem;
+  border: 2px dashed #d7a636;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.voucher__gift-image {
+  display: block;
+  width: min(100%, 300px);
+  max-height: 34dvh;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 0.3rem;
+}
+.voucher__gift-label {
+  padding: 0.2rem 0.85rem;
+  border-radius: 999px;
+  background: #a4161a;
+  color: #fff;
+  font-size: var(--ds-fs-link, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.adventure .voucher__gift-title {
+  margin: 0;
+  font-size: var(--ds-fs-question, 1.3rem);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.adventure .voucher__gift-text {
+  margin: 0;
+  max-width: 30rem;
+}
+.voucher__quote {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: var(--step-gap, 1rem) auto;
+  max-width: 34rem;
+  text-align: left;
+}
+.voucher__quote-face {
+  flex: none;
+  width: clamp(56px, 16vw, 84px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #d7a636, 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+.voucher__quote blockquote {
+  position: relative;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.adventure .voucher__quote blockquote p {
+  margin: 0;
+  font-size: var(--ds-fs-dialog, 1.15rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+.voucher__quote figcaption {
+  margin-top: 0.2rem;
+  font-size: var(--ds-fs-link, 0.95rem);
+  font-weight: 700;
+}
+.adventure .voucher__closing {
+  margin: var(--step-gap, 1rem) 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: var(--ds-fs-subtitle, 1.5rem);
+  font-weight: 700;
+  color: #a4161a;
 }
 
 /* Scener – bakgrunden ligger kvar när en lång rebus rullas */
@@ -698,6 +836,19 @@
 }
 .ds-line .ds-dialog__speaker {
   margin-right: 0.35em;
+}
+/* Undertext ([undertext: …]): översättningen under repliken, i brödtextens storlek (aldrig mindre), kursiv och
+   med samma färg som repliken så att kontrasten består. */
+.adventure .adventure__step .ds-line__sub {
+  display: block;
+  margin-top: var(--ds-space-1, 0.25rem);
+  padding-top: var(--ds-space-1, 0.25rem);
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 30%, transparent);
+  font-size: var(--ds-fs-body, 1rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
 }
 .adventure .adventure__step .ds-line--narration {
   justify-self: center;
@@ -1236,6 +1387,55 @@
 .video-card .small-link {
   margin-top: 0.4rem;
 }
+/* Valfri extralänk (step.bonus) mellan filmrutan och knappen vidare. Temat byter färger, typsnitt och dekor via --bonus-*. */
+.video-bonus {
+  margin: var(--step-gap, 1rem) auto 0;
+  padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
+  max-width: min(100%, 34rem);
+  border: 2px dashed var(--bonus-line, rgba(255, 226, 160, 0.6));
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--bonus-bg, rgba(0, 0, 0, 0.3));
+  color: var(--bonus-fg, inherit);
+  text-align: center;
+}
+.video-bonus__kicker {
+  margin: 0 0 var(--ds-space-2, 0.5rem);
+  font-family: var(--bonus-kicker-font, inherit);
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--bonus-kicker-fg, inherit);
+}
+.video-bonus__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.2em;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  color: var(--bonus-link, #ffe2a0);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.video-bonus__link:hover,
+.video-bonus__link:focus-visible {
+  text-decoration-style: wavy;
+}
+.video-bonus__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--bonus-icon-bg, #ffe2a0);
+  color: var(--bonus-icon-fg, #2a1608);
+  font-size: 0.8em;
+  text-decoration: none;
+}
 .adventure__step--video .observe {
   margin-top: 1.2rem;
   padding-top: 1rem;
@@ -1615,6 +1815,53 @@
     justify-items: center;
   }
 }
+/* Figurens reaktion i ett spelmoment (Reaction.tsx): kort skutt vid rätt, skak vid fel. En sekvens visar replikerna
+   under varandra (samma dialogstorlek), scenanvisningar som kursiv brödtext. */
+.ds-reaction__lines {
+  display: grid;
+  gap: var(--ds-space-2, 0.5rem);
+  min-width: 0;
+}
+.ds-reaction__lines .ds-dialog {
+  margin: 0;
+}
+.ds-reaction__note {
+  margin: 0;
+  font-style: italic;
+  opacity: 0.85;
+  animation: adv-in 0.5s ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-reaction__note {
+    animation: none;
+  }
+}
+.ds-reaction {
+  margin-block: var(--ds-status-gap, 1.25rem);
+}
+.ds-reaction--ok .ds-avatar {
+  animation: ds-react-hop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.ds-reaction--fail .ds-avatar {
+  animation: ds-react-shake 0.5s ease-in-out backwards;
+}
+@keyframes ds-react-hop {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-18px) rotate(-4deg); }
+  100% { transform: translateY(0); }
+}
+@keyframes ds-react-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-3deg); }
+  40% { transform: translateX(8px) rotate(3deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-reaction .ds-avatar {
+    animation: none;
+  }
+}
 .ds-score-review {
   list-style: none;
   margin: var(--ds-space-4) 0;
@@ -1653,6 +1900,26 @@
   font-style: normal;
   font-weight: 700;
   opacity: 0.9;
+}
+/* Visa rätt svar (alla luckor): en liten textlänk, svaret ersätter den på samma rad. */
+.ds-score-review__reveal {
+  display: block;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.ds-score-review__reveal:hover,
+.ds-score-review__reveal:focus-visible {
+  opacity: 1;
 }
 
 /* Frost som spricker (Scene.tsx, story.frost): frost över en punkt i bilden. Vid [scen: spricka] skakar bilden svagt,
@@ -1728,4 +1995,263 @@
 @media (prefers-reduced-motion: reduce) {
   .scene.is-ringing { animation: none; }
   .frost.is-cracking path { animation-duration: 0.01s, 0.01s; }
+}
+
+/* ===== Ljusslinga runt stegets ruta (garland/LightGarland.tsx, generell, alla teman) =====
+   Släckt tills samtalstaggen [scen: slinga]: första lampan tänds (delay 0), sedan en våg medurs (--lead + --f × --wave),
+   till sist blossar hela slingan upp (.is-complete) och fortsätter lysa. Bakom innehållet (z-index −1 i rutans
+   staplingskontext). Mobil: längs rutans kant; desktop: utanför rutan med plats för skenet. Färger: --garland-*. */
+.adventure__step:has(> .garland) {
+  position: relative;
+  isolation: isolate;
+}
+.garland {
+  --garland-red: #ff4a3d;
+  --garland-gold: #ffc94a;
+  --garland-green: #49d16b;
+  --garland-wire: rgba(28, 44, 20, 0.9);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+.garland__wire {
+  fill: none;
+  stroke: var(--garland-wire);
+  stroke-width: 1.6;
+}
+.garland__cap {
+  fill: #3b3a2a;
+}
+.garland__lamp {
+  color: var(--garland-gold);
+}
+.garland__lamp--red { color: var(--garland-red); }
+.garland__lamp--green { color: var(--garland-green); }
+/* Släckt: mörkt glas i lampans färg. */
+.garland__bulb {
+  fill: currentColor;
+  opacity: 0.28;
+  filter: saturate(0.4) brightness(0.55);
+}
+.garland.is-on .garland__bulb {
+  animation:
+    garland-on 0.45s ease-out calc(var(--first) * 0s + (1 - var(--first)) * (var(--lead) + var(--f) * var(--wave))) both,
+    garland-twinkle 2.8s ease-in-out calc(var(--lead) + var(--wave) + 1.2s + var(--f) * 1.5s) infinite alternate;
+}
+/* Avslutet: hela slingan blossar upp en gång och lyser sedan kvar. */
+.garland.is-complete {
+  animation: garland-burst 1.2s ease-out;
+}
+@keyframes garland-on {
+  0% { opacity: 0.28; filter: saturate(0.4) brightness(0.55); }
+  45% { opacity: 1; filter: brightness(1.9) drop-shadow(0 0 9px currentColor) drop-shadow(0 0 3px #fff6d8); }
+  100% { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 6px currentColor) drop-shadow(0 0 2px #fff6d8); }
+}
+@keyframes garland-twinkle {
+  from { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 6px currentColor) drop-shadow(0 0 2px #fff6d8); }
+  to { opacity: 0.82; filter: brightness(0.95) drop-shadow(0 0 4px currentColor); }
+}
+@keyframes garland-burst {
+  0% { filter: none; }
+  35% { filter: brightness(1.6) drop-shadow(0 0 14px rgba(255, 214, 120, 0.9)); }
+  100% { filter: none; }
+}
+@media (min-width: 768px) {
+  /* Utanför rutan, med luft för ljusskenet. */
+  .garland {
+    inset: -22px;
+    width: calc(100% + 44px);
+    height: calc(100% + 44px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garland.is-on .garland__bulb {
+    animation: garland-on 0.01s linear both;
+  }
+  .garland.is-complete {
+    animation: none;
+  }
+}
+
+/* Julhälsning på belöningskortet (greeting/Greeting.tsx, generell). Kortets bild är en knapp med uppmaning, diskret
+   hover (lyfts några hela pixlar och får ett varmt sken) och mjukt glitter ovanpå bilden. Popupen visar hälsningens
+   bild hel, utan beskärning (contain, mått efter både bredd och höjd), öppnas med en mjuk vipp-animation och har
+   glitter, blinkande granljus och snö i fönstret ovanpå bilden. Färger via --greeting-* (temat). Reducerad rörelse:
+   inga animationer och inget glitter. */
+.greeting-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--step-gap, 1rem);
+  margin: var(--step-gap, 1rem) auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.greeting-card__art {
+  position: relative;
+  display: block;
+  border-radius: 12px;
+  transition: translate 0.35s ease, box-shadow 0.35s ease;
+}
+/* Bilden visas hel med bevarade proportioner, utan egen ruta eller skugga; höjden följer fönstret så att avslutningen
+   (rubrik, text, kort, knapp, nedräkning) ryms utan scroll på desktop. */
+.greeting-card__art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 420px);
+  max-height: clamp(220px, 42dvh, 440px);
+  border-radius: 12px;
+}
+.greeting-card:hover .greeting-card__art,
+.greeting-card:focus-visible .greeting-card__art {
+  translate: 0 -4px;
+  box-shadow: 0 0 0 3px var(--greeting-glow, #d9b25a), 0 0 28px var(--greeting-glow, #d9b25a);
+}
+.greeting-card:focus-visible {
+  outline: none;
+}
+.greeting-card__cta {
+  pointer-events: none;
+}
+/* Glitter: små guldstjärnor som tindrar i otakt (positioner och fördröjning från komponenten). */
+.greeting-glitter {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.greeting-glitter i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: radial-gradient(circle, #fffbe8 0 12%, rgba(255, 226, 140, 0.9) 13% 26%, transparent 60%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  scale: var(--s, 1);
+  animation: greeting-twinkle 3.4s ease-in-out var(--d, 0s) infinite;
+}
+.greeting-glitter--pop i {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}
+@keyframes greeting-twinkle {
+  0%, 100% { opacity: 0; rotate: 0deg; }
+  45% { opacity: 0.95; rotate: 45deg; }
+  60% { opacity: 0.2; }
+}
+/* Popupen */
+.greeting-pop {
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff6e4;
+  overflow: visible;
+}
+.greeting-pop::backdrop {
+  background: rgba(14, 6, 6, 0.86);
+}
+.greeting-pop__card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.greeting-pop[open] .greeting-pop__card {
+  animation: greeting-open 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) backwards;
+  transform-origin: 50% 100%;
+}
+.greeting-pop__art {
+  position: relative;
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px var(--greeting-frame, #f8f0dd), 0 0 0 7px var(--greeting-glow, #d9b25a), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+/* Hela bilden syns alltid: begränsad av både bredden och den lediga höjden (knappen under). */
+.greeting-pop__art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1180px);
+  max-height: calc(100dvh - 120px);
+  border-radius: 14px;
+}
+.greeting-pop__close {
+  min-width: 10rem;
+}
+@keyframes greeting-open {
+  0% { opacity: 0; transform: perspective(900px) rotateX(55deg) translateY(40px) scale(0.85); }
+  60% { opacity: 1; transform: perspective(900px) rotateX(-6deg) translateY(-6px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+/* Granens ljus: små glödande punkter som blinkar i otakt. */
+.greeting-pop__lights,
+.greeting-pop__snow {
+  position: absolute;
+  pointer-events: none;
+}
+.greeting-pop__lights i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, var(--c) 45%, transparent 72%);
+  box-shadow: 0 0 10px 3px var(--c);
+  opacity: 0.25;
+  animation: greeting-blink 1.8s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes greeting-blink {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+/* Snö i fönstret: flingor som faller inom ytan. */
+.greeting-pop__snow {
+  overflow: hidden;
+}
+.greeting-pop__snow i {
+  position: absolute;
+  top: -6px;
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+  animation: greeting-snow var(--t, 5s) linear var(--d, 0s) infinite;
+}
+@keyframes greeting-snow {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(4px, 55cqh); }
+  to { transform: translate(-2px, 110cqh); }
+}
+.greeting-pop__snow {
+  container-type: size;
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting-card__art,
+  .greeting-pop[open] .greeting-pop__card,
+  .greeting-glitter i,
+  .greeting-pop__lights i,
+  .greeting-pop__snow i {
+    animation: none;
+    transition: none;
+  }
+  .greeting-card:hover .greeting-card__art,
+  .greeting-card:focus-visible .greeting-card__art {
+    translate: none;
+  }
 }

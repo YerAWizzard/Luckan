@@ -100,11 +100,12 @@ funktionalitet:
 | Ändring | Fil/modul | Ägare (branch) | Status |
 |---|---|---|---|
 | Egen port per worktree | `web/vite.config.ts` | `feat/luckor-bas` | klar i basen |
-| Stegtyp `choice`, temat `liseberg` (lucka 7) | `choice/Choice.tsx`, `adventure.ts`, `types.ts`, `AdventureForm.tsx`, `Adventure.tsx`, `main.tsx` | `main` (ocommittad) | ögonblicksbild i lucka 9–11, se nedan |
+| Vyvariant `tree` för `puzzle` (bakåtkompatibel, standard `doors`), temat `shrek` | `greveholm/Puzzle.tsx`, `variants.ts`, `Adventure.tsx`, `styles/shrek.css`, `main.tsx` | `feat/lucka-11` | klar i lucka 11 |
+| Stegtyp `choice`, temat `liseberg` (lucka 7) | `choice/Choice.tsx`, `adventure.ts`, `types.ts`, `AdventureForm.tsx`, `Adventure.tsx`, `main.tsx` | `main` (`2aa8054`) | committad som vilande modul 2026-12-07; lucka 15 i PROD för granskning |
 
-## Lucka 7 och ögonblicksbilden
+## Liseberg-ögonblicksbilden (historik)
 
-Lucka 7 byggs av användaren direkt i `main` och är inte committad. Worktrees för lucka 9–11 innehåller samma ändringar som **ocommittade** filer (patchen och listan över nya filer finns i `data/lucka7-snapshot/`), så att luckorna bygger på samma modulsystem. Vid integration: committa lucka 7 i `main` först; i luckans worktree återställs sedan lucka 7-filerna till `main`:s version (`git checkout main -- <fil>` för rena lucka 7-filer, för delade filer behålls luckans egna tillägg) innan luckan committas och mergas.
+Liseberg-luckan (förut lucka 7, nu lucka 15: stegtypen `choice` och temat `liseberg`) är sedan 2026-12-07 committad i `main` (`2aa8054`). Worktrees för lucka 9 och 10 har fortfarande samma filer som **ocommittade** kopior. Vid integration: kör `git merge main` i luckans worktree och återställ först de rena Liseberg-filerna till `main`:s version (`git checkout main -- <fil>`; i delade filer behålls luckans egna tillägg). Patchen finns arkiverad i `C:\Codex\Luckan\arkiv\worktrees-2026-12-07\lucka11\`.
 
 ## Integrera en färdig lucka i main
 

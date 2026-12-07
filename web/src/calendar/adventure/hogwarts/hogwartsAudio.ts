@@ -1,6 +1,7 @@
 import { sound } from '../../sound';
 import { soundLevels } from '../../soundSettings';
 import { refreshVoices, voiceUrl } from '../../voice';
+import { audioContext, getVolume, playVoice, releaseMedia, setVolume, type VoicePlayer } from '../../audioEngine';
 
 /**
  * Hogwarts ljudeffekter (återanvändbart): korta CC0-inspelningar i /julljud/hw-*.mp3, källor i docs/SOUND-CREDITS.md.
@@ -39,15 +40,16 @@ const CLIPS: Record<HogwartsEffect, Clip> = {
 const playing = new Set<HTMLAudioElement>();
 
 function fadeOut(a: HTMLAudioElement, ms = 250) {
-  const start = a.volume;
+  const start = getVolume(a);
   const t0 = performance.now();
   const tick = () => {
     const k = Math.min(1, (performance.now() - t0) / ms);
-    a.volume = start * (1 - k);
+    setVolume(a, start * (1 - k));
     if (k < 1) requestAnimationFrame(tick);
     else {
       a.pause();
       playing.delete(a);
+      releaseMedia(a);
     }
   };
   requestAnimationFrame(tick);
@@ -65,8 +67,9 @@ let wingsOut: GainNode | null = null;
 function softWings(beats: number, every: number, gain: (t: number) => number) {
   const level = soundLevels.effects();
   if (sound.quiet || level === 0) return;
-  ctx ??= new AudioContext();
-  void ctx.resume();
+  // Den gemensamma, upplåsta ljudmotorn: en egen AudioContext skapad utanför klicket förblir tyst på iOS.
+  ctx ??= audioContext();
+  if (!ctx) return;
   if (!noise) {
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
@@ -99,7 +102,7 @@ function softWings(beats: number, every: number, gain: (t: number) => number) {
 }
 
 /** Sorteringshattens röst: inspelade repliker ur den gemensamma röstintegrationen (calendar/voice.ts). */
-let voice: HTMLAudioElement | null = null;
+let voice: VoicePlayer | null = null;
 /** Repliken som spelas just nu (löses när den är slut), så att nästa kan vänta in den. */
 let speaking: Promise<void> = Promise.resolve();
 let latest = 0;
@@ -127,8 +130,10 @@ async function say(text: string, onStart?: () => void): Promise<'played' | 'sile
   if (!url) return 'silent';
   await speaking;
   if (id !== latest) return 'skipped';
-  const a = new Audio(url);
-  a.volume = Math.min(1, 0.95 * level);
+  // Gemensamma ljudmotorn (audioEngine.ts): repliken startas efter asynkrona anrop, vilket iOS spärrar för nya
+  // HTMLAudioElement. Spärrat ljud ger tyst väntan i replikens längd.
+  const a = playVoice(url, Math.min(1, 0.95 * level));
+  if (!a) return 'silent';
   voice = a;
   sound.duck(true);
   onStart?.();
@@ -148,7 +153,6 @@ async function say(text: string, onStart?: () => void): Promise<'played' | 'sile
     a.addEventListener('ended', done, { once: true });
     a.addEventListener('error', done, { once: true });
     a.addEventListener('pause', done, { once: true });
-    a.play().catch(done);
   });
   await speaking;
   if (failed) {
@@ -171,12 +175,15 @@ export const hogwarts = {
     const c = CLIPS[name];
     // Den äldsta tonas ut om två redan spelar; de som spelar sänks lite.
     if (playing.size >= 2) fadeOut([...playing][0]);
-    playing.forEach((p) => (p.volume = p.volume * 0.6));
+    playing.forEach((p) => setVolume(p, getVolume(p) * 0.6));
     const a = new Audio(`/julljud/${c.file}.mp3`);
-    a.volume = Math.min(1, c.vol * volume * level);
+    setVolume(a, Math.min(1, c.vol * volume * level));
     if (c.from) a.addEventListener('loadedmetadata', () => (a.currentTime = c.from ?? 0), { once: true });
     playing.add(a);
-    a.addEventListener('ended', () => playing.delete(a));
+    a.addEventListener('ended', () => {
+      playing.delete(a);
+      releaseMedia(a);
+    });
     void a.play().catch(() => playing.delete(a));
     if (c.len) window.setTimeout(() => fadeOut(a), c.len * 1000);
   },

@@ -377,6 +377,53 @@
   }
 }
 
+/* ===== Stängläge (administratörer) ===== */
+.close-banner {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.25rem calc(0.75rem + var(--safe-right)) 0.4rem calc(0.75rem + var(--safe-left));
+  padding: 0.55rem 0.6rem 0.55rem 1rem;
+  border: 2px solid var(--gold-soft);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.close-banner p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.close-banner__exit.btn {
+  flex: none;
+  min-height: 44px;
+  font-size: var(--ds-fs-button);
+}
+/* Öppnade luckor (de som kan stängas) får en tydlig streckad ram; övriga tonas ned. */
+.experience.is-closing .door:not(.is-open):not(.is-locked)::after {
+  display: none;
+}
+.experience.is-closing .door.is-open {
+  outline: 3px dashed var(--gold-soft);
+  outline-offset: 3px;
+}
+.experience.is-closing .door:not(.is-open) {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+.close-confirm p {
+  margin: 0 0 var(--ds-space-3);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.close-confirm .ds-actions {
+  margin-top: 0;
+}
+
 /* ===== Notis ===== */
 .toast {
   position: fixed;

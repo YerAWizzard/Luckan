@@ -26,10 +26,12 @@ export function writeSaved(key: string, value: unknown) {
   }
 }
 
-/** Som useState, men värdet finns kvar när luckan stängs och öppnas igen. */
+/** Som useState, men värdet finns kvar när luckan stängs och öppnas igen. Tom nyckel = vanligt useState, inget sparas. */
 export function useSaved<T>(key: string, fallback: T): [T, Dispatch<SetStateAction<T>>] {
-  const [value, setValue] = useState<T>(() => readSaved(key, fallback));
-  useEffect(() => writeSaved(key, value), [key, value]);
+  const [value, setValue] = useState<T>(() => (key ? readSaved(key, fallback) : fallback));
+  useEffect(() => {
+    if (key) writeSaved(key, value);
+  }, [key, value]);
   return [value, setValue];
 }
 
@@ -52,6 +54,8 @@ export function asUnsolved(s: AdventureStepView): AdventureStepView {
     tries: s.tries ? [] : s.tries,
     found: s.found ? '' : s.found,
     rounds: s.rounds?.map((r) => ({ ...r, correct: null })),
+    // Rebusens bilder: svar och bokstav döljs, så att alla delar ska lösas igen.
+    parts: s.parts?.map((p) => ({ ...p, answer: null, letter: null })),
   };
 }
 

@@ -3,11 +3,12 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { usePrefersReducedMotion } from '../../stage';
-import { sound } from '../../sound';
+import { sound, type Playback } from '../../sound';
 import { albert, wait } from './albertAudio';
 import { mediaUrl } from '../../../api';
 import { voiceUrl } from '../../voice';
 import { ActionRow, Dialog } from '../quiz/QuizParts';
+import { splitSub, Subtitle } from '../subtitle';
 
 /** Programmets vinjett: ett däck rullar in och stannar, loggan studsar fram. */
 export function IntroTitle() {
@@ -82,7 +83,9 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
   const reduced = usePrefersReducedMotion();
   const score = step.score ?? 0;
   const [count, setCount] = useState(reduced ? score : 0);
-  const spoken = useRef<HTMLAudioElement | null>(null);
+  /** Felbesvarade frågor vars rätta svar visats: svaret avslöjas först efter klick (gäller alla luckor). */
+  const [revealed, setRevealed] = useState<number[]>([]);
+  const spoken = useRef<Playback | null>(null);
   useEffect(() => {
     if (reduced) return setCount(score);
     let n = 0;
@@ -97,7 +100,8 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
   }, [score, reduced]);
   const settled = count >= score;
   const choices = step.choices ?? null;
-  const reaction = choices ? (step.resultText ?? '') : '';
+  const said = splitSub(choices ? (step.resultText ?? '') : '');
+  const reaction = said.text;
   useEffect(() => {
     if (!settled) return;
     if (step.passed) albert.effect('fanfare');
@@ -138,6 +142,7 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
             )}
             <Dialog speaker={speaker} className="ds-line ds-line--left">
               {reaction}
+              <Subtitle text={said.sub} />
             </Dialog>
           </div>
           {step.answers && (
@@ -149,7 +154,14 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
                   </span>
                   <span>
                     {r.question}
-                    {!r.right && <em className="ds-score-review__answer">Rätt svar: {r.answer}</em>}
+                    {!r.right &&
+                      (revealed.includes(i) ? (
+                        <em className="ds-score-review__answer">Rätt svar: {r.answer}</em>
+                      ) : (
+                        <button type="button" className="ds-score-review__reveal" onClick={() => setRevealed([...revealed, i])}>
+                          Visa rätt svar
+                        </button>
+                      ))}
                   </span>
                 </li>
               ))}
@@ -167,7 +179,7 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
               </button>
             )}
           </ActionRow>
-          {choices.retry && <p className="muted small">Vid nytt försök börjar frågorna och livlinorna om. Resten av äventyret finns kvar.</p>}
+          {choices.retry && <p className="ds-note">Vid nytt försök börjar frågorna och livlinorna om. Resten av äventyret finns kvar.</p>}
         </>
       )}
       {settled && !choices && (

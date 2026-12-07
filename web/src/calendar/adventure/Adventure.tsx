@@ -11,7 +11,7 @@ import { Puzzle } from './greveholm/Puzzle';
 import { Video } from './greveholm/Video';
 import { castle } from './greveholm/castleAudio';
 import { Actor, Banner, Confetti, hasActor, Scene } from './Scene';
-import { adventureTrack, answerSound, effectPulses, effectSeconds, playEffect, sound } from '../sound';
+import { adventureTrack, answerSound, effectPulses, effectSeconds, playEffect, sound, type Playback } from '../sound';
 import { albert } from './albert/albertAudio';
 import { Duo } from './albert/Art';
 import { DancingFirs, Quiz } from './quiz/Quiz';
@@ -23,7 +23,11 @@ import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
 import { RebusGlyphs } from './RebusGlyphs';
-import { Conversation } from './Conversation';
+import { Conversation, ReplayButtonSetting } from './Conversation';
+import { voiceUrl } from '../voice';
+import { splitSub, Subtitle } from './subtitle';
+import { GreetingCard } from './greeting/Greeting';
+import { LightGarland } from './garland/LightGarland';
 import { playerAvatarSrc } from '../playerAvatar';
 import { CreditsInfo, stepCredits } from './credits/Credits';
 import { SortingHat } from './hogwarts/SortingHat';
@@ -34,8 +38,10 @@ import { LetterHead, LetterSign, OwlPostGate } from './hogwarts/Letter';
 import { HogsmeadeVoucherArt } from './hogwarts/HogsmeadeVoucher';
 import { Dia } from './hogwarts/Diacritics';
 import { useAuth } from '../../auth';
+import { Snowfall } from '../../components/Snowfall';
 import { Choice } from './choice/Choice';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
+import { TestHandleProvider, TestPanel, testPanelFor, useTestHandle, useTestToolsAllowed, type TestHandle } from './testing/TestTools';
 
 interface Props {
   block: Block;
@@ -58,6 +64,12 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const [mode, setMode] = useState<RevisitMode | 'play'>('play');
   const [replays, setReplays] = useState(0);
   const [praise, setPraise] = useState(false);
+  /**
+   * Steget som just löstes (under det här besöket). Steget byggs om när det byter läge (t.ex. Spela igen → Lösningen
+   * visas), och då kan det inte själv se att det nyss var olöst; utan detta startade figurens rätt-reaktion i
+   * återbesöksläget (allt direkt, inget ljud). Nollställs vid stegbyte och ny omspelning.
+   */
+  const [solvedNow, setSolvedNow] = useState<string | null>(null);
   /** Brevsteg vars uggla redan har flugit in sedan luckan öppnades. Sparas inte, så ugglan kommer varje gång luckan öppnas. */
   const [owlPlayed, setOwlPlayed] = useState<string[]>([]);
   /** Scenhändelser från samtalet ([scen: namn]), t.ex. att staden vaknar. Nollställs när steget byts. */
@@ -65,6 +77,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const onCue = useCallback((name: string) => setCues((c) => (c.includes(name) ? c : [...c, name])), []);
   const { me } = useAuth();
   const key = (what: string, stepId: string) => savedKey(what, calendarId, block.id, stepId);
+  /** Testverktyg (behörighet per kalender, kontrolleras även på servern). Aldrig i admins förhandsgranskning. */
+  const testTools = useTestToolsAllowed(calendarId, !!preview);
+  const testSlot = useRef<TestHandle | null>(null);
 
   const previewUrl = `/api/admin/calendars/${calendarId}/preview/blocks/${block.id}/adventure`;
   useEffect(() => {
@@ -80,17 +95,23 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const step = view?.steps[Math.min(index, view.steps.length - 1)];
   useEffect(() => {
     if (!step) return;
-    sound.play(adventureTrack(step.music, step.audioId));
+    sound.play(adventureTrack(step.music, step.audioId), { start: step.musicStart, volume: (step.musicVolume ?? 100) / 100 });
     if (step.kind === 'reward') sound.effect('magi');
     if (step.kind === 'reward' && view?.theme === 'albert') albert.effect('fanfare');
     // Hogwarts: vouchern spelar sin egen diskreta effekt och hattens uppläsning (HogsmeadeVoucherArt).
-  }, [step?.id, step?.music, step?.audioId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [step?.id, step?.music, step?.audioId, step?.musicStart, step?.musicVolume]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Atmosfärsljudet (brasa, vind) följer steget och tonas mjukt över; tyst när äventyret stängs.
+  useEffect(() => sound.ambience(step?.ambience), [step?.ambience]);
+  useEffect(() => () => sound.ambience(null), []);
   const haunted = view?.theme === 'greveholm';
   const showtime = view?.theme === 'albert';
   const royal = view?.theme === 'royal';
   const hogwarts = view?.theme === 'hogwarts';
   const tardis = view?.theme === 'tardis';
   const liseberg = view?.theme === 'liseberg';
+  const shrek = view?.theme === 'shrek';
+  const trolltider = view?.theme === 'trolltider';
+  const bean = view?.theme === 'bean';
   const homealone = view?.theme === 'homealone';
   useEffect(() => {
     if (showtime) albert.warmUp();
@@ -112,12 +133,13 @@ export function Adventure({ block, calendarId, preview }: Props) {
       // Den gemensamma svarsljudshanteraren: stegets val (standard, eget ljud eller avstängt). Inga undantag per stegtyp.
       const answered = r.adventure.steps.find((s) => s.id === action.stepId);
       if (r.correct !== null && answered && !opts?.deferSound) void answerSound(answered, r.correct);
+      if (r.correct && answered?.done) setSolvedNow(answered.id);
       if (haunted && r.correct === false && action.type !== 'part') castle.effect(Math.random() < 0.5 ? 'laugh' : 'boo', 0.8);
       const moved = r.adventure.current !== view?.current;
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
       const found = (v?: AdventureView | null) => (v?.digits ?? []).filter((d) => d !== null).length + (v?.symbols ?? []).filter(Boolean).length;
-      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'video' || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
+      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'puzzle' || (step?.kind === 'video' && action.type !== 'next') || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
@@ -132,6 +154,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     const target = view?.steps[i];
     setMode(target?.done && replayable(target) ? 'menu' : 'play');
     setPraise(false);
+    setSolvedNow(null);
     setIndex(i);
     setCues([]);
     top.current?.closest('.sheet')?.scrollTo({ top: 0 });
@@ -145,21 +168,37 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const shown = revisiting && mode === 'replay' ? asUnsolved(step) : step;
   const continueOn = () => go(Math.min(index + 1, view.steps.length - 1));
   const stepAct: typeof act = revisiting
-    ? async (a) => {
-        const ok = await act(a);
+    ? async (a, opts) => {
+        const ok = await act(a, opts);
         // Trollformler och kartans lösenord är delsteg; hela utmaningen är klar först när allt är löst.
-        if (ok && a.type !== 'hint' && shown.kind !== 'chest' && shown.kind !== 'spells' && !(shown.kind === 'map' && a.type === 'part')) {
+        if (ok && a.type !== 'hint' && shown.kind !== 'chest' && shown.kind !== 'spells' && !(shown.kind === 'map' && a.type === 'part') && !(shown.kind === 'rebus' && a.type === 'part')) {
           setPraise(true);
           setMode('solution');
         }
         return ok;
       }
     : act;
-  const replay = () => {
-    // Bara den här utmaningens sparade läge nollställs; klarade steg och andra utmaningar påverkas inte.
-    for (const what of ['rebus', 'logic', 'lock', 'potion']) writeSaved(key(what, step.id), undefined);
+  /** Testverktygens Nollställ: servern har gjort steget olöst; det sparade läget i webbläsaren töms och steget byggs om. */
+  const testReset = (v: AdventureView) => {
+    for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle']) writeSaved(key(what, step.id), undefined);
+    setView(v);
     setReplays((n) => n + 1);
     setPraise(false);
+    setSolvedNow(null);
+    setMode('play');
+  };
+  /** Testverktygens Slutför quiz: servern har besvarat resten av quizet; quizets resultatsteg (nu aktuellt) visas. */
+  const testJump = (v: AdventureView) => {
+    setView(v);
+    setReplays((n) => n + 1);
+    go(v.current);
+  };
+  const replay = () => {
+    // Bara den här utmaningens sparade läge nollställs; klarade steg och andra utmaningar påverkas inte.
+    for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle']) writeSaved(key(what, step.id), undefined);
+    setReplays((n) => n + 1);
+    setPraise(false);
+    setSolvedNow(null);
     setMode('replay');
   };
   // Vyvariant för berättelsen: figuren (egen bild) materialiseras med blinkande sken och ett skak, sedan kommer texten.
@@ -180,10 +219,12 @@ export function Adventure({ block, calendarId, preview }: Props) {
 
   return (
     <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${liseberg ? 'adventure--liseberg' : ''} ${homealone ? 'adventure--homealone' : ''} ${portal ? 'is-portal' : ''}`} aria-label={view.title || 'Juläventyr'}>
+    <ReplayButtonSetting.Provider value={view.replayButton ?? 'after'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${liseberg ? 'adventure--liseberg' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${bean ? 'adventure--bean' : ''} ${homealone ? 'adventure--homealone' : ''} ${portal ? 'is-portal' : ''} ${cues.map((c) => `adventure--cue-${c}`).join(' ')}`} aria-label={view.title || 'Juläventyr'}>
       <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
+      {trolltider && <Snowfall count={46} />}
       {step.kind === 'reward' && <Confetti key={step.id} />}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
       <CreditsInfo key={step.id} credits={stepCredits(step, view.theme, animated)} />
@@ -210,7 +251,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
         {arrival && arrival !== 'off' && <EnterSound key={`ljud-${step.id}`} name={arrival} />}
         {step.kind === 'quiz' && step.firs !== false && <DancingFirs />}
         <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
+        <TestHandleProvider slot={testSlot}>
         <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
+          {step.kind === 'story' && step.garland && <LightGarland config={step.garland} on={!/\[scen:\s*slinga\]/.test(step.text) || cues.includes('slinga')} />}
           {revisiting && mode === 'menu' ? (
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
           ) : (
@@ -235,14 +278,14 @@ export function Adventure({ block, calendarId, preview }: Props) {
               )}
               {step.kind === 'map' && <MagicMap step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(variantOf('quiz', step.variant, view.theme) === 'albert' ? 'albert' : view.theme === 'albert' ? 'standard' : view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} />}
-              {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => void act({ type: 'next', stepId: step.id })} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
+              {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'sequence' && <Sequence step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'choice' && <Choice step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
-              {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
-              {step.kind === 'logic' && <LogicGrid step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} floorplan={variantOf('logic', step.variant, view.theme) === 'floorplan'} />}
-              {step.kind === 'puzzle' && <Puzzle step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
+              {step.kind === 'logic' && <LogicGrid step={shown} floorplan={variantOf('logic', step.variant, view.theme) === 'floorplan'} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
+              {step.kind === 'puzzle' && <Puzzle step={shown} solvedNow={solvedNow === step.id} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
               {step.kind === 'chest' && (
                 <Chest
                   step={shown}
@@ -256,7 +299,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
                   storageKey={key('lock', step.id)}
                 />
               )}
-              {step.kind === 'rebus' && <RebusStep step={shown} busy={busy} act={stepAct} onNext={continueOn} storageKey={key('rebus', step.id)} />}
+              {step.kind === 'rebus' && <RebusStep step={shown} practice={revisiting && mode === 'replay' ? step : undefined} busy={busy} act={stepAct} onNext={continueOn} storageKey={key('rebus', step.id)} />}
               {step.kind === 'reward' && (
                 <Reward
                   step={step}
@@ -271,6 +314,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
           )}
           {error && <Message tone="error">{error}</Message>}
         </div>
+        </TestHandleProvider>
         </OwlPostGate>
       </div>
       <nav className="adventure__nav" aria-label="Steg i äventyret">
@@ -285,7 +329,21 @@ export function Adventure({ block, calendarId, preview }: Props) {
           />
         ))}
       </nav>
+      {testTools && block.id && testPanelFor(step) && (
+        <TestPanel
+          key={`test-${step.id}`}
+          step={step}
+          calendarId={calendarId}
+          blockId={block.id}
+          slot={testSlot}
+          busy={busy}
+          interactive={(!step.done || mode === 'replay') && !(revisiting && mode === 'menu')}
+          onReset={testReset}
+          onJump={testJump}
+        />
+      )}
     </section>
+    </ReplayButtonSetting.Provider>
     </TitleRender.Provider>
   );
 }
@@ -353,7 +411,7 @@ function EnterSound({ name }: { name: string }) {
   return null;
 }
 
-function Story({ step, sign, render, busy, last, onNext, conversation = false, player = 'Du', playerAvatar, delay = 0, onCue }: { onCue?: (name: string) => void; playerAvatar?: string; delay?: number; step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void; conversation?: boolean; player?: string }) {
+function Story({ step, sign, render, busy, last, onNext, conversation = false, player = 'Du', playerAvatar, delay = 0, onCue, onReset }: { onCue?: (name: string) => void; onReset?: () => void; playerAvatar?: string; delay?: number; step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void; conversation?: boolean; player?: string }) {
   const [declined, setDeclined] = useState(false);
   // I samtalsvarianten kommer knapparna först när alla repliker visats.
   const [ready, setReady] = useState(!conversation);
@@ -374,7 +432,11 @@ function Story({ step, sign, render, busy, last, onNext, conversation = false, p
     <>
       {step.speaker && <span className="adventure__speaker">{step.speaker}</span>}
       <StepTitle text={step.title} />
-      {conversation ? <Conversation step={step} player={player} playerAvatar={playerAvatar} onDone={onTalked} delay={delay} declined={declined} onRestart={() => setDeclined(false)} onCue={onCue} /> : <Paragraphs text={step.text} render={render} />}
+      {conversation ? <Conversation step={step} player={player} playerAvatar={playerAvatar} onDone={onTalked} delay={delay} declined={declined} onRestart={() => {
+            setDeclined(false);
+            // Spela upp igen: scenhändelserna ([scen: …], t.ex. ljuset och ljusslingan) återställs och spelas om.
+            onReset?.();
+          }} onCue={onCue} /> : <Paragraphs text={step.text} render={render} />}
       {sign}
       {declined && step.declineText && !conversation && <Dialog className="ds-line ds-line--left">{step.declineText}</Dialog>}
       {ready && !last &&
@@ -398,16 +460,64 @@ function Story({ step, sign, render, busy, last, onNext, conversation = false, p
   );
 }
 
-function RebusStep({ step, busy, act, onNext, storageKey }: { step: AdventureStepView; busy: boolean; act: (a: AdventureAction) => Promise<boolean | null>; onNext: () => void; storageKey: string }) {
-  const parts = step.parts ?? [];
+/**
+ * practice: den klarade versionen av steget när man spelar igen (Spela igen). Då visas bilderna olösta och de som löses
+ * i den här omgången hålls lokalt, ledtrådarna börjar om från noll och den avklarade statusen på servern ändras inte.
+ */
+function RebusStep({ step, practice, busy, act, onNext, storageKey }: { step: AdventureStepView; practice?: AdventureStepView; busy: boolean; act: (a: AdventureAction) => Promise<boolean | null>; onNext: () => void; storageKey: string }) {
+  const [round, setRound] = useState<number[]>([]);
+  const [roundHints, setRoundHints] = useState(0);
+  const parts = (step.parts ?? []).map((p, i) => (practice && round.includes(i) ? (practice.parts?.[i] ?? p) : p));
+  const hintStep = practice ? { ...step, hintCount: practice.hintCount, hints: (practice.hints ?? []).slice(0, roundHints) } : step;
+  const hintAct: typeof act = practice
+    ? async (a) => {
+        if (a.type !== 'hint') return act(a);
+        // Ledtrådar som redan visats tidigare behöver inte begäras igen; annars hämtas nästa från servern.
+        if ((practice.hints?.length ?? 0) > roundHints) {
+          setRoundHints((n) => n + 1);
+          return true;
+        }
+        const ok = await act(a);
+        if (ok !== false) setRoundHints((n) => n + 1);
+        return ok;
+      }
+    : act;
   /** Det man skrivit finns kvar om man går till ett annat steg eller stänger luckan. */
   const [answer, setAnswer] = useSaved(storageKey, '');
   const [wrong, setWrong] = useState(0);
+  /** Testverktygens Autofyll för bildledtrådarna (värde per bild; n gör att samma värde kan fyllas i igen). */
+  const [clueFill, setClueFill] = useState<{ values: string[]; n: number } | null>(null);
 
+  async function send(text: string) {
+    if ((await act({ type: 'answer', stepId: step.id, answer: text })) === false) setWrong((w) => w + 1);
+  }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if ((await act({ type: 'answer', stepId: step.id, answer })) === false) setWrong((w) => w + 1);
+    await send(answer);
   }
+  /** En bildledtråd prövas (samma väg för knappen ✓ och testverktygen). */
+  async function checkPart(i: number, a: string) {
+    const ok = await act({ type: 'part', stepId: step.id, index: i, answer: a });
+    if (ok && practice) setRound((r) => (r.includes(i) ? r : [...r, i]));
+    return ok;
+  }
+  useTestHandle({
+    fill: (s) => {
+      setClueFill({ values: (s.parts as string[]) ?? [], n: (clueFill?.n ?? 0) + 1 });
+      setAnswer(String(s.answer ?? ''));
+    },
+    submit: async (s) => {
+      // Som när man själv löser bilderna en i taget och sedan svarar: varje bild prövas, sedan hela lösningen.
+      const values = (s.parts as string[]) ?? [];
+      setClueFill({ values, n: (clueFill?.n ?? 0) + 1 });
+      for (const [i, p] of parts.entries()) if (!p.letter && values[i]) await checkPart(i, values[i]);
+      setAnswer(String(s.answer ?? ''));
+      await send(String(s.answer ?? ''));
+    },
+  });
+  /** Med afterText visas texten, bokstäverna och svarsfältet först när alla bildledtrådar är lösta. */
+  const reveal = !!step.afterText?.trim() && parts.length > 0;
+  const showRest = !reveal || !!step.done || parts.every((p) => p.letter);
 
   return (
     <>
@@ -417,18 +527,44 @@ function RebusStep({ step, busy, act, onNext, storageKey }: { step: AdventureSte
       {parts.length > 0 && (
         <ol className="clues">
           {parts.map((p, i) => (
-            <Clue key={i} part={p} number={i + 1} check={(a) => act({ type: 'part', stepId: step.id, index: i, answer: a })} />
+            <Clue
+              key={i}
+              part={p}
+              number={i + 1}
+              fill={clueFill ? { value: clueFill.values[i] ?? '', n: clueFill.n } : null}
+              check={(a) => checkPart(i, a)}
+            />
           ))}
         </ol>
       )}
-      {parts.length > 0 && (
-        <div className="letters" aria-label="Bokstäver du har hittat">
-          {parts.map((p, i) => (
-            <span key={i} className={p.letter ? 'is-found' : ''}>
-              {p.letter ?? '?'}
-            </span>
-          ))}
-        </div>
+      {showRest && (
+        <RevealWrap reveal={reveal}>
+          {reveal && <Paragraphs text={step.afterText ?? ''} />}
+          {parts.length > 0 && (
+            <div className="letters" aria-label="Bokstäver du har hittat">
+              {parts.map((p, i) => (
+                <span key={i} className={p.letter ? 'is-found' : ''}>
+                  {p.letter ?? '?'}
+                </span>
+              ))}
+            </div>
+          )}
+          {!step.done && (
+            <>
+              <form className="rebus__form" onSubmit={submit}>
+                <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Lösningen på hela gåtan" aria-label="Lösningen på hela gåtan" autoComplete="off" maxLength={200} />
+                <button className="btn btn--primary" disabled={busy || !answer.trim()}>
+                  Svara
+                </button>
+              </form>
+              {wrong > 0 && (
+                <p key={wrong} className="feedback no adventure__shake" role="status">
+                  Inte riktigt – försök igen!
+                </p>
+              )}
+            </>
+          )}
+        </RevealWrap>
       )}
       {step.done ? (
         <>
@@ -442,27 +578,23 @@ function RebusStep({ step, busy, act, onNext, storageKey }: { step: AdventureSte
           </button>
         </>
       ) : (
-        <>
-          <form className="rebus__form" onSubmit={submit}>
-            <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Lösningen på hela gåtan" aria-label="Lösningen på hela gåtan" autoComplete="off" maxLength={200} />
-            <button className="btn btn--primary" disabled={busy || !answer.trim()}>
-              Svara
-            </button>
-          </form>
-          {wrong > 0 && (
-            <p key={wrong} className="feedback no adventure__shake" role="status">
-              Inte riktigt – försök igen!
-            </p>
-          )}
-          <Hints step={step} busy={busy} act={act} />
-        </>
+        <Hints step={hintStep} busy={busy} act={hintAct} />
       )}
     </>
   );
 }
 
-function Clue({ part, number, check }: { part: NonNullable<AdventureStepView['parts']>[number]; number: number; check: (answer: string) => Promise<boolean | null> }) {
+/** Tonar in det som döljs tills rebusens alla bilder är lösta; utan afterText ändras ingenting i layouten. */
+function RevealWrap({ reveal, children }: { reveal: boolean; children: ReactNode }) {
+  return reveal ? <div className="rebus__reveal">{children}</div> : <>{children}</>;
+}
+
+function Clue({ part, number, check, fill }: { part: NonNullable<AdventureStepView['parts']>[number]; number: number; check: (answer: string) => Promise<boolean | null>; fill?: { value: string; n: number } | null }) {
   const [value, setValue] = useState('');
+  // Testverktygens Autofyll skriver in bildens svar (skickas inte in).
+  useEffect(() => {
+    if (fill) setValue(fill.value);
+  }, [fill?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wrong, setWrong] = useState(0);
   const word = useMemo(() => {
     if (!part.answer) return null;
@@ -506,21 +638,69 @@ function Clue({ part, number, check }: { part: NonNullable<AdventureStepView['pa
 function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: ReactNode; onRedeem: (v: boolean) => Promise<void>; next: (() => void) | null }) {
   const [redeemed, setRedeemed] = useState(!!step.redeemed);
   const [error, setError] = useState<string | null>(null);
+  /** Julklappsrutan visas bara när den har innehåll; då flyttar presentbilden in i rutan. */
+  const gift = step.gift?.title || step.gift?.text ? step.gift : null;
+  // Figurens replik på kortet läses upp (inspelad röst, om den finns) en stund efter att kortet visats.
+  const quote = splitSub(step.quote?.text ?? '');
+  const quoteText = quote.text;
+  useEffect(() => {
+    if (!quoteText) return;
+    let live = true;
+    let spoken: Playback | null = null;
+    const t = window.setTimeout(() => {
+      void voiceUrl(quoteText).then((url) => {
+        if (live && url) spoken = sound.voice(url);
+      });
+    }, 1600);
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+      spoken?.pause();
+    };
+  }, [quoteText]);
   return (
     <>
       <article className={`voucher ${art ? 'voucher--art' : ''} ${redeemed ? 'is-redeemed' : ''}`}>
         {art}
-        {step.giftMediaId ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
+        {step.giftMediaId && !gift && !step.greeting ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
         {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
         <StepTitle text={step.title} />
+        {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
         {step.value && <p className="voucher__value">{step.value}</p>}
         <Paragraphs text={step.text} />
+        {/* Julhälsning utan julklappsruta: kortet och knappen står direkt under texten, utan ram runt. */}
+        {!gift && step.giftMediaId && step.greeting && (
+          <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={step.greeting.title || step.title} />
+        )}
+        {gift && (
+          <section className="voucher__gift">
+            {step.giftMediaId && step.greeting ? (
+              <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={gift.title} />
+            ) : (
+              step.giftMediaId && <img className="voucher__gift-image" src={mediaUrl(step.giftMediaId)} alt={gift.title} />
+            )}
+            {gift.label && <span className="voucher__gift-label">{gift.label}</span>}
+            {gift.title && <p className="voucher__gift-title">{gift.title}</p>}
+            {gift.text && <p className="voucher__gift-text">{gift.text}</p>}
+          </section>
+        )}
+        {step.quote?.text && (
+          <figure className="voucher__quote">
+            {step.quote.mediaId && <img className="voucher__quote-face" src={mediaUrl(step.quote.mediaId)} alt="" />}
+            <blockquote>
+              <p>”{quoteText}”</p>
+              <Subtitle text={quote.sub} />
+              {step.quote.name && <figcaption>{step.quote.name}</figcaption>}
+            </blockquote>
+          </figure>
+        )}
         {step.code && <code className="voucher__code">{step.code}</code>}
         {step.validUntil && (
           <p className="voucher__valid">
             Giltig t.o.m. {formatDate(step.validUntil)} {step.validUntil.slice(0, 4)}
           </p>
         )}
+        {step.closing && <p className="voucher__closing">{step.closing}</p>}
         {step.footer && <p className="voucher__footer">{step.footer}</p>}
         {redeemed && <span className="stamp">Använt</span>}
       </article>

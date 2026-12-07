@@ -84,6 +84,18 @@
   max-width: 40em;
   margin: var(--step-gap, var(--ds-space-3)) auto 0;
 }
+/* Hjälptext under en knapprad (t.ex. vad Försök igen innebär): läsbar men lågmäld. Ärver temats textfärg (syns på
+   både mörka och ljusa ytor) med något nedtonad styrka, länkstorlek, och luft mot knapparna ovanför. */
+.ds-note,
+.adventure .adventure__step .ds-note {
+  max-width: 36em;
+  margin: var(--ds-space-4, 1rem) auto 0;
+  color: inherit;
+  opacity: 0.85;
+  font-size: var(--ds-fs-link, 1rem);
+  line-height: 1.45;
+  text-align: center;
+}
 /* Alla knappar i raden: samma bredd (flex 1 1 0), höjd, padding och textstorlek, oavsett btn--small/btn--big.
    Selektorn med .adventure__step väger tyngre än step-layout.css, så att ingen knapp får egen marginal. */
 .ds-actions > .btn,
@@ -573,4 +585,257 @@
 .ds-settings__avatar:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
+}
+
+/* ===== Punktlista i text från admin (Paragraphs: varje rad i stycket börjar med "• " eller "- "), alla luckor =====
+   Listan centreras som block men läses vänsterställd. Punkten tar textens färg. */
+.ds-list {
+  display: grid;
+  gap: 0.35em;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.ds-list li {
+  position: relative;
+  padding-left: 1.3em;
+  line-height: 1.45;
+}
+.ds-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0.2em;
+  font-weight: 800;
+  opacity: 0.8;
+}
+
+/* Underrubrik på en voucher (belöningens subtitle), direkt under rubriken. */
+.voucher .voucher__subtitle {
+  margin: 0;
+  font-size: var(--ds-fs-subtitle);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* ===== Voucherstandard: Mina vouchers (calendar/VouchersDialog.tsx) och presentkort/kuponger i luckorna
+   (calendar/VoucherCard.tsx). Regler i CLAUDE.md, "Voucherstandard". Samma typografi, marginaler och struktur på
+   alla kort: överrad (typ + lucka), gåvan som största rubrik, tematisk underrubrik, kort beskrivning och längst ner
+   giltighet, kod och Markera som använd inuti kortet. Julkalenderns tema: granmörkt grönt, krämvitt och guld.
+   En kolumn på mobil, två från 768 px, lika höga kort i samma rad. ===== */
+.modal:has(.vouchers) .modal__head h2 {
+  font-size: var(--ds-fs-subtitle);
+}
+.vouchers {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.vouchers__empty {
+  margin: 0;
+  padding: var(--ds-space-5) var(--ds-space-3);
+  text-align: center;
+  font-size: var(--ds-fs-body);
+  line-height: 1.45;
+}
+.vouchers__tabs {
+  display: flex;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+.vouchers__tabs button {
+  min-height: 2.5rem;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  border: 2px solid var(--green, #1f4d3a);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--green-deep, #12301f);
+  font: inherit;
+  font-size: var(--ds-fs-link);
+  font-weight: 700;
+  cursor: pointer;
+}
+.vouchers__tabs button.is-active {
+  background: var(--green, #1f4d3a);
+  color: #fff;
+}
+.vouchers__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--ds-space-4);
+  align-items: stretch;
+}
+.vouchers__list > li {
+  display: grid;
+}
+@media (min-width: 768px) {
+  .vouchers__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vcard {
+  --vcard-fg: #fbf3df;
+  --vcard-soft: rgba(251, 243, 223, 0.78);
+  --vcard-gold: var(--gold-soft, #f1d58a);
+  --vcard-line: rgba(241, 213, 138, 0.28);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--vcard-fg);
+  background:
+    radial-gradient(circle at 92% 6%, rgba(241, 213, 138, 0.14), transparent 42%),
+    linear-gradient(160deg, var(--green, #1f4d3a) 0%, var(--green-deep, #12301f) 100%);
+  box-shadow: inset 0 0 0 1px var(--vcard-line), 0 10px 24px rgba(18, 48, 31, 0.28);
+  text-align: left;
+}
+.vcard__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.vcard__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(20px, 3vw, 28px);
+}
+.vcard__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+  margin-bottom: var(--ds-space-3);
+  color: var(--vcard-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.vcard__meta span:last-child {
+  white-space: nowrap;
+}
+.vcard.is-redeemed .vcard__meta {
+  padding-right: 5.5rem; /* plats för stämpeln */
+}
+.vcard .vcard__title {
+  margin: 0 0 var(--ds-space-2);
+  color: var(--vcard-fg);
+  font-family: var(--font-display);
+  font-size: var(--ds-fs-subtitle);
+  line-height: 1.15;
+  text-shadow: none;
+}
+.vcard__subtitle {
+  margin: 0 0 var(--ds-space-3);
+  color: var(--vcard-gold);
+  font-size: var(--ds-fs-body);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.vcard__text {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vcard__foot {
+  display: grid;
+  gap: var(--ds-space-3);
+  margin-top: auto;
+  padding-top: var(--ds-space-4);
+}
+.vcard__foot::before {
+  content: '';
+  display: block;
+  border-top: 1px solid var(--vcard-line);
+  margin-top: var(--ds-space-2);
+}
+.vcard__valid {
+  margin: 0;
+  color: var(--vcard-soft);
+  font-size: 0.95rem;
+}
+.vcard__code {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}
+.vcard__code code {
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(251, 243, 223, 0.94);
+  color: var(--ink, #2b1d14);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+.vcard__copy {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--vcard-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vcard-fg);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.vcard__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0;
+  font-size: var(--ds-fs-link);
+  cursor: pointer;
+}
+.vcard__check input {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  margin: 0;
+  accent-color: var(--gold, #d6a425);
+}
+.vcard__error {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: 8px;
+  background: #fff3ea;
+  color: #5e0d13;
+  font-size: 0.95rem;
+}
+.vcard__stamp {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  transform: rotate(-10deg);
+  padding: 0.1rem 0.55rem;
+  border: 3px solid var(--vcard-gold);
+  border-radius: 8px;
+  color: var(--vcard-gold);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.vcard.is-redeemed .vcard__body > :not(.vcard__foot),
+.vcard.is-redeemed .vcard__image {
+  opacity: 0.6;
+}
+.vcard.is-expired {
+  filter: grayscale(0.4);
 }

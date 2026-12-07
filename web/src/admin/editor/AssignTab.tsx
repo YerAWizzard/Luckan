@@ -9,6 +9,8 @@ export function AssignTab({ data, reload }: { data: AdminCalendar; reload: () =>
   const groups = useLoad<{ groups: AdminGroup[] }>('/api/admin/groups');
   const [userIds, setUserIds] = useState(new Set(data.assignments.userIds));
   const [groupIds, setGroupIds] = useState(new Set(data.assignments.groupIds));
+  /** Testverktyg per användare (avstängt som standard). */
+  const [testIds, setTestIds] = useState(new Set(data.testUserIds ?? []));
   const action = useAction();
   const toggle = (set: Set<string>, id: string, apply: (s: Set<string>) => void) => {
     const next = new Set(set);
@@ -48,6 +50,23 @@ export function AssignTab({ data, reload }: { data: AdminCalendar; reload: () =>
             </label>
           ))}
       </div>
+      <div className="panel">
+        <h2>Testverktyg</h2>
+        <p className="muted small">
+          Individuell behörighet i den här kalendern. Ger knapparna Autofyll, Slutför och Nollställ i rebusar, quiz, pussel och andra utmaningar.
+          Slutför skickar in rätt lösning genom det vanliga flödet. Framstegen markeras som test och ger ingen riktig vinst. Avstängt som standard.
+        </p>
+        {users.data?.users
+          .filter((u) => u.active)
+          .map((u) => (
+            <label key={u.id} className="check check--row">
+              <input type="checkbox" checked={testIds.has(u.id)} onChange={() => toggle(testIds, u.id, setTestIds)} />
+              <span>
+                {u.displayName} <small className="muted">– Testverktyg: tillåt automatisk ifyllnad av utmaningar</small>
+              </span>
+            </label>
+          ))}
+      </div>
       <div className="sticky-save">
         <button
           className="btn btn--primary"
@@ -55,6 +74,7 @@ export function AssignTab({ data, reload }: { data: AdminCalendar; reload: () =>
           onClick={() =>
             action.run(async () => {
               await put(`/api/admin/calendars/${data.calendar.id}/assignments`, { userIds: [...userIds], groupIds: [...groupIds] });
+              await put(`/api/admin/calendars/${data.calendar.id}/test-users`, { userIds: [...testIds] });
               await reload();
             }, 'Mottagarna är sparade')
           }

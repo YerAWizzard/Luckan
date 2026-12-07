@@ -1,0 +1,374 @@
+/* Tema "shrek" (lucka 11, Julkaos i träsket): träskgrönt, brunt timmer, julrött, snö och varmt ljus.
+   Bara färger, typsnitt, ramar och ljuseffekter ovanpå riktiga bilder; textstorlekar, knappmått och avstånd kommer från
+   designsystemet (design-system.css). Inga egenritade figurer eller föremål. */
+@font-face {
+  font-family: 'Shrek Saga';
+  src: url('/fonts/IMFeENrm28P.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Shrek Saga';
+  font-style: italic;
+  src: url('/fonts/IMFeENit28P.ttf') format('truetype');
+  font-display: swap;
+}
+
+.adventure--shrek {
+  --sh-swamp: #4f6b1f;
+  --sh-moss: #7c9a2e;
+  --sh-deep: #18230b;
+  --sh-bark: #5a3a1c;
+  --sh-bark-dark: #2f1d0c;
+  --sh-red: #b3191f;
+  --sh-snow: #f7f9f1;
+  --sh-warm: #ffcf6b;
+  --sh-font: 'Shrek Saga', 'IM FELL English', Georgia, serif;
+  --ds-voucher-footer-bg: rgba(24, 35, 11, 0.88);
+  /* Meddelanden: varmt ljus på mörkt träsk för lyckade moment, mörkt julrött för fel, pergament för ledtrådar. */
+  --msg-ok-fg: #ffe9a8;
+  --msg-ok-bg: rgba(24, 35, 11, 0.94);
+  --msg-ok-line: var(--sh-warm);
+  --msg-error-fg: #fff1ec;
+  --msg-error-bg: rgba(110, 14, 18, 0.94);
+  --msg-error-line: #ff9b8a;
+  --msg-hint-fg: #2f1d0c;
+  --msg-hint-bg: #f3e6c4;
+  --msg-hint-line: var(--sh-bark);
+  --msg-font: var(--sh-font);
+  background: var(--sh-deep);
+}
+/* Kall träskskymning med ett varmt sken nerifrån, som från stugans fönster. */
+.adventure--shrek .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(255, 190, 90, 0.22), transparent 60%),
+    linear-gradient(rgba(24, 35, 11, 0.3), rgba(24, 35, 11, 0.62));
+}
+
+/* Rutan: mörk, halvgenomskinlig träskgrön glasyta med en enda tunn ram i varmt ljus (samma form och radie som
+   kalenderns övriga rutor), en lätt frostkant överst och en diskret ljusslinga. Mobil först: tunnast ram och
+   minst sken på liten skärm, något mer glöd från 768 px. */
+.adventure--shrek .adventure__step {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(255, 207, 107, 0.42);
+  background:
+    linear-gradient(180deg, rgba(236, 246, 255, 0.07), transparent 28%),
+    linear-gradient(rgba(38, 54, 16, 0.86), rgba(16, 24, 8, 0.92));
+  -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  backdrop-filter: blur(6px) saturate(1.1);
+  color: var(--sh-snow);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(16, 24, 8, 0.5),
+    0 14px 40px rgba(0, 0, 0, 0.45);
+}
+/* Frost längs överkanten: ett mjukt, kallt skimmer inne i ramen (ljuseffekt, ingen illustration). */
+.adventure--shrek .adventure__step::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(225, 240, 255, 0.16), transparent 70%);
+}
+/* Diskret ljusslinga: glesa, små ljuspunkter i varmt guld och julrött som blinkar långsamt. */
+.adventure--shrek .adventure__step::after {
+  content: '';
+  position: absolute;
+  inset: 9px 28px auto;
+  height: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff6d8 0 1px, rgba(255, 207, 107, 0.85) 1.5px, transparent 3px) 0 50% / 36px 6px repeat-x,
+    radial-gradient(circle, #ffe1dc 0 1px, rgba(214, 52, 46, 0.8) 1.5px, transparent 3px) 18px 50% / 36px 6px repeat-x;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 3px rgba(255, 210, 120, 0.6));
+  animation: sh-twinkle 3.2s ease-in-out infinite alternate;
+}
+@media (min-width: 768px) {
+  .adventure--shrek .adventure__step {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 0 0 1px rgba(16, 24, 8, 0.5),
+      0 0 36px rgba(255, 207, 107, 0.12),
+      0 20px 56px rgba(0, 0, 0, 0.5);
+  }
+  .adventure--shrek .adventure__step::after {
+    inset: 11px 40px auto;
+  }
+}
+/* Med den stora ljusslingan (garland) döljs den diskreta slingan i överkanten, så att de inte krockar. */
+.adventure--shrek .adventure__step:has(> .garland)::after {
+  display: none;
+}
+@keyframes sh-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 0.8; }
+}
+.adventure--shrek .adventure__step :is(h2, h3, h4) {
+  font-family: var(--sh-font);
+  color: #fffbe9;
+  text-shadow: 0 2px 0 var(--sh-bark-dark), 0 0 16px rgba(255, 207, 107, 0.5);
+  /* IM Fell är luftigt och har låg x-höjd: kompensera den visuella storleken. */
+  --ds-font-scale: 1.08;
+}
+.adventure--shrek .adventure__speaker {
+  background: linear-gradient(var(--sh-moss), var(--sh-swamp));
+  color: #fff;
+}
+.adventure--shrek .btn--primary {
+  background: linear-gradient(#d3262d, #8f1016);
+  color: #fff;
+  border-color: var(--sh-warm);
+}
+.adventure--shrek .btn--primary:not(:disabled):hover {
+  background: linear-gradient(#e2353b, #a0141a);
+}
+.adventure--shrek .btn--ghost {
+  border-color: var(--sh-warm);
+  color: var(--sh-snow);
+}
+.adventure--shrek .adventure__nav button.is-active::before {
+  background: var(--sh-moss);
+  box-shadow: 0 0 0 2px var(--sh-warm), 0 0 10px var(--sh-warm);
+}
+.adventure--shrek .scene__figure {
+  border-color: var(--sh-bark);
+}
+.adventure--shrek .gh-tv {
+  border: 12px solid var(--sh-bark);
+  box-shadow: 0 0 0 3px var(--sh-red), 0 0 0 6px var(--sh-warm), 0 0 40px rgba(255, 207, 107, 0.3);
+}
+
+/* Samtalet: figurerna och dialogrutan i träskets färger. */
+.adventure--shrek .ds-dialog {
+  border-color: var(--sh-bark);
+}
+
+/* Ledtrådar och listor på pergamentfärgad bark. */
+.adventure--shrek :is(.gh-clues, .logic-clues) {
+  font-family: var(--sh-font);
+}
+.adventure--shrek .gh-clues {
+  background: #f3e6c4;
+  color: var(--sh-bark-dark);
+  box-shadow: inset 0 0 0 2px var(--sh-bark);
+}
+.adventure--shrek .logic-clues button::before {
+  background: var(--sh-red);
+  color: #fff;
+}
+.adventure--shrek .logic-grid caption {
+  color: var(--sh-warm);
+}
+/* Starttipset under rutnätet döljs i Shrek-luckan, men platsen behålls (ingen layoutförskjutning). */
+.adventure--shrek .logic-help--start {
+  visibility: hidden;
+}
+.adventure--shrek .logic-cell {
+  color: var(--sh-red);
+}
+.adventure--shrek .gh-chip {
+  border-color: var(--sh-warm);
+  background: #fff6dc;
+  color: var(--sh-bark-dark);
+}
+.adventure--shrek .gh-chip[aria-pressed='true'] {
+  border-color: var(--sh-red);
+  background: #ffd27a;
+  box-shadow: 0 0 0 3px rgba(179, 25, 31, 0.35), 0 0 18px rgba(255, 207, 107, 0.6);
+}
+
+/* ===== Parpusslet, vyvarianten tree (generell): platserna är grenar i en gran, i rader som smalnar av uppåt.
+   Raderna och lamporna är layout och ljus; själva granen är stegets bakgrundsbild. ===== */
+.tree-puzzle {
+  --tree-gap: clamp(0.4rem, 1.4dvh, 0.8rem);
+  display: grid;
+  gap: var(--tree-gap);
+  justify-items: center;
+  margin: 0 auto 0.6rem;
+  padding: clamp(0.6rem, 2dvh, 1.2rem) clamp(0.6rem, 3vw, 1.4rem);
+  width: min(560px, 100%);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 35%, rgba(255, 207, 107, 0.16), transparent 70%), rgba(10, 20, 6, 0.42);
+}
+.tree-puzzle__row {
+  display: flex;
+  justify-content: center;
+  gap: var(--tree-gap);
+  width: 100%;
+}
+/* Raderna blir bredare nedåt, som granens våningar. */
+.tree-puzzle__row > span {
+  flex: 0 1 11rem;
+  min-width: 0;
+}
+.tree-puzzle__row.is-top > span {
+  flex-basis: 9rem;
+}
+.tree-puzzle__row:nth-child(3) > span {
+  flex-basis: 13rem;
+}
+.tree-puzzle__row.is-floor {
+  margin-top: 0.2rem;
+  padding-top: var(--tree-gap);
+  border-top: 2px dashed rgba(255, 207, 107, 0.45);
+}
+.tree-slot {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tree-slot:disabled {
+  cursor: default;
+}
+.tree-slot__who {
+  min-height: clamp(52px, 8dvh, 74px);
+  display: grid;
+  place-items: center;
+  padding: 0.35rem 0.6rem;
+  border: 2px dashed rgba(255, 246, 220, 0.6);
+  border-radius: 999px;
+  background: rgba(24, 35, 11, 0.55);
+  color: #fff6dc;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.tree-slot.is-target .tree-slot__who {
+  border-color: var(--sh-warm, #ffcf6b);
+  box-shadow: 0 0 0 2px rgba(255, 207, 107, 0.25), 0 0 16px rgba(255, 207, 107, 0.35);
+  animation: tree-beckon 1.4s ease-in-out infinite alternate;
+}
+.tree-slot.is-filled .tree-slot__who {
+  border: 2px solid var(--sh-warm, #ffcf6b);
+  background: radial-gradient(circle at 35% 30%, #fff6dc, #ffd27a 55%, #c98a22);
+  color: #2f1d0c;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% -30%;
+}
+/* Pyntet som just hängdes upp svänger till och lägger sig till rätta. */
+.tree-slot.is-hung .tree-slot__who {
+  animation: tree-swing 1.1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.tree-slot__name {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--ds-fs-link, 0.95rem);
+  opacity: 0.9;
+}
+@keyframes tree-beckon {
+  from { border-color: rgba(255, 207, 107, 0.45); }
+  to { border-color: rgba(255, 207, 107, 1); }
+}
+@keyframes tree-swing {
+  0% { rotate: -14deg; translate: 0 -12px; opacity: 0.4; }
+  45% { rotate: 9deg; translate: 0 0; opacity: 1; }
+  70% { rotate: -4deg; }
+  100% { rotate: 0deg; }
+}
+/* Löst: allt pynt lyser i en våg uppifrån och ned och stjärnan i toppen strålar. */
+.tree-puzzle.is-done .tree-slot__who {
+  animation: tree-glow 1.6s ease-out calc(var(--i) * 0.35s) backwards, tree-shine 2.4s ease-in-out calc(1.6s + var(--i) * 0.35s) infinite alternate;
+}
+.tree-puzzle.is-done .is-top .tree-slot__who {
+  box-shadow: 0 0 22px 8px rgba(255, 220, 120, 0.85), 0 0 60px 20px rgba(255, 190, 80, 0.45);
+}
+@keyframes tree-glow {
+  0% { box-shadow: 0 0 0 rgba(255, 207, 107, 0); filter: brightness(0.7); }
+  60% { box-shadow: 0 0 30px 10px rgba(255, 207, 107, 0.9); filter: brightness(1.3); }
+  100% { filter: brightness(1); }
+}
+@keyframes tree-shine {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.18); }
+}
+.adventure--shrek .tree-clues {
+  margin-inline: auto;
+}
+
+/* Belöningen: ett julkort från träsket. */
+.adventure--shrek .voucher {
+  color: var(--sh-bark-dark);
+  background: linear-gradient(135deg, #fffbea, #f3e6c4);
+  box-shadow:
+    inset 0 0 0 4px var(--sh-swamp),
+    inset 0 0 0 10px #fffbea,
+    inset 0 0 0 13px var(--sh-red),
+    0 0 80px rgba(255, 207, 107, 0.45);
+}
+.adventure--shrek .voucher :is(h3, .voucher__kicker) {
+  font-family: var(--sh-font);
+  color: var(--sh-red);
+  text-shadow: none;
+}
+.adventure--shrek .voucher__value {
+  font-family: var(--sh-font);
+  color: var(--sh-swamp);
+}
+/* Julklappen: en paketlapp i pepparkaksbrunt med glasyrkant, etikett i träsktrött rött. */
+.adventure--shrek .voucher__gift {
+  border: 3px dashed #9a5a2c;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.85), rgba(255, 238, 205, 0.9)),
+    #fff3da;
+  box-shadow: inset 0 0 0 4px #fffaf0, 0 6px 18px rgba(80, 40, 10, 0.18);
+}
+.adventure--shrek .voucher__gift-label {
+  background: var(--sh-red);
+  font-family: var(--sh-font);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.adventure--shrek .voucher__gift-title {
+  font-family: var(--sh-font);
+  color: #6b3514;
+}
+.adventure--shrek .voucher__quote-face {
+  box-shadow: 0 0 0 3px #9a5a2c, 0 0 0 6px #fffaf0, 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+.adventure--shrek .voucher__quote blockquote {
+  background: #fffaf0;
+  border-left: 5px solid var(--sh-swamp);
+}
+.adventure--shrek .voucher__quote blockquote p {
+  font-family: var(--sh-font);
+  color: var(--sh-bark-dark);
+}
+.adventure--shrek .voucher__quote figcaption {
+  color: #6b3514;
+}
+.adventure--shrek .voucher__closing {
+  font-family: var(--sh-font);
+  color: var(--sh-red);
+  text-shadow: 0 1px 0 #fffaf0;
+}
+.adventure--shrek .voucher__footer {
+  display: inline-block;
+  padding: 0.35rem 1.2rem;
+  border-radius: 999px;
+  background: var(--sh-swamp);
+  color: #fff;
+  font-style: normal;
+}
+
+/* Träsket vaknar (awaken): varmare, grönare julbelysning i stället för stadens blå kyla. */
+.adventure--shrek .wake__cold {
+  background: radial-gradient(ellipse at 50% 30%, rgba(30, 60, 40, 0.3), rgba(8, 20, 12, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure--shrek .adventure__step::after,
+  .tree-slot.is-target .tree-slot__who,
+  .tree-slot.is-hung .tree-slot__who,
+  .tree-puzzle.is-done .tree-slot__who {
+    animation: none;
+  }
+}

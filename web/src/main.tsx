@@ -15,6 +15,9 @@ import './styles/royal.css';
 import './styles/hogwarts.css';
 import './styles/tardis.css';
 import './styles/liseberg.css';
+import './styles/shrek.css';
+import './styles/trolltider.css';
+import './styles/bean.css';
 import './styles/homealone.css';
 import './styles/festive.css';
 import './styles/train.css';
@@ -22,6 +25,7 @@ import './styles/sleigh.css';
 import './styles/design-system.css';
 import './styles/step-layout.css';
 import './styles/admin.css';
+import './styles/test-tools.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

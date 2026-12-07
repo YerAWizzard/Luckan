@@ -12,6 +12,9 @@ interface Progress {
     openings: { doorId: string; firstOpenedAt: string; openCount: number }[];
     unlocks: string[];
     redemptions: { blockId: string; doorId: string; redeemedAt: string }[];
+    /** Har Testverktyg i kalendern, och luckor där verktygen har använts (framstegen där är ett test). */
+    testTools?: boolean;
+    testedDoors?: string[];
   }[];
 }
 
@@ -170,6 +173,12 @@ export function ProgressTab({ data }: { data: AdminCalendar }) {
                     <button type="button" className={`progress__head ${rowOn ? 'is-selected' : ''}`} title="Markera alla luckor för mottagaren" aria-pressed={rowOn} onClick={() => toggle(keys)}>
                       {r.displayName}
                     </button>
+                    {r.testTools && (
+                      <small className="progress__test" title="Har Testverktyg (Autofyll, Slutför, Nollställ) i den här kalendern">
+                        {' '}
+                        testare
+                      </small>
+                    )}
                   </th>
                   <td>
                     {r.openings.length}/{doors.length}
@@ -179,8 +188,9 @@ export function ProgressTab({ data }: { data: AdminCalendar }) {
                     const s = status.get(k)!;
                     const locked = s.future && !s.unlocked;
                     const shown = s.opened && !locked;
+                    const tested = (r.testedDoors ?? []).includes(d.id);
                     const label = shown
-                      ? `Öppnad ${formatDateTime(s.opened!.firstOpenedAt)} (${s.opened!.openCount} ggr)${s.unlocked ? ', upplåst i förväg' : ''}`
+                      ? `Öppnad ${formatDateTime(s.opened!.firstOpenedAt)} (${s.opened!.openCount} ggr)${s.unlocked ? ', upplåst i förväg' : ''}${tested ? ', testad med testverktygen' : ''}`
                       : s.unlocked
                         ? `Upplåst i förväg (öppnas annars ${d.openDate})`
                         : locked
@@ -195,7 +205,7 @@ export function ProgressTab({ data }: { data: AdminCalendar }) {
                           aria-label={`${r.displayName}, ${doorName(d.label)}: ${label}`}
                           onClick={() => toggle([k])}
                         >
-                          {shown ? '✓' : s.unlocked ? '🔓' : locked ? '🔒' : ''}
+                          {shown ? (tested ? 'T' : '✓') : s.unlocked ? '🔓' : locked ? '🔒' : ''}
                         </button>
                       </td>
                     );
@@ -209,7 +219,7 @@ export function ProgressTab({ data }: { data: AdminCalendar }) {
       </div>
       <p className="muted small">
         Klicka på rutor för att markera dem, på ett namn för hela raden eller på ett lucknummer för hela kolumnen. Välj sedan vad som ska hända.
-        ✓ öppnad · 🔓 upplåst i förväg · 🔒 låst till sitt datum · tom ruta = kan öppnas. Förhandsgranskning registreras aldrig här.
+        ✓ öppnad · T öppnad och testad med testverktygen (ingen riktig lösning eller vinst) · 🔓 upplåst i förväg · 🔒 låst till sitt datum · tom ruta = kan öppnas. Förhandsgranskning registreras aldrig här.
       </p>
     </div>
   );

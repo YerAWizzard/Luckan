@@ -3,8 +3,7 @@ import { errorText, mediaUrl, post, put } from '../api';
 import type { Block } from '../types';
 import { Adventure } from './adventure/Adventure';
 import { Paragraphs } from './Paragraphs';
-import { VoucherFooter } from './adventure/quiz/QuizParts';
-import { formatDate } from './stage';
+import { VoucherCard } from './VoucherCard';
 
 interface Ctx {
   calendarId: string;
@@ -158,7 +157,6 @@ function RebusBlock({ block, calendarId, preview }: { block: Block } & Ctx) {
 function RedeemableBlock({ block, calendarId, preview, variant }: { block: Block; variant: 'giftcard' | 'coupon' } & Ctx) {
   const d = block.data;
   const [redeemed, setRedeemed] = useState<boolean>(!!d.redeemed);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function toggle() {
@@ -173,42 +171,25 @@ function RedeemableBlock({ block, calendarId, preview, variant }: { block: Block
     }
   }
 
+  // Samma kort som i Mina vouchers (voucherstandarden, VoucherCard).
+  const fallback = variant === 'giftcard' ? 'Presentkort' : 'Kupong';
   return (
-    <section className={`block block--${variant} ${redeemed ? 'is-redeemed' : ''}`}>
-      <div className={variant === 'giftcard' ? 'giftcard' : 'coupon'}>
-        {variant === 'giftcard' && d.mediaId && <img className="giftcard__image" src={mediaUrl(d.mediaId)} alt="" loading="lazy" />}
-        <div className="giftcard__body">
-          <span className="giftcard__kicker">{variant === 'giftcard' ? 'Presentkort' : 'Kupong'}</span>
-          <h3>{d.title || (variant === 'giftcard' ? 'Presentkort' : 'Kupong')}</h3>
-          {d.value && <div className="giftcard__value">{d.value}</div>}
-          <Paragraphs text={d.description} />
-          {d.code && (
-            <div className="giftcard__code">
-              <code>{d.code}</code>
-              <button
-                className="btn btn--small"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(d.code);
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  } catch {
-                    /* urklipp kan vara blockerat */
-                  }
-                }}
-              >
-                {copied ? 'Kopierad!' : 'Kopiera'}
-              </button>
-            </div>
-          )}
-          {d.validUntil && <small className="muted">Giltig t.o.m. {formatDate(d.validUntil)} {d.validUntil.slice(0, 4)}</small>}
-        </div>
-        {redeemed && <span className="stamp">Använd</span>}
-      </div>
-      {d.redeemable !== false && (
-        <VoucherFooter checked={redeemed} onToggle={toggle} label={`Markera som använd${variant === 'giftcard' ? 't' : ''}`} />
-      )}
-      {error && <p className="form-error">{error}</p>}
+    <section className={`block block--${variant} block--vcard`}>
+      <VoucherCard
+        voucher={{
+          kicker: fallback,
+          title: d.title || fallback,
+          subtitle: d.value ?? '',
+          text: d.description ?? '',
+          code: d.code ?? '',
+          validUntil: d.validUntil ?? null,
+          mediaId: variant === 'giftcard' ? d.mediaId ?? null : null,
+          redeemable: d.redeemable !== false,
+          redeemed,
+        }}
+        onToggle={() => void toggle()}
+        error={error}
+      />
     </section>
   );
 }

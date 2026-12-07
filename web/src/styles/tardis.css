@@ -129,8 +129,9 @@
 .adventure--tardis .ah-lifeline {
   background: radial-gradient(circle at 50% 30%, #1d5fc4, #061a40);
 }
-.adventure--tardis .ah-ladder li.is-pass {
-  box-shadow: 0 0 0 3px #7fe3ff;
+.adventure--tardis .ah-ladder li.is-pass,
+.adventure--tardis .ah-ladder__pass::before {
+  border-color: #7fe3ff;
 }
 .adventure--tardis .ah-verdict {
   background: rgba(11, 111, 143, 0.3);
@@ -308,26 +309,8 @@
   color: var(--tardis-gold);
 }
 
-/* Livlinornas räknare (t.ex. 2/2): tydlig guldbricka med mörk text. Förbrukade livlinor tonas via ikon och text i
-   stället för hela knappen, så att räknaren alltid syns fullt. */
-.adventure--tardis .ah-lifeline__left {
-  top: -0.7rem;
-  right: -0.4rem;
-  padding: 0.1rem 0.55rem;
-  background: var(--tardis-gold);
-  color: var(--tardis-deep);
-  border: 2px solid #fff6dc;
-  font-size: 0.85rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-  z-index: 1;
-}
-.adventure--tardis .ah-lifeline:disabled {
-  opacity: 1;
-}
-.adventure--tardis .ah-lifeline:disabled > :not(.ah-lifeline__left) {
-  opacity: 0.45;
-}
-.adventure--tardis .ah-lifeline.is-empty .ah-lifeline__left {
-  background: var(--tardis-silver);
-  border-color: #fff;
+/* Livlinornas räknare: placering, storlek och nedtoning kommer från quiz.css; temat byter bara färgparet. */
+.adventure--tardis .ah-lifeline {
+  --lifeline-count-bg: var(--tardis-gold);
+  --lifeline-count-fg: var(--tardis-deep);
 }

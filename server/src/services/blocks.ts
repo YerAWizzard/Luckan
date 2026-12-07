@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { badRequest } from '../lib/http.js';
 import { youtubeId } from '../lib/youtube.js';
-import { adventureMedia, adventureSchema, type AdventureData } from './adventure.js';
+import { adventureMedia, adventureSchema, readAdventure } from './adventure.js';
 
 /**
  * Innehållsblock bakom luckorna. Alla typer delar samma grundform: { id, type, data }.
@@ -100,13 +100,13 @@ export function blockMediaIds(type: string, data: Record<string, unknown>): stri
   if (type === 'gallery' && Array.isArray(data.items)) {
     for (const item of data.items as { mediaId?: unknown }[]) if (typeof item.mediaId === 'string') ids.push(item.mediaId);
   }
-  if (type === 'adventure') ids.push(...adventureMedia(data as unknown as AdventureData).map((m) => m.id));
+  if (type === 'adventure') ids.push(...adventureMedia(readAdventure(data)).map((m) => m.id));
   return [...new Set(ids)];
 }
 
 /** Media med förväntad typ, för behörighetskontrollen när block sparas. */
 export function blockMedia(type: string, data: Record<string, unknown>): { id: string; kind: 'image' | 'audio' }[] {
-  if (type === 'adventure') return adventureMedia(data as unknown as AdventureData);
+  if (type === 'adventure') return adventureMedia(readAdventure(data));
   return blockMediaIds(type, data).map((id) => ({ id, kind: type === 'audio' ? 'audio' : 'image' }));
 }
 

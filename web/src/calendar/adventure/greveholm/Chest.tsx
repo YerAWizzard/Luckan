@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { AdventureStepView, AdventureSymbol } from '../../../types';
 import { useSaved } from '../progress/Saved';
+import { useTestHandle } from '../testing/TestTools';
 import { Paragraphs } from '../../Paragraphs';
 import { usePrefersReducedMotion } from '../../stage';
 import { Hints, type Act } from '../Hints';
@@ -92,8 +93,17 @@ export function Chest({ step, digits, busy, last, act, onOpened, look = 'wood', 
     e.preventDefault();
   }
 
-  async function tryCode() {
-    const answer = lock ? code.map((c) => lock.options[c]).join(LOCK_SEPARATOR) : code.join('');
+  // Testverktygen: hjulen vrids till rätt kod (Autofyll) och låset prövas som med knappen (Slutför).
+  useTestHandle({
+    fill: (s) => setCode(s.code as number[]),
+    submit: async (s) => {
+      setCode(s.code as number[]);
+      await tryCode(s.code as number[]);
+    },
+  });
+
+  async function tryCode(wheelsNow: number[] = code) {
+    const answer = lock ? wheelsNow.map((c) => lock.options[c]).join(LOCK_SEPARATOR) : wheelsNow.join('');
     const ok = await act({ type: 'answer', stepId: step.id, answer });
     if (ok) setPhase('unlocking');
     else if (ok === false) {

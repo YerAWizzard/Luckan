@@ -22,7 +22,7 @@ import {
   themeSchema,
 } from '../services/calendars.js';
 import type { BlockRow, CalendarRow, DoorRow } from '../services/rows.js';
-import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, type AdventureData } from '../services/adventure.js';
+import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, readAdventure } from '../services/adventure.js';
 import { loadMediaRefs, parseJson, positionsByDoor, rect } from '../services/rows.js';
 import { buildCalendarView } from '../services/view.js';
 
@@ -183,6 +183,8 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
         userIds: assignments.filter((x) => x.user_id).map((x) => x.user_id),
         groupIds: assignments.filter((x) => x.group_id).map((x) => x.group_id),
       },
+      /** Användare med Testverktyg (Autofyll, Slutför, Nollställ) i den här kalendern. Avstängt som standard. */
+      testUserIds: all<{ user_id: string }>(ctx.db, 'SELECT user_id FROM calendar_test_users WHERE calendar_id = ?', cal.id).map((x) => x.user_id),
     });
   });
 
@@ -356,6 +358,21 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     res.json({ ok: true });
   });
 
+  /** Testverktyg per användare i kalendern (Redigera → Mottagare). Listan ersätter den tidigare. */
+  r.put('/:id/test-users', (req, res) => {
+    const a = auth(req);
+    const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
+    const b = parseBody(z.object({ userIds: z.array(z.string().max(64)).max(1000) }), req);
+    const userIds = [...new Set(b.userIds)];
+    for (const id of userIds) if (!one(ctx.db, 'SELECT 1 FROM users WHERE id = ? AND owner_id = ?', id, a.user.ownerId)) throw notFound('Användaren hittades inte');
+    const now = new Date().toISOString();
+    tx(ctx.db, () => {
+      run(ctx.db, 'DELETE FROM calendar_test_users WHERE calendar_id = ?', cal.id);
+      for (const id of userIds) run(ctx.db, 'INSERT INTO calendar_test_users (calendar_id, user_id, created_at) VALUES (?, ?, ?)', cal.id, id, now);
+    });
+    res.json({ ok: true });
+  });
+
   r.put('/:id/assignments', (req, res) => {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
@@ -400,7 +417,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const b = parseBody(z.object({ progress: progressSchema.optional(), action: actionSchema.optional() }), req);
     const block = findBlockInCalendar(ctx.db, cal.id, param(req, 'blockId'));
     if (!block || block.type !== 'adventure') throw notFound('Innehållet hittades inte');
-    const data = parseJson(block.data, {}) as unknown as AdventureData;
+    const data = readAdventure(parseJson(block.data, {}));
     const before = b.progress ?? emptyProgress();
     const { progress, correct } = b.action ? applyAction(data, before, b.action) : { progress: before, correct: null };
     res.json({ correct, progress, adventure: adventureView(data, progress, false) });
@@ -506,9 +523,19 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
        JOIN doors d ON d.id = b.door_id WHERE d.calendar_id = ?`,
       cal.id,
     );
+    const testers = new Set(all<{ user_id: string }>(ctx.db, 'SELECT user_id FROM calendar_test_users WHERE calendar_id = ?', cal.id).map((x) => x.user_id));
+    // Luckor där testverktygen har använts: framstegen där är ett test, inte en riktig lösning.
+    const tested = all<{ user_id: string; door_id: string }>(
+      ctx.db,
+      `SELECT DISTINCT p.user_id, b.door_id FROM adventure_progress p JOIN content_blocks b ON b.id = p.block_id JOIN doors d ON d.id = b.door_id
+       WHERE d.calendar_id = ? AND json_valid(p.progress) AND json_extract(p.progress, '$.test') = 1`,
+      cal.id,
+    );
     res.json({
       today: todayIn(ctx.now(), cal.timezone),
       recipients: recipients.map((u) => ({
+        testTools: testers.has(u.id),
+        testedDoors: tested.filter((x) => x.user_id === u.id).map((x) => x.door_id),
         id: u.id,
         displayName: u.display_name,
         active: !!u.active,

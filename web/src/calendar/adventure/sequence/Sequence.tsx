@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AdventureAction, AdventureStepView } from '../../../types';
 import { mediaUrl } from '../../../api';
 import { usePrefersReducedMotion } from '../../stage';
-import { playEffect, sound } from '../../sound';
+import { audioContext } from '../../audioEngine';
+import { playEffect, sound, type Playback } from '../../sound';
 import { soundLevels } from '../../soundSettings';
 import { voiceUrl } from '../../voice';
 import { ActionRow, Dialog, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
+import { testMark, useTestHandle } from '../testing/TestTools';
 
 /** Reglagens färger (temat kan byta dem via --seq-c-<n> i CSS) och toner: en pentatonisk skala, låter alltid fint ihop. */
 const COLORS = ['#7fe3ff', '#3d7bff', '#f2c25b', '#f4f8ff', '#b48cff', '#5fe0b0'];
@@ -29,12 +31,15 @@ function partsOf(len: number): [number, number][] {
 type Phase = 'intro' | 'listen' | 'play' | 'wrong' | 'between' | 'done';
 type Act = (a: AdventureAction) => Promise<boolean | null>;
 
-let ctx: AudioContext | null = null;
-/** En mjuk, "sonisk" ton: sinus med lätt vibrato och en svag överton, som följer effektvolymen och ljudknappen. */
+/**
+ * En mjuk, "sonisk" ton: sinus med lätt vibrato och en svag överton, som följer effektvolymen och ljudknappen. Spelas i
+ * den gemensamma, upplåsta ljudmotorn: en egen AudioContext skapad utanför klicket förblir tyst på iOS.
+ */
 function tone(i: number, ms: number) {
   const level = soundLevels.effects();
   if (sound.muted || level === 0) return;
-  ctx ??= new AudioContext();
+  const ctx = audioContext();
+  if (!ctx) return;
   const t = ctx.currentTime;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, t);
@@ -80,9 +85,11 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
   const [typed, setTyped] = useState(0);
   const [part, setPart] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
+  /** Testverktyg (Autofyll): nästa rätta reglage markeras. */
+  const [testKey, setTestKey] = useState<number | null>(null);
   const [said, setSaid] = useState(step.done ? lines.done : lines.intro);
   const run = useRef(0);
-  const spoken = useRef<HTMLAudioElement | null>(null);
+  const spoken = useRef<Playback | null>(null);
   /** Pågående replik: tonerna börjar aldrig förrän den är klar. */
   const talking = useRef<Promise<void>>(Promise.resolve());
 
@@ -142,6 +149,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     tone(i, 420);
     setLit(i);
     window.setTimeout(() => setLit((x) => (x === i ? null : x)), 260);
+    setTestKey(null);
     if (seq[from + typed] !== i) {
       // Fel ton: konsolen flimrar och samma del spelas igen.
       const id = ++run.current;
@@ -171,14 +179,33 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
       if (run.current === id) void listen(round + 1);
       return;
     }
-    // Alla omgångar klara: servern bekräftar, figuren säger sin sista replik och sedan börjar sången.
+    await finish();
+  }
+
+  /** Alla omgångar klara: servern bekräftar, figuren säger sin sista replik och sedan börjar sången. */
+  async function finish() {
     const id = run.current;
+    setTestKey(null);
     setRound(sequences.length);
     setPhase('done');
     const ok = await act({ type: 'answer', stepId: step.id, answer: sequences.map((q) => q.join('')).join('|') });
     await say(lines.done);
     if (ok && step.doneAudioId && run.current === id) sound.play(mediaUrl(step.doneAudioId));
   }
+
+  useTestHandle({
+    // Autofyll markerar nästa rätta ton (när det är spelarens tur); Slutför avbryter uppspelningen och avslutar som
+    // när sista tonen trycks rätt.
+    fill: () => {
+      if (phase !== 'play') return;
+      const [from] = partsOf(sequences[round].length)[part];
+      setTestKey(sequences[round][from + typed] ?? null);
+    },
+    submit: () => {
+      run.current++;
+      return finish();
+    },
+  });
 
   /** Spela igen efter att det är löst: bara här i vyn, framstegen ändras inte. */
   const again = () => {
@@ -203,7 +230,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
             <button
               key={i}
               type="button"
-              className={`seq__key ${lit === i ? 'is-lit' : ''}`}
+              className={`seq__key ${lit === i ? 'is-lit' : ''} ${testMark(playing && testKey === i)}`}
               style={{ '--seq-c': `var(--seq-c-${i}, ${COLORS[i]})`, '--seq-a': `${-90 + (360 / count) * i}deg` } as CSSProperties}
               disabled={!playing || busy}
               aria-label={`Ton ${i + 1}`}

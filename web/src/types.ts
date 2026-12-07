@@ -81,8 +81,8 @@ export interface CalendarView {
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'homealone';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -158,12 +158,14 @@ export interface AdventureStepView {
   awaken?: { x: number; y: number; figures: string[] } | null;
   /** Frost som spricker vid [scen: spricka]. */
   frost?: { x: number; y: number; size: number } | null;
+  /** Ljusslinga runt rutan ([scen: slinga]), se LightGarland. */
+  garland?: { seconds: number; lamps?: number; click?: string; rise?: string; finish?: string } | null;
   /** Tonsekvensen: en följd per omgång, antal reglage, figurens repliker och musiken när allt är löst. */
   sequences?: number[][];
   tones?: number;
   lines?: { intro: string; rounds: string[]; wrong: string; done: string };
   doneAudioId?: string | null;
-  cast?: { name: string; mediaId: string | null; side: 'left' | 'right'; appear?: boolean; alias?: string }[];
+  cast?: { name: string; mediaId: string | null; side: 'left' | 'right'; appear?: boolean; alias?: string; cue?: string }[];
   failSound?: string;
   /** Uggleposten: adressen på kuvertet ({namn} = mottagarens förnamn) och titlar per förnamn. */
   envelope?: { titles: Record<string, string>; lines: string[]; crest?: string } | null;
@@ -190,9 +192,14 @@ export interface AdventureStepView {
   places?: { id: string; name: string; x: number; y: number; who: string; outside: boolean }[];
   trails?: { who: string; points: [number, number][] }[];
   found?: string;
-  provider?: 'youtube' | 'dailymotion';
+  provider?: 'youtube' | 'dailymotion' | 'svtplay';
   /** Video: höjdanpassad startyta (useFitHeight). Saknas = av. */
   fit?: boolean;
+  /** Video: valfritt utsnitt i sekunder (YouTube). Saknas = hela filmen. */
+  clipStart?: number | null;
+  clipEnd?: number | null;
+  /** Video: valfri extralänk under filmrutan (t.ex. ett längre klipp), spelas i samma biograf. */
+  bonus?: { kicker: string; text: string; videoId: string; provider: 'youtube' | 'dailymotion' | 'svtplay' } | null;
   questions?: QuizQuestionView[];
   count?: number;
   offset?: number;
@@ -211,6 +218,11 @@ export interface AdventureStepView {
   text: string;
   scene: AdventureScene;
   music: AdventureMusic;
+  /** Atmosfärsljud under scenen (AMBIENCES i calendar/sound.ts). Tomt = inget. */
+  ambience?: string;
+  /** Musikens startposition (sekunder) och nivå i steget (procent av spårets volym). Valfria, se sound.play. */
+  musicStart?: number;
+  musicVolume?: number;
   mediaId: string | null;
   audioId: string | null;
   figureMediaId?: string | null;
@@ -230,8 +242,15 @@ export interface AdventureStepView {
   /** Symbollås på kistan: en etikett per hjul och symbolerna på hjulen. */
   lock?: { labels: string[]; options: string[] } | null;
   clues?: string[];
+  /** Parpusslets layout (admin): split = ledtrådarna till vänster och pusslet till höger på desktop. Tomt = under varandra. */
+  layout?: '' | 'split';
+  /** Parpusslets figurrepliker (admin): när pusslet löses och vid fel försök. */
+  okLine?: string;
+  failLines?: string[];
   slots?: string[];
   items?: string[];
+  /** Parpusslets bilder per sak (namn → bild-id), valfria. */
+  itemMedia?: Record<string, string>;
   order?: string[] | null;
   videoId?: string | null;
   /** Filmklippets observationsfråga. correct (index) skickas först när den är besvarad. */
@@ -241,21 +260,38 @@ export interface AdventureStepView {
   /** Rebus: lösningen. Logikpussel: facit per rad. Kista: koden (symbollås: symbolerna med |). Först när steget är löst. */
   solution?: string | string[] | string[][] | null;
   kicker?: string;
+  /** Belöning: underrubrik under rubriken. */
+  subtitle?: string;
   value?: string;
   code?: string;
   footer?: string;
   validUntil?: string | null;
   giftMediaId?: string | null;
+  gift?: { label: string; title: string; text: string } | null;
+  /** Julhälsning: kortets bild öppnar en popup med bilden mediaId, slumpade röstrepliker och effektytor (procent). */
+  greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null } | null;
+  quote?: { name: string; text: string; mediaId: string | null } | null;
+  closing?: string;
   redeemed?: boolean;
   redeemable?: boolean;
+  /** Mina vouchers: gåvans namn och kort beskrivning (tomt = härleds). */
+  voucherTitle?: string;
+  voucherText?: string;
   /** Val: alternativen (etikett och svar) och det valda (index), null tills något valts. */
   alternatives?: { label: string; reply: string }[];
   chosen?: number | null;
+  /** Rebus: text som visas, tillsammans med bokstäverna och svarsfältet, först när alla bildledtrådar är lösta. */
+  afterText?: string;
 }
+
+/** När knappen Spela upp dialogen igen visas i luckans samtal (luckans inställning, se Conversation). */
+export type ReplayButtonMode = 'after' | 'always' | 'never';
 
 export interface AdventureView {
   title: string;
   theme: AdventureTheme;
+  /** Saknas i äldre svar = after. */
+  replayButton?: ReplayButtonMode;
   digits: (number | null)[];
   /** Symboler till symbollåset; null tills de hittats. Äldre svar saknar fältet. */
   symbols?: (AdventureSymbol | null)[];
@@ -351,6 +387,8 @@ export interface AdminCalendar {
   doors: AdminDoor[];
   media: Record<string, MediaRef>;
   assignments: { userIds: string[]; groupIds: string[] };
+  /** Användare med Testverktyg i kalendern (Autofyll, Slutför, Nollställ). Saknas i äldre svar = inga. */
+  testUserIds?: string[];
 }
 
 export interface AdminUser {

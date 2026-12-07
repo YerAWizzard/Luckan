@@ -20,7 +20,7 @@
 }
 .ah-ladder__score b {
   font-size: 1.4rem;
-  color: var(--ah-gold);
+  color: var(--ah-gold, #f2c14e);
 }
 .ah-ladder ol {
   display: flex;
@@ -39,16 +39,30 @@
   font-size: 0.75rem;
   font-weight: 700;
 }
+/* Aktuell fråga: fylld med temats guld (--ah-gold, standard varmt guld om temat inte sätter det) och ett sken runt,
+   så att den syns tydligt. Gränsen för godkänt (is-pass) är en streckad grön kant, inte en ring, så att den inte
+   förväxlas med aktuell fråga; samma streckade markering står framför texten "Minst N rätt …" som förklaring. */
 .ah-ladder li.is-now {
-  background: var(--ah-gold);
+  background: var(--ah-gold, #f2c14e);
   color: #1b1405;
-  border-color: var(--ah-gold);
+  border-color: var(--ah-gold, #f2c14e);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 14px var(--ah-gold, #f2c14e);
 }
 .ah-ladder li.is-pass {
-  box-shadow: 0 0 0 3px #4be08a;
+  border: 2px dashed #4be08a;
 }
 .ah-ladder__pass {
-  opacity: 0.8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0.9;
+}
+.ah-ladder__pass::before {
+  content: '';
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 2px dashed #4be08a;
 }
 .ah-lifelines {
   display: flex;
@@ -56,33 +70,48 @@
   gap: 0.6rem;
   flex-wrap: wrap;
 }
+/* Livlinorna, gemensamma för alla teman. Räknaren (t.ex. 2/2) ligger i knappens flöde under etiketten, aldrig
+   utanför kanten, med eget färgpar (--lifeline-count-bg/-fg, standard guld på mörkt blad). Ett tema byter bara
+   färgerna. Tillfälligt låsta livlinor tonas lätt; förbrukade (is-empty) tonas tydligt och stryks över, medan
+   räknaren alltid syns fullt. --ah-gold sätts bara av vissa teman, därför reservfärgen. */
 .ah-lifeline {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.1rem;
+  align-content: center;
+  gap: 0.2rem;
   min-width: 6.6rem;
-  padding: 0.5rem 0.7rem 0.45rem;
-  border: 2px solid var(--ah-gold);
+  padding: 0.55rem 0.8rem 0.5rem;
+  border: 2px solid var(--ah-gold, #f2c14e);
   border-radius: 999px / 70%;
   background: radial-gradient(circle at 50% 30%, #2f7a45, #0e2c18);
   color: #fff;
   font: inherit;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, filter 0.2s ease;
 }
 .ah-lifeline:hover:not(:disabled) {
   transform: translateY(-2px);
 }
 .ah-lifeline:disabled {
   cursor: default;
-  opacity: 0.45;
+}
+.ah-lifeline:disabled:not(.is-empty) > :not(.ah-lifeline__left) {
+  opacity: 0.6;
+}
+.ah-lifeline.is-empty {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 50% 30%, #4a4a4a, #1f1f1f);
+}
+.ah-lifeline.is-empty > :not(.ah-lifeline__left) {
+  opacity: 0.4;
+  filter: grayscale(1);
 }
 .ah-lifeline.is-empty::after {
   content: '';
   position: absolute;
-  inset: 45% 10% auto;
-  border-top: 3px solid #e0402f;
+  inset: 38% 12% auto;
+  border-top: 3px solid #ff6b5b;
   transform: rotate(-14deg);
 }
 .ah-lifeline.is-fresh {
@@ -99,18 +128,28 @@
   line-height: 1.1;
 }
 .ah-lifeline__label {
-  font-size: 0.78rem;
+  font-size: 0.85rem;
+  line-height: 1.2;
 }
 .ah-lifeline__left {
-  position: absolute;
-  top: -0.55rem;
-  right: -0.2rem;
-  padding: 0 0.4rem;
+  min-width: 2.6em;
+  margin-top: 0.1rem;
+  padding: 0.1rem 0.5rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
   border-radius: 999px;
-  background: var(--ah-gold);
-  color: #1b1405;
-  font-size: 0.72rem;
+  background: var(--lifeline-count-bg, var(--ah-gold, #f2c14e));
+  color: var(--lifeline-count-fg, #1b1405);
+  font-size: 0.8rem;
   font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.ah-lifeline.is-empty .ah-lifeline__left {
+  background: #e6e6e6;
+  color: #2a2a2a;
+  border-color: #fff;
 }
 
 /* Frågan och alternativen, som i en klassisk frågesport. */
@@ -449,7 +488,7 @@
     font-size: 1rem;
   }
   .ah-lifeline__left {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
   }
   .ah-question {
     padding: 1.3rem 2.4rem;

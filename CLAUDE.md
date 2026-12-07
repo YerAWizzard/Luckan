@@ -120,6 +120,15 @@ För liten text är ett fel. Storlekarna kommer från designsystemets tokens i `
 - **Quizmotorn:** `web/src/calendar/adventure/quiz/engine.ts` och `Quiz.tsx`. Kunskapsquiz (stegtypen `quiz`: facit, poäng, livlinor, ledtrådar och kommentarer på servern, valfri `shuffle`) och personlighetsquiz (stegtypen `sorting`: kategoribaserat resultat, `shuffle` som standard, resultat med `crest`). Temat (`quiz/themes.tsx` och temats CSS) står för färger, typsnitt, figurer som kommenterar, ljud och pynt; scenen (`step.scene` eller egen bakgrund) för bakgrunden och `step.music` för musiken. **Skapa aldrig en separat quizmotor eller quiz-CSS för en lucka.**
 - **Unika spelmoment** (t.ex. trolldryckslektionen, trollformler, kartan) har egen spellogik men använder `ActionRow`, `ChoiceGrid` och designsystemets tokens.
 - **Karaktärsröster:** se `docs/VOICES.md` (gemensam röstintegration med Piper eller ElevenLabs, inspelade filer, inga röstanrop i spelet).
+- **Ljudstandard för repliker och dialoger (iOS/Safari, gäller alla luckor):**
+  - **Alla inspelade repliker spelas med `sound.voice(url)`**, som går genom den gemensamma ljudmotorn `web/src/calendar/audioEngine.ts`: en enda AudioContext för hela kalendern, upplåst vid användarens första klick (globala lyssnare), med GainNode per replik.
+  - Moduler med egen röstlogik använder `playVoice(url, volym)` från samma motor.
+  - **Skapa aldrig ett nytt `new Audio()` för en replik.** Repliker startas efter asynkrona anrop (`voiceUrl`, väntan på föregående replik), alltså utanför klicket, och då spärrar iOS uppspelningen.
+  - **En spärrad eller saknad ljudfil får aldrig göra att dialogen rusar förbi.** Repliken tar alltid sin riktiga längd: vid spärrat ljud går dialogen vidare tyst i samma takt, och vid fel finns en kort väntan.
+  - Ljudknappen (`SoundButton`) blir då en uppmaning ("Tryck för ljud"). Ett klick var som helst återupptar ljudet, även efter suspended eller interrupted AudioContext, filmer, flikbyten och stängda popups, och rösten kommer in mitt i repliken.
+  - Dialoger väntar på repliken med `effectEnded(a)` (eller händelserna `ended`, `pause` och `error`), aldrig på `play()`-löftet. De räknar lästid när `sound.voice` ger `null` (ljud av eller ingen fil).
+  - Musik, atmosfär och ljudeffekter spelas med HTMLAudioElement (`sound.ts`). **Sätt aldrig `el.volume` direkt och läs aldrig tillbaka den:** iOS ignorerar volume på ljudelement (värdet ligger kvar på 1). Använd `setVolume(el, v)`, `getVolume(el)` och `releaseMedia(el)` från `audioEngine.ts`. Där volume är låst (`volumeLocked`, bara iOS) styrs volymen med en GainNode i den gemensamma AudioContext, annars med `volume` som förut. Uttoningar räknar steg eller tid, aldrig "tills volymen är 0".
+  - **Skapa aldrig en egen `new AudioContext()`** för toner eller syntetiska ljud. Använd `audioContext()` från `audioEngine.ts`, som låses upp av användarens klick. En egen AudioContext som skapas utanför klicket förblir tyst på iOS. (`castleAudio`, `albertAudio` och `sleighAudio` har äldre egna AudioContext med egna upplåsningslyssnare.)
 - **Ljudhanteraren:** `web/src/calendar/sound.ts` (`TRACKS`: fil och volym per musikval, mjuk in- och uttoning). Upphovsrättsskyddad musik (`own: true`, t.ex. Harry Potter-filmmusiken i `protected/hp/`, adress `/api/protected/hp/…`) följer inte med projektet. Saknas filen är det tyst och det meddelas (konsol, admin, svar till användaren) – den ersätts **aldrig** tyst med annan musik.
 
 ### Modulsystem (permanent regel)
@@ -132,6 +141,12 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - **Separera spellogik (servern och modulens tillstånd) från tema och presentation.** Inga hårdkodade beroenden till en viss lucka. Innehåll, bilder, ljud, färger, typsnitt och vyvariant ska kunna väljas i admin.
 - Tomt `variant` = temats standardvy. Ändra aldrig standardvyn så att tidigare luckor påverkas.
 - **Ändringar i gemensamma moduler får inte förstöra tidigare luckor.** Kontrollera berörda luckor efter ändringen.
+- **Bakåtkompatibilitet och stabila luckor (permanent regel):**
+  - **Ändringar i gemensamma komponenter måste vara bakåtkompatibla med samtliga tidigare luckor**, även luckor vars sparade data är äldre än ändringen.
+  - **Nya datafält måste ha säkra standardvärden för äldre luckor:** ett standardvärde i schemat (`.default(...)` i `adventure.ts`) som ger exakt samma beteende som när fältet saknas, och kod som tål att fältet saknas. Luckans data läses genom `readAdventure` (schemats standardvärden); skriv aldrig `data as unknown as AdventureData` på nya ställen.
+  - **Funktionalitet som införs för en viss lucka får inte oavsiktligt ändra beteendet i andra luckor.** Gör den valfri (tomt fält eller vyvariant = oförändrat) och pröva både med och utan den.
+  - **Tidigare godkända luckor är stabila och får inte försämras vid vidareutveckling.** Efter en ändring i en gemensam modul: spela igenom eller kontrollera berörda godkända luckor (minst att varje steg kan visas och nås med sparad data, t.ex. `adventureView` för varje steg i alla luckor i TEST), och registrera ändringen i samordningsregistret.
+  - Bakgrund: incidenten 2026-12-07, lucka 3. Resultatsteget kraschade eftersom `bands` (infört i lucka 6) saknades i luckans äldre data, och filmknapparna gick inte vidare eftersom en regel för videofrågor (lucka 4) också stoppade vanliga Fortsätt-knappar.
 - **Bevara befintligt innehåll och användarnas sparade framsteg** (`adventure_progress`, block-id, `localStorage`-nycklar). Säkerhetskopiera databasen före import eller migrering.
 - **Resurser (bild, ljud, typsnitt):** Hämta och använd tillåtna resurser självständigt, utan att fråga om varje nedladdning. Prioritera autentiska resurser framför generiska AI-ersättningar. Dokumentera källa och licensstatus i respektive credits-fil (`docs/IMAGE-CREDITS.md`, `docs/SOUND-CREDITS.md`, typsnitt i `docs/IMAGE-CREDITS.md` under respektive tema). Upprepa inte licensdiskussionen i rapporterna; vid faktiska rättighetshinder, rapportera kort och fortsätt med övrigt arbete. Onsdagsluckan är ett privat, icke-kommersiellt hobbyprojekt bakom inloggning: märk resurser som bara får användas privat (t.ex. upphovsrättsskyddade ljud ur tv-serier) med "Endast privat bruk" i credits-filen, så att de kan bytas ut inför en eventuell offentlig eller kommersiell användning.
 - **Berättelsen avslöjar ingenting i förväg:** Rubriker, knappar, avatarer, figurnamn och dialog får aldrig avslöja information innan den framkommer i berättelsen. Kontrollera vid varje dialogändring stegets rubrik, knapptext och figurer, och även nästa stegs rubrik. Använd `appear` för figurer som ska dyka upp senare och `alias` för figurer vars namn inte är känt ännu (se `docs/MODULES.md`).
@@ -141,6 +156,33 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - Inga duplicerade komponenter eller CSS-lösningar. Frikoppla temabundna moduler successivt, när de faktiskt återanvänds, inte genom omfattande refaktorering.
 - Uppdatera `docs/MODULES.md` när en modul eller vyvariant tillkommer.
 - **Svarsljud (rätt/fel) har en enda hanterare** (`answerSound` i `web/src/calendar/sound.ts`) och är konfigurerbara: globala standardljud i Admin → Ljud och per steg Standard, Eget eller Avstängt. Lägg aldrig till hårdkodade rätt/fel-ljud eller undantag per lucka eller stegtyp i komponenter eller teman; nya ljud läggs i det gemensamma ljudbiblioteket (`EFFECTS`). Framtida moduler använder samma bibliotek och hanterare. Luckornas JSON-filer i `data/` ska innehålla stegens ljudval (`okSound`, `failSound`) så att de bevaras vid import.
+
+### Voucherstandard (permanent regel, 2026-12-07)
+Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina vouchers (menyn i kalendern) och presentkort och kuponger i luckorna. Ett gemensamt kort: `web/src/calendar/VoucherCard.tsx`, CSS `.vcard` i `design-system.css`, data från `GET /api/calendars/:id/vouchers` (`server/src/services/vouchers.ts`). Luckornas egna temade belöningskort (`reward` i äventyren) påverkas inte.
+- **Typografisk hierarki, uppifrån:**
+  1. Överrad: vouchertyp och lucknummer, liten diskret text (lucknumret läggs till automatiskt; "· 001" och "· LUCKA 3" i överraden tas bort).
+  2. Största rubrik: **själva gåvan eller upplevelsen** (t.ex. Middag på Pinchos, Frukost på sängen, Filmkväll med varm choklad), aldrig en temarubrik som "Mysteriet är löst!".
+  3. Mellanrubrik: tematisk underrubrik eller värde (valfri).
+  4. Brödtext: en kort beskrivning (en eller två meningar) av vad gåvan innebär. Berättelsetexter hör hemma i luckan, inte i översikten.
+  5. Längst ner, inuti kortet: giltighetstid, eventuell kod och Markera som använd.
+- **Layout:** samma typografi, marginaler och struktur på alla kort; lika höga kort i samma rad på desktop (två kolumner från 768 px, en på mobil); bilder i 16:9 med `object-fit: cover`; julkalenderns tema (granmörkt grönt, krämvitt, guld).
+- **Data för nya belöningar:** fyll i `voucherTitle` (gåvans namn) och `voucherText` (kort beskrivning) i admin (Belöning → "Mina vouchers: …"). Tomma fält härleds för äldre luckor: julklappens namn eller stegets rubrik, underrubriken eller värdet, julklappens text eller brödtextens första stycke om det är högst 160 tecken. Kuponger och presentkort använder rubrik, värde och beskrivning.
+- **Markera som använt** är påslaget som standard och kan stängas av i admin. Belöningar utan inlösen, kod eller giltighetstid (julhälsningar, t.ex. lucka 8) visas inte i Mina vouchers.
+- Ändra aldrig gåvans innehåll, värde eller giltighetstid när kortet formateras om.
+
+### Godkänt och fryst (permanent regel)
+- **Godkända luckor och delar ändras inte igen** utan att användaren ber om just den ändringen. Den aktuella listan över vad som är godkänt (luckor 1–8 och 11, designsystem, typografi, meddelanden, svarsljud, Dialog och röster, ljudmotorn för repliker m.m.) finns i `C:\Codex\Luckan\HANDOVER.md`, avsnitt 11.
+- Gäller både funktion och utseende. Behöver en gemensam ändring röra en godkänd del: gör den bakåtkompatibel enligt reglerna ovan och kontrollera den godkända luckan efteråt.
+
+### Testverktyg (godkänt 2026-12-07, committat i `daaa6b8`)
+- Behörigheten "Testverktyg" sätts per användare och kalender (Admin → Julkalender → Redigera → fliken Mottagare, panelen Testverktyg; tabellen `calendar_test_users`). Den är avstängd som standard och kontrolleras alltid på servern (`testAllowed` i `server/src/routes/calendars.ts`). Knapparna Autofyll, Slutför och Nollställ ligger diskret under stegnavigeringen (`web/src/calendar/adventure/testing/TestTools.tsx`).
+- **Slutför går alltid genom utmaningens ordinarie skicka-funktion**, med alla animationer, ljud, repliker, bedömning och resultat. Ingen extra automatisk vidarebläddring.
+- Utmaningar i flera delar kan ge handtaget `submitAll` (Slutför alla): Trollformler (Slutför situation) och kartan (Slutför del). Tidigare delar löses tyst (`act(…, { deferSound: true })`), den sista genom det vanliga flödet.
+- Quiz har Slutför fråga och Slutför quiz (popup med antal rätt; `finishQuiz` i `adventure.ts` hoppar till quizets resultatsteg).
+- Ett äventyr där testverktyget har använts får `progress.test = true`. Inlösen registreras då inte som riktig vinst och skickar inga vinstnotiser.
+- **Nya utmaningar** (stegtyper med svar) ska få ett fall i `testSolution` (`server/src/services/adventure.ts`) och anropa `useTestHandle({ fill, submit })` i sin komponent, där `submit` återanvänder modulens vanliga skicka-funktion.
+- `server/test/testtools.test.ts` kontrollerar att varje utmaning i luckorna i `data/` löses med sin testlösning genom de vanliga åtgärderna. Kör den efter ändringar i en utmaning.
+- Status finns i `HANDOVER.md`, avsnitt 6. Migrering 10 är verifierad mot en PROD-kopia (2026-12-07); releaseplanen står i avsnitt 13.
 
 ### Utvecklingsregler
 - Läs och följ den här filen före varje ändring.
@@ -157,25 +199,37 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 
 ## Arbetssätt
 
+- **Aktuellt läge:** läs `C:\Codex\Luckan\HANDOVER.md` och `C:\Codex\Luckan\SAMORDNING-LUCKOR.md` först. Där finns status per lucka, skillnaderna mellan `main`, TEST och PROD, releaseloggen och vad som återstår. HANDOVER gäller före äldre uppgifter här.
+
 - **Miljöer (permanent definition):** **TEST = användarens lokala dator** (localhost, `npm run dev`: http://localhost:5274, API 4274). **PROD = den publicerade versionen via GitHub och Contabo** (https://luckan.onsdags.se). "Testa", "TEST" eller "merga till TEST" betyder alltid lokalt: merga lokalt till `main` och låt användaren testa på localhost. Bygg, starta eller ändra **aldrig** något på servern (inte heller containern `onsdagsluckan-test` eller mappar under `~/onsdagsluckan`), och pusha eller deploya aldrig, utan uttryckligt godkännande i chatten. Servermiljön "TEST" i `docs/DEPLOYMENT.md` används inte.
 - Arbeta lokalt. Inga commits, push eller publicering utan användarens godkännande i chatten.
 - Kör inte tester, typecheck eller webbläsarkontroller när användaren har sagt att hen testar själv.
 - Rör inte andra branches eller worktrees (t.ex. Däriflane) utan att användaren ber om det.
 
+### Efterstädning (permanent regel, obligatorisk)
+Efterstädning är en del av varje avslutad utvecklingsuppgift, merge och release. Den görs utan att användaren påminner om den och redovisas i slutrapporten (vad som togs bort, vad som behölls och varför). En uppgift är inte klar förrän den är gjord.
+- **Verifiera före borttagning:** sök efter filnamnet och namnet utan ändelse i koden, i `data/*.json`, i TEST- och PROD-databasens innehåll och i pågående worktrees (lucka 9, 10 och nya luckor). Effekter och musik refereras ofta via register (`EFFECTS`, `TRACKS`) eller mallsträngar (`/julljud/${namn}.mp3`, `gh-${namn}`), så ett namn utan träff kan ändå användas.
+- **Git:** ta bort färdigmergade worktrees (`git worktree remove`) och branches (`git branch -d`, aldrig `-D` på omergat). Arkivera först ignorerade filer (`data/`, `.env`, `protected/`) i `C:\Codex\Luckan\arkiv\`, eftersom `git worktree remove` raderar dem. En `node_modules`-junction tas bort som länk (`(Get-Item …).Delete()`), aldrig rekursivt. Behåll aktiva branches och allt pågående arbete.
+- **Processer och containrar:** stoppa dev-servrar för borttagna eller färdiga worktrees, men inte TEST (5274) eller pågående luckor som andra sessioner kan använda. Rör aldrig andra projekts containrar eller images (Onsdagsluffen, Onsdagsquizzen, Onsdagslistan, Kopons, Caddy).
+- **Docker i PROD:** behåll aktuell image och föregående fungerande version för rollback; ta bort äldre `onsdagsluckan`-images. Ingen global `docker image prune` eller `builder prune` på servern.
+- **Filer:** ta bort verifierat oanvända och duplicerade mediefiler, temporära skript och filer i scratchpad och `/tmp` (lokalt, på servern och i containern). Licens- och credits-filer behålls så länge resursen finns. Uppdatera credits-filerna när en resurs tas bort.
+- **Säkerhetskopior:** behåll de senaste backuperna i TEST och PROD:s rotation (`backup-prod.sh`, 14 st). Äldre TEST-backuper flyttas till arkivet i stället för att raderas.
+- **Dokumentation:** rensa eller uppdatera instruktioner som inte längre gäller (`CLAUDE.md`, `docs/`, HANDOVER, SAMORDNING, `.claude/launch.json`).
+- **Version:** vid release stämmer `package.json`, `package-lock.json`, `APP_VERSION` och CHANGELOG överens.
+- **Bevaras alltid:** lucka 25:s animation med öppna spisen och fåtöljen (`web/public/julmotiv/spis.json`, se `docs/MODULES.md`), användardata och fungerande PROD-tjänster.
+
 ### Parallell utveckling av luckor (git worktrees)
-Kommande luckor utvecklas parallellt, en lucka per branch och worktree, alla från basen `feat/luckor-bas`. Fullständig beskrivning (start, isolering, samordning, integration): `docs/PARALLELL-UTVECKLING.md`.
+Kommande luckor utvecklas parallellt, en lucka per branch och worktree (lucka 9 och 10 från basen `feat/luckor-bas`; nya luckor från `main`). Fullständig beskrivning (start, isolering, samordning, integration): `docs/PARALLELL-UTVECKLING.md`.
 
 | Lucka | Branch | Katalog | Webb / API | Data |
 |---|---|---|---|---|
 | TEST | `main` | `C:\Codex\Luckan\Adventskalendern` | 5274 / 4274 | `data/local` |
-| 7 | `main` (byggs av användaren direkt i TEST) | `C:\Codex\Luckan\Adventskalendern` | 5274 / 4274 | `data/local` |
 | 9 | `feat/lucka-9` | `…\Adventskalendern-lucka9` | 5279 / 4279 | `data/lucka9` |
 | 10 | `feat/lucka-10` | `…\Adventskalendern-lucka10` | 5280 / 4280 | `data/lucka10` |
-| 11 | `feat/lucka-11` | `…\Adventskalendern-lucka11` | 5281 / 4281 | `data/lucka11` |
 
 - **Arbeta bara i den egna luckans worktree och branch.** Starta med `npm run dev` i worktreens rot; portar, datakatalog, cookie och `FAKE_NOW` kommer från worktreens `.env` (skapad av `scripts/worktree-init.mjs`).
 - **Ingen delad skrivbar data:** varje worktree har en egen SQLite-ögonblicksbild av TEST, egna uploads, egna `node_modules`. Peka aldrig `DATA_DIR` mot en annan miljö. TEST (5274, `main`) och PROD rörs inte från en luckworktree.
 - **Gemensamma moduler samordnas:** kontrollera registret i `docs/PARALLELL-UTVECKLING.md` och `docs/MODULES.md` först, registrera ändringen där, bygg generella moduler i en egen branch (`feat/modul-<namn>`) som luckorna mergar in i stället för att kopiera kod. Nya poster i gemensamma listor (`main.tsx`, `variants.ts`, `themes.tsx`, `sound.ts`) läggs sist.
 - **Migreringsnummer är reserverade:** `main`/moduler 10–69, lucka 7: 70–79, lucka 9: 90–99, lucka 10: 100–109, lucka 11: 110–119.
-- **Lucka 7 är ännu inte committad i `main`.** Worktrees för 9–11 innehåller en ocommittad ögonblicksbild av lucka 7 (`choice`-modulen, temat `liseberg`; patch i `data/lucka7-snapshot/`). Ändra inte de filerna utöver additiva tillägg; ändringar i `choice` samordnas av projektledaren.
+- **Liseberg (lucka 15, `choice` och temat `liseberg`) är committad i `main`** (`2aa8054`). Worktrees för 9 och 10 har en äldre ocommittad kopia av de filerna; vid integration återställs de till `main`:s version (se `docs/PARALLELL-UTVECKLING.md`).
 - **Integration i `main`** sker först när användaren ber om det: `git merge main` i luckans worktree och lös konflikter där, kontrollera migreringsnummer, säkerhetskopiera TEST-databasen, `git merge --no-ff feat/lucka-<N>` lokalt i `main`, kopiera luckans JSON (`data/` är gitignorerad) och kör `npm run door:import` i TEST. Ingen push eller deploy utan separat godkännande.

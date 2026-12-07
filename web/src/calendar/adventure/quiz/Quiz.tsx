@@ -8,6 +8,7 @@ import { ActionRow, ChoiceGrid } from './QuizParts';
 import type { QuizTheme } from './theme';
 import { answerSound } from '../../sound';
 import { Conversation } from '../Conversation';
+import { testMark, useTestHandle } from '../testing/TestTools';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -50,6 +51,8 @@ export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', play
   const answered = q.picked !== null && locked === null;
   const roundDone = questions.length === step.count && questions.every((x) => x.picked !== null);
   const heading = useRef<HTMLHeadingElement>(null);
+  /** Testverktyg (Autofyll): rätt alternativ i aktuell fråga markeras. */
+  const [testPick, setTestPick] = useState<{ question: string; option: number } | null>(null);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -57,6 +60,7 @@ export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', play
 
   async function pick(option: number) {
     if (busy || locked !== null || q.picked !== null) return;
+    setTestPick(null);
     setLocked(option);
     setSuspense(pickComment('suspense', quiz.comments, theme.comments));
     theme.sounds.lock();
@@ -68,6 +72,23 @@ export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', play
     void answerSound(step, correct);
     theme.sounds.reveal(correct);
   }
+
+  // Testverktyg: lösningen är { answers: { [frågans id]: rätt alternativ } }. Slutför svarar på aktuell fråga med pick,
+  // alltså med spänning, avslöjande, ljud och kommentarer som vanligt.
+  const testAnswer = (s: Record<string, unknown>) => {
+    const v = (s.answers as Record<string, unknown> | undefined)?.[q.id];
+    return typeof v === 'number' ? v : null;
+  };
+  useTestHandle({
+    fill: (s) => {
+      const option = testAnswer(s);
+      if (option !== null && q.picked === null) setTestPick({ question: q.id, option });
+    },
+    submit: (s) => {
+      const option = testAnswer(s);
+      return option === null ? undefined : pick(option);
+    },
+  });
 
   async function lifeline(kind: Lifeline) {
     if (busy || locked !== null) return;
@@ -112,7 +133,7 @@ export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', play
           const state = optionState(q, i, locked);
           return {
             index: i,
-            className: `ah-option is-${state}`,
+            className: `ah-option is-${state} ${testMark(q.picked === null && locked === null && testPick?.question === q.id && testPick.option === i)}`,
             disabled: text === null || q.picked !== null || locked !== null || busy,
             pressed: locked === i || q.picked === i,
             label: text === null ? `Alternativ ${letter(i)} är borttaget` : `${letter(i)}: ${text}${state === 'right' ? ', rätt svar' : state === 'wrong' ? ', fel svar' : ''}`,
