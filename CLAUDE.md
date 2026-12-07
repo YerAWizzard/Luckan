@@ -208,7 +208,7 @@ Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina 
 
 ### Efterstädning (permanent regel, obligatorisk)
 Efterstädning är en del av varje avslutad utvecklingsuppgift, merge och release. Den görs utan att användaren påminner om den och redovisas i slutrapporten (vad som togs bort, vad som behölls och varför). En uppgift är inte klar förrän den är gjord.
-- **Verifiera före borttagning:** sök efter filnamnet och namnet utan ändelse i koden, i `data/*.json`, i TEST- och PROD-databasens innehåll och i pågående worktrees (lucka 9, 10 och nya luckor). Effekter och musik refereras ofta via register (`EFFECTS`, `TRACKS`) eller mallsträngar (`/julljud/${namn}.mp3`, `gh-${namn}`), så ett namn utan träff kan ändå användas.
+- **Verifiera före borttagning:** sök efter filnamnet och namnet utan ändelse i koden, i `data/*.json`, i TEST- och PROD-databasens innehåll och i pågående worktrees (nya luckor). Effekter och musik refereras ofta via register (`EFFECTS`, `TRACKS`) eller mallsträngar (`/julljud/${namn}.mp3`, `gh-${namn}`), så ett namn utan träff kan ändå användas.
 - **Git:** ta bort färdigmergade worktrees (`git worktree remove`) och branches (`git branch -d`, aldrig `-D` på omergat). Arkivera först ignorerade filer (`data/`, `.env`, `protected/`) i `C:\Codex\Luckan\arkiv\`, eftersom `git worktree remove` raderar dem. En `node_modules`-junction tas bort som länk (`(Get-Item …).Delete()`), aldrig rekursivt. Behåll aktiva branches och allt pågående arbete.
 - **Processer och containrar:** stoppa dev-servrar för borttagna eller färdiga worktrees, men inte TEST (5274) eller pågående luckor som andra sessioner kan använda. Rör aldrig andra projekts containrar eller images (Onsdagsluffen, Onsdagsquizzen, Onsdagslistan, Kopons, Caddy).
 - **Docker i PROD:** behåll aktuell image och föregående fungerande version för rollback; ta bort äldre `onsdagsluckan`-images. Ingen global `docker image prune` eller `builder prune` på servern.
@@ -219,17 +219,15 @@ Efterstädning är en del av varje avslutad utvecklingsuppgift, merge och releas
 - **Bevaras alltid:** lucka 25:s animation med öppna spisen och fåtöljen (`web/public/julmotiv/spis.json`, se `docs/MODULES.md`), användardata och fungerande PROD-tjänster.
 
 ### Parallell utveckling av luckor (git worktrees)
-Kommande luckor utvecklas parallellt, en lucka per branch och worktree (lucka 9 och 10 från basen `feat/luckor-bas`; nya luckor från `main`). Fullständig beskrivning (start, isolering, samordning, integration): `docs/PARALLELL-UTVECKLING.md`.
+Kommande luckor utvecklas parallellt, en lucka per branch och worktree, från `main` (lucka 9 och 10 är mergade i `main` 2026-12-07 och deras worktrees borttagna). Fullständig beskrivning (start, isolering, samordning, integration): `docs/PARALLELL-UTVECKLING.md`.
 
 | Lucka | Branch | Katalog | Webb / API | Data |
 |---|---|---|---|---|
 | TEST | `main` | `C:\Codex\Luckan\Adventskalendern` | 5274 / 4274 | `data/local` |
-| 9 | `feat/lucka-9` | `…\Adventskalendern-lucka9` | 5279 / 4279 | `data/lucka9` |
-| 10 | `feat/lucka-10` | `…\Adventskalendern-lucka10` | 5280 / 4280 | `data/lucka10` |
+| Ny lucka N | `feat/lucka-N` | `…\Adventskalendern-luckaN` | enligt `scripts/worktree-init.mjs` | `data/luckaN` |
 
 - **Arbeta bara i den egna luckans worktree och branch.** Starta med `npm run dev` i worktreens rot; portar, datakatalog, cookie och `FAKE_NOW` kommer från worktreens `.env` (skapad av `scripts/worktree-init.mjs`).
 - **Ingen delad skrivbar data:** varje worktree har en egen SQLite-ögonblicksbild av TEST, egna uploads, egna `node_modules`. Peka aldrig `DATA_DIR` mot en annan miljö. TEST (5274, `main`) och PROD rörs inte från en luckworktree.
 - **Gemensamma moduler samordnas:** kontrollera registret i `docs/PARALLELL-UTVECKLING.md` och `docs/MODULES.md` först, registrera ändringen där, bygg generella moduler i en egen branch (`feat/modul-<namn>`) som luckorna mergar in i stället för att kopiera kod. Nya poster i gemensamma listor (`main.tsx`, `variants.ts`, `themes.tsx`, `sound.ts`) läggs sist.
 - **Migreringsnummer är reserverade:** `main`/moduler 10–69, lucka 7: 70–79, lucka 9: 90–99, lucka 10: 100–109, lucka 11: 110–119.
-- **Liseberg (lucka 15, `choice` och temat `liseberg`) är committad i `main`** (`2aa8054`). Worktrees för 9 och 10 har en äldre ocommittad kopia av de filerna; vid integration återställs de till `main`:s version (se `docs/PARALLELL-UTVECKLING.md`).
 - **Integration i `main`** sker först när användaren ber om det: `git merge main` i luckans worktree och lös konflikter där, kontrollera migreringsnummer, säkerhetskopiera TEST-databasen, `git merge --no-ff feat/lucka-<N>` lokalt i `main`, kopiera luckans JSON (`data/` är gitignorerad) och kör `npm run door:import` i TEST. Ingen push eller deploy utan separat godkännande.

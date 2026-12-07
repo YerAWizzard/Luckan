@@ -449,7 +449,7 @@ Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" oc
 | Den mörka julaftonen | `midnight` | protected/musik (se lucka 5) |
 | Kartan | `sneaky` | smygande.mp3 |
 | Bakom ekdörren | `wizard` | hw-trollkarl.mp3 |
-| Minnespusslet | `magic` | magi.mp3 |
+| Minnespusslet | `magic` | sockerfen.mp3 |
 | Babblarn och quizet, resultatet | `weasel`, `holiday-weasel` | hw-vessla.mp3, holiday-weasel.mp3 |
 | Stora salen | `valley` | hw-dalen.mp3 |
 | Julhälsningen | `bells` | hw-klockor.mp3 |

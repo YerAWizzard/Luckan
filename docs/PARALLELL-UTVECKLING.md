@@ -9,11 +9,10 @@ och varje worktree har egen port, egen databas, egen datakatalog och egna `node_
 |---|---|---|---|---|---|---|
 | **TEST** (orörd) | `main` | `C:\Codex\Luckan\Adventskalendern` | 5274 | 4274 | `data/local` | `adventskalendern_local_sid` |
 | Lucka 7 | `main` (ocommittad, byggs i TEST) | `C:\Codex\Luckan\Adventskalendern` | 5274 | 4274 | `data/local` | `adventskalendern_local_sid` |
-| Lucka 9 | `feat/lucka-9` | `C:\Codex\Luckan\Adventskalendern-lucka9` | 5279 | 4279 | `data/lucka9` | `adventskalendern_lucka9_sid` |
-| Lucka 10 | `feat/lucka-10` | `C:\Codex\Luckan\Adventskalendern-lucka10` | 5280 | 4280 | `data/lucka10` | `adventskalendern_lucka10_sid` |
 | Lucka 11 | `feat/lucka-11` | `C:\Codex\Luckan\Adventskalendern-lucka11` | 5281 | 4281 | `data/lucka11` | `adventskalendern_lucka11_sid` |
 
-- **Bas:** `feat/luckor-bas` = `main` (c3517de, lucka 6) + stöd för egna portar per worktree (`web/vite.config.ts` läser
+- **Lucka 9 och 10** är mergade i `main` (2026-12-07 natt); deras worktrees och branches är borttagna och ignorerade data arkiverade i `C:\Codex\Luckan\arkiv\worktrees-2026-12-07\`. Nya luckor skapas från `main`.
+- **Bas (historik, branchen borttagen):** `feat/luckor-bas` = `main` (c3517de, lucka 6) + stöd för egna portar per worktree (`web/vite.config.ts` läser
   `VITE_PORT`, `VITE_PREVIEW_PORT` och `PORT` från `.env`), `scripts/worktree-init.mjs` och den här dokumentationen.
   Standardvärdena är oförändrade (5274/4274), så TEST påverkas inte.
 - Upptagna portar i övrigt: 5284 (Tomteslädens gamla worktree), 5294/4294 (Däriflane), 4275 (TEST på Contabo).
@@ -51,7 +50,7 @@ worktreens egen datakatalog när de körs i worktreens rot.
 
 ```powershell
 cd C:\Codex\Luckan\Adventskalendern
-git worktree add -b feat/lucka-12 ..\Adventskalendern-lucka12 feat/luckor-bas
+git worktree add -b feat/lucka-12 ..\Adventskalendern-lucka12 main
 cd ..\Adventskalendern-lucka12
 npm ci
 node scripts/worktree-init.mjs --lucka 12 --vite 5312 --api 4312
@@ -105,7 +104,7 @@ funktionalitet:
 
 ## Liseberg-ögonblicksbilden (historik)
 
-Liseberg-luckan (förut lucka 7, nu lucka 15: stegtypen `choice` och temat `liseberg`) är sedan 2026-12-07 committad i `main` (`2aa8054`). Worktrees för lucka 9 och 10 har fortfarande samma filer som **ocommittade** kopior. Vid integration: kör `git merge main` i luckans worktree och återställ först de rena Liseberg-filerna till `main`:s version (`git checkout main -- <fil>`; i delade filer behålls luckans egna tillägg). Patchen finns arkiverad i `C:\Codex\Luckan\arkiv\worktrees-2026-12-07\lucka11\`.
+Liseberg-luckan (förut lucka 7, nu lucka 15: stegtypen `choice` och temat `liseberg`) är sedan 2026-12-07 committad i `main` (`2aa8054`). Lucka 9 och 10 är mergade, så ögonblicksbilden finns inte längre i någon worktree. Vid integration: kör `git merge main` i luckans worktree och återställ först de rena Liseberg-filerna till `main`:s version (`git checkout main -- <fil>`; i delade filer behålls luckans egna tillägg). Patchen finns arkiverad i `C:\Codex\Luckan\arkiv\worktrees-2026-12-07\lucka11\`.
 
 ## Integrera en färdig lucka i main
 
