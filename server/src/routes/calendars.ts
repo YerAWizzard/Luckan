@@ -1,8 +1,9 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import type { Ctx } from '../context.js';
-import { all, one, run } from '../db/index.js';
-import { auth, requireUser } from '../auth/session.js';
+import { all, one, run, tx } from '../db/index.js';
+import { auth, clientIp, requireAdmin, requireUser } from '../auth/session.js';
+import { logSecurity } from '../lib/audit.js';
 import { HttpError, notFound, param, parseBody } from '../lib/http.js';
 import { computeDoorStates, getAccessibleCalendar, listAccessibleCalendars } from '../services/access.js';
 import { actionSchema, adventureView, applyAction, readAdventure, rewardReached, rewardRedeemable } from '../services/adventure.js';
@@ -79,6 +80,28 @@ export function calendarRoutes(ctx: Ctx): Router {
   r.get('/:calendarId/doors/:doorId', (req, res) => {
     const { a, cal, s } = openableDoor(req, 'read');
     res.json(doorContent(ctx.db, cal, s.door, { userId: a.user.id }));
+  });
+
+  /**
+   * Stäng lucka (endast administratörer, för test): luckan blir oöppnad igen för den inloggade användaren och
+   * framstegen i luckans block tas bort. Upplåsningar (door_unlocks) behålls. Svarar med blockens id så att
+   * webbläsaren kan rensa sitt sparade läge för samma block.
+   */
+  r.delete('/:calendarId/doors/:doorId/opening', requireAdmin, (req, res) => {
+    const a = auth(req);
+    const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
+    const door = one<{ id: string; label: string }>(ctx.db, 'SELECT id, label FROM doors WHERE id = ? AND calendar_id = ?', param(req, 'doorId'), cal.id);
+    if (!door) throw notFound('Luckan hittades inte');
+    const blockIds = all<{ id: string }>(ctx.db, 'SELECT id FROM content_blocks WHERE door_id = ?', door.id).map((b) => b.id);
+    tx(ctx.db, () => {
+      for (const id of blockIds) {
+        run(ctx.db, 'DELETE FROM adventure_progress WHERE user_id = ? AND block_id = ?', a.user.id, id);
+        run(ctx.db, 'DELETE FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, id);
+      }
+      run(ctx.db, 'DELETE FROM door_openings WHERE user_id = ? AND door_id = ?', a.user.id, door.id);
+    });
+    logSecurity(ctx.db, 'door_reset', { ownerId: a.user.ownerId, userId: a.user.id, ip: clientIp(req), detail: `${cal.id}/${door.id} (lucka ${door.label})` });
+    res.json({ blockIds });
   });
 
   /** Block får bara användas om användaren har öppnat luckan blocket ligger i och dess datum har inträffat. */

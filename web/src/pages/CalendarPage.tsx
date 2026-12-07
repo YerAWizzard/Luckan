@@ -3,10 +3,11 @@ import { VouchersDialog } from '../calendar/VouchersDialog';
 import { defaultSoundSettings, soundLevels } from '../calendar/soundSettings';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { errorText, get, post } from '../api';
+import { del, errorText, get, post } from '../api';
+import { Modal } from '../admin/common';
 import { useAuth } from '../auth';
 import { CalendarExperience } from '../calendar/CalendarExperience';
-import type { CalendarView, DoorContent } from '../types';
+import type { CalendarView, DoorContent, ViewDoor } from '../types';
 
 export function CalendarPage() {
   const { id } = useParams();
@@ -17,6 +18,45 @@ export function CalendarPage() {
   const [menu, setMenu] = useState(false);
   const [settings, setSettings] = useState(false);
   const [vouchers, setVouchers] = useState(false);
+  // Stängläget (administratörer): ett klick på en lucka nollställer den efter bekräftelse.
+  const [closing, setClosing] = useState(false);
+  const [confirmDoor, setConfirmDoor] = useState<ViewDoor | null>(null);
+  const [closeNote, setCloseNote] = useState<string | null>(null);
+  const [closeError, setCloseError] = useState<string | null>(null);
+  const [closeBusy, setCloseBusy] = useState(false);
+
+  function exitClosing() {
+    setClosing(false);
+    setConfirmDoor(null);
+    setCloseNote(null);
+  }
+
+  // Esc avslutar stängläget (när bekräftelsen är öppen stänger Esc bara den).
+  useEffect(() => {
+    if (!closing || confirmDoor) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') exitClosing();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [closing, confirmDoor]);
+
+  async function closeDoor(door: ViewDoor) {
+    if (!view) return;
+    setCloseBusy(true);
+    setCloseError(null);
+    try {
+      const { blockIds } = await del<{ blockIds: string[] }>(`/api/calendars/${view.calendar.id}/doors/${door.id}/opening`);
+      clearSavedProgress(view.calendar.id, blockIds);
+      setView(await get<CalendarView>(`/api/calendars/${view.calendar.id}`));
+      setConfirmDoor(null);
+      setCloseNote(`Lucka ${door.label} är stängd.`);
+    } catch (e) {
+      setCloseError(errorText(e));
+    } finally {
+      setCloseBusy(false);
+    }
+  }
   // Användarens sparade ljudinställningar gäller från start.
   useEffect(() => {
     if (me) void loadSoundSettings();
@@ -77,6 +117,30 @@ export function CalendarPage() {
       mode="live"
       open={(d) => post<DoorContent>(`/api/calendars/${view.calendar.id}/doors/${d.id}/open`)}
       read={(d) => get<DoorContent>(`/api/calendars/${view.calendar.id}/doors/${d.id}`)}
+      closeMode={
+        closing
+          ? {
+              banner: (
+                <div className="close-banner" role="status">
+                  <p>
+                    <strong>Stängläge:</strong> {closeNote ?? 'klicka på en lucka för att stänga den.'}
+                  </p>
+                  <button type="button" className="btn btn--ghost close-banner__exit" onClick={exitClosing}>
+                    Avsluta
+                  </button>
+                </div>
+              ),
+              onPick: (d) => {
+                if (d.state !== 'opened') {
+                  setCloseNote(`Lucka ${d.label} är inte öppnad. Välj en öppnad lucka.`);
+                  return;
+                }
+                setCloseError(null);
+                setConfirmDoor(d);
+              },
+            }
+          : undefined
+      }
       toolbar={(doors) => (
         <>
           <div className="bar__title">
@@ -103,6 +167,18 @@ export function CalendarPage() {
                   Mina vouchers
                 </button>
                 {me?.isAdmin && <Link to="/valj" role="menuitem">Administration</Link>}
+                {me?.isAdmin && (
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      setClosing(true);
+                      setCloseNote(null);
+                      setMenu(false);
+                    }}
+                  >
+                    Stäng lucka
+                  </button>
+                )}
                 <button
                   role="menuitem"
                   onClick={() => {
@@ -140,6 +216,39 @@ export function CalendarPage() {
     />
     {settings && <SoundSettingsDialog onClose={() => setSettings(false)} />}
     {vouchers && <VouchersDialog calendarId={view.calendar.id} onClose={() => setVouchers(false)} />}
+    {confirmDoor && (
+      <Modal title="Är du säker?" onClose={() => !closeBusy && setConfirmDoor(null)}>
+        <div className="close-confirm">
+          <p>
+            Lucka {confirmDoor.label} stängs och räknas som oöppnad igen. Dina framsteg i luckan tas bort, så att den kan spelas från början.
+          </p>
+          {closeError && <p className="form-error">{closeError}</p>}
+          <div className="ds-actions">
+            <button type="button" className="btn btn--ghost" onClick={() => setConfirmDoor(null)} disabled={closeBusy}>
+              Avbryt
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => void closeDoor(confirmDoor)} disabled={closeBusy}>
+              Stäng lucka
+            </button>
+          </div>
+        </div>
+      </Modal>
+    )}
     </>
   );
+}
+
+/** Tar bort webbläsarens sparade läge (svar, markeringar, lås) för luckans block, se savedKey i adventure/progress/Saved. */
+function clearSavedProgress(calendarId: string, blockIds: string[]) {
+  try {
+    const marks = blockIds.map((id) => `:${calendarId}:${id}:`);
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && marks.some((m) => k.includes(m))) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* lagring kan vara avstängd */
+  }
 }

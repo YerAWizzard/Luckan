@@ -18,12 +18,14 @@ interface Props {
   read: (door: ViewDoor) => Promise<DoorContent>;
   /** Verktygsfält; får aktuell luckstatus så att räknare uppdateras direkt. */
   toolbar: (doors: ViewDoor[]) => ReactNode;
+  /** Stängläge (administratörer): ett klick på en lucka väljer den i stället för att öppna den. Bannern visas överst. */
+  closeMode?: { banner: ReactNode; onPick: (door: ViewDoor) => void };
 }
 
 /** Luft ovanför och under motivet så att perspektivet inte beskärs på luckor vid kanten. */
 const STAGE_MARGIN = 16;
 
-export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
+export function CalendarExperience({ view, mode, open, read, toolbar, closeMode }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const size = useElementSize(wrapRef);
@@ -78,6 +80,10 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
 
   async function onDoor(d: ViewDoor, el: HTMLElement | null) {
     if (busy) return;
+    if (closeMode) {
+      closeMode.onPick(d);
+      return;
+    }
     lastFocus.current = el;
     const canOpen = mode === 'preview' || d.state !== 'locked';
     if (!canOpen) {
@@ -139,8 +145,9 @@ export function CalendarExperience({ view, mode, open, read, toolbar }: Props) {
   const backdropClass = `backdrop-${view.calendar.theme.backdrop ?? 'night'}`;
 
   return (
-    <div className={`experience ${backdropClass}`}>
+    <div className={`experience ${backdropClass} ${closeMode ? 'is-closing' : ''}`}>
       <header className="experience__bar">{toolbar(doors)}</header>
+      {closeMode && closeMode.banner}
       <div className="experience__stage" ref={wrapRef}>
         {image && <div className="stage-blur" style={{ backgroundImage: `url(${image.url})` }} aria-hidden="true" />}
         <div ref={scrollRef} className={`stage-scroll ${stage.pan ? 'is-pan' : ''}`}>
