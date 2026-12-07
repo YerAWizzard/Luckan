@@ -12,10 +12,10 @@ const PLAYER = '{namn}';
 const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
 
 type Cue = { name: string; loop: boolean; together: boolean };
-type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag'; scene: string[]; hold: number; show?: number; sub?: string };
+type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag' | 'tyst'; scene: string[]; hold: number; show?: number; sub?: string };
 /**
  * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
- * repliken och [musik: svag] håller den extra låg (för musik som ska växa fram); [scen: namn] skickar en händelse
+ * repliken, [musik: svag] håller den extra låg (för musik som ska växa fram) och [musik: tyst] tvärstannar den (komisk tystnad); [scen: namn] skickar en händelse
  * till scenen (onCue), t.ex. att staden vaknar. [vänta: 10] väntar så många sekunder (högst 60) efter repliken innan nästa
  * replik, eller knapparna, kommer – t.ex. för att låta musiken eller ett ljud höras ensamt en stund.
  */
@@ -30,6 +30,8 @@ const readingTime = (text: string) => Math.max(2025, 1350 + text.length * 40.5);
 const DIALOG_DUCK = 0.45;
 /** [musik: svag]: musiken hörs bara svagt, t.ex. i början av en sång som ska växa. */
 const FAINT_DUCK = 0.18;
+/** [musik: tyst]: musiken (och atmosfären) tvärstannar under repliken, t.ex. för en komisk tystnad; tillbaka på nästa replik. */
+const STOP_MS = 90;
 /** [ljud: paus] mellan två effekter. */
 const PAUSE_MS = 600;
 
@@ -65,7 +67,7 @@ function parse(text: string, names: string[]): Line[] {
           else if (t[1] === 'scen') scene.unshift(t[2]);
           else if (t[1] === 'vänta') hold = Math.min(60, Number(t[2]) || 0) * 1000;
           else if (t[1] === 'visa') show = Math.min(60, Math.max(0, Number(t[2]) || 0)) * 1000;
-          else if (t[2] === 'fram' || t[2] === 'svag') swell = t[2];
+          else if (t[2] === 'fram' || t[2] === 'svag' || t[2] === 'tyst') swell = t[2];
           p = p.replace(TAG, '');
         }
       }
@@ -195,7 +197,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
   // Musiken sänks medan samtalet pågår och höjs igen när det är klart.
   useEffect(() => {
     const swell = lines[shown - 1]?.swell;
-    sound.duck(!finished && shown > 0 && swell !== 'fram', swell === 'svag' ? FAINT_DUCK : DIALOG_DUCK, 'dialog');
+    sound.duck(!finished && shown > 0 && swell !== 'fram', swell === 'tyst' ? 0 : swell === 'svag' ? FAINT_DUCK : DIALOG_DUCK, 'dialog', swell === 'tyst' ? STOP_MS : 500);
   }, [finished, shown, lines]);
   useEffect(() => () => sound.duck(false, DIALOG_DUCK, 'dialog'), []);
   // Fortsätter samtalet (t.ex. nej-grenen) är dialogen inte längre färdigspelad.
