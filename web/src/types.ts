@@ -272,6 +272,9 @@ export interface AdventureStepView {
   closing?: string;
   redeemed?: boolean;
   redeemable?: boolean;
+  /** Mina vouchers: gåvans namn och kort beskrivning (tomt = härleds). */
+  voucherTitle?: string;
+  voucherText?: string;
   /** Rebus: text som visas, tillsammans med bokstäverna och svarsfältet, först när alla bildledtrådar är lösta. */
   afterText?: string;
 }

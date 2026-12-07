@@ -367,6 +367,12 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Om mottagaren får rutan "Markera som använt". Äldre sparade steg saknar fältet och har rutan. */
     redeemable: z.boolean().default(true),
     /**
+     * Mina vouchers (menyn): gåvans namn som huvudrubrik och en kort beskrivning (en eller två meningar).
+     * Tomt = härleds (julklappens namn eller rubriken, julklappens text eller en kort brödtext). Påverkar inte luckans kort.
+     */
+    voucherTitle: str(120),
+    voucherText: str(240),
+    /**
      * Julhälsning (valfri): kortets bild (giftMediaId) blir klickbar och öppnar en popup med bilden mediaId, hel och
      * utan beskärning. lines = korta repliker (inspelade röster) som spelas slumpat med pauser medan popupen är öppen.
      * lights (triangel) och snow (rektangel) är valfria effektytor i procent av popupbilden.

@@ -82,6 +82,8 @@ interface Step {
   quote?: { name: string; text: string; mediaId: string | null } | null;
   closing?: string;
   redeemable?: boolean;
+  voucherTitle?: string;
+  voucherText?: string;
   questions?: Question[];
   pass?: number;
   passText?: string;
@@ -209,7 +211,7 @@ function newStep(kind: Kind): Step {
       symbol: null,
     };
   if (kind === 'gift') return { ...base, scene: 'haga', music: 'accordion', button: '' };
-  return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null, redeemable: true };
+  return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null, redeemable: true, voucherTitle: '', voucherText: '' };
 }
 
 /** Grundmallen: introduktion → rebus → mellansekvens → rebus → belöning. */
@@ -369,6 +371,8 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <MediaField label="Replik på kortet: figurens porträtt" value={step.quote?.mediaId ?? null} onChange={(v) => set({ quote: { name: step.quote?.name ?? '', text: step.quote?.text ?? '', mediaId: v } })} defaultCategory="figurer" />
           <Text label="Hälsning sist på kortet (före avslutande rad)" value={step.closing ?? ''} onChange={(v) => set({ closing: v })} />
           <Redeemable value={step.redeemable} onChange={(v) => set({ redeemable: v })} />
+          <Text label="Mina vouchers: gåvans namn (huvudrubrik, t.ex. Middag på Pinchos)" value={step.voucherTitle ?? ''} onChange={(v) => set({ voucherTitle: v })} placeholder="Tomt = julklappens namn eller rubriken" />
+          <Text label="Mina vouchers: kort beskrivning (en eller två meningar)" value={step.voucherText ?? ''} onChange={(v) => set({ voucherText: v })} multiline />
           <GreetingFields value={step.greeting ?? null} onChange={(greeting) => set({ greeting })} />
         </>
       )}

@@ -148,6 +148,19 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - Uppdatera `docs/MODULES.md` när en modul eller vyvariant tillkommer.
 - **Svarsljud (rätt/fel) har en enda hanterare** (`answerSound` i `web/src/calendar/sound.ts`) och är konfigurerbara: globala standardljud i Admin → Ljud och per steg Standard, Eget eller Avstängt. Lägg aldrig till hårdkodade rätt/fel-ljud eller undantag per lucka eller stegtyp i komponenter eller teman; nya ljud läggs i det gemensamma ljudbiblioteket (`EFFECTS`). Framtida moduler använder samma bibliotek och hanterare. Luckornas JSON-filer i `data/` ska innehålla stegens ljudval (`okSound`, `failSound`) så att de bevaras vid import.
 
+### Voucherstandard (permanent regel, 2026-12-07)
+Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina vouchers (menyn i kalendern) och presentkort och kuponger i luckorna. Ett gemensamt kort: `web/src/calendar/VoucherCard.tsx`, CSS `.vcard` i `design-system.css`, data från `GET /api/calendars/:id/vouchers` (`server/src/services/vouchers.ts`). Luckornas egna temade belöningskort (`reward` i äventyren) påverkas inte.
+- **Typografisk hierarki, uppifrån:**
+  1. Överrad: vouchertyp och lucknummer, liten diskret text (lucknumret läggs till automatiskt; "· 001" och "· LUCKA 3" i överraden tas bort).
+  2. Största rubrik: **själva gåvan eller upplevelsen** (t.ex. Middag på Pinchos, Frukost på sängen, Filmkväll med varm choklad), aldrig en temarubrik som "Mysteriet är löst!".
+  3. Mellanrubrik: tematisk underrubrik eller värde (valfri).
+  4. Brödtext: en kort beskrivning (en eller två meningar) av vad gåvan innebär. Berättelsetexter hör hemma i luckan, inte i översikten.
+  5. Längst ner, inuti kortet: giltighetstid, eventuell kod och Markera som använd.
+- **Layout:** samma typografi, marginaler och struktur på alla kort; lika höga kort i samma rad på desktop (två kolumner från 768 px, en på mobil); bilder i 16:9 med `object-fit: cover`; julkalenderns tema (granmörkt grönt, krämvitt, guld).
+- **Data för nya belöningar:** fyll i `voucherTitle` (gåvans namn) och `voucherText` (kort beskrivning) i admin (Belöning → "Mina vouchers: …"). Tomma fält härleds för äldre luckor: julklappens namn eller stegets rubrik, underrubriken eller värdet, julklappens text eller brödtextens första stycke om det är högst 160 tecken. Kuponger och presentkort använder rubrik, värde och beskrivning.
+- **Markera som använt** är påslaget som standard och kan stängas av i admin. Belöningar utan inlösen, kod eller giltighetstid (julhälsningar, t.ex. lucka 8) visas inte i Mina vouchers.
+- Ändra aldrig gåvans innehåll, värde eller giltighetstid när kortet formateras om.
+
 ### Utvecklingsregler
 - Läs och följ den här filen före varje ändring.
 - Återanvänd komponenter före att skapa nya, och gemensam CSS före lokal CSS.
