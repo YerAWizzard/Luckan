@@ -25,6 +25,8 @@ export const questionSchema = z.object({
   /** Kommentarer efter svaret. Tomma ger en slumpad kommentar i appen. */
   right: str(300),
   wrong: str(300),
+  /** Egen replik från Sprak (Ring en vän) om just den här frågan, sägs före hans slutgiltiga svar. Tom = bara standardsamtalet. */
+  sprak: str(300),
 });
 export type Question = z.output<typeof questionSchema>;
 
@@ -133,7 +135,9 @@ export const optionLabel = (q: Question, i: number, order?: number[]) => `altern
 
 /** order: visningsordningen (displayOrder), så att bokstaven följer de alternativ som faktiskt visas. */
 export function phoneCall(q: Question, call: { script: number; decoy: number }, order?: number[]): PhoneLine[] {
-  const script = SCRIPTS[call.script % SCRIPTS.length];
+  const base = SCRIPTS[call.script % SCRIPTS.length];
+  // Frågans egen Sprak-replik (valfri) läggs in före det slutgiltiga svaret.
+  const script: typeof base = q.sprak ? [...base.slice(0, -1), [q.sprak, 1400, null], base[base.length - 1]] : base;
   return script.map(([text, pause, sound]) => ({
     text: text.replace('{D}', optionLabel(q, call.decoy, order)).replace('{R}', optionLabel(q, q.correct, order)),
     pause,

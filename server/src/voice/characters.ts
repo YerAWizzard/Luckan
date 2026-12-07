@@ -6,6 +6,7 @@
 import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LUCKA6_RINGVAN_DOKTORN, LUCKA6_RESULTAT_DOKTORN, LUCKA6_RINGVAN_SPELAREN, LUCKA6_SPELAREN } from './lucka6.js';
 import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
 import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
+import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
 
 export interface VoiceVariant {
   id: string;
@@ -259,6 +260,42 @@ export const CHARACTERS: Record<string, Character> = {
     model: 'eleven_v3',
     lines: LUCKA7_SPELAREN.map(([t]) => t),
     say: Object.fromEntries(LUCKA7_SPELAREN),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 8 (Merry Christmas, Mr. Bean!): befintliga röster ur kontot (inga nya anpassade röster, ingen imitation av
+  // Rowan Atkinson eller Matilda Ziegler). Alla repliker är engelska med svenska undertexter; berättarraderna läses inte
+  // upp och spelaren har inga repliker. Repliker i lucka8.ts.
+  'irma-en': {
+    name: 'Irma Gobb, engelska (lucka 8)',
+    // Befintlig biblioteksröst "Alice - Clear, Engaging Educator" (tydlig brittisk kvinnoröst).
+    voiceId: 'Xb7hH8MSUJpSbSDYk0k2',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA8_IRMA_EN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA8_IRMA_EN),
+    sample: '',
+    variants: [],
+  },
+  // Mr. Bean: befintlig biblioteksröst "Callum - Husky Trickster" (lite hes och busig brittisk mansröst).
+  'bean-en': {
+    name: 'Mr. Bean, engelska (lucka 8)',
+    voiceId: 'N2lVS1w4EtoT3dr4eOWO',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA8_BEAN_EN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA8_BEAN_EN),
+    sample: '',
+    variants: [],
+  },
+  // Teddy talar inte: det är Bean som piper med tillgjord nallröst (samma röst, falsett via känslotaggar).
+  teddy: {
+    name: 'Teddy (Bean med nallröst, lucka 8)',
+    voiceId: 'N2lVS1w4EtoT3dr4eOWO',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA8_TEDDY.map(([t]) => t),
+    say: Object.fromEntries(LUCKA8_TEDDY),
     sample: '',
     variants: [],
   },

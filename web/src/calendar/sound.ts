@@ -69,6 +69,8 @@ const TRACKS: Record<AdventureMusic, Track> = {
   'holiday-weasel': { src: file('holiday-weasel'), volume: 0.22 },
   'sugarplum-dark': { src: file('sugarplum-dark'), volume: 0.22 },
   frankincense: { src: file('frankincense'), volume: 0.22 },
+  // Lucka 8: Kevin MacLeod, We Wish You a Merry Christmas (CC BY 3.0, samma fil som luckmusiken). Volymen ger samma upplevda nivå som holiday-weasel.
+  'merry-christmas': { src: file('god-jul'), volume: 0.16 },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -137,11 +139,31 @@ export const EFFECTS = {
   'lampa-klick': 'Tydligt klick från en strömbrytare (första lampan tänds)',
   'slinga-stegring': 'Magiskt juligt skimmer som stegras (ca 4 s, ljusvågen runt ramen)',
   'slinga-final': 'Varmt, festligt avslut med klockor och glitter',
+  // Lucka 8 (Merry Christmas, Mr. Bean): ElevenLabs Sound Effects, se docs/SOUND-CREDITS.md.
+  prassel: 'Julpapper som prasslar (kort)',
+  'paket-ras': 'En hög julklappar som välter och ramlar i golvet',
+  smallkaramell: 'Smällkaramell (Christmas cracker) som smäller',
+  dorrklocka: 'Gammaldags ding-dong-dörrklocka',
+  tejp: 'Tejp som dras av rullen med ett långt skrik',
+  sugpropp: 'Komiskt blött sugande plopp',
+  ugnsklocka: 'Ugnsklocka som plingar',
+  fotsteg: 'Fotsteg inomhus som närmar sig en dörr och stannar',
+  kedja: 'Säkerhetskedja på en dörr som rasslar och hakas av',
+  harkla: 'En man som harklar sig (komiskt, utan ord)',
+  springsteg: 'Hastiga, komiska springsteg över trägolv',
+  brak: 'Komiskt brak i ett annat rum: något välter och skramlar',
+  syrsor: 'Pinsam tystnad: en ensam syrsa',
+  'klocka-tick': 'Armbandsur som tickar',
+  nycklar: 'Nyckelknippa som rasslar',
+  kassar: 'Prasslande kassar som bärs in',
+  duns: 'Paket som dunsar ner på golvet',
+  sax: 'Sax som klipper julpapper',
+  'papper-riv': 'Julpapper som rivs upp',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
 const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts' };
 /** Uppspelningstakt: snabbare = mer intensivt. */
@@ -342,7 +364,7 @@ class Sound {
   }
 
   /** En inspelad replik (voiceUrl) med effektvolymen; musiken sänks medan den hörs. Stoppas också av stopEffects. */
-  voice(src: string): HTMLAudioElement | null {
+  voice(src: string, duckLevel = DUCK): HTMLAudioElement | null {
     const level = soundLevels.effects();
     if (this.muted || this.held || level === 0) return null;
     const a = new Audio(src);
@@ -353,10 +375,10 @@ class Sound {
     for (const [e, v] of lowered) e.volume = v * VOICE_OVER_EFFECTS;
     this.active.add(a);
     const key = `rost-${++effectRuns}`;
-    this.duck(true, DUCK, key);
+    this.duck(true, duckLevel, key);
     const done = () => {
       this.active.delete(a);
-      this.duck(false, DUCK, key);
+      this.duck(false, duckLevel, key);
       for (const [e, v] of lowered) e.volume = v;
     };
     for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, done);
@@ -453,6 +475,8 @@ export const sound = new Sound();
 export const AMBIENCES = {
   'brasa-stuga': { label: 'Sprakande brasa (inomhus)', volume: 0.32 },
   'vinter-trask': { label: 'Vintervind och träsk (utomhus)', volume: 0.17 },
+  // Lucka 8: varuhus i julrusch (ElevenLabs Sound Effects, sömlös loop, -30,3 LUFS; kalibrerad till samma styrka som brasan).
+  varuhus: { label: 'Varuhus i julrusch: sorl, kassor och avlägsen mässingsorkester (inomhus)', volume: 0.65 },
 } as const satisfies Record<string, { label: string; volume: number }>;
 export type Ambience = keyof typeof AMBIENCES;
 const isAmbience = (name: string): name is Ambience => name in AMBIENCES;

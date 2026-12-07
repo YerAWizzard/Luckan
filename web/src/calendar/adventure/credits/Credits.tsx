@@ -76,6 +76,7 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'holiday-weasel': { title: 'Holiday Weasel', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900028', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
   'sugarplum-dark': { title: 'Sugar Plum Dark Mix', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100623', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
   frankincense: { title: 'Frankincense and Myrrh', author: 'Scott Buckley (www.scottbuckley.com.au)', source: 'https://www.scottbuckley.com.au/library/frankincense-and-myrrh/', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'merry-christmas': { title: 'We Wish You a Merry Christmas', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
@@ -104,6 +105,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   for (const g of step.glyphs ?? []) if (g.pic && GLYPHS[g.pic]) out.push({ kind: 'Bild', ...GLYPHS[g.pic] });
   if (theme === 'shrek') out.push(...shrekCredits(step));
   if (theme === 'trolltider') out.push(...trolltiderCredits(step));
+  if (theme === 'bean') out.push(...beanCredits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
     const dm = step.provider === 'dailymotion';
@@ -223,5 +225,54 @@ function trolltiderCredits(step: AdventureStepView): Credit[] {
   const names = new Set((step.cast ?? []).filter((c) => !c.alias && c.mediaId).map((c) => c.name));
   if (step.quote?.mediaId) names.add(step.quote.name);
   for (const n of names) if (TT_PORTRAITS[n]) out.push(TT_PORTRAITS[n]);
+  return out;
+}
+
+/** Lucka 8 (Merry Christmas, Mr. Bean!): figurerna, bilderna (lagda i biblioteket med fasta id:n), ljudeffekterna och rösterna. */
+const MB_WORLD: Credit = { kind: 'Figurer', title: 'Mr. Bean, Teddy och Irma Gobb ur Merry Christmas, Mr. Bean (ITV 1992)', author: 'Rowan Atkinson, Richard Curtis och Robin Driscoll, Tiger Aspect Productions', source: 'https://en.wikipedia.org/wiki/Merry_Christmas,_Mr._Bean', license: '© Tiger Aspect. Dialogen i luckan är nyskriven. Endast privat bruk' };
+const MB_TIGER = (title: string, id: string): Credit => ({ kind: 'Bakgrund', title, author: 'Tiger Aspect Productions (miniatyrbild från YouTube)', source: `https://www.youtube.com/watch?v=${id}`, license: '© Tiger Aspect. Endast privat bruk' });
+const MB_COMMONS = (kind: string, title: string, author: string, file: string, license: string, licenseUrl?: string): Credit => ({ kind, title, author: `${author}, Wikimedia Commons`, source: `https://commons.wikimedia.org/wiki/File:${file}`, license, licenseUrl });
+const CC_BY_2 = 'https://creativecommons.org/licenses/by/2.0/';
+const CC_BY_25 = 'https://creativecommons.org/licenses/by/2.5/';
+const MB_MEDIA: Record<string, Credit> = {
+  Mb8BeanPortratt: { kind: 'Porträtt', title: 'Rowan Atkinson som Mr. Bean (beskuren)', author: 'Tiger Aspect Productions, officiella kanalen Mr Bean', source: 'https://www.youtube.com/watch?v=L2UCRNldC3s', license: '© Tiger Aspect. Endast privat bruk' },
+  Mb8IrmaPortratt: MB_COMMONS('Porträtt', 'Matilda Ziegler som Irma Gobb (beskuren)', 'Tiger Aspect Productions Limited', 'Matilda_Ziegler.png', 'CC BY 3.0', CC_BY_3),
+  Mb8TeddyPortratt: MB_COMMONS('Porträtt', 'Teddy, originalnallen på Newby Hall (beskuren)', 'Northerner', "Mr_Bean's_teddy_bear.jpg", 'CC BY-SA 4.0', CC_BY_SA_4),
+  Mb8KlappHalsduk: MB_COMMONS('Bild', 'Stickad halsduk', 'AbbieCall', 'Knitted-scarf.jpg', 'CC BY-SA 4.0', CC_BY_SA_4),
+  Mb8KlappSnoglob: MB_COMMONS('Bild', 'Snöglob', 'Alzinous', 'Snow_Globe.jpeg', 'CC BY-SA 3.0', CC_BY_SA_3),
+  Mb8KlappNotknapp: MB_COMMONS('Bild', 'Nötknäppare, Berlin 2006', 'Strigo', 'Nutcrackers_soldiers_Berlin_2006.jpg', 'CC BY-SA 3.0', CC_BY_SA_3),
+  Mb8KlappTavelkrok: MB_COMMONS('Bild', 'Tavelkrok från 1600-talet (FindID 823955)', 'North Lincolnshire Museum', 'Post-Medieval_Picture_Hook_(FindID_823955).jpg', 'CC BY 2.0', CC_BY_2),
+  Mb8KlappSmallkar: MB_COMMONS('Bild', 'Smällkarameller', 'Cgros841', 'ChristmasCrackers_2.jpg', 'Public domain'),
+  Mb8KlappMinibil: MB_COMMONS('Bild', 'Mr. Beans Mini (1979 Austin Morris Mini)', 'sv1ambo', '1979_Austin_Morris_Mini_-_Mr_Bean_(5962664283).jpg', 'CC BY 2.0', CC_BY_2),
+  Mb8KlappStrumpa: MB_COMMONS('Bild', 'Julstrumpa', 'GearedBull', 'ChristmasStocking.jpg', 'CC BY 2.5', CC_BY_25),
+  Mb8BgLagenhet: MB_TIGER('Mr. Beans julpyntade lägenhet (Merry Christmas, Mr. Bean)', 'L2UCRNldC3s'),
+  Mb8BgMisteln: MB_TIGER('Bean och Irma under misteln (Merry Christmas, Mr. Bean)', 'Ja2Nyr4_mlI'),
+  Mb8BgHarrodsGrotta: MB_TIGER('Varuhusets jultomtegrotta (Merry Christmas, Mr. Bean)', 'cIgEuEka83Q'),
+  Mb8BgKalkon: MB_TIGER('Bean och julkalkonen (Merry Christmas, Mr. Bean)', 'xZ5gWLQg9RI'),
+  Mb8BgHarrodsNatt: MB_COMMONS('Bakgrund', 'Harrods at Christmas 2008', 'KlickingKarl', 'Harrods_at_Christmas_2008.jpg', 'CC BY-SA 3.0', CC_BY_SA_3),
+  Mb8BgNordstan: MB_COMMONS('Bakgrund', 'Nordstan i Göteborg', 'Flakes', 'Nordstan_gbg.jpg', 'Public domain'),
+  Mb8JulkortFoto: { kind: 'Julkort', title: 'Mr. Bean och Teddy (fotorealistiskt julkort)', author: 'Användarens egen bild (AI-genererad)', source: '', license: 'Figuren Mr. Bean © Tiger Aspect. Endast privat bruk' },
+  Mb8JulkortTecknat: { kind: 'Julhälsning', title: 'Mr. Bean och Teddy i lägenheten (tecknad)', author: 'Användarens egen bild (AI-genererad)', source: '', license: 'Figuren Mr. Bean © Tiger Aspect. Endast privat bruk' },
+};
+const MB_PORTRAIT_BY_NAME: Record<string, string> = { 'Mr. Bean': 'Mb8BeanPortratt', Irma: 'Mb8IrmaPortratt', Teddy: 'Mb8TeddyPortratt' };
+const MB_SFX: Credit = { kind: 'Ljudeffekter', title: 'Prassel, paketras, smällkaramell, dörrklocka, tejp, sugpropp, äggklocka och varuhussorl', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const MB_VOICES: Credit = { kind: 'Röster', title: 'Mr. Bean, Teddy och Irma (engelska repliker med svenska undertexter)', author: 'ElevenLabs (befintliga röster, text-till-tal)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor, icke-kommersiellt' };
+function beanCredits(step: AdventureStepView): Credit[] {
+  const out: Credit[] = [MB_WORLD];
+  const ids = new Set<string>();
+  if (step.mediaId) ids.add(step.mediaId);
+  for (const id of Object.values(step.itemMedia ?? {})) ids.add(id);
+  // Bilder på berättarrader ([bild: id]) i dialogen.
+  for (const m of (step.text ?? '').matchAll(/\[bild:\s*(Mb8\w+)\]/g)) ids.add(m[1]);
+  // Porträtten: figurerna i stegets cast (utan alias, så att inget avslöjas i förväg) och julkortets avsändare.
+  for (const c of step.cast ?? []) if (!c.alias && c.mediaId) ids.add(c.mediaId);
+  if (step.quote?.mediaId) ids.add(step.quote.mediaId);
+  // Julkortet och julhälsningens popup.
+  if (step.giftMediaId) ids.add(step.giftMediaId);
+  if (step.greeting?.mediaId) ids.add(step.greeting.mediaId);
+  if (step.quote?.name && MB_PORTRAIT_BY_NAME[step.quote.name]) ids.add(MB_PORTRAIT_BY_NAME[step.quote.name]);
+  for (const id of ids) if (MB_MEDIA[id]) out.push(MB_MEDIA[id]);
+  if (step.kind === 'story' || step.kind === 'score' || step.kind === 'quiz' || !!step.quote?.text || !!step.greeting?.lines.length) out.push(MB_VOICES);
+  if (step.kind === 'story' || step.kind === 'puzzle' || step.kind === 'reward') out.push(MB_SFX);
   return out;
 }

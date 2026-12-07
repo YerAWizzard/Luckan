@@ -10,9 +10,9 @@ import { stepSound } from '../routes/settings.js';
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'shrek', 'trolltider'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'shrek', 'trolltider', 'bean'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
@@ -20,7 +20,9 @@ export const CHEST_DIGITS = 3;
 const str = (max: number) => z.string().trim().max(max).default('');
 const media = z.string().min(1).max(64).nullable().optional().transform((v) => v ?? null);
 /** Figurerna i ett samtal (vyvarianten conversation och quizets phoneIntro). {namn} är spelarens avatar. */
-const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default('') })).max(4).default([]);
+/** En yta i procent av en bild (vänster, topp, bredd, höjd), t.ex. för effekter ovanpå bilden. */
+const areaSchema = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), w: z.number().min(1).max(100), h: z.number().min(1).max(100) });
+const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default(''), cue: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('') })).max(4).default([]);
 const base = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
   title: str(200),
@@ -174,13 +176,18 @@ const stepSchema = z.discriminatedUnion('kind', [
     kind: z.literal('puzzle'),
     /** Rätt placering. Mottagaren får platserna i ordning och sakerna blandade. */
     pairs: z
-      .array(z.object({ slot: z.string().trim().min(1).max(80), item: z.string().trim().min(1).max(80) }))
+      /** mediaId (valfri): en bild på saken ur biblioteket, visas på saken och på platsen. Saknas = bara namnet. */
+      .array(z.object({ slot: z.string().trim().min(1).max(80), item: z.string().trim().min(1).max(80), mediaId: media }))
       .min(2, 'pusslet behöver minst två platser')
       .max(8)
       .refine((p) => new Set(p.map((x) => x.item)).size === p.length, 'Två saker i pusslet heter likadant'),
     clues: z.array(z.string().trim().min(1).max(300)).max(12).default([]),
     /** Layout: '' = ledtrådar och pussel under varandra (standard), split = ledtrådarna till vänster och pusslet till höger på desktop. */
     layout: z.enum(['', 'split']).default(''),
+    /** Valfri figur som kommenterar försöken (första i listan). okLine = när pusslet löses, failLines = en per fel försök i tur och ordning. [undertext: …] stöds. */
+    cast: castSchema,
+    okLine: str(300),
+    failLines: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
     hints,
     digit,
     symbol,
@@ -206,6 +213,12 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Valfritt utsnitt (sekunder): klippet börjar vid clipStart och slutar vid clipEnd (bara YouTube). Saknas = hela filmen. */
     clipStart: z.number().int().min(0).max(36000).nullable().optional().transform((v) => v ?? null),
     clipEnd: z.number().int().min(1).max(36000).nullable().optional().transform((v) => v ?? null),
+    /** Valfri extralänk mellan filmrutan och knappen vidare (t.ex. ett längre klipp): rubrikrad, länktext och film som spelas i samma biograf. Tom länk = ingen. */
+    bonus: z
+      .object({ kicker: str(120), text: str(200), url: z.string().trim().max(500).refine((v) => v === '' || (videoSource(v) !== null && videoSource(v)?.provider !== 'svtplay'), 'Extraklippet ska vara en länk till YouTube eller Dailymotion') })
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
     url: z.string().trim().max(500).refine((v) => videoSource(v) !== null, 'Ogiltig länk till YouTube, Dailymotion eller SVT Play'),
     /** Valfri observationsfråga om klippet. Rätt svar krävs för att gå vidare. */
     question: str(300),
@@ -239,7 +252,7 @@ const stepSchema = z.discriminatedUnion('kind', [
       .array(z.object({ min: z.number().int().min(0).max(100), max: z.number().int().min(0).max(100), text: str(2000), retry: z.boolean().default(true), next: z.boolean().default(false) }))
       .max(10)
       .default([]),
-    /** Visa vilka frågor som blev rätt och fel, och rätt svar på de felbesvarade. */
+    /** Visa vilka frågor som blev rätt och fel; rätt svar på de felbesvarade visas när man klickar på Visa rätt svar. */
     review: z.boolean().default(false),
     /** Figuren vars avatar visas bredvid reaktionen (första figuren). */
     cast: castSchema,
@@ -353,6 +366,22 @@ const stepSchema = z.discriminatedUnion('kind', [
     closing: str(200),
     /** Om mottagaren får rutan "Markera som använt". Äldre sparade steg saknar fältet och har rutan. */
     redeemable: z.boolean().default(true),
+    /**
+     * Julhälsning (valfri): kortets bild (giftMediaId) blir klickbar och öppnar en popup med bilden mediaId, hel och
+     * utan beskärning. lines = korta repliker (inspelade röster) som spelas slumpat med pauser medan popupen är öppen.
+     * lights (triangel) och snow (rektangel) är valfria effektytor i procent av popupbilden.
+     */
+    greeting: z
+      .object({
+        mediaId: media,
+        title: str(120),
+        button: str(60),
+        lines: z.array(z.string().trim().min(1).max(120)).max(12).default([]),
+        lights: areaSchema.nullable().default(null),
+        snow: areaSchema.nullable().default(null),
+      })
+      .nullable()
+      .default(null),
   }),
 ]);
 
@@ -660,9 +689,10 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
   if (step.kind === 'reward') return { ...step, done, redeemed: redeemed && step.redeemable !== false };
   if (step.kind === 'story' || step.kind === 'gift' || step.kind === 'sequence') return { ...step, done };
   if (step.kind === 'video') {
-    const { url, correct, ...rest } = step;
+    const { url, correct, bonus, ...rest } = step;
     const source = videoSource(url);
-    return { ...rest, done, videoId: source?.id ?? null, provider: source?.provider ?? 'youtube', correct: done ? correct : null };
+    const extra = bonus?.url ? videoSource(bonus.url) : null;
+    return { ...rest, done, videoId: source?.id ?? null, provider: source?.provider ?? 'youtube', correct: done ? correct : null, bonus: bonus && extra ? { kicker: bonus.kicker, text: bonus.text, videoId: extra.id, provider: extra.provider } : null };
   }
   if (step.kind === 'quiz') {
     const { questions, ...rest } = step;
@@ -757,6 +787,8 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       slots: pairs.map((x) => x.slot),
       // Bokstavsordning avslöjar ingenting om placeringen.
       items: pairs.map((x) => x.item).sort((a, b) => a.localeCompare(b, 'sv')),
+      // Bilderna per sak (namn → bild). Avslöjar inte placeringen.
+      itemMedia: Object.fromEntries(pairs.flatMap((x) => (x.mediaId ? [[x.item, x.mediaId]] : []))),
       order: done ? pairs.map((x) => x.item) : null,
     };
   }
@@ -813,9 +845,11 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.audioId) out.push({ id: s.audioId, kind: 'audio' });
     if (s.kind === 'sequence' && s.doneAudioId) out.push({ id: s.doneAudioId, kind: 'audio' });
     if (s.kind === 'reward' && s.giftMediaId) out.push({ id: s.giftMediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.greeting?.mediaId) out.push({ id: s.greeting.mediaId, kind: 'image' });
     if (s.kind === 'reward' && s.quote?.mediaId) out.push({ id: s.quote.mediaId, kind: 'image' });
-    if (s.kind === 'story' || s.kind === 'score') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
+    if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
+    if (s.kind === 'puzzle') for (const p of s.pairs) if (p.mediaId) out.push({ id: p.mediaId, kind: 'image' });
     // Bilder i samtalet: [bild: id] sist i ett stycke (Conversation.tsx).
     if (s.kind === 'story') for (const m of `${s.text}\n${s.declineText}`.matchAll(/\[bild:\s*([A-Za-z0-9_-]+)\]/g)) out.push({ id: m[1], kind: 'image' });
     return out;

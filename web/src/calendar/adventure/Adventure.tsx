@@ -25,6 +25,8 @@ import { SymbolBar, SymbolFound } from './symbols/Symbols';
 import { RebusGlyphs } from './RebusGlyphs';
 import { Conversation, ReplayButtonSetting } from './Conversation';
 import { voiceUrl } from '../voice';
+import { splitSub, Subtitle } from './subtitle';
+import { GreetingCard } from './greeting/Greeting';
 import { LightGarland } from './garland/LightGarland';
 import { playerAvatarSrc } from '../playerAvatar';
 import { CreditsInfo, stepCredits } from './credits/Credits';
@@ -97,6 +99,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const tardis = view?.theme === 'tardis';
   const shrek = view?.theme === 'shrek';
   const trolltider = view?.theme === 'trolltider';
+  const bean = view?.theme === 'bean';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -186,7 +189,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   return (
     <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
     <ReplayButtonSetting.Provider value={view.replayButton ?? 'after'}>
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${portal ? 'is-portal' : ''}`} aria-label={view.title || 'Juläventyr'}>
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${bean ? 'adventure--bean' : ''} ${portal ? 'is-portal' : ''} ${cues.map((c) => `adventure--cue-${c}`).join(' ')}`} aria-label={view.title || 'Juläventyr'}>
       <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
@@ -565,7 +568,8 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
   /** Julklappsrutan visas bara när den har innehåll; då flyttar presentbilden in i rutan. */
   const gift = step.gift?.title || step.gift?.text ? step.gift : null;
   // Figurens replik på kortet läses upp (inspelad röst, om den finns) en stund efter att kortet visats.
-  const quoteText = step.quote?.text ?? '';
+  const quote = splitSub(step.quote?.text ?? '');
+  const quoteText = quote.text;
   useEffect(() => {
     if (!quoteText) return;
     let live = true;
@@ -592,7 +596,11 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
         <Paragraphs text={step.text} />
         {gift && (
           <section className="voucher__gift">
-            {step.giftMediaId && <img className="voucher__gift-image" src={mediaUrl(step.giftMediaId)} alt={gift.title} />}
+            {step.giftMediaId && step.greeting ? (
+              <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={gift.title} />
+            ) : (
+              step.giftMediaId && <img className="voucher__gift-image" src={mediaUrl(step.giftMediaId)} alt={gift.title} />
+            )}
             {gift.label && <span className="voucher__gift-label">{gift.label}</span>}
             {gift.title && <p className="voucher__gift-title">{gift.title}</p>}
             {gift.text && <p className="voucher__gift-text">{gift.text}</p>}
@@ -602,7 +610,8 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
           <figure className="voucher__quote">
             {step.quote.mediaId && <img className="voucher__quote-face" src={mediaUrl(step.quote.mediaId)} alt="" />}
             <blockquote>
-              <p>”{step.quote.text}”</p>
+              <p>”{quoteText}”</p>
+              <Subtitle text={quote.sub} />
               {step.quote.name && <figcaption>{step.quote.name}</figcaption>}
             </blockquote>
           </figure>
