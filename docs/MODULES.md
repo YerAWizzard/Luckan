@@ -9,7 +9,7 @@ Läs det här registret innan ny funktionalitet byggs, och uppdatera det när en
 | Begrepp | Var | Väljs i admin |
 |---|---|---|
 | Modul (stegtyp, `step.kind`) | Spellogik på servern i `server/src/services/adventure.ts`, vy i `web/src/calendar/adventure/` | Lägg till steg |
-| Tema (`data.theme`): `standard`, `greveholm`, `albert`, `royal`, `hogwarts`, `tardis` (Doctor Who: TARDIS-blått, silver, guld, `tardis.css`, lucka 6 och 18) | Färger, typsnitt, scener, figurer, ljud: `web/src/styles/<tema>.css`, `quiz/themes.tsx`, `sound.ts` | Äventyrets tema |
+| Tema (`data.theme`): `standard`, `greveholm`, `albert`, `royal`, `hogwarts`, `tardis` (Doctor Who: TARDIS-blått, silver, guld, `tardis.css`, lucka 6 och 18), `liseberg` (Jul på Liseberg: parkgrönt, julrött, guld och en glimmande ljusslinga längs rutan, `liseberg.css`, lucka 7) | Färger, typsnitt, scener, figurer, ljud: `web/src/styles/<tema>.css`, `quiz/themes.tsx`, `sound.ts` | Äventyrets tema |
 | Vyvariant (`step.variant`) | Registret `web/src/calendar/adventure/variants.ts` | Steg → Vyvariant (tomt = temats standardvy) |
 | Ruta (`step.look`) | `box`, `letter` (uggleposten), `parchment` | Steg → Rutans utseende |
 | Scen, musik, banner, egen bakgrund och figur | `step.scene`, `step.music`, `step.banner`, `step.mediaId`, `step.figureMediaId` | Steg |
@@ -33,6 +33,7 @@ Tomt `variant` ger alltid samma vy som före vyvarianterna, så befintliga lucko
 | Situationsval `spells` | `hogwarts/Spells.tsx` | 5 | – (Hogwarts-vy) | Rätt val per situation, effekt |
 | Klickbar karta `map` | `hogwarts/MagicMap.tsx` | 5 | – (Hogwarts-vy) | Hitta delar i en bild |
 | Tonsekvens `sequence` | `sequence/Sequence.tsx` | 6 | – (temat byter färger och ram, t.ex. TARDIS-konsolen i `tardis.css`) | Figuren spelar en tonföljd på lysande reglage (3–6, `tones`) och spelaren upprepar den; en följd per omgång (`sequences`), snabbare för varje omgång, samma omgång (eller del) spelas igen vid fel och Lyssna igen finns hela tiden. Följder längre än 6 toner spelas och upprepas i delar om 4 (svaret till servern är detsamma); paus efter var tredje ton annars. Tonerna, och `doneAudioId`, börjar aldrig förrän figurens replik är klar. Tonerna skapas i webbläsaren (Web Audio, pentatonisk skala) och följer effektvolymen och ljudknappen. Figurens repliker (`speaker`, `lines`: intro, efter varje omgång, vid fel, när allt är klart) läses upp med inspelad röst. Servern godkänner steget när alla följder skickats rätt (`answer`); `doneAudioId` börjar spela när allt är löst. Spela igen efteråt ändrar inte framstegen |
+| Val `choice` | `choice/Choice.tsx` | 7 | – (alternativen har quizets utseende, `ah-option` i `ChoiceGrid`; temat byter färger) | Mottagaren väljer ett av 2–4 alternativ (`alternatives`: `label` och `reply`) utan rätt eller fel, t.ex. ett datum. Valet sparas på servern (`progress.parts[stegets id] = [index]`, ingen migrering), svaret visas i `Message` och valet kan ändras även efteråt. Fortsätt kräver ett val. `{val}` i belöningens `text` och `value` ersätts på servern med det senast valda alternativets etikett. Admin: Val, ett alternativ per rad som `Alternativ \| svar` |
 | Julpaket `gift` | `albert/Show.tsx` (`Gift`) | 3, 5, 6 | – | Paket som öppnas |
 | Belöning/voucher `reward` | `Adventure.tsx`, `hogwarts/HogsmeadeVoucher.tsx` | alla | – | Kod, värde, presentbild, Markera som använt |
 

@@ -57,6 +57,8 @@ const TRACKS: Record<AdventureMusic, Track> = {
   'hp-potions': { src: own('potions'), volume: 0.28, own: true },
   'hp-wondrous': { src: own('wondrous'), volume: 0.22, own: true },
   'hp-christmas': { src: own('christmas'), volume: 0.24, own: true },
+  // Lucka 10: The Invisibility Cloak (samma album), egen kopia i protected/hp/cloak.mp3.
+  'hp-cloak': { src: own('cloak'), volume: 0.24, own: true },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -102,13 +104,27 @@ export const EFFECTS = {
   stenport: 'Tung stenport som skrapar upp',
   vind: 'Kall vind',
   'sigill-bryts': 'Sigill som bryts',
+  // Lucka 10 (Harry Potter: Mysteriet i Hogwarts hemliga korridorer), ElevenLabs Sound Effects och temats egna filer.
+  'fotsteg-sten': 'Fotsteg i en stenkorridor',
+  viskningar: 'Mystiska viskningar',
+  'dorr-knarr-hp': 'Tung trädörr som knarrar upp (Hogwarts)',
+  trollformel: 'Trollformel: sus och glittrande klang',
+  'poltergeist-fniss': 'Poltergeist som fnissar',
+  lejonvral: 'Lejonvrål',
+  gravling: 'Grävling som grymtar',
+  ornskri: 'Örnskri',
+  ormvas: 'Orm som väser',
+  'kort-vand': 'Bricka eller kort som vänds',
+  'ljus-tands': 'Ljus som tänds ett efter ett',
+  celesta: 'Celesta (magisk klang)',
+  uggla: 'Uggla som hoar',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
-const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts' };
+const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts', celesta: 'hw-celesta', uggla: 'hw-uggla' };
 /** Uppspelningstakt: snabbare = mer intensivt. */
 const EFFECT_RATE: Partial<Record<Effect, number>> = { 'tardis-larm-stark': 1.25, 'dovt-pip': 0.7, 'metall-fjarran': 0.6 };
 let effectRuns = 0;

@@ -20,6 +20,7 @@ import {
   replaceBlocks,
   sortDoorsByDate,
   themeSchema,
+  houseFor,
 } from '../services/calendars.js';
 import type { BlockRow, CalendarRow, DoorRow } from '../services/rows.js';
 import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, type AdventureData } from '../services/adventure.js';
@@ -403,7 +404,8 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const data = parseJson(block.data, {}) as unknown as AdventureData;
     const before = b.progress ?? emptyProgress();
     const { progress, correct } = b.action ? applyAction(data, before, b.action) : { progress: before, correct: null };
-    res.json({ correct, progress, adventure: adventureView(data, progress, false) });
+    // Provkörningen visar administratörens eget elevhem (om det finns), annars reservtexten.
+    res.json({ correct, progress, adventure: adventureView(data, progress, false, houseFor(ctx.db, cal.id, a.user.id, data)) });
   });
 
   /** Öppningsstatus per mottagare. */

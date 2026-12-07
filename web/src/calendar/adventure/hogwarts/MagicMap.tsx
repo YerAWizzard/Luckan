@@ -1,5 +1,8 @@
 import { StepTitle } from '../StepTitle';
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { mediaUrl } from '../../../api';
+import { useSaved } from '../progress/Saved';
+import { playEffect } from '../../sound';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { Hints, type Act } from '../Hints';
@@ -13,6 +16,10 @@ interface Props {
   last: boolean;
   act: Act;
   onNext: () => void;
+  /** Vyvariant: route = följ fotspåren (vägval), annars peka ut gömstället. */
+  variant?: string;
+  /** Var den påbörjade vägen sparas i webbläsaren (vägvalet). */
+  storageKey?: string;
 }
 
 /**
@@ -20,7 +27,12 @@ interface Props {
  * vem som är var just nu och fotspår som rör sig. Läs ledtrådarna, tryck på en plats och peka ut gömstället.
  * Koordinaterna är x 0–100 och y 0–140. Allt ritas här, inga bilder.
  */
-export function MagicMap({ step, busy, last, act, onNext }: Props) {
+export function MagicMap(props: Props) {
+  if (props.variant === 'route' || props.step.routed) return <RouteMap {...props} />;
+  return <FindMap {...props} />;
+}
+
+function FindMap({ step, busy, last, act, onNext }: Props) {
   const places = step.places ?? [];
   const trails = step.trails ?? [];
   const awake = step.awake !== false;
@@ -184,6 +196,164 @@ export function MagicMap({ step, busy, last, act, onNext }: Props) {
         </>
       )}
       </div>
+      </div>
+    </>
+  );
+}
+
+/** Bilden under vägvalet: stegets figurbild om den är vald i admin, annars fotot av filmrekvisitan (IMAGE-CREDITS.md). */
+const ROUTE_PHOTO = '/hogwarts/marodorkartan.jpg';
+
+/** Fotspår längs en sträcka i kartans koordinater (x 0–100, y 0–140): vänster och höger fot om vartannat. */
+function footprints(a: [number, number], b: [number, number], spacing = 3.2) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const length = Math.hypot(dx, dy);
+  const n = Math.max(2, Math.floor(length / spacing));
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+  const nx = -dy / (length || 1);
+  const ny = dx / (length || 1);
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.5) / n;
+    const side = i % 2 ? 1 : -1;
+    return { x: a[0] + dx * t + nx * side * 0.8, y: a[1] + dy * t + ny * side * 0.8, angle };
+  });
+}
+
+/** Ett fotavtryck (sula och häl). Bara en markering ovanpå kartfotot, ingen illustration. */
+function Foot({ x, y, angle, delay, className }: { x: number; y: number; angle: number; delay: number; className: string }) {
+  return (
+    <g className={className} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle.toFixed(1)})`} style={{ '--d': `${delay.toFixed(2)}s` } as CSSProperties}>
+      <ellipse cx="0" cy="-0.55" rx="0.55" ry="0.8" />
+      <ellipse cx="0" cy="0.75" rx="0.42" ry="0.45" />
+    </g>
+  );
+}
+
+/**
+ * Vyvarianten route av kartan (generell): spelaren står på startplatsen och går längs gångarna, en plats i taget, med
+ * ledtrådarna som stöd. Bara grannar till platsen man står på går att välja. Hela vägen prövas på servern
+ * (handlingen arrange med platsernas id). De mystiska fotspåren (step.trails) syns svagt och bleknar; när vägen är
+ * hittad lyser hela vägen upp med fotspår. Bakgrunden är ett foto av kartan, platser och gångar läggs ovanpå.
+ */
+function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
+  const places = step.places ?? [];
+  const links = step.links ?? [];
+  const start = step.start || places[0]?.id || '';
+  const [saved, setPath] = useSaved<string[]>(storageKey ?? `karta:${step.id}`, [start]);
+  const solved = step.done && step.route ? step.route : null;
+  const path = solved ?? (saved[0] === start ? saved : [start]);
+  const [wrong, setWrong] = useState(0);
+  const here = path[path.length - 1];
+  const at = (id: string) => places.find((p) => p.id === id);
+  const point = (id: string): [number, number] => {
+    const p = at(id);
+    return p ? [p.x, p.y] : [50, 70];
+  };
+  const neighbours = useMemo(() => new Set(links.flatMap(([a, b]) => (a === here ? [b] : b === here ? [a] : []))), [links, here]);
+  const steps = path.slice(1).flatMap((id, i) => footprints(point(path[i]), point(id)).map((f) => ({ ...f, seg: i })));
+
+  function walk(id: string) {
+    if (step.done || busy) return;
+    if (path.length > 1 && id === path[path.length - 2]) return setPath(path.slice(0, -1));
+    if (!neighbours.has(id) || path.includes(id)) return;
+    setPath([...path, id]);
+    playEffect('fotsteg-sten');
+  }
+
+  async function follow() {
+    const ok = await act({ type: 'arrange', stepId: step.id, order: path });
+    if (ok === false) setWrong((w) => w + 1);
+    if (ok) hogwarts.effect('sparkle');
+  }
+
+  return (
+    <>
+      <StepTitle text={step.title} />
+      {!step.done && <Paragraphs text={step.text} />}
+      <div className="hw-mapview hw-mapview--route">
+        <div key={`karta-${wrong}`} className={`hw-map hw-map--route is-awake ${step.done ? 'is-solved' : ''} ${wrong && !step.done ? 'adventure__shake' : ''}`}>
+          <div className="hw-map__photo" style={{ backgroundImage: `url(${step.figureMediaId ? mediaUrl(step.figureMediaId) : ROUTE_PHOTO})` }} aria-hidden="true" />
+          <svg className="hw-map__ink" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+            {links.map(([a, b], i) => {
+              const [x1, y1] = point(a);
+              const [x2, y2] = point(b);
+              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className="hw-map__corridor" />;
+            })}
+            {/* De mystiska fotspåren: syns svagt, går framåt och bleknar bort igen. */}
+            {!step.done &&
+              (step.trails ?? []).flatMap((t, ti) =>
+                t.points.slice(1).flatMap((p, i) => footprints(t.points[i], p).map((f, k) => <Foot key={`m${ti}-${i}-${k}`} {...f} delay={i * 0.9 + k * 0.22} className="hw-foot hw-foot--mystery" />)),
+              )}
+            {steps.map((f, i) => (
+              <Foot key={`v${i}-${f.seg}`} {...f} delay={solved ? i * 0.12 : Math.max(0, i - steps.findIndex((s) => s.seg === f.seg)) * 0.1} className={`hw-foot ${solved ? 'hw-foot--found' : 'hw-foot--mine'}`} />
+            ))}
+          </svg>
+          {places.map((p) => {
+            const visited = path.includes(p.id);
+            const next = !step.done && neighbours.has(p.id) && !visited;
+            const back = !step.done && path.length > 1 && p.id === path[path.length - 2];
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`hw-place ${p.id === here ? 'is-here' : ''} ${visited ? 'is-visited' : ''} ${next ? 'is-next' : ''} ${solved && p.id === solved[solved.length - 1] ? 'is-found' : ''}`}
+                style={{ left: `${p.x}%`, top: `${(p.y / 140) * 100}%` }}
+                disabled={step.done || busy || !(next || back)}
+                aria-label={`${p.name}${p.who ? `, ${p.who} är här` : ''}${p.id === here ? ', här står du' : next ? ', gå hit' : back ? ', gå tillbaka hit' : ''}`}
+                onClick={() => walk(p.id)}
+              >
+                <span className="hw-place__dot" aria-hidden="true" />
+                <span className="hw-place__name">{p.name}</span>
+                {p.who && <span className="hw-place__who">{p.who}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="hw-mapview__side">
+          {step.done ? (
+            <>
+              {step.found && (
+                <div className="hw-found">
+                  <Paragraphs text={step.found} />
+                </div>
+              )}
+              {!last && (
+                <button className="btn btn--primary btn--big" onClick={onNext}>
+                  Fortsätt
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              {!!step.clues?.length && (
+                <ul className="hw-clues">
+                  {step.clues.map((c, i) => (
+                    <li key={i}>{c}</li>
+                  ))}
+                </ul>
+              )}
+              <p className="hw-route__where" aria-live="polite">
+                Du står vid <strong>{at(here)?.name ?? '…'}</strong>
+                {path.length > 1 ? `, ${path.length - 1} steg från starten` : ''}.
+              </p>
+              <div className="ds-actions">
+                <button className="btn btn--primary" disabled={busy || path.length < 2} onClick={() => void follow()}>
+                  Fotspåren slutar här
+                </button>
+                <button type="button" className="btn btn--ghost" disabled={busy || path.length < 2} onClick={() => setPath(path.slice(0, -1))}>
+                  Ett steg tillbaka
+                </button>
+              </div>
+              {wrong > 0 && (
+                <p key={`fel-${wrong}`} className="feedback no" role="status">
+                  Bläcket bleknar under dina fötter – det här är inte fotspårens väg. Läs ledtrådarna igen.
+                </p>
+              )}
+              <Hints step={step} busy={busy} act={act} />
+            </>
+          )}
+        </div>
       </div>
     </>
   );

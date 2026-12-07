@@ -6,7 +6,7 @@ import { auth, requireUser } from '../auth/session.js';
 import { HttpError, notFound, param, parseBody } from '../lib/http.js';
 import { computeDoorStates, getAccessibleCalendar, listAccessibleCalendars } from '../services/access.js';
 import { actionSchema, adventureView, applyAction, rewardReached, rewardRedeemable, type AdventureData } from '../services/adventure.js';
-import { doorContent, findBlockInCalendar, loadProgress, saveProgress } from '../services/calendars.js';
+import { doorContent, findBlockInCalendar, houseFor, loadProgress, saveProgress } from '../services/calendars.js';
 import { normalizeAnswer } from '../services/blocks.js';
 import { buildCalendarView } from '../services/view.js';
 import { todayIn } from '../lib/dates.js';
@@ -121,7 +121,7 @@ export function calendarRoutes(ctx: Ctx): Router {
     const { progress, correct } = applyAction(adventure, loadProgress(ctx.db, a.user.id, block.id), action);
     saveProgress(ctx.db, a.user.id, block.id, progress);
     const redeemed = !!one(ctx.db, 'SELECT 1 FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
-    res.json({ correct, adventure: adventureView(adventure, progress, redeemed) });
+    res.json({ correct, adventure: adventureView(adventure, progress, redeemed, houseFor(ctx.db, String(req.params.calendarId), a.user.id, adventure)) });
   });
 
   r.put('/:calendarId/blocks/:blockId/redeemed', (req, res) => {

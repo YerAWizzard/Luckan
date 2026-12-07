@@ -13,6 +13,11 @@ interface Props {
   last: boolean;
   onNext: () => void;
   storageKey: string;
+  /**
+   * Anropas med svaren när alla frågor är besvarade (även för svar sparade i webbläsaren sedan tidigare), så att
+   * elevhemmet kan sparas på servern och användas i senare luckor. Valfri.
+   */
+  onResult?: (answers: number[]) => void;
 }
 
 /** Ceremonins faser: frågor, hatten funderar, hatten tvekar på gränsen och ropar sedan ut elevhemmet. */
@@ -116,7 +121,7 @@ const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
  * taget med svarsalternativen i slumpad ordning; hatten funderar, tvekar och ropar sedan ut resultatet med
  * elevhemmets vapen. Layouten är densamma för alla frågor. Svaren sparas i webbläsaren.
  */
-export function SortingHat({ step, busy, last, onNext, storageKey }: Props) {
+export function SortingHat({ step, busy, last, onNext, storageKey, onResult }: Props) {
   const reduced = usePrefersReducedMotion();
   const prompts = step.prompts ?? [];
   const [answers, setAnswers] = useSaved<number[]>(storageKey, []);
@@ -130,6 +135,13 @@ export function SortingHat({ step, busy, last, onNext, storageKey }: Props) {
   const result = complete ? categoryResult(prompts, step.results ?? [], answers) : null;
   /** Ökas när ceremonin avbryts (steget lämnas eller sorteras om). */
   const run = useRef(0);
+  const reported = useRef('');
+  const answerKey = complete ? answers.join(',') : '';
+  useEffect(() => {
+    if (!answerKey || answerKey === reported.current) return;
+    reported.current = answerKey;
+    onResult?.(answerKey.split(',').map(Number));
+  }, [answerKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(
     () => () => {
