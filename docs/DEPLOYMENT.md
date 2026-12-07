@@ -65,7 +65,7 @@ tar -cf - -C protected --exclude=LASMIG.md . | ssh onsdagsluffen 'mkdir -p ~/ons
 ssh onsdagsluffen '~/onsdagsluckan/app/deploy/deploy-prod.sh'
 ```
 
-Höj `APP_VERSION` i `deploy/prod.env` vid ny version om den gamla imagen ska finnas kvar för rollback.
+Höj `APP_VERSION` i `deploy/prod.env` vid ny version om den gamla imagen ska finnas kvar för rollback, och samma version i `package.json` och `package-lock.json` (visas i `/api/health`). Behåll aktuell och föregående image och ta bort äldre `onsdagsluckan`-images efter en lyckad release (efterstädningsregeln i `CLAUDE.md`). Aktuell: 0.2.0, föregående: 0.1.0.
 Migrationer körs automatiskt vid start och är additiva. Filer som tagits bort i git ligger kvar i `app/` men påverkar
 inte bygget, eftersom bygget bara använder det som Dockerfile kopierar.
 
@@ -81,7 +81,7 @@ ssh onsdagsluffen 'docker ps --filter name=onsdagsluckan; docker logs --tail 50 
 
 ## 4. Första installationen (genomförd 2026-12-01)
 
-1. `mkdir -p ~/onsdagsluckan/{app,prod-data,backups,test-data}` och `chmod 700` på datakatalogerna.
+1. `mkdir -p ~/onsdagsluckan/{app,prod-data,backups}` och `chmod 700` på datakatalogerna.
 2. Exportera koden till `app/` (se avsnitt 3), kopiera `deploy/prod.env.example` → `deploy/prod.env`, `chmod 600`.
 3. Lägg in data i `prod-data/`: konsekvent kopia via `npm run backup` lokalt (databas, `uploads/`, `secrets.json`).
    Saknas data skapar appen en tom databas och en ny `secrets.json`. Skapa då admin med
@@ -114,14 +114,9 @@ Robins tidigare flagga `early_access` blev 2026-12-01 upplåsning av alla hens l
 
 ## 5. TEST
 
-TEST är helt separat: egen container (`onsdagsluckan-test`), egen datakatalog (`test-data/`), egen `secrets.json`,
-inget delat nätverk och ingen publik adress. Porten binds bara till `127.0.0.1:4275` på servern.
-
-```bash
-ssh onsdagsluffen 'cd ~/onsdagsluckan/app && cp -n deploy/test.env.example deploy/test.env && chmod 600 deploy/test.env \
-  && docker compose -f deploy/docker-compose.test.yml --env-file deploy/test.env up -d --build'
-ssh -L 4275:127.0.0.1:4275 onsdagsluffen     # öppna sedan http://127.0.0.1:4275
-```
+TEST är användarens lokala dator (`npm run dev`, http://localhost:5274, se avsnitt 7). Servermiljön TEST
+(`onsdagsluckan-test`, `test-data/`, `docker-compose.test.yml`) användes aldrig och togs bort 2026-12-07; datakatalogen är
+arkiverad lokalt. Bygg eller starta ingen TEST-miljö på servern.
 
 ## 6. Backup och återställning
 

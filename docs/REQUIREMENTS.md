@@ -26,9 +26,9 @@ Status per version **0.1.0**. ✅ = implementerat · 🟡 = delvis · ⬜ = back
 | Krav | Status |
 | --- | --- |
 | LOCAL på Windows med egen port och databas | ✅ |
-| TEST på Contabo med egen databas/volym/version | ✅ `deploy/docker-compose.test.yml` |
+| TEST lokalt (användarens dator) med egen databas | ✅ `npm run dev`, `data/local` (servermiljön TEST togs bort 2026-12-07) |
 | PROD på Contabo med persistent data och HTTPS via Caddy + Cloudflare | ✅ `deploy/docker-compose.prod.yml`, `deploy/caddy/onsdagsluckan.caddy` |
-| TEST och PROD delar aldrig data | ✅ separata sökvägar och hemligheter |
+| TEST och PROD delar aldrig data | ✅ TEST är lokal, PROD på Contabo |
 
 ## 4. Webb och PWA
 | Krav | Status |
