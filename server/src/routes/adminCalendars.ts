@@ -22,7 +22,7 @@ import {
   themeSchema,
 } from '../services/calendars.js';
 import type { BlockRow, CalendarRow, DoorRow } from '../services/rows.js';
-import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, type AdventureData } from '../services/adventure.js';
+import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, readAdventure } from '../services/adventure.js';
 import { loadMediaRefs, parseJson, positionsByDoor, rect } from '../services/rows.js';
 import { buildCalendarView } from '../services/view.js';
 
@@ -400,7 +400,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const b = parseBody(z.object({ progress: progressSchema.optional(), action: actionSchema.optional() }), req);
     const block = findBlockInCalendar(ctx.db, cal.id, param(req, 'blockId'));
     if (!block || block.type !== 'adventure') throw notFound('Innehållet hittades inte');
-    const data = parseJson(block.data, {}) as unknown as AdventureData;
+    const data = readAdventure(parseJson(block.data, {}));
     const before = b.progress ?? emptyProgress();
     const { progress, correct } = b.action ? applyAction(data, before, b.action) : { progress: before, correct: null };
     res.json({ correct, progress, adventure: adventureView(data, progress, false) });

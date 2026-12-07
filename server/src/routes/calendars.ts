@@ -5,7 +5,7 @@ import { all, one, run } from '../db/index.js';
 import { auth, requireUser } from '../auth/session.js';
 import { HttpError, notFound, param, parseBody } from '../lib/http.js';
 import { computeDoorStates, getAccessibleCalendar, listAccessibleCalendars } from '../services/access.js';
-import { actionSchema, adventureView, applyAction, rewardReached, rewardRedeemable, type AdventureData } from '../services/adventure.js';
+import { actionSchema, adventureView, applyAction, readAdventure, rewardReached, rewardRedeemable } from '../services/adventure.js';
 import { doorContent, findBlockInCalendar, loadProgress, saveProgress } from '../services/calendars.js';
 import { normalizeAnswer } from '../services/blocks.js';
 import { buildCalendarView } from '../services/view.js';
@@ -117,7 +117,7 @@ export function calendarRoutes(ctx: Ctx): Router {
   r.post('/:calendarId/blocks/:blockId/adventure', (req, res) => {
     const action = parseBody(actionSchema, req);
     const { a, block, data } = openedBlock(req, 'adventure');
-    const adventure = data as unknown as AdventureData;
+    const adventure = readAdventure(data);
     const { progress, correct } = applyAction(adventure, loadProgress(ctx.db, a.user.id, block.id), action);
     saveProgress(ctx.db, a.user.id, block.id, progress);
     const redeemed = !!one(ctx.db, 'SELECT 1 FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
@@ -129,10 +129,10 @@ export function calendarRoutes(ctx: Ctx): Router {
     const type = findBlockInCalendar(ctx.db, String(req.params.calendarId), String(req.params.blockId))?.type;
     if (type !== 'giftcard' && type !== 'coupon' && type !== 'adventure') throw notFound('Innehållet hittades inte');
     const { a, block, data } = openedBlock(req, type);
-    if (type === 'adventure' && !rewardReached(data as unknown as AdventureData, loadProgress(ctx.db, a.user.id, block.id))) {
+    if (type === 'adventure' && !rewardReached(readAdventure(data), loadProgress(ctx.db, a.user.id, block.id))) {
       throw new HttpError(403, 'Belöningen är inte upplåst ännu');
     }
-    const redeemable = type === 'adventure' ? rewardRedeemable(data as unknown as AdventureData) : data.redeemable !== false;
+    const redeemable = type === 'adventure' ? rewardRedeemable(readAdventure(data)) : data.redeemable !== false;
     if (redeemed && !redeemable) throw new HttpError(403, 'Det här kan inte markeras som använt');
     if (redeemed) {
       run(ctx.db, 'INSERT OR IGNORE INTO redemptions (user_id, block_id, redeemed_at) VALUES (?, ?, ?)', a.user.id, block.id, new Date().toISOString());

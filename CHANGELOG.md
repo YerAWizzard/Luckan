@@ -14,6 +14,11 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 - Påverkan: lucka 2, 4 och 5 (äventyren) kunde inte visas i ett par minuter efter deployen. Inga framsteg eller öppnade luckor gick förlorade (13 äventyrsframsteg och 26 öppningar före och efter).
 - Åtgärd: migrering 8 (`repair_adventure_steps_json`) gör om texten till en lista, testad på en kopia med identiskt resultat. Migrering 7 omsluts nu av `json()`. Backup togs före båda deployerna.
 - Lärdom: migreringar verifieras mot en kopia av aktuell PROD-data före deployment (regel i `CLAUDE.md`).
+### Incident 2026-12-07: lucka 3 gick inte att spela klart (TEST; troligen även PROD)
+- Orsak 1: sedan lucka 4 stannade ett videosteg kvar efter varje åtgärd, för att videofrågor ska hinna visa rätt/fel. Det gällde också knappen vidare på filmer utan fråga, så "Till första frågerundan!" gjorde ingenting när filmen var det senast nådda steget.
+- Orsak 2: lucka 6 införde resultatintervall (`score.bands`). Lucka 3:s sparade data är äldre och saknar fältet, och servern läste luckans JSON utan schemats standardvärden, så "Visa resultatet!" gav Internt fel.
+- Åtgärd: videosteg stannar bara vid svar. Luckans data läses nu genom schemat (`readAdventure`), så att alla fält som saknas i äldre luckor får sina standardvärden. Kontrollerat för alla luckor i TEST: bara saknade fält läggs till, inga befintliga värden ändras, och de tillagda standardvärdena tolkas som ett saknat fält.
+- Lärdom: permanenta regler om bakåtkompatibilitet och stabila luckor i `CLAUDE.md`.
 ### Ändrat
 - Svarsljud: en gemensam ljudhanterare för alla quiz och pussel. Admin → Ljud väljer standardljud för rätt och fel svar (med provlyssning), och varje steg kan välja Standard, ett eget ljud eller Avstängt. Kistorna har inget svarsljud och Trollformler i biblioteket har egna trollstavsljud. Dubbla ljud är borta.
 - Lucka 5, Sorteringshatten: dunsen och trumvirveln i början av hattens repliker är borttagna.

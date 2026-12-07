@@ -125,7 +125,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
       const found = (v?: AdventureView | null) => (v?.digits ?? []).filter((d) => d !== null).length + (v?.symbols ?? []).filter(Boolean).length;
-      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'video' || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
+      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || (step?.kind === 'video' && action.type !== 'next') || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || found(r.adventure) > found(view);
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {

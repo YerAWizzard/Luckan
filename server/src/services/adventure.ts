@@ -461,6 +461,19 @@ export const adventureSchema = z.object({
 });
 
 export type AdventureData = z.output<typeof adventureSchema>;
+
+/**
+ * Luckans sparade JSON läst med schemats standardvärden. Äldre luckor sparades innan senare fält fanns (t.ex. bands,
+ * cast, bonus) och saknar dem; utan detta får nya fält i gemensamma moduler aldrig sina säkra standardvärden och koden
+ * kraschar eller beter sig annorlunda för tidigare luckor. Parsningen lägger bara till saknade fält, inga befintliga
+ * värden ändras. Godkänns inte datan (t.ex. en senare skärpt regel) används den som den är, så att luckan ändå öppnas.
+ */
+export function readAdventure(raw: unknown): AdventureData {
+  const parsed = adventureSchema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  console.warn('Luckans data följer inte schemat, läses utan standardvärden:', parsed.error.issues.slice(0, 3).map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+  return raw as AdventureData;
+}
 type Step = AdventureData['steps'][number];
 
 export const progressSchema = z.object({
@@ -545,24 +558,30 @@ export function quizScore(data: AdventureData, progress: Progress) {
   };
 }
 
+/**
+ * Resultatintervallen. Luckor som sparades innan intervallen fanns (t.ex. lucka 3) saknar fältet i sin sparade JSON;
+ * readAdventure fyller i det, och om datan ändå läses utan standardvärden räknas det som inga intervall.
+ */
+const bandsOf = (data: AdventureData) => scoreStep(data)?.bands ?? [];
+
 /** Resultatintervallet som antalet rätt hamnar i (null utan intervall eller innan alla frågor är besvarade). */
 function scoreBand(data: AdventureData, progress: Progress) {
   const s = quizScore(data, progress);
   if (!s.total || s.answered !== s.total) return null;
-  return scoreStep(data)?.bands.find((b) => s.score >= b.min && s.score <= b.max) ?? null;
+  return bandsOf(data).find((b) => s.score >= b.min && s.score <= b.max) ?? null;
 }
 
 /** Får spelaren gå vidare efter quizet? Med resultatintervall avgör intervallets next, annars gränsen pass. */
 export function quizPassed(data: AdventureData, progress: Progress) {
   const s = quizScore(data, progress);
-  if (scoreStep(data)?.bands.length) return !!scoreBand(data, progress)?.next;
+  if (bandsOf(data).length) return !!scoreBand(data, progress)?.next;
   return s.total > 0 && s.answered === s.total && s.score >= (scoreStep(data)?.pass ?? s.total);
 }
 
 /** Får spelaren göra om quizet? Med intervall: om intervallet tillåter det och resultatet inte redan är lämnat. */
 function quizRetryAllowed(data: AdventureData, progress: Progress) {
   const step = scoreStep(data);
-  if (!step?.bands.length) return !quizPassed(data, progress);
+  if (!step?.bands?.length) return !quizPassed(data, progress);
   return !!scoreBand(data, progress)?.retry && !progress.done.includes(step.id);
 }
 
@@ -723,8 +742,8 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       done,
       ...all,
       passed,
-      resultText: bands.length ? (band?.text ?? '') : passed ? passText : failText,
-      choices: bands.length ? { retry: quizRetryAllowed(data, progress), next: !!band?.next } : null,
+      resultText: bands?.length ? (band?.text ?? '') : passed ? passText : failText,
+      choices: bands?.length ? { retry: quizRetryAllowed(data, progress), next: !!band?.next } : null,
       answers: review && finished ? quizReview(data, progress) : null,
     };
   }

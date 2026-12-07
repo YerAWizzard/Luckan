@@ -4,7 +4,7 @@ import { all, one, run, tx } from '../db/index.js';
 import { newId } from '../lib/crypto.js';
 import { addDays, addYears, daysBetween } from '../lib/dates.js';
 import { blockForAdmin, blockForRecipient, blockMediaIds, type ParsedBlock } from './blocks.js';
-import { adventureView, emptyProgress, progressSchema, type AdventureData, type Progress } from './adventure.js';
+import { adventureView, emptyProgress, progressSchema, readAdventure, type Progress } from './adventure.js';
 import { DEFAULT_ASPECT, defaultPositions } from './layout.js';
 import type { BlockRow, CalendarRow, DoorRow } from './rows.js';
 import { loadMediaRefs, parseJson } from './rows.js';
@@ -199,7 +199,7 @@ export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audien
           audience === 'admin'
             ? blockForAdmin(b.type, data)
             : b.type === 'adventure'
-              ? adventureView(data as unknown as AdventureData, loadProgress(db, audience.userId, b.id), redeemed.has(b.id))
+              ? adventureView(readAdventure(data), loadProgress(db, audience.userId, b.id), redeemed.has(b.id))
               : blockForRecipient(b.type, data, redeemed.has(b.id)),
       };
     }),
