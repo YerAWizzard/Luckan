@@ -366,7 +366,7 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <Text label="Underrubrik (under rubriken)" value={step.subtitle ?? ''} onChange={(v) => set({ subtitle: v })} />
           <Text label="Värde (t.ex. datum)" value={step.value ?? ''} onChange={(v) => set({ value: v })} />
           <Text label="Kod (privat, valfri)" value={step.code ?? ''} onChange={(v) => set({ code: v })} />
-          <Text label="Giltigt till" type="date" value={step.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
+          <Text label="Giltig t.o.m. (tomt = visas inte)" type="date" value={step.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
           <Text label="Avslutande rad" value={step.footer ?? ''} onChange={(v) => set({ footer: v })} />
           <MediaField label="Bild på presentkortet (valfri)" value={step.giftMediaId ?? null} onChange={(v) => set({ giftMediaId: v })} defaultCategory="presentkort" />
           <Text label="Julklapp: etikett (valfri, t.ex. Din julklapp)" value={step.gift?.label ?? ''} onChange={(v) => set({ gift: { label: v, title: step.gift?.title ?? '', text: step.gift?.text ?? '' } })} />

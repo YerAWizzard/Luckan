@@ -170,6 +170,20 @@ Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina 
 - **Markera som använt** är påslaget som standard och kan stängas av i admin. Belöningar utan inlösen, kod eller giltighetstid (julhälsningar, t.ex. lucka 8) visas inte i Mina vouchers.
 - Ändra aldrig gåvans innehåll, värde eller giltighetstid när kortet formateras om.
 
+### Godkänt och fryst (permanent regel)
+- **Godkända luckor och delar ändras inte igen** utan att användaren ber om just den ändringen. Den aktuella listan över vad som är godkänt (luckor 1–7 och 11, designsystem, typografi, meddelanden, svarsljud, Dialog och röster, ljudmotorn för repliker m.m.) finns i `C:\Codex\Luckan\HANDOVER.md`, avsnitt 11.
+- Gäller både funktion och utseende. Behöver en gemensam ändring röra en godkänd del: gör den bakåtkompatibel enligt reglerna ovan och kontrollera den godkända luckan efteråt.
+
+### Testverktyg (godkänt 2026-12-07, ocommittat)
+- Behörigheten "Testverktyg" sätts per användare och kalender (Admin → Julkalender → Redigera → fliken Mottagare, panelen Testverktyg; tabellen `calendar_test_users`). Den är avstängd som standard och kontrolleras alltid på servern (`testAllowed` i `server/src/routes/calendars.ts`). Knapparna Autofyll, Slutför och Nollställ ligger diskret under stegnavigeringen (`web/src/calendar/adventure/testing/TestTools.tsx`).
+- **Slutför går alltid genom utmaningens ordinarie skicka-funktion**, med alla animationer, ljud, repliker, bedömning och resultat. Ingen extra automatisk vidarebläddring.
+- Utmaningar i flera delar kan ge handtaget `submitAll` (Slutför alla): Trollformler (Slutför situation) och kartan (Slutför del). Tidigare delar löses tyst (`act(…, { deferSound: true })`), den sista genom det vanliga flödet.
+- Quiz har Slutför fråga och Slutför quiz (popup med antal rätt; `finishQuiz` i `adventure.ts` hoppar till quizets resultatsteg).
+- Ett äventyr där testverktyget har använts får `progress.test = true`. Inlösen registreras då inte som riktig vinst och skickar inga vinstnotiser.
+- **Nya utmaningar** (stegtyper med svar) ska få ett fall i `testSolution` (`server/src/services/adventure.ts`) och anropa `useTestHandle({ fill, submit })` i sin komponent, där `submit` återanvänder modulens vanliga skicka-funktion.
+- `server/test/testtools.test.ts` kontrollerar att varje utmaning i luckorna i `data/` löses med sin testlösning genom de vanliga åtgärderna. Kör den efter ändringar i en utmaning.
+- Status finns i `HANDOVER.md`, avsnitt 6. Arbetet är ocommittat i `main`; före PROD ska migrering 10 verifieras mot en PROD-kopia.
+
 ### Utvecklingsregler
 - Läs och följ den här filen före varje ändring.
 - Återanvänd komponenter före att skapa nya, och gemensam CSS före lokal CSS.
@@ -184,6 +198,8 @@ Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina 
 - Kontrollera varje ny eller ändrad sida mot reglerna på mobil (cirka 375 px) och desktop innan den lämnas över.
 
 ## Arbetssätt
+
+- **Aktuellt läge (2026-12-07):** läs `C:\Codex\Luckan\HANDOVER.md` (avsnitt 1–12) och `C:\Codex\Luckan\SAMORDNING-LUCKOR.md` först. Där finns status per lucka, ocommittat arbete och vem det tillhör, skillnaderna mellan `main`, TEST och PROD, och checklistan före nästa PROD-deploy. Ingen PROD-deploy förrän lucka 8 och ljudproblemen är färdiga. Tabellen över worktrees nedan är delvis inaktuell (luckorna 7 och 11 är i PROD, lucka 8 är mergad i `main`); HANDOVER gäller.
 
 - **Miljöer (permanent definition):** **TEST = användarens lokala dator** (localhost, `npm run dev`: http://localhost:5274, API 4274). **PROD = den publicerade versionen via GitHub och Contabo** (https://luckan.onsdags.se). "Testa", "TEST" eller "merga till TEST" betyder alltid lokalt: merga lokalt till `main` och låt användaren testa på localhost. Bygg, starta eller ändra **aldrig** något på servern (inte heller containern `onsdagsluckan-test` eller mappar under `~/onsdagsluckan`), och pusha eller deploya aldrig, utan uttryckligt godkännande i chatten. Servermiljön "TEST" i `docs/DEPLOYMENT.md` används inte.
 - Arbeta lokalt. Inga commits, push eller publicering utan användarens godkännande i chatten.

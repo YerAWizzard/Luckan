@@ -120,6 +120,18 @@
   /* IM Fell har låg x-höjd: kompensera den visuella storleken. */
   --ds-font-scale: 1.08;
 }
+/* Julkortet är ljust: rubriken får samma julröda fyllning som lucka 8 (bean.css), med tunn guldkontur och mörkröd
+   skuggkant, så att den syns mot krämvitt. Kontrast röd mot kräm > 7:1. */
+.adventure--trolltider .adventure__step .voucher h3 {
+  color: #9b1c24;
+  text-shadow:
+    -1px -1px 0 #d9b25a,
+    1px -1px 0 #d9b25a,
+    -1px 1px 0 #d9b25a,
+    1px 1px 0 #d9b25a,
+    0 3px 0 #5e0d13,
+    0 6px 14px rgba(94, 13, 19, 0.25);
+}
 .adventure--trolltider .adventure__speaker {
   background: linear-gradient(var(--tt-moss), #4c5a26);
   color: #fff;

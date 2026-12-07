@@ -587,6 +587,39 @@
   outline-offset: 2px;
 }
 
+/* ===== Punktlista i text från admin (Paragraphs: varje rad i stycket börjar med "• " eller "- "), alla luckor =====
+   Listan centreras som block men läses vänsterställd. Punkten tar textens färg. */
+.ds-list {
+  display: grid;
+  gap: 0.35em;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.ds-list li {
+  position: relative;
+  padding-left: 1.3em;
+  line-height: 1.45;
+}
+.ds-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0.2em;
+  font-weight: 800;
+  opacity: 0.8;
+}
+
+/* Underrubrik på en voucher (belöningens subtitle), direkt under rubriken. */
+.voucher .voucher__subtitle {
+  margin: 0;
+  font-size: var(--ds-fs-subtitle);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
 /* ===== Voucherstandard: Mina vouchers (calendar/VouchersDialog.tsx) och presentkort/kuponger i luckorna
    (calendar/VoucherCard.tsx). Regler i CLAUDE.md, "Voucherstandard". Samma typografi, marginaler och struktur på
    alla kort: överrad (typ + lucka), gåvan som största rubrik, tematisk underrubrik, kort beskrivning och längst ner

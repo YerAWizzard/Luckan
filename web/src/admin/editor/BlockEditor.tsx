@@ -128,7 +128,7 @@ function BlockForm({ block, onChange }: { block: Block; onChange: (data: Block['
           <Text label="Titel" value={d.title} onChange={(v) => set({ title: v })} />
           <Text label="Värde" value={d.value} onChange={(v) => set({ value: v })} placeholder="500 kr" />
           <Text label="Presentkortskod (privat)" value={d.code} onChange={(v) => set({ code: v })} />
-          <Text label="Giltigt till" type="date" value={d.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
+          <Text label="Giltig t.o.m. (tomt = visas inte)" type="date" value={d.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
           <div className="span-all">
             <Text label="Beskrivning" value={d.description} onChange={(v) => set({ description: v })} multiline />
           </div>
@@ -140,7 +140,7 @@ function BlockForm({ block, onChange }: { block: Block; onChange: (data: Block['
       return (
         <div className="form-grid">
           <Text label="Titel" value={d.title} onChange={(v) => set({ title: v })} placeholder="Kupong: bio för två" />
-          <Text label="Giltig till (valfritt)" type="date" value={d.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
+          <Text label="Giltig t.o.m. (tomt = visas inte)" type="date" value={d.validUntil ?? ''} onChange={(v) => set({ validUntil: v || null })} />
           <div className="span-all">
             <Text label="Beskrivning" value={d.description} onChange={(v) => set({ description: v })} multiline />
           </div>

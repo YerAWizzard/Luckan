@@ -214,7 +214,6 @@ describe('Adventskalendern API', () => {
     const vouchersUrl = `/api/calendars/${calId}/vouchers`;
     expect(JSON.stringify((await frida.get(vouchersUrl)).body)).not.toContain('HEMLIG-BELÖNING');
 
-
     const right = await act(frida, { type: 'answer', stepId: 'r1', answer: 'hemligt-svar' });
     expect(right.body.correct).toBe(true);
     expect(right.body.adventure.current).toBe(2);
@@ -229,7 +228,6 @@ describe('Adventskalendern API', () => {
     expect(vouchers.find((v) => v.kind === 'giftcard')).toMatchObject({ redeemed: true });
     // Olle har inte öppnat några luckor och har inga vouchers.
     expect((await olle.get(vouchersUrl)).body.vouchers).toEqual([]);
-
 
     // Utan rutan syns ingen markering och den kan inte heller sättas. Läget i äventyret finns kvar.
     const saveWith = (redeemable: boolean) =>
