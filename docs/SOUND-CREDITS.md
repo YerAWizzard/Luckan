@@ -222,3 +222,26 @@ Filmmusiken (`hp-*`, se `protected/hp/LASMIG.md`) kan väljas i admin i stället
 ## Röster i lucka 6 (ElevenLabs)
 
 Doktorns och spelarens repliker i `web/public/julljud/rost/` är genererade med ElevenLabs (`eleven_v3`) och användarens befintliga röster "Ze Doctor" och "Kvinnlig player", se `docs/VOICES.md`. Källa: ElevenLabs. Villkoren för kommersiell användning beror på abonnemanget. **Endast privat bruk** tills det är kontrollerat.
+
+## Lucka 9, Ensam hemma (homealone)
+
+### Musik (skyddad lagring, egen fil krävs, `own: true`)
+John Williams filmmusik från *Home Alone* (1990), © Twentieth Century Fox / Sony Music. **Inte inlagd.** Köp albumet *Home Alone (Original Motion Picture Soundtrack)* lagligt (t.ex. iTunes, Amazon Music eller Qobuz, utan kopieringsskydd) och lägg filerna i `protected/homealone/` (gitignorerad). Saknas en fil är det tyst och det meddelas; den ersätts aldrig med annan musik. **Endast privat bruk.**
+
+| Musikval | Fil | Spår | Steg |
+|---|---|---|---|
+| `ha-memory` | `somewhere-in-my-memory.mp3` | Somewhere in My Memory | Kevins hälsning |
+| `ha-scammed` | `scammed-by-a-kindergartener.mp3` | Scammed by a Kindergartener | Tjuvarna utanför |
+| `ha-trap` | `setting-the-trap.mp3` | Setting the Trap | Planritningen |
+| `ha-attack` | `the-attack-on-the-house.mp3` | The Attack on the House | Inbrottsförsöket |
+| `ha-carol` | `carol-of-the-bells.mp3` | Carol of the Bells | Quizet |
+| `ha-finale` | `mom-returns-and-finale.mp3` | Mom Returns and Finale | Avslutningen |
+
+### Ljudeffekter (ElevenLabs Sound Effects, `npm run sfx`)
+`dorrklocka` (tvåtonig dörrklocka), `tjuvsteg` (tunga kängor i snö), `dorrknack` (hårda knackningar), `fras` (komiskt fräsande), `strykjarn` (strykjärn i tvättnedkastet och bonk), `blaslampa` (blåslampa), `fargburk` (färgburk som träffar), `polissiren` (amerikansk polissiren, 1990-tal), `skapbil` (skåpbil på tomgång och dörrar som slår igen), `penna` (penna mot papper, planritningen). Filer i `web/public/julljud/`. Genererade 2026-12-06. Villkoren för kommersiell användning beror på abonnemanget; **endast privat bruk** tills det är kontrollerat.
+
+### Röster (ElevenLabs, `eleven_v3`)
+Kevin (`uXGWk2cfcLvNxDxc6u5U`), Harry (`Bx1NQbPad2dsrVudYE4P`) och Marv (`F3pAhIuTf9oEymqOvn5A`) är designade med Voice Design 2026-12-06 (svenska, inga imitationer av skådespelarna). Spelaren använder rösten "Kvinnlig player" från lucka 6. Repliker i `server/src/voice/lucka9.ts`, filer i `web/public/julljud/rost/`. **Endast privat bruk** tills villkoren är kontrollerade.
+
+### Filmklipp
+Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" och "Booby Traps (3/5)", *Home Alone* (1990), © Twentieth Century Fox.

@@ -172,3 +172,18 @@ Faktagranskning av quizet (2026-12-02): julkalendern sändes 1982 (SVT Play, jul
 ## Spelaravatarer
 
 `web/public/avatars/spelare-man.svg` och `spelare-kvinna.svg` är egna, enkla generiska figurer (SVG) skapade för projektet. Inga licensvillkor. Cyberbotarna i lucka 6 använder samma friställda Cyberman-bild som Cybermannen (se Doctor Who-avsnittet).
+
+## Temat Ensam hemma (homealone, lucka 9)
+
+| Fil | Källa | Upphov | Licens |
+|---|---|---|---|
+| Home Alone-huset i vintersol (hälsningen), `web/public/homealone/hus-vinter.jpg`, bildbiblioteket `amsWdQh1dzhNSAOV` | [Wikimedia Commons: Home Alone House 2026.jpg](https://commons.wikimedia.org/wiki/File:Home_Alone_House_2026.jpg) | Kidfly182 | CC BY 4.0 |
+| Home Alone-huset, 671 Lincoln Avenue, Winnetka (planritningen), `web/public/homealone/hus-host.jpg`, bildbiblioteket `81M9eGgBGDxS1gvZ` | [Wikimedia Commons: Home Alone House.jpg](https://commons.wikimedia.org/wiki/File:Home_Alone_House.jpg) | anarchosyn | CC BY-SA 2.0 |
+| Hus med julbelysning i snö på natten (tjuvarna utanför), `web/public/homealone/julhus-natt.jpg`, bildbiblioteket `wAPn3jbPc5KGV4CL` | [Wikimedia Commons: 2024-12-20 23 37 00 Snow and Christmas lights … Aquetong Lane …](https://commons.wikimedia.org/wiki/File:2024-12-20_23_37_00_Snow_and_Christmas_lights_on_a_house_at_night_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg) | Famartin | CC BY-SA 4.0 |
+| Julbelysning och snö på verandan (quiz och avslutning), `web/public/homealone/julbelysning.jpg`, bildbiblioteket `sRShckTy04p1FNqp` | [Wikimedia Commons: 2025-01-06 21 19 31 Snow and Christmas lights …](https://commons.wikimedia.org/wiki/File:2025-01-06_21_19_31_Snow_and_Christmas_lights_on_a_house_at_night_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg) | Famartin | CC BY-SA 4.0 |
+| Filmaffischen (avslutningen), `protected/homealone/affisch.jpg` (250×374), bildbiblioteket `f2x8lPJKMUe4km2q` | [Wikipedia: Home_alone_poster.jpg](https://en.wikipedia.org/wiki/File:Home_alone_poster.jpg) | Twentieth Century Fox | © Twentieth Century Fox. **Endast privat bruk**, granskas före offentlig lansering |
+| Avatarer Kevin, Harry och Marv, `protected/homealone/kevin.png`, `harry.png`, `marv.png` (256 px utsnitt), bildbiblioteket `Mn9MRNNg6I5o5PF7`, `3rc4nHbcxBMhOj7X`, `VNuuk4lzThFa42tU` | Utsnitt ur soundtrackomslaget, [Wikipedia: Home Alone (Original Motion Picture Soundtrack).jpg](https://en.wikipedia.org/wiki/File:Home_Alone_(Original_Motion_Picture_Soundtrack).jpg) | Twentieth Century Fox | © Twentieth Century Fox. **Endast privat bruk**. Låg upplösning: bör bytas mot filmstillbilder (se nedan) |
+
+Rubriktypsnittet är [Mountains of Christmas](https://github.com/google/fonts/tree/main/apache/mountainsofchristmas) (Tart Workshop, Apache License 2.0, `web/public/fonts/MountainsofChristmas-Bold.ttf` med licenstexten `Apache-MountainsofChristmas.txt` bredvid), laddat lokalt.
+
+**Önskat autentiskt material (inte nedladdat, kräver användarens godkännande):** filmstillbilder av Kevin, Harry och Marv (avatarer), fällorna (strykjärnet, blåslampan, färgburkarna) och McCallister-huset i julskrud. Kandidatkällor: Home Alone Wiki på Fandom (homealone.fandom.com, filer som `Kevin_ha1.jpg`, `Harry-Lyme.jpg`, `Marv_Murchins.jpg`, `Fire_Booby_Trap.jpeg`, `Paint_cans.png`, `Mccallister_house_home_alone.jpg`), 20th Century Studios pressmaterial, eller stillbilder ur användarens egen Blu-ray/DVD. Läggs i `protected/homealone/` eller laddas upp i admin.

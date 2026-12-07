@@ -15,6 +15,8 @@ const PROTECTED_EFFECTS = new Set(['cyberman-fotsteg', 'cyberman-rost', 'dalek-a
 const effectFile = (name: string) => (PROTECTED_EFFECTS.has(name) ? `/api/protected/doctorwho/${name}.mp3` : file(name));
 /** Upphovsrättsskyddad musik (egna köpta kopior) ligger i skyddad lagring och kräver inloggning, se CLAUDE.md. */
 const own = (name: string) => `/api/protected/hp/${name}.mp3`;
+/** Ensam hemma-musiken (lucka 9), samma regler som ovan. */
+const homeAlone = (name: string) => `/api/protected/homealone/${name}.mp3`;
 export const CALENDAR_MUSIC = file('bjallerklang');
 const DOOR_MUSIC = ['god-jul', 'sockerfen', 'o-tannenbaum', 'bjallerklang'].map(file);
 /** Slottet har egen musik, vind och effekter, se castleAudio. */
@@ -57,6 +59,13 @@ const TRACKS: Record<AdventureMusic, Track> = {
   'hp-potions': { src: own('potions'), volume: 0.28, own: true },
   'hp-wondrous': { src: own('wondrous'), volume: 0.22, own: true },
   'hp-christmas': { src: own('christmas'), volume: 0.24, own: true },
+  // Ensam hemma (lucka 9): John Williams originalmusik, användarens egna köpta kopior i protected/homealone/ (docs/SOUND-CREDITS.md).
+  'ha-memory': { src: homeAlone('somewhere-in-my-memory'), volume: 0.24, own: true },
+  'ha-scammed': { src: homeAlone('scammed-by-a-kindergartener'), volume: 0.24, own: true },
+  'ha-trap': { src: homeAlone('setting-the-trap'), volume: 0.24, own: true },
+  'ha-attack': { src: homeAlone('the-attack-on-the-house'), volume: 0.22, own: true },
+  'ha-carol': { src: homeAlone('carol-of-the-bells'), volume: 0.22, own: true },
+  'ha-finale': { src: homeAlone('mom-returns-and-finale'), volume: 0.24, own: true },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -102,11 +111,21 @@ export const EFFECTS = {
   stenport: 'Tung stenport som skrapar upp',
   vind: 'Kall vind',
   'sigill-bryts': 'Sigill som bryts',
+  dorrklocka: 'Dörrklocka (ding-dong)',
+  tjuvsteg: 'Tunga steg i snö som närmar sig',
+  dorrknack: 'Hårda knackningar på ytterdörren',
+  fras: 'Komiskt fräsande (glödhett handtag)',
+  strykjarn: 'Strykjärn som rasar ner och bonkar (komiskt)',
+  blaslampa: 'Blåslampa som flammar upp',
+  fargburk: 'Färgburk som träffar (komiskt bonk)',
+  polissiren: 'Polissirener som närmar sig',
+  skapbil: 'Skåpbil på tomgång och bildörrar som slår igen',
+  penna: 'Penna som bockar av på papper (kort)',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, dorrklocka: 0.6, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
 const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts' };
 /** Uppspelningstakt: snabbare = mer intensivt. */
@@ -346,7 +365,7 @@ export const sound = new Sound();
 /** Långa effekter tonas ut efter så här många sekunder, så att de inte ligger kvar över nästa steg. */
 /** Effekternas nivå (andel) medan en inspelad röst hörs. */
 const VOICE_OVER_EFFECTS = 0.35;
-const EFFECT_CLIP: Partial<Record<Effect, number>> = { 'tardis-avfard': 9, nodsignal: 5, 'cyberman-fotsteg': 6, 'tardis-spakar': 5, snosteg: 5, 'trott-pip': 2, platkrasch: 4, knackning: 3, hjartslag: 7, 'dovt-pip': 7, 'dalek-aktivering': 1.2, 'dalek-brum': 8, 'katt-andning': 5, 'katt-vaknar': 5, 'sno-knae': 1.5, 'katt-spinn': 6, 'klocktorn-slag': 11, 'is-spricker': 5, vind: 6 };
+const EFFECT_CLIP: Partial<Record<Effect, number>> = { 'tardis-avfard': 9, nodsignal: 5, 'cyberman-fotsteg': 6, 'tardis-spakar': 5, snosteg: 5, 'trott-pip': 2, platkrasch: 4, knackning: 3, hjartslag: 7, 'dovt-pip': 7, 'dalek-aktivering': 1.2, 'dalek-brum': 8, 'katt-andning': 5, 'katt-vaknar': 5, 'sno-knae': 1.5, 'katt-spinn': 6, 'klocktorn-slag': 11, 'is-spricker': 5, vind: 6, tjuvsteg: 5, polissiren: 6, skapbil: 4 };
 function fadeOut(a: HTMLAudioElement) {
   const step = a.volume / 10;
   const t = window.setInterval(() => {

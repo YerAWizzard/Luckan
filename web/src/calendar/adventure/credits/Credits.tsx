@@ -47,6 +47,7 @@ const HOGWARTS: Partial<Record<AdventureScene, Omit<Credit, 'kind'>>> = {
 
 const HAGA: Omit<Credit, 'kind'> = { title: 'Haga Nygata i julbelysning', author: 'Andrzej Otrębski', source: 'https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 };
 
+const HA_PRIVATE = 'Endast privat bruk (egen lagligt köpt fil), granskas före offentlig lansering';
 const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   magic: { title: 'Dance of the Sugar Plum Fairies (Tjajkovskij)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Dance_of_the_Sugar_Plum_Fairies_%28ISRC_USUAN1100270%29.oga', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   sneaky: { title: 'Sneaky Snitch', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Sneaky_Snitch_by_Kevin_MacLeod.ogg', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
@@ -65,12 +66,23 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   journey: { title: 'Enchanted Journey', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   frost: { title: 'Frost Waltz', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/music.html', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   oratorio: { title: 'Jauchzet, frohlocket! (Bach, Juloratoriet)', author: 'United States Air Force Academy Band', source: 'https://commons.wikimedia.org/wiki/File:Jauchzet,_frohlocket!_-_Stellar_Brass_-_United_States_Air_Force_Academy_Band.mp3', license: PD },
+  'ha-memory': { title: 'Somewhere in My Memory (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
+  'ha-scammed': { title: 'Scammed by a Kindergartener (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
+  'ha-trap': { title: 'Setting the Trap (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
+  'ha-attack': { title: 'The Attack on the House (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
+  'ha-carol': { title: 'Carol of the Bells (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
+  'ha-finale': { title: 'Mom Returns and Finale (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
 const OWLPOST_SOUNDS: Credit = { kind: 'Ljudeffekter', title: 'Vingslag, kattuggla, kuvert, sigill och papper (naturliga inspelningar)', author: 'Kinoton, Marcuspepsi, _stubb, pbeare70, dalexgray (Freesound)', source: 'https://freesound.org/', license: 'CC0' };
 const HOUSE_CRESTS: Credit = { kind: 'Bild', title: 'Elevhemmens vapen (Blason Gryffondor, Poufsouffle, Serdaigle, Serpentard)', author: 'Bagui m.fl., Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Blason_Serdaigle.svg', license: 'CC BY-SA 3.0', licenseUrl: CC_BY_SA_3 };
 const SORTING_HAT: Credit = { kind: 'Bild', title: 'Le choixpeau magique (Sorting Hat), La Cité du Cinéma', author: 'Suzelfe, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:SortingHat_HarryPotterExhibition_CiteDuCinema_ParisSaintDenis(19).jpg', license: 'CC BY-SA 4.0', licenseUrl: CC_BY_SA_4 };
+const HOMEALONE: Credit[] = [
+  { kind: 'Röster', title: 'Kevin, Harry, Marv och spelaren (designade röster)', author: 'ElevenLabs (Voice Design, eleven_v3)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor' },
+  { kind: 'Ljudeffekter', title: 'Dörrklocka, steg, knackningar, fällor, polissiren m.m. (genererade)', author: 'ElevenLabs Sound Effects', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor' },
+  { kind: 'Typsnitt', title: 'Mountains of Christmas', author: 'Tart Workshop (Google Fonts)', source: 'https://fonts.google.com/specimen/Mountains+of+Christmas', license: 'Apache 2.0', licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0' },
+];
 const LOTTIE: Credit = { kind: 'Animation', title: 'Animerad figur', author: 'LottieFiles', source: 'https://lottiefiles.com/', license: 'Lottie Simple License', licenseUrl: 'https://lottiefiles.com/page/license' };
 
 /** Upphovet till det som syns och hörs i steget. Egen bild eller egen musik från biblioteket har sina uppgifter där. */
@@ -89,6 +101,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (animated && !step.figureMediaId) out.push(LOTTIE);
   if (theme === 'hogwarts' && step.look === 'letter') out.push(CREST, OWLPOST_SOUNDS);
   if (step.kind === 'sorting' && !step.hatImage) out.push(SORTING_HAT);
+  if (theme === 'homealone') out.push(...HOMEALONE);
   if (step.kind === 'sorting' && step.results?.some((r) => r.crest?.includes('/hogwarts/vapen-'))) out.push(HOUSE_CRESTS);
   for (const g of step.glyphs ?? []) if (g.pic && GLYPHS[g.pic]) out.push({ kind: 'Bild', ...GLYPHS[g.pic] });
   if (step.kind === 'video' && step.videoId)

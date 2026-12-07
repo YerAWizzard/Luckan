@@ -6,7 +6,7 @@ import { AnswerSoundField, EffectField } from '../SoundsAdmin';
 import { SymbolIcon, symbolLabel } from '../../calendar/adventure/symbols/Symbols';
 import { Redeemable, Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward' | 'choice';
 interface Category {
   name: string;
   items: string[];
@@ -56,9 +56,12 @@ interface Step {
   pairs?: { slot: string; item: string }[];
   clues?: string[];
   url?: string;
+  fit?: boolean;
   /** Filmklippets observationsfråga. */
   question?: string;
   options?: string[];
+  /** Val: alternativen med svaret som visas när det valts. */
+  alternatives?: { label: string; reply: string }[];
   correct?: number | null;
   kicker?: string;
   value?: string;
@@ -107,9 +110,9 @@ interface Step {
   found?: string;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', reward: '🎁 Belöning' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube eller Dailymotion)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', choice: '☑️ Val (t.ex. datum, utan rätt eller fel)', reward: '🎁 Belöning' };
 const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården', palace: 'Slottet i snö (kunglig)', moonlight: 'Vintermånsken med släde (kunglig)', santashop: 'Tomtens verkstad (kunglig)', ballroom: 'Julpyntad pelarhall (kunglig)', salon: 'Julpyntad salong (kunglig)', treasury: 'Skattkammaren (kunglig)', bedchamber: 'Kungliga sängkammaren (kunglig)', hogwarts: 'Slottet i snö (Hogwarts)', greathall: 'Stora salen med flytande ljus (Hogwarts)', potions: 'Trolldryckskällaren (Hogwarts)', library: 'Biblioteket (Hogwarts)', 'corridor-hw': 'Korsgången (Hogwarts)', christmastree: 'Julgranen i slottet (Hogwarts)', sortinghall: 'Stora salen, filmkulissen (Hogwarts, sorteringen)' };
-const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)', midnight: 'Magisk vals: Midnight Tale', dreams: 'Storslagen: Dreams Become Real', journey: 'Äventyr: Enchanted Journey', frost: 'Julvals: Frost Waltz', 'hp-hedwig': "Harry Potter: Hedwig's Theme (egen fil krävs)", 'hp-sorting': 'Harry Potter: Entry into the Great Hall and the Banquet (egen fil krävs)', 'hp-potions': "Harry Potter: Fluffy's Harp, trolldryckslektionen (egen fil krävs)", 'hp-wondrous': "Harry Potter: Harry's Wondrous World (egen fil krävs)", 'hp-christmas': 'Harry Potter: Christmas at Hogwarts (egen fil krävs)' };
+const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)', midnight: 'Magisk vals: Midnight Tale', dreams: 'Storslagen: Dreams Become Real', journey: 'Äventyr: Enchanted Journey', frost: 'Julvals: Frost Waltz', 'hp-hedwig': "Harry Potter: Hedwig's Theme (egen fil krävs)", 'hp-sorting': 'Harry Potter: Entry into the Great Hall and the Banquet (egen fil krävs)', 'hp-potions': "Harry Potter: Fluffy's Harp, trolldryckslektionen (egen fil krävs)", 'hp-wondrous': "Harry Potter: Harry's Wondrous World (egen fil krävs)", 'hp-christmas': 'Harry Potter: Christmas at Hogwarts (egen fil krävs)', 'ha-memory': 'Ensam hemma: Somewhere in My Memory (egen fil krävs)', 'ha-scammed': 'Ensam hemma: Scammed by a Kindergartener (egen fil krävs)', 'ha-trap': 'Ensam hemma: Setting the Trap (egen fil krävs)', 'ha-attack': 'Ensam hemma: The Attack on the House (egen fil krävs)', 'ha-carol': 'Ensam hemma: Carol of the Bells (egen fil krävs)', 'ha-finale': 'Ensam hemma: Mom Returns and Finale (egen fil krävs)' };
 const ICONS = ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake', 'tree', 'key', 'candle', 'heart'];
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -189,6 +192,7 @@ function newStep(kind: Kind): Step {
       symbol: null,
     };
   if (kind === 'gift') return { ...base, scene: 'haga', music: 'accordion', button: '' };
+  if (kind === 'choice') return { ...base, scene: 'night', music: 'frost', question: '', alternatives: [{ label: '', reply: '' }, { label: '', reply: '' }], button: '' };
   return { ...base, scene: 'celebration', music: 'triumph', kicker: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null };
 }
 
@@ -220,6 +224,8 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
           <option value="royal">En kunglig jul (sammet och guld)</option>
           <option value="hogwarts">Jul på Hogwarts (pergament och guld)</option>
           <option value="tardis">Doctor Who: TARDIS (blått, silver och guld)</option>
+          <option value="liseberg">Jul på Liseberg (grönt, rött och guld)</option>
+          <option value="homealone">Ensam hemma (amerikanskt julhus, rött, grönt och varm julbelysning)</option>
         </select>
       </label>
       {steps.some((s) => s.kind === 'quiz') && <LifelineFields value={data.lifelines} onChange={(lifelines) => onChange({ ...data, lifelines })} />}
@@ -333,6 +339,12 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
       </div>
       {step.kind === 'video' && <Text label="Länk till YouTube eller Dailymotion" value={step.url ?? ''} onChange={(v) => set({ url: v })} />}
       {step.kind === 'video' && (
+        <label className="check">
+          <input type="checkbox" checked={!!step.fit} onChange={(e) => set({ fit: e.target.checked })} />
+          <span>Höjdanpassad filmruta (fit, rekommenderas för nya videosteg)</span>
+        </label>
+      )}
+      {step.kind === 'video' && (
         <>
           <Text label="Observationsfråga om klippet (valfri, måste besvaras rätt för att gå vidare)" value={step.question ?? ''} onChange={(v) => set({ question: v })} />
           {!!step.question && (
@@ -350,6 +362,28 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
         </>
       )}
       {(step.kind === 'video' || step.kind === 'chest' || step.kind === 'quiz' || step.kind === 'score' || step.kind === 'gift') && <Text label={step.kind === 'gift' ? 'Uppmaning under paketet' : step.kind === 'quiz' ? 'Knappen efter sista frågan' : 'Knappens text'} value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
+      {step.kind === 'choice' && (
+        <>
+          <Text label="Fråga (valfri)" value={step.question ?? ''} onChange={(v) => set({ question: v })} />
+          <Text
+            label="Alternativ, ett per rad (2–4): Alternativ | svaret som visas när det valts. {val} i belöningen blir det valda"
+            multiline
+            value={(step.alternatives ?? []).map((a) => (a.reply ? `${a.label} | ${a.reply}` : a.label)).join('\n')}
+            onChange={(v) =>
+              set({
+                alternatives: v
+                  .split('\n')
+                  .slice(0, 4)
+                  .map((l) => {
+                    const [label, ...reply] = l.split('|');
+                    return { label: label.trim(), reply: reply.join('|').trim() };
+                  }),
+              })
+            }
+          />
+          <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+        </>
+      )}
       {step.kind === 'sorting' && <Text label="Knappen efter resultatet" value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
       {(step.kind === 'sorting' || step.kind === 'potion' || step.kind === 'spells' || step.kind === 'map') && <MagicFields step={step} set={set} />}
       {step.kind === 'rebus' && <RebusFields step={step} set={set} />}

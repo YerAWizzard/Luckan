@@ -14,6 +14,8 @@ import './styles/puzzles.css';
 import './styles/royal.css';
 import './styles/hogwarts.css';
 import './styles/tardis.css';
+import './styles/liseberg.css';
+import './styles/homealone.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';

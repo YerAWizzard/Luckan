@@ -110,13 +110,17 @@ export function Scene({ scene, mediaId, awaken = null, frost = null, cues = [] }
   if (!mediaId && isRoyalScene(scene)) return <RoyalScene scene={scene} />;
   if (!mediaId && isHogwartsScene(scene)) return <HogwartsScene scene={scene} />;
   if (!mediaId && (scene === 'castle' || scene === 'corridor' || scene === 'cellar')) return <CastleScene scene={scene} />;
+  // Senaste scenhändelsen ([scen: namn]) som klass och ett nytt lager per händelse, så att temats CSS kan animera den
+  // (t.ex. skak, blixt och ljudord i lucka 9). Utan regler i temat syns ingenting.
+  const latest = cues[cues.length - 1];
   return (
-    <div className={`scene scene--${scene} ${awaken && mediaId ? 'scene--awaken' : ''} ${frost && cues.includes('spricka') ? 'is-ringing' : ''}`} aria-hidden="true">
+    <div className={`scene scene--${scene} ${awaken && mediaId ? 'scene--awaken' : ''} ${frost && cues.includes('spricka') ? 'is-ringing' : ''} ${latest ? `scene--cue-${latest}` : ''}`} aria-hidden="true">
       <div className="scene__photo" style={mediaId ? { backgroundImage: `url(${mediaUrl(mediaId)})` } : undefined} />
       {awaken && mediaId && <Awakening src={mediaUrl(mediaId)} awaken={awaken} cues={cues} />}
       {frost && mediaId && <Frost spot={frost} cracking={cues.includes('spricka')} />}
       <div className="scene__shade" />
       {scene === 'celebration' && <div className="scene__rays" />}
+      {latest && <div key={`cue-${cues.length}`} className={`scene__cue scene__cue--${latest}`} />}
       {flakes.map((s, i) => (
         <span key={i} className="scene__flake" style={s} />
       ))}
