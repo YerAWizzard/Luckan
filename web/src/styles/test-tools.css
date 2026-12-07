@@ -1,0 +1,117 @@
+/*
+ * Testverktyg (alla luckor, bara för användare med behörigheten Testverktyg): en diskret, avskild panel under
+ * stegnavigeringen, aldrig i spelets knapprad. Egen mörk yta med ljus text, så att kontrasten är densamma i alla teman.
+ * Laddas sist i main.tsx.
+ */
+.test-tools {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2, 0.5rem);
+  width: fit-content;
+  max-width: calc(100% - 40px);
+  margin: var(--ds-space-2, 0.5rem) auto calc(var(--ds-space-3, 0.75rem) + var(--safe-bottom, 0px));
+  padding: 0.4rem 0.75rem;
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  border-radius: var(--ds-radius-m, 10px);
+  background: rgba(12, 12, 18, 0.78);
+  color: #f2f2f2;
+  font-family: system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.test-tools:hover,
+.test-tools:focus-within {
+  opacity: 1;
+}
+.test-tools__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cfcfcf;
+}
+.test-tools__btn {
+  min-height: 32px;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--ds-radius-pill, 999px);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.test-tools__btn:hover:not(:disabled),
+.test-tools__btn:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+.test-tools__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.test-tools__note {
+  color: #d8f5d0;
+}
+.test-tools__note.is-error {
+  color: #ffd2c8;
+}
+
+/* Autofyll: svaret eller reglaget som ska väljas får en tydlig streckad kontur (påverkar inte layouten). */
+.is-test-answer {
+  outline: 3px dashed #ffd84a !important;
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .test-tools {
+    max-width: calc(100% - 64px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .test-tools {
+    transition: none;
+  }
+}
+
+/* Slutför quiz: popupen där antal rätt väljs (admins Modal). */
+.test-quiz {
+  display: grid;
+  gap: var(--ds-space-3, 0.75rem);
+  font-family: system-ui, sans-serif;
+}
+.test-quiz p {
+  margin: 0;
+}
+.test-quiz__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.test-quiz__count {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: var(--ds-radius-s, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.test-quiz__count.is-on {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+.test-quiz__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-space-2, 0.5rem);
+}

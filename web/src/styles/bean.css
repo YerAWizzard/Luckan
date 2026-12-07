@@ -1,0 +1,329 @@
+/* Tema "bean" (lucka 8, Merry Christmas, Mr. Bean!): brittisk julnostalgi i ett londonskt hem och varuhus
+   omkring 1992 – julrött, flaskgrönt, guld och krämvitt under varma julljus. Bara färger, typsnitt, ramar och
+   ljuseffekter ovanpå riktiga bilder (stegets bakgrundsbild); textstorlekar, knappmått och avstånd kommer från
+   designsystemet. Inga egenritade figurer eller föremål. Scenlagret (adventure--cue-*) styrs av [scen: x] i dialogen. */
+@font-face {
+  font-family: 'Bean Garamond';
+  src: url('/fonts/EBGaramond-Variable.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bean Fell';
+  src: url('/fonts/IMFeENrm28P.ttf') format('truetype');
+  font-display: swap;
+}
+
+.adventure--bean {
+  --bn-red: #9b1c24;
+  --bn-red-dark: #5e0d13;
+  --bn-green: #1e3f2c;
+  --bn-green-deep: #10241a;
+  --bn-gold: #d9b25a;
+  --bn-gold-light: #f6dc95;
+  /* Quizets guld (aktuell fråga i frågestegen, poängen). */
+  --ah-gold: var(--bn-gold-light);
+  --bn-cream: #f8f0dd;
+  --bn-ink: #2a1a10;
+  --bn-font: 'Bean Garamond', 'EB Garamond', Georgia, serif;
+  --bn-display: 'Bean Fell', 'IM FELL English', Georgia, serif;
+  --ds-voucher-footer-bg: rgba(16, 36, 26, 0.92);
+  /* Meddelanden: guld på flaskgrönt för lyckade moment, krämvitt på julrött för fel, kort-krämvitt för ledtrådar. */
+  --msg-ok-fg: #ffe9ae;
+  --msg-ok-bg: rgba(16, 36, 26, 0.95);
+  --msg-ok-line: var(--bn-gold);
+  --msg-error-fg: #fff3ea;
+  --msg-error-bg: rgba(94, 13, 19, 0.95);
+  --msg-error-line: #f3a08f;
+  --msg-hint-fg: var(--bn-ink);
+  --msg-hint-bg: var(--bn-cream);
+  --msg-hint-line: var(--bn-red);
+  --msg-font: var(--bn-font);
+  /* Pusslets hylla (variant shelf): mörk ek, krämvita paketrutor och guldnummer. */
+  --shelf-bg: rgba(40, 20, 10, 0.55);
+  --shelf-plank: rgba(110, 62, 28, 0.92);
+  --shelf-line: rgba(246, 220, 149, 0.65);
+  --shelf-slot-bg: rgba(16, 36, 26, 0.5);
+  --shelf-fg: var(--bn-cream);
+  --shelf-glow: var(--bn-gold);
+  --shelf-filled-bg: rgba(248, 240, 221, 0.96);
+  --shelf-filled-fg: var(--bn-ink);
+  --shelf-no-bg: var(--bn-red);
+  --shelf-no-fg: #fff;
+  background: var(--bn-green-deep);
+  font-family: var(--bn-font);
+}
+/* Varma julljus nerifrån och en mjuk mörkning uppifrån, så att fotot behåller sina färger men texten blir läsbar. */
+.adventure--bean .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(255, 190, 100, 0.26), transparent 58%),
+    linear-gradient(rgba(16, 20, 14, 0.36), rgba(16, 20, 14, 0.66));
+}
+.adventure--bean > .snow {
+  z-index: 0;
+}
+
+/* Rutan: flaskgrön filt med dubbel guldram, som ett gammaldags julkort. */
+.adventure--bean .adventure__step {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(217, 178, 90, 0.6);
+  background:
+    linear-gradient(180deg, rgba(255, 236, 190, 0.07), transparent 24%),
+    linear-gradient(rgba(30, 63, 44, 0.88), rgba(16, 36, 26, 0.94));
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  backdrop-filter: blur(6px) saturate(1.05);
+  color: var(--bn-cream);
+  box-shadow:
+    inset 0 0 0 4px rgba(16, 36, 26, 0.9),
+    inset 0 0 0 5px rgba(217, 178, 90, 0.45),
+    0 14px 40px rgba(0, 0, 0, 0.45);
+}
+/* Julljusslinga i överkanten: små varma ljuspunkter i rött, guld och grönt som blinkar i otakt (ljuseffekt). */
+.adventure--bean .adventure__step::after {
+  content: '';
+  position: absolute;
+  inset: 12px 28px auto;
+  height: 8px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff4d6 0 1px, rgba(255, 196, 90, 0.9) 2px, transparent 4px) 0 50% / 60px 8px repeat-x,
+    radial-gradient(circle, #ffe3e0 0 1px, rgba(230, 60, 60, 0.85) 2px, transparent 4px) 20px 50% / 60px 8px repeat-x,
+    radial-gradient(circle, #e8ffe8 0 1px, rgba(90, 200, 110, 0.8) 2px, transparent 4px) 40px 50% / 60px 8px repeat-x;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 120, 0.7));
+  animation: bn-twinkle 1.8s steps(2, end) infinite alternate;
+}
+@media (min-width: 768px) {
+  .adventure--bean .adventure__step {
+    box-shadow:
+      inset 0 0 0 5px rgba(16, 36, 26, 0.9),
+      inset 0 0 0 6px rgba(217, 178, 90, 0.45),
+      0 0 44px rgba(255, 196, 110, 0.14),
+      0 20px 56px rgba(0, 0, 0, 0.5);
+  }
+  .adventure--bean .adventure__step::after {
+    inset: 14px 44px auto;
+  }
+}
+@keyframes bn-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 0.9; }
+}
+
+.adventure--bean .adventure__step :is(h2, h3, h4) {
+  font-family: var(--bn-display);
+  color: #fff6dc;
+  text-shadow: 0 2px 0 var(--bn-red-dark), 0 0 18px rgba(246, 220, 149, 0.45);
+  /* IM Fell har låg x-höjd: kompensera den visuella storleken. */
+  --ds-font-scale: 1.08;
+}
+/* Julkortet är ljust: rubriken får julröd fyllning med kvar konturen (tunn guldkant och mörkröd skuggkant),
+   så att den syns mot krämvitt. Kontrast röd mot kräm > 7:1. */
+.adventure--bean .adventure__step .voucher h3 {
+  color: var(--bn-red);
+  text-shadow:
+    -1px -1px 0 var(--bn-gold),
+    1px -1px 0 var(--bn-gold),
+    -1px 1px 0 var(--bn-gold),
+    1px 1px 0 var(--bn-gold),
+    0 3px 0 var(--bn-red-dark),
+    0 6px 14px rgba(94, 13, 19, 0.25);
+}
+.adventure--bean .adventure__speaker {
+  background: linear-gradient(var(--bn-red), var(--bn-red-dark));
+  color: #fff;
+}
+.adventure--bean .btn--primary {
+  background: linear-gradient(#ad222b, #7c121a);
+  color: #fff;
+  border-color: var(--bn-gold);
+}
+.adventure--bean .btn--primary:not(:disabled):hover {
+  background: linear-gradient(#bf2c35, #8b1820);
+}
+.adventure--bean .btn--ghost {
+  border-color: var(--bn-gold);
+  color: var(--bn-cream);
+}
+.adventure--bean .adventure__nav button.is-active::before {
+  background: var(--bn-red);
+  box-shadow: 0 0 0 2px var(--bn-gold), 0 0 10px var(--bn-gold);
+}
+.adventure--bean .scene__figure {
+  border-color: var(--bn-gold);
+}
+.adventure--bean .gh-tv {
+  border: 12px solid #3a2414;
+  box-shadow: 0 0 0 3px var(--bn-red), 0 0 0 6px var(--bn-gold), 0 0 40px rgba(255, 200, 120, 0.3);
+}
+.adventure--bean .ds-dialog {
+  border-color: var(--bn-gold);
+}
+/* Ledtrådslistan: krämvitt julkort med mörkt bläck och röd kant. */
+.adventure--bean .gh-clues {
+  font-family: var(--bn-font);
+  background: var(--bn-cream);
+  color: var(--bn-ink);
+  box-shadow: inset 0 0 0 2px var(--bn-red), inset 0 0 0 5px var(--bn-cream), inset 0 0 0 6px var(--bn-gold);
+}
+.adventure--bean .gh-chip {
+  border-color: var(--bn-gold);
+  background: #fbf3dc;
+  color: var(--bn-ink);
+}
+.adventure--bean .gh-chip[aria-pressed='true'] {
+  border-color: var(--bn-red);
+  background: #ffe2a0;
+  box-shadow: 0 0 0 3px rgba(155, 28, 36, 0.35), 0 0 18px rgba(246, 220, 149, 0.6);
+}
+
+/* Scenlagret. [scen: ras]: paketen rasar – rutan skakar till. */
+.adventure--bean.adventure--cue-ras .adventure__step {
+  animation: bn-shake 0.7s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes bn-shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 1px, 0); }
+  30%, 50%, 70% { transform: translate3d(-7px, -1px, 0); }
+  40%, 60% { transform: translate3d(7px, 1px, 0); }
+}
+/* [scen: pang]: smällkaramellen smäller – ett guldblixtsken och Teddy (bilden på berättarraden) flyger in i en
+   volt. Animationen slutar i utgångsläget (backwards) så att bilden inte ligger kvar skalad. */
+.adventure--bean.adventure--cue-pang .adventure__step {
+  animation: bn-flash 0.9s ease-out backwards;
+}
+.adventure--bean.adventure--cue-pang .ds-line__image {
+  animation: bn-teddy-flight 1.3s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes bn-flash {
+  0% { box-shadow: 0 0 0 0 rgba(255, 236, 170, 0.95), 0 0 120px 60px rgba(255, 220, 140, 0.85); }
+  100% { box-shadow: inset 0 0 0 5px rgba(16, 36, 26, 0.9), inset 0 0 0 6px rgba(217, 178, 90, 0.45), 0 20px 56px rgba(0, 0, 0, 0.5); }
+}
+@keyframes bn-teddy-flight {
+  0% { transform: translate(-60vw, 30vh) rotate(-540deg) scale(0.3); opacity: 0; }
+  55% { transform: translate(0, -24px) rotate(18deg) scale(1.15); opacity: 1; }
+  75% { transform: translate(0, 6px) rotate(-6deg) scale(0.96); }
+  100% { transform: none; }
+}
+
+/* Julhälsningen (steg 1): figurerna i samtalet (data-figure) rör sig på scenhändelserna. Reglerna står i
+   händelseordning, så att den senaste händelsen tar över. Alla rörelser slutar i utgångsläget utom borta
+   (de har gått hemifrån). Bara rörelse på de riktiga porträtten, inga egenritade figurer. */
+.adventure--bean.adventure--cue-slips .ds-avatar[data-figure='Mr. Bean'] {
+  animation: bn-slips 0.9s ease-in-out backwards;
+}
+.adventure--bean.adventure--cue-ivag .ds-avatar[data-figure='Mr. Bean'] {
+  animation: bn-ivag 2.6s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+.adventure--bean.adventure--cue-hopp .ds-avatar[data-figure='Mr. Bean'] {
+  animation: bn-hopp 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.adventure--bean.adventure--cue-tejp .ds-avatar[data-figure='Mr. Bean'] {
+  animation: bn-tejp 1.6s ease-in-out backwards;
+}
+.adventure--bean.adventure--cue-tystnad .ds-avatar[data-figure='Mr. Bean'] {
+  animation: bn-tystnad 2.4s ease-in-out backwards;
+}
+.adventure--bean.adventure--cue-panik .ds-avatar[data-figure='Mr. Bean'] {
+  animation: bn-panik 0.9s linear backwards;
+}
+.adventure--bean.adventure--cue-borta .ds-avatar {
+  animation: bn-borta 0.8s cubic-bezier(0.6, -0.3, 0.8, 0.4) 0.3s forwards;
+}
+.adventure--bean.adventure--cue-borta .ds-avatar[data-figure='Teddy'] {
+  animation-delay: 0.45s;
+}
+/* Rättar till slipsen: en liten stolt sträckning. */
+@keyframes bn-slips {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-6px) scale(1.04); }
+  60% { transform: translateY(-2px) rotate(-3deg) scale(1.04); }
+}
+/* Rusar ut till vänster, borta en stund (braket), och kommer tillbaka. */
+@keyframes bn-ivag {
+  0% { transform: none; opacity: 1; }
+  18% { transform: translateX(-140%) rotate(-8deg); opacity: 0; }
+  70% { transform: translateX(-140%) rotate(-8deg); opacity: 0; }
+  88% { transform: translateX(8%) rotate(3deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+/* Glad skutt (Irma kommer). */
+@keyframes bn-hopp {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-22px) rotate(-5deg); }
+  60% { transform: translateY(0) scale(1.05, 0.95); }
+  80% { transform: translateY(-8px) rotate(3deg); }
+}
+/* Fast i tejpen: Bean vrider och sliter sig loss. */
+@keyframes bn-tejp {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-10deg) scale(0.96, 1.04); }
+  30% { transform: rotate(9deg) translateY(-4px); }
+  45% { transform: rotate(-12deg) scale(1.04, 0.95); }
+  60% { transform: rotate(7deg) translateX(5px); }
+  80% { transform: rotate(-3deg) translateY(-6px); }
+}
+/* Pinsam tystnad: Bean sneglar åt sidan och väntar. */
+@keyframes bn-tystnad {
+  0%, 100% { transform: none; }
+  25%, 45% { transform: rotate(-6deg) translateX(-4px); }
+  65%, 85% { transform: rotate(5deg) translateX(4px); }
+}
+/* Åh nej! Panikskakning. */
+@keyframes bn-panik {
+  0%, 100% { transform: none; }
+  10%, 50%, 90% { transform: translateX(-6px) rotate(-4deg) scale(1.06); }
+  30%, 70% { transform: translateX(6px) rotate(4deg) scale(1.06); }
+}
+/* Ut genom dörren. */
+@keyframes bn-borta {
+  0% { transform: none; opacity: 1; }
+  25% { transform: translateX(10%) scale(1.04); opacity: 1; }
+  100% { transform: translateX(-180%) rotate(-12deg); opacity: 0; }
+}
+
+/* Extralänken under filmen: en krämvit lapp med röd-guld kant, som en extrabiljett till "Christmas Special".
+   Ljust kort med mörkt bläck och röd länk (kontrast > 4.5:1); play-knappen gungar till ibland. */
+.adventure--bean .video-bonus {
+  --bonus-bg: var(--bn-cream);
+  --bonus-fg: var(--bn-ink);
+  --bonus-line: var(--bn-red);
+  --bonus-kicker-font: var(--bn-display);
+  --bonus-kicker-fg: var(--bn-red-dark);
+  --bonus-link: var(--bn-red-dark);
+  --bonus-icon-bg: var(--bn-red);
+  --bonus-icon-fg: #fff;
+  box-shadow: 0 0 0 4px var(--bn-cream), 0 0 0 6px var(--bn-gold), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.adventure--bean .video-bonus__kicker {
+  --ds-font-scale: 1.08;
+}
+.adventure--bean .video-bonus__icon {
+  box-shadow: 0 0 0 2px var(--bn-gold);
+  animation: bn-nudge 3.2s ease-in-out infinite;
+}
+.adventure--bean .video-bonus__link:hover .video-bonus__icon,
+.adventure--bean .video-bonus__link:focus-visible .video-bonus__icon {
+  animation: bn-nudge 0.6s ease-in-out infinite;
+}
+@keyframes bn-nudge {
+  0%, 80%, 100% { transform: none; }
+  85% { transform: rotate(-14deg) scale(1.12); }
+  90% { transform: rotate(12deg) scale(1.12); }
+  95% { transform: rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure--bean .adventure__step::after,
+  .adventure--bean.adventure--cue-ras .adventure__step,
+  .adventure--bean.adventure--cue-pang .adventure__step,
+  .adventure--bean.adventure--cue-pang .ds-line__image,
+  .adventure--bean .video-bonus__icon,
+  .adventure--bean[class*='adventure--cue-'] .ds-avatar {
+    animation: none;
+  }
+  .adventure--bean.adventure--cue-borta .ds-avatar {
+    opacity: 0;
+  }
+}

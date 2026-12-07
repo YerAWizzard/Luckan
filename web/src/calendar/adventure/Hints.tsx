@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { AdventureAction, AdventureStepView } from '../../types';
 import { ActionRow } from './quiz/QuizParts';
 
-export type Act = (a: AdventureAction) => Promise<boolean | null>;
+/** deferSound (valfri): svarsljudet spelas inte (t.ex. testverktygens Slutför alla, som löser tidigare delar tyst). */
+export type Act = (a: AdventureAction, opts?: { deferSound?: boolean }) => Promise<boolean | null>;
 
 /**
  * Ledtrådar som kan begäras en i taget (återanvändbar). Servern sparar hur många som visats, så de finns kvar när

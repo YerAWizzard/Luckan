@@ -4,7 +4,7 @@ import { all, one, run, tx } from '../db/index.js';
 import { newId } from '../lib/crypto.js';
 import { addDays, addYears, daysBetween } from '../lib/dates.js';
 import { blockForAdmin, blockForRecipient, blockMediaIds, type ParsedBlock } from './blocks.js';
-import { adventureView, emptyProgress, houseOf, progressSchema, usesHouse, type AdventureData, type House, type Progress } from './adventure.js';
+import { adventureView, emptyProgress, houseOf, progressSchema, readAdventure, usesHouse, type AdventureData, type House, type Progress } from './adventure.js';
 import { DEFAULT_ASPECT, defaultPositions } from './layout.js';
 import type { BlockRow, CalendarRow, DoorRow } from './rows.js';
 import { loadMediaRefs, parseJson } from './rows.js';
@@ -185,7 +185,7 @@ export function sortedHouse(db: DB, calendarId: string, userId: string): House |
     calendarId,
   );
   for (const r of rows) {
-    const data = parseJson<AdventureData>(r.data, { steps: [] } as unknown as AdventureData);
+    const data = readAdventure(parseJson(r.data, { steps: [] }));
     if (!Array.isArray(data.steps) || !data.steps.some((s) => s.kind === 'sorting')) continue;
     const parsed = progressSchema.safeParse(parseJson(r.progress, {}));
     const house = parsed.success ? houseOf(data, parsed.data) : null;
@@ -224,7 +224,7 @@ export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audien
           audience === 'admin'
             ? blockForAdmin(b.type, data)
             : b.type === 'adventure'
-              ? adventureView(data as unknown as AdventureData, loadProgress(db, audience.userId, b.id), redeemed.has(b.id), houseFor(db, calendar.id, audience.userId, data as unknown as AdventureData))
+              ? adventureView(readAdventure(data), loadProgress(db, audience.userId, b.id), redeemed.has(b.id), houseFor(db, calendar.id, audience.userId, readAdventure(data)))
               : blockForRecipient(b.type, data, redeemed.has(b.id)),
       };
     }),

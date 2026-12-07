@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTestHandle } from '../testing/TestTools';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { DigitFound } from '../greveholm/Ghosts';
 import { castle } from '../greveholm/castleAudio';
+import { ClueList, toggled } from '../ClueList';
 import { Hints, type Act } from '../Hints';
 import { SymbolFound } from '../symbols/Symbols';
 
@@ -90,7 +92,7 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
     setState({ ...state, marks: next });
   }
 
-  const toggleClue = (i: number) => setState({ ...state, used: used.includes(i) ? used.filter((u) => u !== i) : [...used, i] });
+  const toggleClue = (i: number) => setState({ ...state, used: toggled(used, i) });
 
   /** Det som står som ✓ för varje rad, eller null. */
   const chosen = (b: number, x: number) => {
@@ -100,10 +102,27 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
   const rows = Array.from({ length: n }, (_, x) => categories.slice(1).map((_, k) => chosen(k + 1, x)));
   const complete = rows.every((r) => r.every((y) => y !== null)) && categories.slice(1).every((_, k) => new Set(rows.map((r) => r[k])).size === n);
 
-  async function check() {
-    const answer = rows.map((r) => r.map((y, k) => categories[k + 1].items[y ?? 0]));
+  async function check(answer = rows.map((r) => r.map((y, k) => categories[k + 1].items[y ?? 0]))) {
     if ((await act({ type: 'logic', stepId: step.id, rows: answer })) === false) setWrong((w) => w + 1);
   }
+  /** Testverktygen: facit (en rad per sak i första kategorin) blir ✓ i rutnätet, som om man valt dem själv. */
+  const fillRows = (solution: string[][]) => {
+    const next: Marks = {};
+    solution.forEach((row, x) =>
+      row.forEach((item, k) => {
+        const y = categories[k + 1]?.items.indexOf(item) ?? -1;
+        if (y >= 0) next[cell(0, k + 1, x, y)] = 2;
+      }),
+    );
+    setState({ ...state, marks: next });
+  };
+  useTestHandle({
+    fill: (s) => fillRows(s.rows as string[][]),
+    submit: async (s) => {
+      fillRows(s.rows as string[][]);
+      await check(s.rows as string[][]);
+    },
+  });
 
   const solution = Array.isArray(step.solution) ? (step.solution as string[][]) : null;
 
@@ -111,17 +130,7 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
     <>
       {step.title && <h3>{step.title}</h3>}
       <Paragraphs text={step.text} />
-      {!!step.clues?.length && (
-        <ol className="logic-clues">
-          {step.clues.map((c, i) => (
-            <li key={i}>
-              <button type="button" className={used.includes(i) ? 'is-used' : ''} aria-pressed={used.includes(i)} onClick={() => toggleClue(i)} disabled={step.done}>
-                {c}
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ClueList clues={step.clues ?? []} used={used} onToggle={toggleClue} disabled={step.done} />
       {!step.done && <p className="logic-help">Tryck en gång för ✗ (stämmer inte), två gånger för ✓ (stämmer). Ett ✓ stryker resten av raden och kolumnen åt dig. Tryck på en ledtråd för att bocka av den.</p>}
 
       {solution ? (
@@ -242,7 +251,7 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
               Börja om
             </button>
           </div>
-          {!complete && <p className="logic-help">{Object.keys(marks).length ? 'Fyll i en sak per ruta i din lösning, varje sak bara en gång.' : 'Börja med en ledtråd som säger säkert vad som inte stämmer.'}</p>}
+          {!complete && <p className={`logic-help ${Object.keys(marks).length ? '' : 'logic-help--start'}`}>{Object.keys(marks).length ? 'Fyll i en sak per ruta i din lösning, varje sak bara en gång.' : 'Börja med en ledtråd som säger säkert vad som inte stämmer.'}</p>}
           {wrong > 0 && (
             <p key={`fel-${wrong}`} className="feedback no" role="status">
               Något stämmer inte riktigt. Läs ledtrådarna en gång till!

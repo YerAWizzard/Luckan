@@ -539,3 +539,306 @@
   font-size: 0.85rem;
   opacity: 0.8;
 }
+
+/* ===== Parpusslet (greveholm/Puzzle.tsx), generellt för alla teman och vyvarianter ===== */
+/* Ledtrådarna kan bockas av (ClueList, samma som logikrutnätet) men ligger kvar i pusslets ledtrådsruta (.gh-clues). */
+.gh-clues.logic-clues {
+  padding: 0.45rem 0.5rem;
+}
+.gh-clues.logic-clues li + li {
+  margin-top: 0.1rem;
+}
+.gh-clues.logic-clues button:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Layouten split (admin: Layout): mobil = ledtrådar, pussel och extraledtrådar under varandra;
+   desktop = ledtrådarna (och extraledtrådarna) till vänster, pusslet med sakerna att välja till höger. */
+.puzzle-layout--split {
+  display: grid;
+  grid-template-areas: 'clues' 'play' 'hints';
+  gap: var(--step-gap, 1rem);
+  align-items: start;
+}
+.puzzle-layout__clues {
+  grid-area: clues;
+  min-width: 0;
+}
+.puzzle-layout__play {
+  grid-area: play;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.5rem, 1.6dvh, 0.9rem);
+}
+.puzzle-layout__hints {
+  grid-area: hints;
+  min-width: 0;
+}
+.adventure__step .puzzle-layout--split :is(.logic-clues, .tree-puzzle, .gh-doors, .gh-chips, .gh-help, .feedback, .hints) {
+  margin-block: 0;
+}
+.puzzle-layout__play > :is(.gh-doors, .tree-puzzle) {
+  justify-self: stretch;
+}
+.puzzle-layout__play > * {
+  max-width: 100%;
+}
+@media (min-width: 900px) {
+  .puzzle-layout--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'clues play' 'hints play';
+    column-gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .adventure__step .puzzle-layout--split .logic-clues {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .adventure__step .puzzle-layout__hints .hints {
+    margin-inline: 0;
+  }
+}
+
+/* Parpusslets vyvariant shelf (lucka 8): numrerade platser på en hylla. Spellogiken är densamma som i övriga vyer.
+   Hyllan mäter sin egen bredd (.shelf-wrap, container query):
+   - bred (desktop): en obruten hylla med alla platser i en rad och lika stora kort (bild + namn);
+   - smal (mobil, surfplatta): hyllrader under varandra (nummer, bild, namn), en eller två kolumner.
+   Namnen avstavas aldrig. Bara layout och animationer; färger via --shelf-* (temat). Sakernas bilder är riktiga foton
+   ur biblioteket (pairs[].mediaId); tomma platser har en platshållare i samma storlek. */
+.shelf-wrap {
+  container-type: inline-size;
+  width: 100%;
+}
+.shelf-puzzle {
+  --shelf-gap: clamp(0.4rem, 1.2dvh, 0.6rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--shelf-gap);
+  width: 100%;
+  margin: 0 auto 0.6rem;
+  padding: clamp(0.5rem, 1.6dvh, 0.8rem) clamp(0.5rem, 2.5vw, 0.8rem);
+  list-style: none;
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--shelf-bg, rgba(40, 22, 12, 0.5));
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+}
+.shelf-puzzle > li {
+  min-width: 0;
+}
+/* Smal: varje plats är en egen hyllrad med plankan under. */
+.shelf-slot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2rem 3.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 3.9rem;
+  padding: 0.35rem 0.7rem 0.55rem 0.45rem;
+  border: 2px dashed var(--shelf-line, rgba(255, 240, 210, 0.6));
+  border-radius: var(--ds-radius-sm, 10px);
+  background: var(--shelf-slot-bg, rgba(20, 10, 4, 0.35));
+  box-shadow: inset 0 -6px 0 var(--shelf-plank, rgba(120, 72, 36, 0.85));
+  color: var(--shelf-fg, #fff6e4);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.shelf-slot:disabled {
+  cursor: default;
+}
+.shelf-slot.is-target {
+  border-color: var(--shelf-glow, #ffcf6b);
+  animation: shelf-beckon 1.4s ease-in-out infinite alternate;
+}
+.shelf-slot.is-filled {
+  border-style: solid;
+  border-color: var(--shelf-glow, #ffcf6b);
+  background: var(--shelf-filled-bg, rgba(255, 246, 225, 0.94));
+  color: var(--shelf-filled-fg, #2a1608);
+}
+.shelf-slot__no {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--shelf-no-bg, #7a1420);
+  color: var(--shelf-no-fg, #fff);
+  font-weight: 700;
+  line-height: 1;
+}
+.shelf-slot__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+/* Platshållaren för en tom plats (eller en sak utan bild) är lika stor som fotot. */
+.shelf-slot__img--empty {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--shelf-line, rgba(255, 240, 210, 0.6));
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.shelf-slot__who {
+  min-width: 0;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+.shelf-slot:not(.is-filled) .shelf-slot__who {
+  opacity: 0.7;
+  font-weight: 400;
+  font-style: italic;
+}
+/* Platsens namn (t.ex. Plats 3) står redan i numret och i aria-label. */
+.shelf-slot__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container (min-width: 560px) {
+  .shelf-puzzle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Bred: en obruten hylla (plankan löper under alla platser) och lika stora kort i en rad. */
+@container (min-width: 1000px) {
+  .shelf-puzzle {
+    grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr));
+    padding: 1.1rem 0.7rem 1.4rem;
+    box-shadow: inset 0 -12px 0 var(--shelf-plank, rgba(120, 72, 36, 0.85)), 0 10px 22px rgba(0, 0, 0, 0.3);
+  }
+  .shelf-slot {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    justify-items: center;
+    align-content: start;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 0.9rem 0.35rem 0.5rem;
+    box-shadow: none;
+    text-align: center;
+  }
+  .shelf-slot__no {
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    translate: -50% 0;
+    width: auto;
+    min-width: 1.7rem;
+    aspect-ratio: auto;
+    padding: 0.2rem 0.45rem;
+  }
+}
+/* Paketet som just ställdes dit landar med en liten studs. */
+.shelf-slot.is-placed .shelf-slot__img,
+.shelf-slot.is-placed .shelf-slot__who {
+  animation: shelf-drop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+/* Löst: paketen lyser upp i en våg från vänster till höger. */
+.shelf-puzzle.is-done .shelf-slot {
+  animation: shelf-glow 1.4s ease-out calc(var(--i) * 0.22s) backwards;
+}
+@keyframes shelf-beckon {
+  from { box-shadow: 0 0 0 rgba(255, 207, 107, 0); }
+  to { box-shadow: 0 0 14px rgba(255, 207, 107, 0.6); }
+}
+@keyframes shelf-drop {
+  0% { translate: 0 -18px; opacity: 0.2; }
+  60% { translate: 0 2px; opacity: 1; }
+  100% { translate: 0 0; }
+}
+@keyframes shelf-glow {
+  0% { box-shadow: 0 0 0 rgba(255, 207, 107, 0); filter: brightness(0.8); }
+  55% { box-shadow: 0 0 26px 8px rgba(255, 207, 107, 0.85); filter: brightness(1.15); }
+  100% { box-shadow: 0 0 0 rgba(255, 207, 107, 0); filter: brightness(1); }
+}
+/* Knapparna med sakerna: med bild blir de små kort med fotot ovanför namnet. */
+.gh-chip.has-img {
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 6.5rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border-radius: var(--ds-radius-sm, 10px);
+}
+.gh-chip__img,
+.puzzle-img {
+  width: 3.6rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+/* Hyllans paket att välja: lika stora kort i ett rutnät (två per rad på mobil), namnen avstavas aldrig. */
+.adventure__step .gh-chips.shelf-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+.gh-chips.shelf-chips .gh-chip {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+.gh-chips.shelf-chips .gh-chip__img {
+  width: 4rem;
+}
+@media (min-width: 600px) {
+  .adventure__step .gh-chips.shelf-chips {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  }
+}
+.adventure__step .puzzle-layout--split .shelf-puzzle {
+  margin-block: 0;
+}
+.puzzle-layout__play > .shelf-wrap {
+  justify-self: stretch;
+}
+/* Split-layout med hylla: hyllan över hela bredden, ledtrådarna och valen under (mobil: ledtrådar, hylla, val, extraledtrådar). */
+.puzzle-layout--wide {
+  grid-template-areas: 'clues' 'board' 'play' 'hints';
+}
+.puzzle-layout__board {
+  grid-area: board;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .puzzle-layout--split.puzzle-layout--wide {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'board board' 'clues play' 'hints play';
+  }
+}
+/* Steget med en hylla får bli bredare än standardrutan, så att hela hyllan ryms i en rad på desktop. */
+.adventure .adventure__step--puzzle:has(.shelf-wrap) {
+  width: min(1240px, 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-slot.is-target,
+  .shelf-slot.is-placed .shelf-slot__img,
+  .shelf-slot.is-placed .shelf-slot__who,
+  .shelf-puzzle.is-done .shelf-slot {
+    animation: none;
+  }
+}

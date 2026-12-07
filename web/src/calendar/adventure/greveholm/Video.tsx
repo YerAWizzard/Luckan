@@ -5,9 +5,11 @@ import { Paragraphs } from '../../Paragraphs';
 import { sound } from '../../sound';
 import type { Act } from '../Hints';
 import { ChoiceGrid } from '../quiz/QuizParts';
+import { testMark, useTestHandle } from '../testing/TestTools';
 
 const HOST = 'https://www.youtube-nocookie.com';
 const DAILYMOTION = 'https://www.dailymotion.com';
+const SVTPLAY = 'https://www.svtplay.se';
 /** Spelarens lägen enligt YouTube: 0 slut, 1 spelar, 2 pausad, 3 laddar, 5 köad. */
 const QUIET = [1, 3];
 const DONE = [0, 2];
@@ -28,9 +30,15 @@ interface Props {
 /** Spelaren laddas först när man trycker på spela. Filmen visas då i en biograf över hela sidan. */
 export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = false }: Props) {
   const dm = step.provider === 'dailymotion';
-  const site = dm ? 'Dailymotion' : 'YouTube';
-  const page = dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
+  // SVT Play går inte att bädda in (frame-ancestors bara svt.se): filmen öppnas på svtplay.se i en ny flik.
+  const svt = step.provider === 'svtplay';
+  const site = svt ? 'SVT Play' : dm ? 'Dailymotion' : 'YouTube';
+  const page = svt ? `${SVTPLAY}/video/${step.videoId}` : dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
+  useOutsideHold(svt);
   const [open, setOpen] = useState(false);
+  /** Extraklippet (bonus) spelas i samma biograf, med egen position. */
+  const [extra, setExtra] = useState(false);
+  const extraAt = useRef(0);
   /** Var filmen stängdes, så att den fortsätter där. */
   const at = useRef(0);
   const card = useFitHeight(fit);
@@ -42,17 +50,39 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
       <section ref={card} className={`video-card ${fit ? 'video-card--fit' : ''}`} aria-label="Filmklipp">
         <div className="gh-tv">
-          <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
-            <span aria-hidden="true">▶</span>
-            Spela filmen
-            <small>Filmen visas från {site}</small>
-          </button>
+          {svt ? (
+            <a className="gh-tv__play" href={page} target="_blank" rel="noopener noreferrer" onClick={() => sound.hold(true)}>
+              <span aria-hidden="true">▶</span>
+              Spela filmen
+              <small>Öppnas på SVT Play i en ny flik ↗</small>
+            </a>
+          ) : (
+            <button type="button" className="gh-tv__play" onClick={() => setOpen(true)}>
+              <span aria-hidden="true">▶</span>
+              Spela filmen
+              <small>Filmen visas från {site}</small>
+            </button>
+          )}
         </div>
-        <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
-          Fungerar inte filmen? Öppna den på {site} ↗
-        </a>
+        {!svt && (
+          <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
+            Fungerar inte filmen? Öppna den på {site} ↗
+          </a>
+        )}
       </section>
+      {step.bonus && (
+        <aside className="video-bonus">
+          {step.bonus.kicker && <p className="video-bonus__kicker">{step.bonus.kicker}</p>}
+          <button type="button" className="video-bonus__link" onClick={() => setExtra(true)}>
+            <span className="video-bonus__icon" aria-hidden="true">▶</span>
+            {step.bonus.text || 'Se ett längre klipp'}
+          </button>
+        </aside>
+      )}
       {open && <Cinema step={step} at={at} onClose={() => setOpen(false)} />}
+      {extra && step.bonus && (
+        <Cinema step={{ ...step, id: `${step.id}-extra`, title: step.bonus.kicker || step.title, videoId: step.bonus.videoId, provider: step.bonus.provider, clipStart: null, clipEnd: null }} at={extraAt} onClose={() => setExtra(false)} />
+      )}
       {step.question && act && (hogwarts ? <HogwartsObservation step={step} busy={busy} act={act} /> : <Observation step={step} busy={busy} act={act} />)}
       {!last && (!step.question || step.done) && (
         <button className="btn btn--primary btn--big gh-next" disabled={busy} onClick={onNext}>
@@ -61,6 +91,26 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
       )}
     </>
   );
+}
+
+/**
+ * Film som öppnas i en annan flik (SVT Play): bakgrundsljudet är tyst medan man är borta och kommer tillbaka
+ * när luckan syns igen.
+ */
+function useOutsideHold(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const back = () => {
+      if (document.visibilityState === 'visible') sound.hold(false);
+    };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
+      sound.hold(false);
+    };
+  }, [on]);
 }
 
 /**
@@ -103,8 +153,27 @@ function useFitHeight(on: boolean) {
 }
 
 /** Observationsfråga om filmklippet (återanvändbar). Svaret finns i klippet; servern rättar. */
-function Observation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
+/**
+ * Observationsfrågans svar (båda vyerna): ett klick på ett alternativ prövas på servern och fel alternativ markeras.
+ * Testverktygen markerar rätt alternativ (Autofyll) eller svarar med det på samma sätt som ett klick (Slutför).
+ */
+function useObservation(step: AdventureStepView, act: Act) {
   const [wrong, setWrong] = useState<number[]>([]);
+  const [testPick, setTestPick] = useState<number | null>(null);
+  const answer = async (i: number) => {
+    setTestPick(null);
+    if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
+  };
+  useTestHandle({
+    fill: (s) => typeof s.correct === 'number' && setTestPick(s.correct),
+    submit: (s) => (typeof s.correct === 'number' ? answer(s.correct) : undefined),
+  });
+  const mark = (i: number) => testMark(!step.done && testPick === i);
+  return { wrong, answer, mark };
+}
+
+function Observation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
+  const { wrong, answer, mark } = useObservation(step, act);
   const right = step.done ? (step.correct ?? null) : null;
   return (
     <div className="observe">
@@ -117,11 +186,9 @@ function Observation({ step, busy, act }: { step: AdventureStepView; busy: boole
           <button
             key={i}
             type="button"
-            className={`observe__option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''}`}
+            className={`observe__option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''} ${mark(i)}`}
             disabled={busy || step.done || wrong.includes(i)}
-            onClick={async () => {
-              if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
-            }}
+            onClick={() => void answer(i)}
           >
             {o}
           </button>
@@ -147,18 +214,16 @@ function Observation({ step, busy, act }: { step: AdventureStepView; busy: boole
  * hw-option). Fråga, svar och återkoppling ligger i en sammanhållen ruta.
  */
 function HogwartsObservation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
-  const [wrong, setWrong] = useState<number[]>([]);
+  const { wrong, answer, mark } = useObservation(step, act);
   const right = step.done ? (step.correct ?? null) : null;
   return (
     <div className="observe hw-sort hw-observe">
       <p className="hw-sort__question ds-question">{step.question}</p>
       <ChoiceGrid
-        onPick={async (i) => {
-          if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
-        }}
+        onPick={(i) => void answer(i)}
         choices={(step.options ?? []).map((o, i) => ({
           index: i,
-          className: `hw-option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''}`,
+          className: `hw-option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''} ${mark(i)}`,
           disabled: busy || step.done || wrong.includes(i),
           content: <span>{o}</span>,
         }))}
@@ -186,7 +251,9 @@ function HogwartsObservation({ step, busy, act }: { step: AdventureStepView; bus
 function Cinema({ step, at, onClose }: { step: AdventureStepView; at: { current: number }; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [start] = useState(() => Math.floor(at.current));
+  // Utsnitt (clipStart/clipEnd): filmen börjar tidigast vid clipStart; ett avbrutet klipp fortsätter där det var.
+  const [start] = useState(() => Math.max(Math.floor(at.current), step.clipStart ?? 0));
+  const end = step.clipEnd && step.clipEnd > start ? `&end=${step.clipEnd}` : '';
   const [upright, setUpright] = useState(false);
   const close = useRef(onClose);
   close.current = onClose;
@@ -262,7 +329,7 @@ function Cinema({ step, at, onClose }: { step: AdventureStepView; at: { current:
           src={
             dm
               ? `${DAILYMOTION}/embed/video/${step.videoId}?autoplay=1&queue-enable=false&ui-start-screen-info=0`
-              : `${HOST}/embed/${step.videoId}?rel=0&playsinline=1&autoplay=1&enablejsapi=1${start > 3 ? `&start=${start}` : ''}&origin=${encodeURIComponent(location.origin)}`
+              : `${HOST}/embed/${step.videoId}?rel=0&playsinline=1&autoplay=1&enablejsapi=1${start > 3 || step.clipStart ? `&start=${start}` : ''}${end}&origin=${encodeURIComponent(location.origin)}`
           }
           title={step.title || 'Film'}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"

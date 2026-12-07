@@ -1,5 +1,6 @@
 import { soundLevels } from '../../soundSettings';
 import { VOICE_DIR, voiceClips, voiceKey } from '../../voice';
+import { getVolume, playVoice, releaseMedia, setVolume, type VoicePlayer } from '../../audioEngine';
 /**
  * Ljudeffekter och röster i Albert & Herberts jul. Bakgrundsmusiken är riktiga inspelningar och spelas av sound.ts.
  * Telefon, trumvirvel och cymbal är inspelningar (RECORDED); några korta pip och vinstfanfaren skapas med Web Audio.
@@ -38,7 +39,7 @@ class AlbertAudio {
   private noise!: AudioBuffer;
   private audible = false;
   private voices: SpeechSynthesisVoice[] = [];
-  private clip: HTMLAudioElement | null = null;
+  private clip: VoicePlayer | null = null;
 
   /** Falskt när ljudet är avstängt, fliken dold eller en film spelas. */
   setAudible(on: boolean) {
@@ -145,16 +146,18 @@ class AlbertAudio {
   /** Spelar en bit av en inspelning och tonar ut den. */
   private recording({ src, from, ms, volume }: Recording) {
     const audio = new Audio(src);
-    audio.volume = volume * soundLevels.effects();
+    setVolume(audio, volume * soundLevels.effects());
     audio.currentTime = from;
     void audio.play().catch(() => undefined);
-    // Uttoningen börjar 300 ms före slutet. Stängs ljudet av tystnar klippet direkt.
+    // Uttoningen börjar 300 ms före slutet. Stängs ljudet av tystnar klippet direkt. Volymen läses via getVolume,
+    // eftersom iOS inte låter sidan ändra volume på ljudelementet (då tog uttoningen aldrig slut, se audioEngine.ts).
     window.setTimeout(() => {
       const step = window.setInterval(() => {
-        if (!this.audible || audio.volume <= 0.05) {
+        if (!this.audible || getVolume(audio) <= 0.05) {
           window.clearInterval(step);
           audio.pause();
-        } else audio.volume = Math.max(0, audio.volume - volume / 6);
+          releaseMedia(audio);
+        } else setVolume(audio, getVolume(audio) - volume / 6);
       }, 50);
     }, Math.max(0, ms - 300));
   }
@@ -253,9 +256,14 @@ class AlbertAudio {
     }
     if (!this.audible) return false;
     this.hush();
-    const audio = new Audio(VOICE_DIR + file);
+    // Gemensamma ljudmotorn (audioEngine.ts): fungerar på iOS även utanför klicket; spärrat ljud ger tyst väntan i
+    // replikens längd, så att samtalet inte rusar förbi.
+    const audio = playVoice(VOICE_DIR + file, 0.9);
+    if (!audio) {
+      await this.say(text, who);
+      return false;
+    }
     this.clip = audio;
-    audio.volume = 0.9;
     await new Promise<void>((resolve) => {
       const done = () => {
         window.clearTimeout(guard);
@@ -266,11 +274,6 @@ class AlbertAudio {
       audio.addEventListener('ended', done, { once: true });
       audio.addEventListener('error', done, { once: true });
       audio.addEventListener('pause', done, { once: true });
-      audio.play().catch(() => {
-        // Spärrad uppspelning: talsyntesen tar över så att repliken ändå hörs.
-        window.clearTimeout(guard);
-        void this.say(text, who).then(done);
-      });
     });
     return true;
   }

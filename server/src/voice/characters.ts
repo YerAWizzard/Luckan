@@ -4,6 +4,9 @@
  * Sprak och Albert har kvar sina Piper-röster (scripts/robot-voice.py) och påverkas inte.
  */
 import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LUCKA6_RINGVAN_DOKTORN, LUCKA6_RESULTAT_DOKTORN, LUCKA6_RINGVAN_SPELAREN, LUCKA6_SPELAREN } from './lucka6.js';
+import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
+import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
+import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
 
 export interface VoiceVariant {
   id: string;
@@ -136,5 +139,164 @@ export const CHARACTERS: Record<string, Character> = {
         description: `A powerful, theatrical, creaky old male voice with great resonance, like an old storyteller in a vast stone hall. Thoughtful and dramatic; when announcing a Hogwarts house the voice becomes loud, powerful and triumphant. ${HAT_BASE}`,
       },
     ],
+  },
+  // Lucka 11 (Shrek – Julkaos i träsket): designade svenska röster (Voice Design), en variant var. Inga imitationer av
+  // filmens skådespelare, bara karaktärstyper. Sparade i användarens ElevenLabs-konto 2026-12-06 (--approve).
+  shrek: {
+    name: 'Shrek (lucka 11)',
+    voiceId: 'DE5SA8LII7Avwl4ILqg3',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA11_SHREK.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_SHREK),
+    sample: 'Ingen hemma! Det här är ett tomt träsk. Väldigt tomt. Väldigt ekande. Jag har en enda liten plan i år: julafton i lugn och ro. Ingen sång, inga gäster, inget glitter. Bara jag, en brasa och en kopp varmt snigelte. Är det för mycket begärt?',
+    variants: [
+      {
+        id: 'brummig',
+        label: 'Stor, djup och brummig med torr humor',
+        description: 'A huge, deep, warm but grumpy male voice of a big gentle swamp giant in a cartoon comedy. Gruff, slightly rough and rumbling, middle-aged, dry sarcastic humor, often sighing, unhurried; underneath it a soft heart. Not an imitation of any real actor. Speaks natural, fluent Swedish with a native Swedish accent.',
+      },
+    ],
+  },
+  asnan: {
+    name: 'Åsnan (lucka 11)',
+    voiceId: 'Le06c80fB0GCmrI4rhUg',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA11_ASNAN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_ASNAN),
+    sample: 'God juuul! Gissa vem som är här! Det är jag! Jag har gjort en lista: julklappar, julmat, julgran, julsånger, julbak, juldans, julmys och jul-jul! Vad är jul-jul? Det är som jul, fast två gånger! Ha ha ha!',
+    variants: [
+      {
+        id: 'pratig',
+        label: 'Snabbpratande, överentusiastisk och fnissig',
+        description: 'A fast-talking, hyperactive, high-energy adult male voice of a cartoon comedy sidekick: cheerful, bouncy, slightly raspy and nasal, cracks into giggles and squeals of excitement, talks a mile a minute. Not an imitation of any real actor. Speaks natural, fluent Swedish with a native Swedish accent.',
+      },
+    ],
+  },
+  pepparkaksgubben: {
+    name: 'Pepparkaksgubben (lucka 11)',
+    voiceId: 'dTd3X96T1WYq283Jz1ay',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA11_PEPPARKAKSGUBBEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_PEPPARKAKSGUBBEN),
+    sample: 'Hallå! Släpp ut mig! Det är trångt här inne! Tack, främling, du har varma händer och inga tänder på väg mot mig. Men vänta nu, vänta, vänta, vänta! Något fattas. Jag känner det ända in i degen! Jag är en kaka med principer!',
+    variants: [
+      {
+        id: 'pipig',
+        label: 'Liten, ljus, pipig och kaxig',
+        description: 'A tiny, very high-pitched, squeaky male voice of a small, feisty cartoon cookie man: quick, nasal, bossy and dramatic, with sudden outbursts and a brave little attitude. Not an imitation of any real actor. Speaks natural, fluent Swedish with a native Swedish accent.',
+      },
+    ],
+  },
+  'spelaren-11': {
+    name: 'Spelaren (kvinnlig, lucka 11)',
+    // Samma röst som spelaren i lucka 6 ("Kvinnlig player", befintlig svensk röst i användarens ElevenLabs-konto).
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: LUCKA11_SPELAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA11_SPELAREN),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 7 (Trolltider – En trollsk jul): befintliga röster ur kontot och ElevenLabs bibliotek (användarens beslut 2026-12-06:
+  // inga nya anpassade röster). Inga imitationer av seriens skådespelare. Varianterna nedan är bara de oanvända Voice Design-proven. Repliker i lucka7.ts (egen dialog, inget ur serien).
+  vatten: {
+    name: 'Vätten (lucka 7)',
+    // Befintlig röst "Sorting hat - svenska" (äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5).
+    voiceId: 'qHsZ5ZYl4gJQdCsKnJe2',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA7_VATTEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_VATTEN),
+    sample: 'Nämen, se där. En besökare i gläntan, mitt i december! Välkommen. Stampa av snön, så blir det inga blöta fotspår på min trappa. Det här är gläntan. Här bor trollen, fast de är inte större än en kotte. Man får titta noga, och man får vara lite tyst.',
+    variants: [
+      {
+        id: 'gammal',
+        label: 'Gammal, vänlig och lite knarrig husvätte',
+        description: 'A small, very old and kind Swedish household gnome who lives under the stairs: a warm, slightly creaky and soft-spoken elderly male voice, unhurried, gently humorous and a little fussy, like a grandfather telling a fairy tale by the fire. Not an imitation of any real actor.',
+      },
+    ],
+  },
+  kleva: {
+    name: 'Kleva (lucka 7)',
+    // Befintlig biblioteksröst "Jessica - Playful, Bright, Warm" (ljus, lekfull och busig), talar svenska via language sv.
+    voiceId: 'cgSgspJ2msm6clMCkdW9',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA7_KLEVA.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_KLEVA),
+    sample: 'Hallå där! Är det du som ska hjälpa oss? Säg att det är du! Varje år tänder fen gläntans julljus med ett trollord, men i natt blåste det så förskräckligt att ordet flög sin väg. Och nu får du en julklapp. Det har jag bestämt!',
+    variants: [
+      {
+        id: 'busig',
+        label: 'Liten, busig och ivrig trollflicka',
+        description: 'A tiny, lively and mischievous little female forest troll in a cosy Swedish fairy tale: bright, quick and eager, a bit bossy and full of giggles, warm-hearted and playful. Adult voice actress playing a small cartoon troll. Not an imitation of any real actor.',
+      },
+    ],
+  },
+  dorabella: {
+    name: 'Dorabella (lucka 7)',
+    // Befintlig biblioteksröst "Lily - Velvety Actress" (mjuk, vänlig och sagolik kvinnoröst), talar svenska via language sv.
+    voiceId: 'pFZP5JQG7iQjIQuC4Bku',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA7_DORABELLA.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_DORABELLA),
+    sample: 'Ljus! Där var det ju. Tack, kära vän. Jag har letat efter det ordet sedan i går kväll. Ljus över gläntan, ljus över snön, ljus i varje litet trollfönster. Den är lite magisk, din julklapp. Och det ingår fika.',
+    variants: [
+      {
+        id: 'skimrande',
+        label: 'Ljus, mild och skimrande fe',
+        description: 'A gentle, sweet and luminous female fairy voice from a Swedish winter fairy tale: soft, melodic and kind, slightly breathy with a sparkle of wonder and warmth, calm and graceful. Not an imitation of any real actor or singer.',
+      },
+    ],
+  },
+  'spelaren-7': {
+    name: 'Spelaren (kvinnlig, lucka 7)',
+    // Samma röst som spelaren i lucka 6 och 11 ("Kvinnlig player", befintlig svensk röst i användarens ElevenLabs-konto).
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: LUCKA7_SPELAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA7_SPELAREN),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 8 (Merry Christmas, Mr. Bean!): befintliga röster ur kontot (inga nya anpassade röster, ingen imitation av
+  // Rowan Atkinson eller Matilda Ziegler). Alla repliker är engelska med svenska undertexter; berättarraderna läses inte
+  // upp och spelaren har inga repliker. Repliker i lucka8.ts.
+  'irma-en': {
+    name: 'Irma Gobb, engelska (lucka 8)',
+    // Befintlig biblioteksröst "Alice - Clear, Engaging Educator" (tydlig brittisk kvinnoröst).
+    voiceId: 'Xb7hH8MSUJpSbSDYk0k2',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA8_IRMA_EN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA8_IRMA_EN),
+    sample: '',
+    variants: [],
+  },
+  // Mr. Bean: befintlig biblioteksröst "Callum - Husky Trickster" (lite hes och busig brittisk mansröst).
+  'bean-en': {
+    name: 'Mr. Bean, engelska (lucka 8)',
+    voiceId: 'N2lVS1w4EtoT3dr4eOWO',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA8_BEAN_EN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA8_BEAN_EN),
+    sample: '',
+    variants: [],
+  },
+  // Teddy talar inte: det är Bean som piper med tillgjord nallröst (samma röst, falsett via känslotaggar).
+  teddy: {
+    name: 'Teddy (Bean med nallröst, lucka 8)',
+    voiceId: 'N2lVS1w4EtoT3dr4eOWO',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA8_TEDDY.map(([t]) => t),
+    say: Object.fromEntries(LUCKA8_TEDDY),
+    sample: '',
+    variants: [],
   },
 };

@@ -378,6 +378,8 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  /* SVT Play-filmer: knappen är en länk till en ny flik. */
+  text-decoration: none;
 }
 .gh-tv__play span {
   width: 68px;

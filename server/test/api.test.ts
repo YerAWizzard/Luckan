@@ -210,6 +210,9 @@ describe('Adventskalendern API', () => {
     expect(wrong.body.adventure.current).toBe(1);
     const redeemUrl = `/api/calendars/${calId}/blocks/${block.id}/redeemed`;
     expect((await frida.put(redeemUrl).set(H).send({ redeemed: true })).status).toBe(403);
+    // Mina vouchers visar inte belöningen förrän den är nådd.
+    const vouchersUrl = `/api/calendars/${calId}/vouchers`;
+    expect(JSON.stringify((await frida.get(vouchersUrl)).body)).not.toContain('HEMLIG-BELÖNING');
 
     const right = await act(frida, { type: 'answer', stepId: 'r1', answer: 'hemligt-svar' });
     expect(right.body.correct).toBe(true);
@@ -220,6 +223,11 @@ describe('Adventskalendern API', () => {
     expect((await read()).data.current).toBe(3);
     expect((await frida.put(redeemUrl).set(H).send({ redeemed: true })).status).toBe(200);
     expect((await read()).data.steps[3].redeemed).toBe(true);
+    const vouchers = (await frida.get(vouchersUrl)).body.vouchers as { kind: string; blockId: string; code: string; redeemed: boolean }[];
+    expect(vouchers.find((v) => v.kind === 'reward')).toMatchObject({ blockId: block.id, code: 'HEMLIG-BELÖNING', redeemed: true });
+    expect(vouchers.find((v) => v.kind === 'giftcard')).toMatchObject({ redeemed: true });
+    // Olle har inte öppnat några luckor och har inga vouchers.
+    expect((await olle.get(vouchersUrl)).body.vouchers).toEqual([]);
 
     // Utan rutan syns ingen markering och den kan inte heller sättas. Läget i äventyret finns kvar.
     const saveWith = (redeemable: boolean) =>
@@ -494,5 +502,29 @@ describe('Adventskalendern API', () => {
     await admin.delete(`/api/admin/users/${fridaInfo.id}/codes/${codes.body.codes[0].id}`).set(H).expect(200);
     expect((await request(t.app).post('/api/auth/code').set(H).send({ code: fridaInfo.code })).status).toBe(401);
     expect((await frida.get('/api/calendars')).status).toBe(401); // kodsessioner avslutas vid återkallning
+  });
+
+  it('administratören stänger en lucka: oöppnad igen och egna framsteg borta, mottagarens kvar', async () => {
+    const door = doors[1];
+    await admin.post(`/api/calendars/${calId}/doors/${door.id}/open`).set(H).expect(200);
+    const block = (await admin.get(`/api/calendars/${calId}/doors/${door.id}`)).body.blocks[0];
+    const act = (who: Agent) => who.post(`/api/calendars/${calId}/blocks/${block.id}/adventure`).set(H).send({ type: 'next', stepId: 'intro' });
+    expect((await act(admin)).body.adventure.current).toBe(1);
+    const others = () => t.db.prepare('SELECT COUNT(*) AS n FROM adventure_progress WHERE block_id = ? AND user_id = ?').get(block.id, fridaInfo.id);
+    const othersBefore = others();
+
+    // Bara administratörer får stänga luckor.
+    expect((await olle.delete(`/api/calendars/${calId}/doors/${door.id}/opening`).set(H)).status).toBe(403);
+
+    const res = await admin.delete(`/api/calendars/${calId}/doors/${door.id}/opening`).set(H).expect(200);
+    expect(res.body.blockIds).toEqual([block.id]);
+    const view = await admin.get(`/api/calendars/${calId}`);
+    expect(view.body.doors.find((d: { id: string }) => d.id === door.id).state).toBe('openable');
+    expect((await admin.get(`/api/calendars/${calId}/doors/${door.id}`)).status).toBe(403);
+
+    // Öppnas igen från början.
+    const reopened = await admin.post(`/api/calendars/${calId}/doors/${door.id}/open`).set(H).expect(200);
+    expect(reopened.body.blocks[0].data.current).toBe(0);
+    expect(others()).toEqual(othersBefore);
   });
 });

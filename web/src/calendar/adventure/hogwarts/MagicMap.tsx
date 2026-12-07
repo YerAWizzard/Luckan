@@ -3,6 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import { useSaved } from '../progress/Saved';
 import { playEffect } from '../../sound';
+import { testMark, useTestHandle } from '../testing/TestTools';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { Hints, type Act } from '../Hints';
@@ -51,9 +52,32 @@ function FindMap({ step, busy, last, act, onNext }: Props) {
     }
   }
 
-  async function choose() {
-    if (!picked) return;
-    const ok = await act({ type: 'choose', stepId: step.id, place: picked });
+  /** Testverktygens Autofyll för lösenordet som väcker kartan (markeras, skickas inte). */
+  const [testWord, setTestWord] = useState<number | null>(null);
+  // Testverktygen: först väcks kartan (rätt lösenord, som ett klick), sedan väljs och prövas rätt plats.
+  useTestHandle({
+    fill: (s) => {
+      if (!awake && typeof s.unlock === 'number') setTestWord(s.unlock);
+      else if (awake) setPicked(String(s.place));
+    },
+    submit: async (s) => {
+      if (!awake && typeof s.unlock === 'number') await wake(s.unlock);
+      else if (awake) {
+        setPicked(String(s.place));
+        await choose(String(s.place));
+      }
+    },
+    // Slutför alla: lösenordet (om kartan inte vaknat) och sedan platsen, båda på vanligt sätt.
+    submitAll: async (s) => {
+      if (!awake && typeof s.unlock === 'number') await wake(s.unlock);
+      setPicked(String(s.place));
+      await choose(String(s.place));
+    },
+  });
+
+  async function choose(place: string | null = picked) {
+    if (!place) return;
+    const ok = await act({ type: 'choose', stepId: step.id, place });
     if (ok === false) setWrong((w) => w + 1);
     if (ok) hogwarts.effect('sparkle');
   }
@@ -145,7 +169,7 @@ function FindMap({ step, busy, last, act, onNext }: Props) {
           <p className="hw-unlock__prompt">{step.unlock.prompt}</p>
           <div className="hw-sort__options">
             {step.unlock.options.map((o, i) => (
-              <button key={i} type="button" className="hw-option" disabled={busy} onClick={() => void wake(i)}>
+              <button key={i} type="button" className={`hw-option ${testMark(testWord === i)}`} disabled={busy} onClick={() => void wake(i)}>
                 <em>”{o}”</em>
               </button>
             ))}

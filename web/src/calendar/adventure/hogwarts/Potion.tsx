@@ -6,6 +6,7 @@ import { Hints, type Act } from '../Hints';
 import { DigitFound } from '../greveholm/Ghosts';
 import { SymbolFound } from '../symbols/Symbols';
 import { useSaved } from '../progress/Saved';
+import { useTestHandle } from '../testing/TestTools';
 import { ActionRow } from '../quiz/QuizParts';
 import { IngredientArt } from './Ingredients';
 import { hogwarts } from './hogwartsAudio';
@@ -96,9 +97,18 @@ export function Potion({ step, busy, last, act, onNext, storageKey }: Props) {
     hogwarts.effect('sparkle', 0.35);
   }
 
-  async function brew() {
+  // Testverktygen: ingredienserna läggs i kitteln i rätt ordning (Autofyll) och bryggs som med knappen (Slutför).
+  useTestHandle({
+    fill: (s) => setPot(s.order as string[]),
+    submit: async (s) => {
+      setPot(s.order as string[]);
+      await brew(s.order as string[]);
+    },
+  });
+
+  async function brew(order: string[] = pot) {
     hogwarts.effect('wand');
-    const ok = await act({ type: 'arrange', stepId: step.id, order: pot });
+    const ok = await act({ type: 'arrange', stepId: step.id, order });
     if (ok === false) {
       setWrong((w) => w + 1);
       setPot([]);

@@ -70,7 +70,6 @@ Bakgrunderna är riktiga foton och målningar från Wikimedia Commons, hämtade 
 | Fil (web/public/…) | Steg | Verk | Upphov | Licens |
 |---|---|---|---|---|
 | hogwarts/slott-sno.jpg | Brevet | [Burg Hohenzollern im Winter](https://commons.wikimedia.org/wiki/File:Burg-Hohenzollern-Winter.jpg) | Björn Appel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| hogwarts/stora-salen.jpg | Används inte (Christ Church Hall i Oxford, inte filmens Stora sal) | [Hall of Christ Church, Oxford 2025-05-04](https://commons.wikimedia.org/wiki/File:Hall_of_Christ_Church,_Oxford_2025-05-04.jpg) | Andy Li | CC0 |
 | hogwarts/stora-salen-studio.jpg | Jul i Stora salen och Sorteringshatten (filmens riktiga Stora sal; återställd 2026-12-04 på användarens begäran) | [Hogwart‘s Great Hall, Warner Bros Harry Potter Studio, London 03](https://commons.wikimedia.org/wiki/File:Hogwart%E2%80%98s_Great_Hall,_Warner_Bros_Harry_Potter_Studio,_London_03.jpg), foto 2013 av filmkulissen i Warner Bros. Studio Tour London | Ank Kumar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | hogwarts/sorteringshatten.jpg | Sorteringshatten (filmrekvisitan, beskuren i CSS) | [Le choixpeau magique, La Cité du Cinéma](https://commons.wikimedia.org/wiki/File:SortingHat_HarryPotterExhibition_CiteDuCinema_ParisSaintDenis(19).jpg) | Suzelfe | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | hogwarts/trolldryck.jpg | Trolldrycken | [Warming Room, Lacock Abbey (DSC00888)](https://commons.wikimedia.org/wiki/File:Warming_Room_-_Lacock_Abbey_-_Wiltshire,_England_-_DSC00888.jpg) | Daderot | Public domain |
@@ -87,7 +86,7 @@ Bakgrunderna är riktiga foton och målningar från Wikimedia Commons, hämtade 
 | protected/hogwarts/vapen-2000.png (skyddad, `/api/protected/hogwarts/vapen-2000.png`) | Alternativ (välj i admin, Skolvapnet) | [therowlinglibrary.com/hogwarts-crests](https://www.therowlinglibrary.com/hogwarts-crests/), `hogwarts_school_crest.zip`, hämtad 2026-12-04; enligt sajten ur Warner Bros. style guide (2000) | Warner Bros. | © & TM Warner Bros. Fansajt, inte rättighetshavaren; sajten anger att vapnen tillhör Warner Bros. och tillåter personligt bruk men inte försäljning. ⚠ **Granskas före offentlig lansering** |
 | hogwarts/vapen.svg | Används inte längre (tidigare brevhuvud) | [Coat of arms Hogwart with motto](https://commons.wikimedia.org/wiki/File:Coat_of_arms_Hogwart_with_motto.svg) | Jmh2o (Wikimedia Commons) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ⚠ |
 
-**Stora salen** (scenerna greathall och sortinghall) visar filmens riktiga Stora sal (`stora-salen-studio.jpg`, kulissen i Warner Bros. Studio Tour). Christ Church Hall i Oxford (`stora-salen.jpg`) används inte. Något fritt licensierat foto eller filmstill av den julpyntade Stora salen finns inte; filmstillbilder är upphovsrättsskyddade och har inte laddats ner. En egen, lagligt anskaffad bild kan läggas in som Egen bakgrundsbild på steget i admin. **Skolvapnet** är filmens vapen från harrypotter.com (`vapen-film.png`), i originalfärg. Den vita bakgrunden har tagits bort lokalt, och bilden är beskuren och nedskalad; inget annat är ändrat. Vapnet ur style guiden från 2000 (`vapen-2000.png`) finns som alternativ via brevstegets inställning Skolvapnet i admin. Båda tillhör Warner Bros. och flaggas för granskning.
+**Stora salen** (scenerna greathall och sortinghall) visar filmens riktiga Stora sal (`stora-salen-studio.jpg`, kulissen i Warner Bros. Studio Tour). (Ett tidigare, oanvänt foto av Christ Church Hall i Oxford togs bort 2026-12-07.) Något fritt licensierat foto eller filmstill av den julpyntade Stora salen finns inte; filmstillbilder är upphovsrättsskyddade och har inte laddats ner. En egen, lagligt anskaffad bild kan läggas in som Egen bakgrundsbild på steget i admin. **Skolvapnet** är filmens vapen från harrypotter.com (`vapen-film.png`), i originalfärg. Den vita bakgrunden har tagits bort lokalt, och bilden är beskuren och nedskalad; inget annat är ändrat. Vapnet ur style guiden från 2000 (`vapen-2000.png`) finns som alternativ via brevstegets inställning Skolvapnet i admin. Båda tillhör Warner Bros. och flaggas för granskning.
 
 ⚠ **Flaggat för granskning:** vapnen (Hogwarts och elevhemmen) och fotona från Warner Bros. Studio Tour (`sorteringshatten.jpg`, `trolldryckssalen.jpg`) har fria licenser på Commons, men motiven (Hogwarts vapen, filmkulissen) är Warner Bros. varumärken och upphovsrättsskyddade verk. Det fungerar för ett privat, icke-kommersiellt familjeprojekt men ska granskas eller ersättas före en offentlig eller kommersiell lansering. Detsamma gäller namn och figurer ur Harry Potter i texterna.
 
@@ -169,6 +168,70 @@ Faktagranskning av quizet (2026-12-02): julkalendern sändes 1982 (SVT Play, jul
 
 **Hogsmeade på vouchern (lucka 5):** `web/public/hogwarts/hogsmeade.webp` (2000 × 500, 4:1, används i `hogwarts/HogsmeadeVoucher.tsx`) är en AI-genererad bild som användaren har tagit fram och tillhandahållit 2026-12-05. Den är fri från foton av tredje part. Snön och guldpartiklarna är CSS-animationer ovanpå bilden. Den önskade bilden från PR TIMES var ett pressfoto utan öppen licens och används inte.
 
+## Temat Jul på Liseberg (liseberg, lucka 15)
+
+Bilderna ligger i mediabiblioteket (TEST: importerade 2026-12-06 med `npm run library:import`) och kan bytas i admin.
+
+| Bild | Media-id (TEST) | Källa | Licens |
+|---|---|---|---|
+| Lisebergskaninen i julkläder (figur ovanför rutan och avatar på resultatet). Utsnitt (720 × 984) av kaninen i röd mössa ur Lisebergs bild "Julkaniner" | `4QUMWZdbG2Xbl7Mh` | Liseberg AB, [liseberg.se/jul](https://www.liseberg.se/jul/), fil `liseberg_kaninerna_portratt_2_jpl23.jpg` | Upphovsrättsskyddad, **endast privat bruk**. Flaggas före en eventuell offentlig lansering. Ingen officiell friställd (transparent) version hittades; be Lisebergs presstjänst om en PNG om bakgrunden ska bort |
+| Jul på Liseberg (bakgrund i alla steg). Nedskalad till 2000 × 2877 | `KYla445ZfPYtJ7rw` | Liseberg AB via [Mynewsdesk](https://www.mynewsdesk.com/se/liseberg/images/jul-paa-liseberg-1122098) | Creative Commons erkännande (enligt Mynewsdesk). Ange Liseberg AB |
+
+I PROD finns bilderna inte ännu: ladda upp dem i admin (eller med `library:import`) och byt id:n i `data/lucka15-liseberg.json` före import.
+
 ## Spelaravatarer
 
 `web/public/avatars/spelare-man.svg` och `spelare-kvinna.svg` är egna, enkla generiska figurer (SVG) skapade för projektet. Inga licensvillkor. Cyberbotarna i lucka 6 använder samma friställda Cyberman-bild som Cybermannen (se Doctor Who-avsnittet).
+
+## Lucka 11 (Shrek – Julkaos i träsket)
+
+- **Bakgrund:** Shreks träskhus i snö, stillbild ur Shrek the Halls (DreamWorks Animation, 2007, ©), beskuren ur användarens egen referensbild (kalenderkortet för lucka 11). Ligger i bildbiblioteket (lucka 11-miljön: `JpzTC1yCW7cSnUvA`; vid integration i TEST importeras den med `npm run library:import` och får ett nytt id som sätts i luckans JSON). 668×612 px, upphovsrättsskyddad, endast privat bruk, flaggas inför en eventuell offentlig lansering. Används i alla steg och för träsket som tänds (`awaken`, ljuset sprids från huset, x 45 %, y 58 %). Tidigare tillfällig bakgrund: "Slottsviken vinter" (Musicus, Wikimedia Commons, CC BY-SA 3.0, `ou_INNzhczmY8cMX`).
+- **Porträtt i samtalen (DreamWorks Animation, ©, endast privat bruk, flaggas inför en eventuell offentlig lansering):** kvadratiska ansiktsutsnitt för de runda bildrutorna, samma bild i alla steg. Åsnan och Pepparkaksgubben är friställda figurbilder som lagts på en ljus snötonad bakgrund.
+  - Shrek i tomteluva: julbild (DreamWorks Animation), beskuren ur användarens referensbild för lucka 11. Bildbibliotekets id i lucka 11-miljön: `UjVwNpaRqOvKnted` (220×220).
+  - Åsnan: officiell figurbild "Donkey (Shrek).png" via Wikipedia (https://en.wikipedia.org/wiki/File:Donkey_(Shrek).png, icke-fri bild), `BbPs34St9vb_Y2hu` (170×170).
+  - Pepparkaksgubben: officiell figurbild "GingerbreadManTransparent.png" via WikiShrek på Fandom (https://shrek.fandom.com/wiki/Gingerbread_Man), `nHpS-YYbhCpqb25J` (200×200).
+  - Vid integration i TEST importeras bilderna med `npm run library:import` (nya id sätts i luckans `cast`).
+- **Övriga miljöbilder från Shrek the Halls (DreamWorks Animation, ©):** inga utöver bakgrunden. Figurerna visas inte längre som platshållare med initial.
+- **Rebusens bilder:** emoji (systemets typsnitt), som i lucka 2 och 4.
+- **Typsnitt:** IM FELL English (redan i projektet, OFL) som sagoboksrubrik i temat `shrek`.
+- **Kandidatkällor för autentiska bilder (sökta 2026-12-06, inget hämtat):** Universal Pictures Home Entertainment, filmsida och presskit (https://www.universalpicturesathome.com/movies/shrek-the-halls); ABC Media Relations, pressbilder från ABC:s sändningar (dgepress.com, kräver pressinloggning); IMDb, foto- och videogalleri (https://www.imdb.com/title/tt0897387/); Shrek Wiki (fandom), galleri för Shrek the Halls (spärrar automatisk hämtning, HTTP 402); stillbilder ur de officiella klippen (TNT, Universal Pictures At Home). Nedladdningen väntar på att användaren själv godkänner den i chatten.
+
+## Lucka 7: Trolltider – En trollsk jul
+
+| Fil / bibliotek | Används till | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| Bildbiblioteket `TtBauer1913Glant` (`library/TtBauer1913Glant.jpg`, nedskalad till 1600 px) | Bakgrund i alla steg (trollskogen) | [Wikimedia Commons: John Bauer – The Princess and the Trolls](https://commons.wikimedia.org/wiki/File:John_Bauer_-_The_Princess_and_the_Trolls_-_Google_Art_Project.jpg) (Google Art Project, Nationalmuseum NMB 363) | John Bauer (1913) | Public domain |
+| Bildbiblioteket `TtKlevaPortratt1` (400 × 400, beskuren) | Klevas porträtt i samtalen och på julkortet | [Aftonbladet, Julkalendrarna: Trolltider.jpg](https://julkalendrarna.story.aftonbladet.se/files/2016/12/Trolltider.jpg). Kontrollerad mot IMDb:s bild "Eva Rydberg in Trolltider (1979)": Eva Rydberg (Kleva) är den mörkhåriga till vänster; till höger Birgitta Andersson (Tova) | Sveriges Television (1979) | © SVT. **Endast privat bruk** |
+| Bildbiblioteket `TtDorabellaPort1` (400 × 400, beskuren) | Dorabellas porträtt i samtalet | [IMDb, Trolltider (1979), fotogalleriet](https://www.imdb.com/title/tt0078705/mediaindex/): bilden med bildtexten "Siw Malmkvist in Trolltider (1979)" (fen med stjärnkrona). Den länkade bilden rm1494773248 visar fyra personer (Birgitta Andersson, Lena-Pia Bernhardsson, Siw Malmkvist och Eva Rydberg), så soloporträttet valdes | Sveriges Television (1979) | © SVT. **Endast privat bruk** |
+| Bildbiblioteket `TtVattenPortratt` (`.webp`, 1254 × 1254) | Vättens porträtt i samtalen | Användarens egen bild, bifogad i chatten 2026-12-06. Ursprunget är inte angivet och bilden är inte kontrollerad mot rollistan (Håkan Serner). IMDb-galleriet har ingen bild av Vätten, och användarens IMDb-förslag visade Ted Åström (Kotte) | Okänt | Okänd. **Endast privat bruk.** Granskas före en eventuell offentlig användning |
+| Filmklipp `KQ7V5rV` (SVT Play) | Steget "Tillbaka till 1979" | [SVT Play, Julkalendern 60 år: 20. Trolltider – 1979](https://www.svtplay.se/video/KQ7V5rV/julkalendern-60-ar/20-trolltider-1979) (1 min 50 s, Öppet arkiv, tills vidare) | © SVT | Bara länk: SVT Play tillåter inte inbäddning, så klippet öppnas på svtplay.se i ny flik. Kan bara ses i Sverige. Inget laddas ner |
+| Snöfall | Över bakgrunden | Gemensamma `Snowfall` (CSS-animation, ingen illustration) | – | – |
+
+## Lucka 8: Merry Christmas, Mr. Bean!
+
+Alla bilder ligger i bildbiblioteket med fasta id:n (`library/<id>.jpg`), inlagda med `node data/lucka8/verifiering/bilder.mjs <mapp>` (skriptet innehåller källa och licens per bild) och kan bytas i admin. Beskurna och nedskalade, i övrigt oförändrade (inga filter). Upphovet visas i informationsrutan (`beanCredits` i `credits/Credits.tsx`).
+
+| Bibliotek-id | Används till | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| `Mb8BeanPortratt` (400 × 400) | Beans porträtt i samtalen, resultatet och på julkortet | [YouTube-miniatyr till Merry Christmas Mr Bean](https://www.youtube.com/watch?v=L2UCRNldC3s), officiella kanalen Mr Bean (Bean med smällkaramell), beskuren | Tiger Aspect Productions | © Tiger Aspect. **Endast privat bruk** |
+| `Mb8IrmaPortratt` (400 × 400) | Irmas porträtt i avslutningen | [Wikimedia Commons: Matilda Ziegler.png](https://commons.wikimedia.org/wiki/File:Matilda_Ziegler.png) (bild ur julavsnittet), beskuren | Tiger Aspect Productions Limited | CC BY 3.0 |
+| `Mb8TeddyPortratt` (400 × 400) | Teddy som flyger ur smällkaramellen | [Wikimedia Commons: Mr Bean's teddy bear.jpg](https://commons.wikimedia.org/wiki/File:Mr_Bean%27s_teddy_bear.jpg) (originalnallen på Newby Hall), beskuren | Northerner | CC BY-SA 4.0 |
+| `Mb8KlappHalsduk` (480 × 480) | Pusslet: halsduken | [Knitted-scarf.jpg](https://commons.wikimedia.org/wiki/File:Knitted-scarf.jpg) | AbbieCall | CC BY-SA 4.0 |
+| `Mb8KlappSnoglob` | Pusslet: snöglobben | [Snow Globe.jpeg](https://commons.wikimedia.org/wiki/File:Snow_Globe.jpeg) | Alzinous | CC BY-SA 3.0 |
+| `Mb8KlappNotknapp` | Pusslet: nötknäpparen | [Nutcrackers soldiers Berlin 2006.jpg](https://commons.wikimedia.org/wiki/File:Nutcrackers_soldiers_Berlin_2006.jpg) | Strigo | CC BY-SA 3.0 |
+| `Mb8KlappTavelkrok` | Pusslet: tavelkroken | [Post-Medieval Picture Hook (FindID 823955).jpg](https://commons.wikimedia.org/wiki/File:Post-Medieval_Picture_Hook_(FindID_823955).jpg) | North Lincolnshire Museum (Portable Antiquities Scheme) | CC BY 2.0 |
+| `Mb8KlappSmallkar` | Pusslet: smällkaramellen | [ChristmasCrackers 2.jpg](https://commons.wikimedia.org/wiki/File:ChristmasCrackers_2.jpg) | Cgros841 | Public domain |
+| `Mb8KlappMinibil` | Pusslet: leksaksbilen (Beans Mini) | [1979 Austin Morris Mini - Mr Bean (5962664283).jpg](https://commons.wikimedia.org/wiki/File:1979_Austin_Morris_Mini_-_Mr_Bean_(5962664283).jpg) | sv1ambo | CC BY 2.0 |
+| `Mb8KlappStrumpa` | Pusslet: julstrumpan | [ChristmasStocking.jpg](https://commons.wikimedia.org/wiki/File:ChristmasStocking.jpg) | GearedBull | CC BY 2.5 |
+| `Mb8BgLagenhet` (1280 × 720) | Bakgrund: Beans julpyntade lägenhet (intro, kaos, pussel, resultat) | [YouTube-miniatyr, L2UCRNldC3s](https://www.youtube.com/watch?v=L2UCRNldC3s), officiella kanalen Mr Bean | Tiger Aspect Productions | © Tiger Aspect. **Endast privat bruk** |
+| `Mb8BgMisteln` (950 × 720) | Bakgrund: avslutningen med Irma | [YouTube-miniatyr, Ja2Nyr4_mlI](https://www.youtube.com/watch?v=Ja2Nyr4_mlI) (kanalen Classic Mr Bean), beskuren utan logotyp | Tiger Aspect Productions | © Tiger Aspect. **Endast privat bruk** |
+| `Mb8BgHarrodsGrotta` (1280 × 720) | Bakgrund: varuhusklippet | [YouTube-miniatyr, cIgEuEka83Q](https://www.youtube.com/watch?v=cIgEuEka83Q), officiella kanalen Mr Bean | Tiger Aspect Productions | © Tiger Aspect. **Endast privat bruk** |
+| `Mb8BgKalkon` (1280 × 720) | Bakgrund: kalkonklippet | [YouTube-miniatyr, xZ5gWLQg9RI](https://www.youtube.com/watch?v=xZ5gWLQg9RI), officiella kanalen Mr Bean | Tiger Aspect Productions | © Tiger Aspect. **Endast privat bruk** |
+| `Mb8BgHarrodsNatt` (1600 × 1147) | Bakgrund: quizet | [Harrods at Christmas 2008.jpg](https://commons.wikimedia.org/wiki/File:Harrods_at_Christmas_2008.jpg), beskuren nedtill (kamerans datumstämpel) | KlickingKarl | CC BY-SA 3.0 |
+| `Mb8JulkortFoto` (1122 × 1402, webp) | Julkortet på avslutningssidan (klickbart) | Användarens egen bild, levererad i chatten 2026-12-07 (`data/lucka8/julkort/`, inlagd med `data/lucka8/verifiering/julkort.mjs`) | Användaren (AI-genererad) | **Endast privat bruk**: figuren Mr. Bean och Rowan Atkinsons utseende, © Tiger Aspect. Flagga före offentlig lansering |
+| `Mb8JulkortTecknat` (1536 × 1024, webp) | Julhälsningens popup (tecknad, effekter ovanpå: granljus, snö, glitter) | Användarens egen bild, levererad i chatten 2026-12-07 | Användaren (AI-genererad) | **Endast privat bruk**: figuren Mr. Bean, © Tiger Aspect. Flagga före offentlig lansering |
+| `Mb8BgNordstan` (1224 × 1632) | Bakgrund: julkortet (används inte sedan 2026-12-07, kortet har `Mb8BgMisteln`; ligger kvar i biblioteket) | [Nordstan gbg.jpg](https://commons.wikimedia.org/wiki/File:Nordstan_gbg.jpg) | Flakes | Public domain |
+
+Typsnitt i temat `bean` (`web/src/styles/bean.css`): EB Garamond (brödtext) och IM FELL English (rubriker), båda redan i `web/public/fonts/` (SIL OFL). Ljusslingan i rutans överkant är en CSS-ljuseffekt, ingen illustration.
+
+**Granskas före en eventuell offentlig lansering:** de fem bilderna från Tiger Aspect (YouTube-miniatyrerna och Beans porträtt). Fritt licensierade alternativ: stillbilder ur "Can't Sleep Bean (Mr Bean Full Episode).webm" på Wikimedia Commons (CC BY 3.0).

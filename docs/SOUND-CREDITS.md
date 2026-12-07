@@ -114,9 +114,10 @@ Undersökt originalmaterial som **inte** används (2026-12-01):
 | ah-connect.mp3 (uppkoppling och Spraks räknande) | [Dial up connection (short)](https://commons.wikimedia.org/wiki/File:Dial_up_connection_(short).oga), MP3 från Commons | Ezwa (PDsounds) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | ah-busy.mp3 (Sprak lägger på) | [Toy phone line busy](https://commons.wikimedia.org/wiki/File:Toy_phone_line_busy.ogg), MP3 från Commons | stephan (PDsounds) | Public domain |
 | ah-drum.mp3 (trumvirvel vid låst svar) | [Assorted rimshots – 4-second roll](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_assorted_rimshots_-_4-second_roll.wav), MP3 från Commons | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| protected/musik/haga-jul.mp3 (musiken `haga-jul`: välkomstsidan, de tre filmsidorna och paketet) | [Juleaften, aah hvor er du sød / Nu er det jul igen](https://archive.org/details/78_juleaften-aah-hvor-er-du-sd-nu-er-det-jul-igen_det-gule-pals-orkester_gbia7038556a), 78-varvare (Winner), digitaliserad av Great 78 Project / Leif Druedahl-samlingen på Internet Archive | Det gule Palæs orkester, Köpenhamn (instrumental salongsorkester, inspelningsår okänt, före 1963) | Ingen licens angiven. Melodierna är traditionella och inspelningens närstående rättigheter har troligen löpt ut (EU, inspelningar före 1963), men arrangemanget kan vara skyddat. **Endast privat bruk**, skyddad lagring. Granskas före offentlig lansering |
 | ah-crash.mp3 (50/50) | [Crash cymbal](https://commons.wikimedia.org/wiki/File:Crash_cymbal.ogg), MP3 från Commons | Clngre | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 
-Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttagen. Haga-sidorna, filmerna, resultatet och paketet är utan bakgrundsmusik; bara quizet har musik (O Tannenbaum). Telefonsignalen spelas på låg volym. Ingen instrumental inspelning av Nu är det jul igen eller Räven raskar över isen med fri licens hittades (bara sjungna arkivinspelningar). Ringsignal, uppkoppling, räknande, upptagetton, trumvirvel och cymbal är inspelningar; bara en bit av varje spelas. Korta pip, glitch, snäpp och glitter är fortfarande syntetiska (ingen fri inspelning hittades). Vinstljudet är godkänt och behålls.
+Lucka 3 har ingen egenkomponerad eller syntetiserad musik; den koden är borttagen. Sedan 2026-12-07 (på användarens begäran) har Haga-sidorna, filmsidorna och paketet musiken `haga-jul` (78-varvaren ovan), resultatet fortsätter med quizets O Tannenbaum (`tension`) och vouchern har Deck the Halls (`triumph`). Under filmerna pausas musiken som vanligt. Telefonsignalen spelas på låg volym. Ingen instrumental inspelning av Nu är det jul igen eller Räven raskar över isen med fri licens hittades (bara sjungna arkivinspelningar). Ringsignal, uppkoppling, räknande, upptagetton, trumvirvel och cymbal är inspelningar; bara en bit av varje spelas. Korta pip, glitch, snäpp och glitter är fortfarande syntetiska (ingen fri inspelning hittades). Vinstljudet är godkänt och behålls.
 
 Spraks röst (Ring en vän) och Alberts "Hebbe lille!": 141 färdiga ljudfiler i web/public/julljud/rost/ (16 kHz WAV, namn = textens kontrollsumma, listade i index.json). Gjorda offline med [Piper](https://github.com/OHF-voice/piper1-gpl) 1.8.0 och rösten [sv_SE-nst-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/sv/sv_SE/nst/medium), tränad av KBLab (Kungliga biblioteket) på NST-data från Språkbanken, licens CC0 enligt modellkortet. Piper (GPL-3.0) körs bara lokalt för att skapa filerna och ingår inte i appen; ingen talsyntes körs i PROD. Robotkaraktären (fem halvtoner upp, lätt plåtklang, tvekande pauser vid "...", bip-bop, tankevisslingar och glada pip) skapas i scripts/robot-voice.py; bip-ljuden är genererade, inga inspelningar. Nya repliker: npm run voice:lines -- --file <lucka.json> --generate (Piper i %LOCALAPPDATA%/adventskalendern-piper eller PIPER_HOME). Samma text återanvänder samma fil i kommande luckor.
 
@@ -126,7 +127,7 @@ Undersökt originalmaterial som **inte** används (2026-12-02):
 
 | Material | Rättighetsläge | Beslut |
 |---|---|---|
-| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Används inte. Ingen bakgrundsmusik på Haga-sidorna |
+| Signaturmelodin och musiken i Albert & Herbert (SVT 1974–1982) | Skyddad, ingen fri licens hittad | Används inte. Haga-sidorna har i stället en gammal 78-varvare med Nu är det jul igen (`haga-jul`, se ovan) |
 | Alberts repliker, t.ex. "Hebbe lille!" (Sten-Åke Cederhök) | Del av SVT:s program, ingen fri licens | Text och talsyntes i stället. Originalrösten hörs bara i de inbäddade filmerna |
 | Spraks röst från Mysteriet på Greveholm | Del av SVT:s program | Används inte. Undertexter tills Spraks förinspelade röst finns (BACKLOG #17) |
 
@@ -222,3 +223,180 @@ Filmmusiken (`hp-*`, se `protected/hp/LASMIG.md`) kan väljas i admin i stället
 ## Röster i lucka 6 (ElevenLabs)
 
 Doktorns och spelarens repliker i `web/public/julljud/rost/` är genererade med ElevenLabs (`eleven_v3`) och användarens befintliga röster "Ze Doctor" och "Kvinnlig player", se `docs/VOICES.md`. Källa: ElevenLabs. Villkoren för kommersiell användning beror på abonnemanget. **Endast privat bruk** tills det är kontrollerat.
+
+## Lucka 11 (Shrek – Julkaos i träsket)
+
+### Musik (skyddad lagring, `protected/shrek/`, egna kopior krävs, endast privat bruk) – används inte längre i lucka 11 (2026-12-06), musikvalen finns kvar
+Shrek the Halls (2007) har ingen utgiven filmmusik. Lucka 11 använder därför spår ur *Shrek (Original Motion Picture Score)*, Harry Gregson-Williams och John Powell, Varèse Sarabande 2001 (© DreamWorks/Varèse Sarabande). Filerna följer inte med projektet; användaren lägger in egna köpta kopior (se `protected/shrek/LASMIG.md`). Saknas en fil är det tyst. Flaggas inför en eventuell offentlig lansering.
+
+| Musikval | Fil | Spår |
+|---|---|---|
+| `shrek-fairytale` | fairytale.mp3 | Fairytale |
+| `shrek-donkey` | donkey-meets-shrek.mp3 | Donkey Meets Shrek |
+| `shrek-guests` | uninvited-guests.mp3 | Uninvited Guests |
+| `shrek-starry` | starry-night.mp3 | Starry Night |
+| `shrek-end` | the-end.mp3 | Transformation / The End |
+| `shrek-eating-alone` | eating-alone.mp3 | Eating Alone (spår 4, samma album) |
+| `shrek-wrapping` | christmas-wrapping.mp3 | "Christmas Wrapping", The Waitresses (1981, ZE Records; © respektive rättighetsinnehavare). Låten spelas i *Shrek the Halls* (2007). Egen köpt kopia, endast privat bruk |
+
+### Fri musik (CC BY 4.0, `web/public/julljud/`, inlagd 2026-12-06 kväll)
+Användarens nedladdningar. På användarens beslut har lucka 11 bara dessa tre spår (inga Shrek-filer behövs). Valbara i alla luckor.
+
+| Musikval | Fil | Steg i lucka 11 | Spår | Upphov | Licens |
+|---|---|---|---|---|---|
+| `holiday-weasel` | holiday-weasel.mp3 (1:25) | asnan, klipp1, kaoset, listan, klipp2 | [Holiday Weasel](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900028) (ISRC USUAN1900028) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `sugarplum-dark` | sugarplum-dark.mp3 (2:05) | traskhuset, saknas, rebusen (start 10 s) | [Sugar Plum Dark Mix](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100623) (ISRC USUAN1100623) | Kevin MacLeod (incompetech.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `frankincense` | frankincense.mp3 (3:12) | granen, vandningen, traskljus (nivå 50 %), godjul, julkort | [Frankincense and Myrrh](https://www.scottbuckley.com.au/library/frankincense-and-myrrh/) (2021) | Scott Buckley (www.scottbuckley.com.au) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Ljudbalans i lucka 11 (mätt 2026-12-06)
+Integrerad ljudstyrka enligt ITU-R BS.1770 (filerna avkodade lokalt, K-vägning, gating). Referens: "Någon har julstämning" (`holiday-weasel`, spårvolym 0,22, steget 100 %), cirka -32,5 LUFS i spelet. Övriga steg utjämnas med stegets `musicVolume` (admin), inte genom att ändra filerna eller höja alla spår.
+
+| Fil | Integrerad | Topp | Spårvolym | Stegnivå i lucka 11 | I spelet |
+|---|---|---|---|---|---|
+| holiday-weasel.mp3 | -19,3 LUFS | -4,5 dBFS | 0,22 | 100 % (referens) | ca -32,5 LUFS |
+| sugarplum-dark.mp3 | -24,8 LUFS | -3,3 dBFS | 0,22 | 188 % (+5,5 dB) | ca -32,5 LUFS |
+| frankincense.mp3 | -17,1 LUFS | -1,8 dBFS | 0,22 | 78 % (-2,2 dB); Träsket tänds 50 % (avsiktligt ca 4 dB lägre för ljusslingans effekter) | ca -32,5 LUFS |
+| brasa-stuga.mp3 (atmosfär) | -24,2 LUFS | -1,0 dBFS | 0,32 | × 0,5 under musik | ca -40 LUFS |
+| vinter-trask.mp3 (atmosfär) | -18,8 LUFS | -1,0 dBFS | 0,17 (tidigare 0,26, kalibrerad till samma styrka som brasan) | × 0,5 under musik | ca -40 LUFS |
+
+Atmosfären ligger alltså cirka 7–8 dB under musiken i alla scener. Sänkningarna under dialog, röster och effekter (`duck`) gäller ovanpå.
+
+### Atmosfärsljud (Pixabay Sound Effects, Pixabay Content License, `web/public/julljud/`, 2026-12-06)
+Pixabay-licensen tillåter fri användning utan attribution; källorna anges ändå. Slingorna är klippta till sömlösa loopar (likeffektsövertoning, mono) och kodade till MP3 lokalt.
+
+| Atmosfär | Fil | Källor |
+|---|---|---|
+| `brasa-stuga` | brasa-stuga.mp3 (60 s) | "Fireplace Fire Crackling - Loop", SoundsForYou: https://pixabay.com/sound-effects/nature-fireplace-fire-crackling-loop-123930/ |
+| `vinter-trask` | vinter-trask.mp3 (38 s) | "Wind Blowing", SoundReality: https://pixabay.com/sound-effects/nature-wind-blowing-457954/ och, svagt under vinden, "Countryside Swamp Insects Environment", CapaholiczSFX: https://pixabay.com/sound-effects/nature-countryside-swamp-insects-environment-402579/ |
+
+### Ljudeffekter (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-06)
+Skapade med ElevenLabs (gratisversionen: ElevenLabs anges som källa, ingen kommersiell användning). Ligger i `web/public/julljud/`.
+
+| Effekt | Fil | Beskrivning |
+|---|---|---|
+| `asne-skratt` | asne-skratt.mp3 | Åsnans hysteriska skratt med iha-gnägg |
+| `knack-tradorr` | knack-tradorr.mp3 | Tre tunga knackningar på en trädörr |
+| `dorr-small` | dorr-small.mp3 | Trädörr som smälls igen |
+| `rap` | rap.mp3 | Komiskt rap |
+| `boing` | boing.mp3 | Komiskt boing (även fel svar i pusslen) |
+| `glidflojt` | glidflojt.mp3 | Glidflöjt nedåt |
+| `snoboll` | snoboll.mp3 | Snöboll som träffar |
+| `pynt-klirr` | pynt-klirr.mp3 | Glaspynt som klirrar (julgranspusslet) |
+| `ljus-tand` | ljus-tand.mp3 | Julbelysning som tänds (rätt svar i julgranspusslet, träsket tänds) |
+| `knaper` | knaper.mp3 | Pepparkaka som knapras |
+| `julbjallror` | julbjallror.mp3 | Julbjällror |
+| `dorr-knarr` | dorr-knarr.mp3 | Trädörr som knarrar upp (träskhuset) |
+| `brasa` | brasa.mp3 | Sprakande brasa (Något värmer i träsket) |
+| `burklock` | burklock.mp3 | Lock som skruvas av pepparkaksburken |
+| `applad` | applad.mp3 | Några vänner jublar och applåderar (rapet, God jul) |
+| `dorr-stangs` | dorr-stangs.mp3 | Trädörr som slås igen, tydlig smäll utan knarr (träskhuset) |
+| `snosteg-kort` | snosteg-kort.mp3 | Några tunga steg i djup snö som stannar (början av träskhuset) |
+| `ljusslinga` | ljusslinga.mp3 | Mäktig ljusscen: julljusen tänds över träsket (Träsket tänds) |
+| `lampa-klick` | lampa-klick.mp3 | Tydligt klick när första lampan i ljusslingan tänds |
+| `slinga-stegring` | slinga-stegring.mp3 | Magiskt juligt skimmer som stegras medan ljusvågen går runt rutan (ca 4 s) |
+| `slinga-final` | slinga-final.mp3 | Varmt, festligt avslut när hela slingan lyser |
+| `fniss` | fniss.mp3 | Avlägset, lekfullt fnissande (träskhuset, tillsammans med bjällrorna) |
+
+### Kaossekvensen `kaos` (Pixabay, 2026-12-06)
+`kaos.mp3` (ca 3,9 s, Listan som blev en röra) är en egen mix av fyra riktiga ljudinspelningar från Pixabay, fria att använda enligt [Pixabay Content License](https://pixabay.com/service/license-summary/) (ingen attribution krävs, anges ändå här). Mixad med Web Audio (utdrag, volym, korta toningar) och kodad till MP3 med Windows inbyggda kodare.
+
+| Del | Ljud | Upphov |
+|---|---|---|
+| Kastruller som skramlar (1,2–2,8 s ur originalet) | [Pots and Pans Clatter 1](https://pixabay.com/sound-effects/household-pots-and-pans-clatter-1-87352/) | freesound_community (Freesound) |
+| Julpynt som ramlar och går sönder (0–1,3 s) | [Glass Shattering and Falling](https://pixabay.com/sound-effects/film-special-effects-glass-shattering-and-falling-83039/) | freesound_community (Freesound) |
+| Kort cartoon-boing (0,1–0,9 s) | [Cartoon Spring Boing](https://pixabay.com/sound-effects/film-special-effects-cartoon-spring-boing-140378/) | Universfield |
+| Pappersprassel (0,15–1,05 s) | [Paper Rustle](https://pixabay.com/sound-effects/film-special-effects-paper-rustle-81855/) | freesound_community (Freesound) |
+
+Återanvänt: `knackning` (lucka 6, © BBC, skyddad lagring, endast privat bruk) och `snosteg`.
+
+### Röster
+Shrek, Åsnan och Pepparkaksgubben: egna röster skapade med ElevenLabs Voice Design 2026-12-06 (karaktärstyper, inga imitationer av filmens skådespelare). Spelaren: "Kvinnlig player" (samma som lucka 6). Se `docs/VOICES.md`. ElevenLabs anges som källa; ingen kommersiell användning.
+
+### Filmklipp (inbäddade från YouTube, inga nedladdningar)
+- "Donkey Crashes the Shrek Family's Christmas [CLIP]", TNT (officiell kanal): https://www.youtube.com/watch?v=Htqw-PBQnyU
+- "Shrek the Halls – 'Twas the Night Before Christmas… (Extended Preview)", Universal Pictures At Home (officiell kanal): https://www.youtube.com/watch?v=DFvmzwP6U_E
+
+## Lucka 7: Trolltider – En trollsk jul
+
+- **Musik (befintliga val, ingen ny fil):** `valley` (Enchanted Valley, Kevin MacLeod, CC BY 3.0) i gläntan och klippet, `journey` (Enchanted Journey) i rebusen, `frost` (Frost Waltz) i avslutningen och på julkortet. Seriens egen musik (ledmotivet av Lasse Dahlberg, Multitone/Warner Chappell) finns inte fritt; vill användaren ha den krävs en egen köpt kopia som läggs i `protected/trolltider/` och ett nytt `own`-musikval.
+- **Atmosfär:** `vinter-trask` (vintervind) i alla steg utom julkortet.
+- **Effekter (befintliga):** `snosteg-kort`, `knaper`, `vind`, `fniss`, `magi`, `trollstav-ratt`, `ljus-tand`, `julbjallror`, `riv`.
+- **Röster (ElevenLabs):** Vätten = befintliga "Sorting hat - svenska" (`qHsZ5ZYl4gJQdCsKnJe2`, äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5), Kleva = biblioteksrösten "Jessica - Playful, Bright, Warm" (`cgSgspJ2msm6clMCkdW9`), Dorabella = biblioteksrösten "Lily - Velvety Actress" (`pFZP5JQG7iQjIQuC4Bku`), spelaren = "Kvinnlig player". Alla `eleven_v3` med svenska (`language: sv`). Inga nya anpassade röster (användarens beslut 2026-12-06); Voice Design-proven i `data/local/rostprov/` används inte. Alla 15 repliker, även julkortets replik från Kleva, är inlästa och kontrollerade med `npx tsx data/lucka7/verifiering/kontroll.ts`. Dialogen är nyskriven, inget är hämtat ur serien.
+
+## Lucka 8: Merry Christmas, Mr. Bean!
+
+### Musik (befintliga och fria filer, ingen AI-musik)
+Mr. Beans egen musik (ledmotivet "Ecce Homo" och Howard Goodalls musik till serien) är upphovsrättsskyddad och finns inte fritt; vill användaren ha den krävs en egen köpt kopia i `protected/bean/` och ett nytt `own`-musikval. Luckan använder i stället fri, komisk julorkestermusik som redan finns i projektet:
+
+| Steg | Musikval | Fil | Källa | Licens |
+|---|---|---|---|---|
+| Intro och varuhusklippet | `weasel` | hw-vessla.mp3 | Scheming Weasel, Kevin MacLeod | CC BY 3.0 |
+| Julklappskaos, pusslet och kalkonklippet | `holiday-weasel` | holiday-weasel.mp3 | Holiday Weasel, Kevin MacLeod | CC BY 4.0 |
+| Quizet och resultatet | `tension` | o-tannenbaum.mp3 | O Tannenbaum (se tabellen överst) | Public domain |
+| Avslutningen och julkortet | `merry-christmas` (nytt musikval, lagt sist i `TRACKS`) | god-jul.mp3 | We Wish You a Merry Christmas, Kevin MacLeod (samma fil som luckmusiken) | CC BY 3.0 |
+
+Samma spår i flera steg i rad spelar vidare utan omstart, så musiken byter bara tre gånger.
+
+### Ljudbalans (mätt 2026-12-07)
+Integrerad ljudstyrka enligt ITU-R BS.1770, samma metod och referens som lucka 11 (ca -32,5 LUFS i spelet).
+
+| Fil | Integrerad | Spårvolym | Stegnivå (`musicVolume`) | I spelet |
+|---|---|---|---|---|
+| holiday-weasel.mp3 | -19,3 LUFS | 0,22 | 100 % (referens) | ca -32,5 LUFS |
+| hw-vessla.mp3 | -25,4 LUFS | 0,3 (standard) | 148 % | ca -32,5 LUFS |
+| o-tannenbaum.mp3 | -23,5 LUFS | 0,3 (standard) | 119 % | ca -32,5 LUFS |
+| god-jul.mp3 | -16,7 LUFS | 0,16 (`merry-christmas`) | 100 % | ca -32,6 LUFS |
+| varuhus.mp3 (atmosfär) | -30,3 LUFS | 0,65 | × 0,5 under musik | ca -40 LUFS |
+| brasa-stuga.mp3 (atmosfär) | -24,2 LUFS | 0,32 | × 0,5 under musik | ca -40 LUFS |
+
+### Atmosfär
+`brasa-stuga` i lägenheten (intro, kaos, pussel, kalkonen, resultatet, avslutningen) och `varuhus` i varuhusklippet och quizet. `varuhus.mp3` skapades med ElevenLabs Sound Effects (22 s, "busy British department store at Christmas, soft murmuring crowd, distant till beep, faint brass band") och gjordes om till en sömlös slinga på 19,6 s med 2,5 s överton.
+
+### Ljudeffekter (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-07)
+Skapade med ElevenLabs (icke-kommersiellt, ElevenLabs anges som källa). Ligger i `web/public/julljud/`, registrerade sist i `EFFECTS`.
+
+| Effekt | Längd | Beskrivning | Används |
+|---|---|---|---|
+| `prassel` | 1,3 s | Glansigt julpapper som prasslar | Kaoset, avslutningen, varje paket som ställs på hyllan |
+| `paket-ras` | 2,6 s | Paketstapel som välter och rasar ner på trägolv | Kaoset (`[scen: ras]`) |
+| `smallkaramell` | 1,6 s | Smällkaramell som dras isär med en smäll | Avslutningen (`[scen: pang]`) |
+| `dorrklocka` | 2,2 s | Gammaldags ding-dong-dörrklocka | Introt och avslutningen |
+| `tejp` | 1,4 s | Tejp som rivs av rullen | Kaoset, tavelkroken |
+| `sugpropp` | 1,2 s | Blött, komiskt smack | Fyllningen i taket |
+| `ugnsklocka` | 1,2 s | Äggklocka som plingar | Kalkonen är klar |
+| `fotsteg` | 1,8 s | Fotsteg inomhus som närmar sig dörren (filen höjd 12 dB) | Julhälsningen |
+| `kedja` | 1,4 s | Säkerhetskedja som rasslar och hakas av | Julhälsningen |
+| `harkla` | 1,3 s | En man som harklar sig, utan ord | Julhälsningen |
+| `springsteg` | 1,6 s | Hastiga, komiska springsteg över trägolv | Julhälsningen |
+| `brak` | 2,0 s | Komiskt brak i ett annat rum | Julhälsningen (`[scen: ras]`) |
+| `syrsor` | 3,0 s | En ensam syrsa i den pinsamma tystnaden | Julhälsningen |
+| `klocka-tick` | 1,5 s | Armbandsur som tickar (filen höjd 12 dB) | Julhälsningen |
+| `nycklar` | 1,2 s | Nyckelknippa som rasslar | Julhälsningen |
+| `kassar` | 2,0 s | Prasslande kassar som bärs in i all hast (filen höjd 14 dB) | Julklappskaoset |
+| `duns` | 1,5 s | Paket som dunsar ner på trägolv (filen höjd 12 dB) | Julklappskaoset |
+| `sax` | 1,5 s | Sax som klipper julpapper (filen höjd 8 dB) | Julklappskaoset |
+| `papper-riv` | 2,0 s | Julpapper som rivs upp | Tavelkroken i avslutningen |
+
+Nivåerna mättes (BS.1770) och jämnades ut med `EFFECT_VOLUME` mot `dorrklocka` (ca -15 LUFS i spelet). `fotsteg`, `klocka-tick` och `paket-ras` var mycket svaga från ElevenLabs (-32 till -36 LUFS) och höjdes i filen med 12–14 dB (topp under -1 dBFS); `paket-ras` fick volymen 1,0 i stället för 0,7.
+
+Befintliga: `julbjallror` (rätt ordning på hyllan), `boing` (fel).
+
+### Röster
+ElevenLabs, befintliga röster (se `docs/VOICES.md`). Sprak (Ring en vän) läses in med Piper som tidigare.
+
+### Filmklipp (inbäddade från YouTube, inga nedladdningar)
+- Julshoppingen: [Christmas Shopping | Funny Clip | Classic Mr Bean](https://www.youtube.com/watch?v=uLmdTP0Nx8o), officiella kanalen Classic Mr Bean, hela klippet (2:08, inget utsnitt). Användarens val 2026-12-07; ersätter julkrubban ur hela avsnittet.
+- Extraklippet under filmrutan ("Är du på extra Mr. Beanig humor?"): [Christmas Shopping | Funny Clip | Classic Mr. Bean](https://www.youtube.com/watch?v=W91IK06uv5E), officiella kanalen Classic Mr Bean, 5:25, spelas i samma biograf (`bonus` på videosteget).
+- Kalkonen: [Christmas Turkey | Mr. Bean Official](https://www.youtube.com/watch?v=aFgLrWiNHFc), utsnitt 2:30–4:00 (`clipStart` 150, `clipEnd` 240).
+Uppladdaren kontrollerad via YouTube oEmbed (författare "Mr Bean"). © Tiger Aspect; visas bara via YouTubes inbäddning.
+
+### Lucka 3: bearbetning och ljudstyrka för `haga-jul` (2026-12-07)
+
+Originalet (mp3 från Internet Archive, 2:51, stereo från en monoskiva) är bearbetat utan filter: 1,95 s tystnad och nålbrus i början borttagen, likspänningsförskjutning borttagen, mono, +6 dB, 0,4 s intoning och 2 s uttoning, 128 kbit/s. Knaster och sus från skivan är kvar (autentiskt).
+
+Integrerad ljudstyrka enligt ITU-R BS.1770 (pyloudnorm, avkodat med miniaudio). Med den mätningen ligger referensen holiday-weasel.mp3 på -17,5 LUFS (-19,3 med mätningen i tabellen för lucka 11), alltså ca -30,7 LUFS i spelet med spårvolym 0,22.
+
+| Fil | Mätt | Spårvolym | Steg | I spelet (ungefär) |
+|---|---|---|---|---|
+| haga-jul.mp3 | -25,1 LUFS, topp -7,3 dBFS | 0,5 | 100 % | ca -31,1 LUFS (samma nivå som referensen, inom 0,5 dB) |
+| o-tannenbaum.mp3 (quizet och resultatet i lucka 3, oförändrat) | -22,7 LUFS | 0,3 (standard) | 100 % | ca -33,2 LUFS |

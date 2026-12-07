@@ -54,3 +54,19 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Repliker:** 12 i `LUCKA6_MIRRNYX` (`lucka6.ts`), scenerna "vaknar" och "mirrnyx", med sparsamma taggar (`[purring]`, `[meows]`, `[regal]`, `[dry]` m.fl.).
 - **Avslutningen:** 17 nya repliker i `LUCKA6_MIRRNYX` (återföreningen, porten, tornet, staden som vaknar och kattfolkets jul).
 - **Obs:** `lucka6.ts` genereras delvis av ett skript för Doktorn och spelaren; listorna för Cyber och Mirrnyx ligger sist i filen och ska behållas vid omgenerering.
+
+## Shrek, Åsnan och Pepparkaksgubben (lucka 11)
+- **Röster (Voice Design, sparade i användarens ElevenLabs-konto 2026-12-06):** Shrek "Shrek (lucka 11) (brummig)" `DE5SA8LII7Avwl4ILqg3` (stor, djup, brummig, torr humor), Åsnan "Åsnan (lucka 11) (pratig)" `Le06c80fB0GCmrI4rhUg` (snabbpratande, överentusiastisk, fnissig), Pepparkaksgubben "Pepparkaksgubben (lucka 11) (pipig)" `dTd3X96T1WYq283Jz1ay` (liten, ljus, pipig och kaxig). Alla `eleven_v3`, `language_code: sv`. Beskrivningarna är karaktärstyper, inga imitationer av skådespelarna. Proven ligger i `data/local/rostprov/` i lucka 11-worktreen.
+- **Spelaren:** karaktären `spelaren-11` med samma röst som lucka 6 (`GxhG48btAIgw0y07fBFh`).
+- **Repliker:** `server/src/voice/lucka11.ts`, genererad ur `data/lucka11-shrek.json` med `data/lucka11/verifiering/repliker.mjs` (känslotaggar per replik). 68 repliker: Shrek 30, Åsnan 18, Pepparkaksgubben 9, spelaren 11. Kontroll: `node data/lucka11/verifiering/rostkontroll.mjs` (0 saknas).
+- **Inläsning:** `npm run voice:character -- --character shrek|asnan|pepparkaksgubben|spelaren-11`.
+
+## Vätten, Kleva, Dorabella och spelaren (lucka 7)
+- **Repliker:** `server/src/voice/lucka7.ts`, genererad ur `data/lucka7-trolltider.json` med `node data/lucka7/verifiering/repliker.mjs`.
+- **Röster:** Vätten = befintliga "Sorting hat - svenska" (`qHsZ5ZYl4gJQdCsKnJe2`, äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5), Kleva = biblioteksrösten "Jessica - Playful, Bright, Warm" (`cgSgspJ2msm6clMCkdW9`), Dorabella = biblioteksrösten "Lily - Velvety Actress" (`pFZP5JQG7iQjIQuC4Bku`), spelaren = "Kvinnlig player". Alla `eleven_v3` med svenska (`language: sv`). Inga nya anpassade röster (användarens beslut 2026-12-06); Voice Design-proven i `data/local/rostprov/` används inte. Alla 15 repliker, även julkortets replik från Kleva, är inlästa och kontrollerade med `npx tsx data/lucka7/verifiering/kontroll.ts`.
+
+## Mr. Bean, Teddy och Irma (lucka 8)
+- **Repliker:** `server/src/voice/lucka8.ts`, genererad ur `data/lucka8-bean.json` med `node data/lucka8/verifiering/repliker.mjs` (samtalen, Ring en vän-introt, Beans kommentarer i pusslet, resultatets fyra intervall och julkortets replik; känslotaggar per replik). Sedan 2026-12-07 är alla repliker korta och engelska med svenska undertexter (`[undertext: …]`, läses inte), och spelaren har inga repliker: Bean talar direkt till besökaren och till Teddy. 52 repliker: Bean 41 (varav 7 korta läten i julhälsningens popup, `reward.greeting.lines`), Irma 7, Teddy 4.
+- **Röster (befintliga, inga nya specialröster):** `bean-en` (Callum, `language: en`), `teddy` (Bean med tillgjord, pipig nallröst: samma röst med falsettaggar) och `irma-en` (Alice, `language: en`). De tidigare svenska karaktärerna `bean`, `irma` och `spelaren-8` är borttagna; deras gamla filer ligger kvar i `rost/` men används inte.
+- **Sprak:** frågornas egna Sprak-repliker (`sprak`) läses in med Piper: `npm run voice:lines -- --file data/lucka8-bean.json --generate`.
+- **Inläsning:** `npm run voice:character -- --character bean-en|teddy|irma-en`. Kontroll: `node data/lucka8/verifiering/kontroll.mjs` (60 repliker inklusive Spraks 8, 0 saknas).

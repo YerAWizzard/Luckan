@@ -1,6 +1,9 @@
 import type { CSSProperties } from 'react';
 import { Lottie, preloadLottie } from './Lottie';
 
+// Ordningen får inte ändras: lucka N får ANIMATIONS[N % 10]. Lucka 25 ska ha 'spis'
+// (öppna spisen och fåtöljen, godkänd och bevarad för återanvändning, se docs/MODULES.md).
+// Nya motiv läggs sist, och då ändras fördelningen, så kontrollera lucka 25 först.
 const ANIMATIONS = ['slade', 'gran', 'tomte-sack', 'snoglob', 'tomte-gran', 'spis', 'renar', 'tomte-paket', 'tomte-bakom-gran', 'sladtur'];
 
 /** Samma lucka får alltid samma animation, och grannluckor får olika. */
