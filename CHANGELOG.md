@@ -3,6 +3,10 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+### Ändrat
+- Efterstädning efter release 0.2.0: versionsnumret i `package.json` är 0.2.0 (health och serverloggen visade 0.1.0). Server-TEST (`docker-compose.test.yml`, `test.env.example`) är borttagen; TEST är den lokala datorn. Oanvända filer borttagna: `web/public/hogwarts/stora-salen.jpg` (Christ Church Hall, ersatt av `stora-salen-studio.jpg`) och typsnittet `IMFellEnglishSC-Regular.ttf` med licensfil (ingen `@font-face` använde det). Ny permanent regel om efterstädning i `CLAUDE.md`.
+
+## [0.2.0] – 2026-12-07
 > Släppt i PROD 2026-12-07 natt: `ba27861` (image `onsdagsluckan:0.2.0`). Allt nedan till och med lucka 8 är i PROD. Migrering 10 kördes; luckorna 3–8 och 15 importerades (framsteg, öppningar och voucherstatus bevarade, kontrollerat mot backupen) och lucka 1 fick giltighet till 2026-12-13 och voucherfälten. Lucka 15 (Jul på Liseberg) finns i PROD för granskning med ordinarie datumspärr till 15 december och är inte slutgodkänd. Se `HANDOVER.md`, avsnitt 13.
 > Status 2026-12-07 sen kväll: användaren har testat och godkänt luckorna 1–8 och 11 (ljud, animationer, utmaningar), testverktygen med Autofyll, Stäng lucka och Mina vouchers med voucherstandarden (version 1). Allt är committat per ämne i lokal `main` (`6bd200c`) och väntar på nästa samlade PROD-release (se `HANDOVER.md`, avsnitt 13). Migrering 10 är provkörd mot en kopia av PROD-databasen utan anmärkning. Lucka 15 (Liseberg) ingår bara som vilande kod och importeras inte.
 ### Tillagt
