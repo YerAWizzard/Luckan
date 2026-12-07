@@ -1,0 +1,99 @@
+/* Tema "liseberg" (Jul på Liseberg, lucka 15): parkgrönt och julrött med varmt guld och ljusslingor. Bara färger, ramar och
+   ett diskret glittrande ljussken; textstorlekar, knappmått och avstånd kommer från designsystemet
+   (design-system.css). Scenen (t.ex. snögloben) eller en egen bakgrundsbild ligger under. */
+.adventure--liseberg {
+  --lb-green: #0f5132;
+  --lb-deep: #08301e;
+  --lb-red: #c8102e;
+  --lb-gold: #f4c95d;
+  --lb-cream: #fff7e6;
+  --ds-voucher-footer-bg: rgba(8, 48, 30, 0.85);
+  --msg-ok-fg: #ffe9a8;
+  --msg-ok-bg: rgba(8, 48, 30, 0.92);
+  --msg-ok-line: var(--lb-gold);
+  background: var(--lb-deep);
+}
+.adventure--liseberg .scene__shade {
+  background: linear-gradient(rgba(8, 48, 30, 0.25), rgba(40, 8, 12, 0.55));
+}
+.adventure--liseberg .adventure__step {
+  position: relative;
+  border: 2px solid var(--lb-gold);
+  background: linear-gradient(rgba(15, 81, 50, 0.92), rgba(8, 48, 30, 0.95)), var(--lb-deep);
+  color: var(--lb-cream);
+  box-shadow:
+    inset 0 0 0 5px rgba(8, 48, 30, 0.9),
+    inset 0 0 0 7px rgba(200, 16, 46, 0.75),
+    0 0 46px rgba(244, 201, 93, 0.22),
+    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+/* Ljusslingan längs rutans överkant: varma lampor som glimmar i otakt (ljuseffekt, ingen illustration). */
+.adventure--liseberg .adventure__step::before {
+  content: '';
+  position: absolute;
+  inset: -7px 18px auto;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff3c4 0 2px, rgba(244, 201, 93, 0.9) 3px, transparent 6px) 0 50% / 36px 14px repeat-x,
+    radial-gradient(circle, #ffd6d6 0 2px, rgba(230, 40, 60, 0.85) 3px, transparent 6px) 18px 50% / 36px 14px repeat-x;
+  filter: drop-shadow(0 0 4px rgba(255, 210, 120, 0.8));
+  animation: lb-twinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes lb-twinkle {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--liseberg .adventure__step::before {
+    animation: none;
+  }
+}
+.adventure--liseberg .adventure__step :is(h2, h3) {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(244, 201, 93, 0.55);
+}
+.adventure--liseberg .adventure__speaker {
+  background: linear-gradient(#ff4a5f, var(--lb-red));
+  color: #fff;
+}
+.adventure--liseberg .btn--primary {
+  background: linear-gradient(#e8283f, #a50d24);
+  color: #fff;
+  border-color: var(--lb-gold);
+}
+.adventure--liseberg .btn--ghost {
+  border-color: var(--lb-gold);
+  color: var(--lb-cream);
+}
+.adventure--liseberg .adventure__nav button.is-active::before {
+  background: var(--lb-red);
+  box-shadow: 0 0 0 2px var(--lb-gold), 0 0 10px var(--lb-gold);
+}
+.adventure--liseberg .gh-tv {
+  border: 12px solid var(--lb-red);
+  box-shadow: 0 0 0 3px var(--lb-gold), 0 0 40px rgba(244, 201, 93, 0.35);
+}
+.adventure--liseberg .scene__figure {
+  border-color: var(--lb-gold);
+}
+.adventure--liseberg .voucher {
+  color: var(--lb-deep);
+  background: linear-gradient(135deg, var(--lb-cream), #f6e6c4);
+  box-shadow:
+    inset 0 0 0 4px var(--lb-green),
+    inset 0 0 0 10px var(--lb-cream),
+    inset 0 0 0 13px var(--lb-red),
+    0 0 80px rgba(244, 201, 93, 0.45);
+}
+.adventure--liseberg .voucher :is(h3, .voucher__kicker) {
+  color: var(--lb-red);
+}
+.adventure--liseberg .voucher__footer {
+  display: inline-block;
+  padding: 0.35rem 1.2rem;
+  border-radius: 999px;
+  background: var(--lb-green);
+  color: #fff;
+  font-style: normal;
+}

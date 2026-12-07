@@ -71,10 +71,36 @@ const albertTheme: QuizTheme = {
 /** Doctor Who: samma quiz, med TARDIS-pynt i stället för den färgglada julslingan. */
 const tardisTheme: QuizTheme = { ...standard, Decor: TardisDecor };
 
+/** Ledtråden från Lisebergskaninen. */
+function RabbitHint({ text }: { text: string }) {
+  return (
+    <div className="ah-albert" role="status">
+      <span className="ah-albert__face ah-albert__face--icon" aria-hidden="true">
+        💡
+      </span>
+      <p className="ah-bubble">
+        <strong>Kaninen:</strong> {text}
+      </p>
+    </div>
+  );
+}
+
+/** Jul på Liseberg: samma quiz och samma samtal med Sprak; livlinorna heter 50:50, Ring Sprak och Ledtråd. */
+const lisebergTheme: QuizTheme = {
+  ...standard,
+  lifelines: {
+    fifty: { icon: '50:50', label: 'Halvera' },
+    phone: { icon: '📞', label: 'Ring Sprak' },
+    albert: { icon: '💡', label: 'Ledtråd' },
+  },
+  Hint: RabbitHint,
+  prize: 'julklappen',
+};
+
 /** Mr. Bean (lucka 8): samma quiz; programledarens ledtråd heter bara Ledtråd, som i en brittisk julfrågesport. */
 const beanTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔎', label: 'Ledtråd' } }, prize: 'julkortet' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, bean: beanTheme };
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

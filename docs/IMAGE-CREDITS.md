@@ -169,6 +169,17 @@ Faktagranskning av quizet (2026-12-02): julkalendern sändes 1982 (SVT Play, jul
 
 **Hogsmeade på vouchern (lucka 5):** `web/public/hogwarts/hogsmeade.webp` (2000 × 500, 4:1, används i `hogwarts/HogsmeadeVoucher.tsx`) är en AI-genererad bild som användaren har tagit fram och tillhandahållit 2026-12-05. Den är fri från foton av tredje part. Snön och guldpartiklarna är CSS-animationer ovanpå bilden. Den önskade bilden från PR TIMES var ett pressfoto utan öppen licens och används inte.
 
+## Temat Jul på Liseberg (liseberg, lucka 15)
+
+Bilderna ligger i mediabiblioteket (TEST: importerade 2026-12-06 med `npm run library:import`) och kan bytas i admin.
+
+| Bild | Media-id (TEST) | Källa | Licens |
+|---|---|---|---|
+| Lisebergskaninen i julkläder (figur ovanför rutan och avatar på resultatet). Utsnitt (720 × 984) av kaninen i röd mössa ur Lisebergs bild "Julkaniner" | `4QUMWZdbG2Xbl7Mh` | Liseberg AB, [liseberg.se/jul](https://www.liseberg.se/jul/), fil `liseberg_kaninerna_portratt_2_jpl23.jpg` | Upphovsrättsskyddad, **endast privat bruk**. Flaggas före en eventuell offentlig lansering. Ingen officiell friställd (transparent) version hittades; be Lisebergs presstjänst om en PNG om bakgrunden ska bort |
+| Jul på Liseberg (bakgrund i alla steg). Nedskalad till 2000 × 2877 | `KYla445ZfPYtJ7rw` | Liseberg AB via [Mynewsdesk](https://www.mynewsdesk.com/se/liseberg/images/jul-paa-liseberg-1122098) | Creative Commons erkännande (enligt Mynewsdesk). Ange Liseberg AB |
+
+I PROD finns bilderna inte ännu: ladda upp dem i admin (eller med `library:import`) och byt id:n i `data/lucka15-liseberg.json` före import.
+
 ## Spelaravatarer
 
 `web/public/avatars/spelare-man.svg` och `spelare-kvinna.svg` är egna, enkla generiska figurer (SVG) skapade för projektet. Inga licensvillkor. Cyberbotarna i lucka 6 använder samma friställda Cyberman-bild som Cybermannen (se Doctor Who-avsnittet).

@@ -14,6 +14,7 @@ import './styles/puzzles.css';
 import './styles/royal.css';
 import './styles/hogwarts.css';
 import './styles/tardis.css';
+import './styles/liseberg.css';
 import './styles/shrek.css';
 import './styles/trolltider.css';
 import './styles/bean.css';

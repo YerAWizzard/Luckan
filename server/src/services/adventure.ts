@@ -12,7 +12,7 @@ import { stepSound } from '../routes/settings.js';
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall'] as const;
 export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'shrek', 'trolltider', 'bean'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
@@ -344,10 +344,23 @@ const stepSchema = z.discriminatedUnion('kind', [
   }),
   /** Ett inslaget paket. Det som kommer efter skickas först när paketet öppnats. */
   z.object({ ...base, kind: z.literal('gift'), button: str(60) }),
+  /**
+   * Val (generellt): mottagaren väljer ett alternativ (t.ex. ett datum), utan rätt eller fel. Valet sparas i
+   * framstegen, svaret (reply) visas och kan ändras efteråt. {val} i belöningens text och värde blir det valda.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('choice'),
+    question: str(300),
+    alternatives: z.array(z.object({ label: z.string().trim().min(1).max(120), reply: str(600) })).min(2).max(4),
+    button: str(60),
+  }),
   z.object({
     ...base,
     kind: z.literal('reward'),
     kicker: str(80),
+    /** Underrubrik direkt under rubriken (valfri). */
+    subtitle: str(120),
     value: str(100),
     code: str(200),
     footer: str(200),
@@ -621,6 +634,12 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   if (step.id !== action.stepId) {
     // En redan klarad utmaning kan spelas igen: svaret prövas, men inget registrerat genomförande ändras.
     const old = data.steps.find((s) => s.id === action.stepId);
+    // Ett gjort val kan ändras i efterhand.
+    if (old && p.done.includes(old.id) && old.kind === 'choice' && action.type === 'answer') {
+      const i = Number(action.answer);
+      if (Number.isInteger(i) && old.alternatives[i]) p.parts[old.id] = [i];
+      return { progress: p, correct: null };
+    }
     if (old && p.done.includes(old.id) && (isChallenge(old) || asksQuestion(old) || old.kind === 'sequence')) {
       if (action.type === 'hint' && isChallenge(old)) p.hints[old.id] = Math.min(old.hints.length, (p.hints[old.id] ?? 0) + 1);
       return { progress: p, correct: judge(data, old, action) };
@@ -652,6 +671,15 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
       p.done = p.done.filter((d) => !reset.has(d));
       p.quiz = emptyQuiz(p.quiz.attempt + 1);
     }
+    return { progress: p, correct: null };
+  }
+  if (step.kind === 'choice') {
+    // Valet sparas som delen [index]; steget är klart när något valts och Fortsätt trycks.
+    if (action.type === 'answer') {
+      const i = Number(action.answer);
+      if (Number.isInteger(i) && step.alternatives[i]) p.parts[step.id] = [i];
+    }
+    if (action.type === 'next' && (p.parts[step.id] ?? []).length && index < data.steps.length - 1) complete();
     return { progress: p, correct: null };
   }
   if (asksQuestion(step) || step.kind === 'sequence') {
@@ -709,9 +737,27 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   return { progress: p, correct };
 }
 
+
+/** Det senast gjorda valet i luckan (valsteget), för {val} i belöningen. */
+function chosenLabel(data: AdventureData, progress: Progress) {
+  for (const s of [...data.steps].reverse()) {
+    const i = progress.parts[s.id]?.[0];
+    if (s.kind === 'choice' && typeof i === 'number' && s.alternatives[i]) return s.alternatives[i].label;
+  }
+  return '';
+}
+
 function stepView(data: AdventureData, step: Step, progress: Progress, redeemed: boolean) {
   const done = progress.done.includes(step.id);
-  if (step.kind === 'reward') return { ...step, done, redeemed: redeemed && step.redeemable !== false };
+  if (step.kind === 'reward') {
+    const val = chosenLabel(data, progress);
+    const fill = (s: string) => (val ? s.replaceAll('{val}', val) : s);
+    return { ...step, text: fill(step.text), value: fill(step.value), done, redeemed: redeemed && step.redeemable !== false };
+  }
+  if (step.kind === 'choice') {
+    const i = progress.parts[step.id]?.[0];
+    return { ...step, done, chosen: typeof i === 'number' && step.alternatives[i] ? i : null };
+  }
   if (step.kind === 'story' || step.kind === 'gift' || step.kind === 'sequence') return { ...step, done };
   if (step.kind === 'video') {
     const { url, correct, bonus, ...rest } = step;
