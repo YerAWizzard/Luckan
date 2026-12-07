@@ -839,6 +839,153 @@
   .shelf-slot.is-placed .shelf-slot__img,
   .shelf-slot.is-placed .shelf-slot__who,
   .shelf-puzzle.is-done .shelf-slot {
+/* Logik, vyvarianten floorplan (planritning): rum med platser att fylla och ett förråd av saker under.
+   Neutral ritning; temat får byta färger. Textstorlekar från designsystemet. */
+.lg-plan {
+  --lg-line: rgba(220, 236, 255, 0.75);
+  --lg-paper: #173a63;
+  display: grid;
+  grid-template-columns: repeat(min(var(--lg-rooms, 4), 2), minmax(0, 1fr));
+  gap: 0;
+  max-width: 640px;
+  margin: var(--ds-space-3, 0.8rem) auto;
+  border: 4px solid var(--lg-line);
+  border-radius: 4px;
+  background:
+    linear-gradient(rgba(220, 236, 255, 0.08) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, rgba(220, 236, 255, 0.08) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--lg-paper);
+  color: #eef6ff;
+}
+@media (min-width: 720px) {
+  .lg-plan {
+    grid-template-columns: repeat(var(--lg-rooms, 4), minmax(0, 1fr));
+    max-width: 860px;
+  }
+}
+.lg-room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2, 0.5rem);
+  min-width: 0;
+  padding: var(--ds-space-3, 0.8rem) var(--ds-space-2, 0.5rem);
+  outline: 2px dashed var(--lg-line);
+  outline-offset: -1px;
+}
+.adventure .lg-room__name {
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--ds-fs-status, 1rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lg-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--ds-control-h, 48px);
+  padding: 6px 8px;
+  border: 2px dashed var(--lg-line);
+  border-radius: var(--ds-radius-s, 8px);
+  background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lg-slot__label {
+  font-size: var(--ds-fs-indicator, 0.8rem);
+  opacity: 0.75;
+}
+.lg-slot__value {
+  font-weight: 700;
+  font-size: var(--ds-fs-body, 1rem);
+  overflow-wrap: anywhere;
+}
+.lg-slot.is-filled {
+  border-style: solid;
+  background: rgba(255, 255, 255, 0.14);
+}
+.lg-slot.is-ready {
+  border-color: #ffd86b;
+  box-shadow: 0 0 0 3px rgba(255, 216, 107, 0.35);
+}
+.lg-slot.is-dropped {
+  animation: lg-drop 0.35s ease-out;
+}
+.lg-slot:disabled {
+  cursor: default;
+}
+@keyframes lg-drop {
+  40% {
+    transform: scale(1.06);
+  }
+}
+.lg-plan.is-wrong {
+  animation: lg-shake 0.4s ease-in-out;
+}
+@keyframes lg-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+.lg-plan.is-solved .lg-slot {
+  border-color: #a5e8b8;
+}
+.lg-tray {
+  max-width: 860px;
+  margin: 0 auto var(--ds-space-3, 0.8rem);
+  text-align: left;
+}
+.lg-tray__row {
+  margin-bottom: var(--ds-space-2, 0.5rem);
+}
+.lg-tray__label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 800;
+  font-size: var(--ds-fs-status, 1rem);
+}
+.lg-tray__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2, 0.5rem);
+}
+.lg-chip {
+  min-height: var(--ds-control-h, 48px);
+  padding: 0 var(--ds-space-3, 0.8rem);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--ds-radius-pill, 999px);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font: inherit;
+  font-size: var(--ds-fs-body, 1rem);
+  cursor: pointer;
+}
+.lg-chip.is-placed {
+  opacity: 0.55;
+}
+.lg-chip.is-held {
+  opacity: 1;
+  border-color: #ffd86b;
+  background: #ffd86b;
+  color: #2a1d05;
+}
+.lg-notes {
+  max-width: 860px;
+  margin: var(--ds-space-3, 0.8rem) auto;
+  text-align: left;
+}
+.lg-notes summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-slot.is-dropped,
+  .lg-plan.is-wrong {
     animation: none;
   }
 }

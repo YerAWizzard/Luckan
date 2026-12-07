@@ -7,6 +7,7 @@ import { LUCKA6_CYBER, LUCKA6_DOKTORN, LUCKA6_MIRRNYX, LUCKA6_KONSOL_DOKTORN, LU
 import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELAREN } from './lucka11.js';
 import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
 import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
+import { LUCKA9_HARRY, LUCKA9_KEVIN, LUCKA9_MARV, LUCKA9_SPELAREN } from './lucka9.js';
 
 export interface VoiceVariant {
   id: string;
@@ -296,6 +297,56 @@ export const CHARACTERS: Record<string, Character> = {
     language: 'en',
     lines: LUCKA8_TEDDY.map(([t]) => t),
     say: Object.fromEntries(LUCKA8_TEDDY),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 9 (Ensam hemma): designade svenska röster (npm run voice:design), sparade i ElevenLabs. Repliker i lucka9.ts.
+  kevin: {
+    name: 'Kevin',
+    // Designad med Voice Design 2026-12-06 (lucka 9).
+    voiceId: 'uXGWk2cfcLvNxDxc6u5U',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA9_KEVIN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA9_KEVIN),
+    sample: 'Hej! God jul! Jag heter Kevin, och jag är alldeles ensam hemma. Jag kan äta glass till frukost och titta på vilka filmer jag vill! Fast det är lite läskigt också. Två tjuvar smyger runt huset, men det här är mitt hus, och jag tänker försvara det.',
+    variants: [
+      { id: 'busig', label: 'Busig och snabbtänkt pojke', description: 'A young adult male voice actor who specialises in playing cartoon characters: light, bright, high-pitched and boyish timbre. Cheeky, quick-witted and confident, full of energy and mischief, sometimes a little nervous but brave. Speaks natural, fluent Swedish with a native Swedish accent. Natural human voice, clean studio recording.' },
+    ],
+  },
+  harry: {
+    name: 'Harry',
+    // Designad med Voice Design 2026-12-06 (lucka 9).
+    voiceId: 'Bx1NQbPad2dsrVudYE4P',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA9_HARRY.map(([t]) => t),
+    say: Object.fromEntries(LUCKA9_HARRY),
+    sample: 'Det här är huset. Hela familjen har åkt bort över julen. Rör ingenting, Marv! Vi kommer tillbaka klockan nio, när det är mörkt på hela gatan. Och om den där ungen ställer till det, då ska han få se på annat.',
+    variants: [
+      { id: 'ilsken', label: 'Kort, hetlevrad och raspig ledare', description: 'A short-tempered middle-aged male burglar, the boss of a bumbling duo. Raspy, gravelly, fast-talking voice with a comic, grumpy edge; snaps and shouts easily, then mutters threats. Comedic, not frightening. Speaks natural, fluent Swedish with a native Swedish accent.' },
+    ],
+  },
+  marv: {
+    name: 'Marv',
+    // Designad med Voice Design 2026-12-06 (lucka 9).
+    voiceId: 'F3pAhIuTf9oEymqOvn5A',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA9_MARV.map(([t]) => t),
+    say: Object.fromEntries(LUCKA9_MARV),
+    sample: 'Snyggt hus! Får jag ta pepparkakorna, Harry? Ska vi kolla om nån är hemma? Klockan nio, då. Jag tar med kofoten. Aj! Ett strykjärn rakt i ansiktet! Harry, jag ser stjärnor. Små, små julstjärnor.',
+    variants: [
+      { id: 'tokig', label: 'Lång, godmodig och tokig', description: 'A tall, goofy, dim-witted male burglar in his thirties. Higher, nasal, whiny voice that cracks when he is scared or hurt; cheerful, naive and clumsy, yelps comically. Comedic cartoonish energy. Speaks natural, fluent Swedish with a native Swedish accent.' },
+    ],
+  },
+  spelaren9: {
+    name: 'Spelaren (kvinnlig), lucka 9',
+    // Samma röst som spelaren i lucka 6 ("Kvinnlig player").
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    lines: LUCKA9_SPELAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA9_SPELAREN),
     sample: '',
     variants: [],
   },

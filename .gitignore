@@ -37,3 +37,7 @@ protected/shrek/*.mp3
 protected/shrek/*.jpg
 protected/shrek/*.png
 protected/shrek/*.webp
+protected/homealone/*.mp3
+protected/homealone/*.jpg
+protected/homealone/*.png
+protected/homealone/*.webp

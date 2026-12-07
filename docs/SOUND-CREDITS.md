@@ -400,3 +400,42 @@ Integrerad ljudstyrka enligt ITU-R BS.1770 (pyloudnorm, avkodat med miniaudio). 
 |---|---|---|---|---|
 | haga-jul.mp3 | -25,1 LUFS, topp -7,3 dBFS | 0,5 | 100 % | ca -31,1 LUFS (samma nivå som referensen, inom 0,5 dB) |
 | o-tannenbaum.mp3 (quizet och resultatet i lucka 3, oförändrat) | -22,7 LUFS | 0,3 (standard) | 100 % | ca -33,2 LUFS |
+## Lucka 9, Ensam hemma (homealone)
+
+### Musik i luckan (fri musik, inlagd 2026-12-07)
+John Williams filmmusik finns inte i projektet. Luckan använder därför samma fria musik som lucka 8 och 11, plus *Carol of the Bells*, som också hörs i filmen. Alla spår ligger i `web/public/julljud/`; källor och licenser står under respektive lucka ovan (`hw-klockor.mp3` och `hw-vessla.mp3` under lucka 5, `god-jul.mp3` under lucka 8, övriga under lucka 11).
+
+| Steg | Musikval | Spår | Upphov och licens | Stegnivå | Atmosfär |
+|---|---|---|---|---|---|
+| halsning | `frankincense` | Frankincense and Myrrh | Scott Buckley, CC BY 4.0 | 78 % | `forort-vinterkvall` |
+| klipp1, utanfor | `sugarplum-dark` | Sugar Plum Dark Mix | Kevin MacLeod, CC BY 4.0 | 188 % | `forort-vinterkvall` |
+| planritning, klipp2 | `holiday-weasel` | Holiday Weasel | Kevin MacLeod, CC BY 4.0 | 100 % | `brasa-stuga` |
+| attacken | `weasel` | Scheming Weasel (slower version) | Kevin MacLeod, CC BY 3.0 | 148 % | `brasa-stuga` |
+| fragor, resultat | `bells` | Carol of the Bells | U.S. Air Force Band of the Rockies, public domain | 77 % | `brasa-stuga` |
+| godjul | `merry-christmas` | We Wish You a Merry Christmas | Kevin MacLeod, CC BY 3.0 | 100 % | `forort-vinterkvall` |
+
+**Ljudbalans (mätt 2026-12-07, ITU-R BS.1770).** Stegnivån ger cirka -32,5 LUFS i spelet, samma referens som lucka 11. Mätt: `hw-klockor.mp3` -17,1 LUFS, `hw-vessla.mp3` -25,4, `god-jul.mp3` -16,7, `holiday-weasel.mp3` -19,3, `sugarplum-dark.mp3` -24,7 och `frankincense.mp3` -17,0.
+
+### Atmosfär
+`forort-vinterkvall` (`forort-vinterkvall.mp3`, 22 s): snöig förortsgata en julkväll med vind, vindspel och avlägsna kyrkklockor. Skapad med ElevenLabs Sound Effects 2026-12-07 som sömlös slinga (`npm run sfx -- --loop`) och förstärkt 10 dB. Mätt till -30,7 LUFS; spårvolymen 0,68 ger samma styrka som brasan. **Endast privat bruk** tills villkoren är kontrollerade.
+
+### Valbar filmmusik (skyddad lagring, egen fil krävs, `own: true`, används inte i luckan)
+Musikvalen nedan finns kvar i admin. Vill du använda John Williams originalmusik från *Home Alone* (1990, © Twentieth Century Fox / Sony Music): köp albumet *Home Alone (Original Motion Picture Soundtrack)* lagligt (t.ex. iTunes, Amazon Music eller Qobuz, utan kopieringsskydd), lägg filerna i `protected/homealone/` (gitignorerad) och byt stegets musik i admin. **Endast privat bruk.**
+
+| Musikval | Fil | Spår |
+|---|---|---|
+| `ha-memory` | `somewhere-in-my-memory.mp3` | Somewhere in My Memory |
+| `ha-scammed` | `scammed-by-a-kindergartener.mp3` | Scammed by a Kindergartener |
+| `ha-trap` | `setting-the-trap.mp3` | Setting the Trap |
+| `ha-attack` | `the-attack-on-the-house.mp3` | The Attack on the House |
+| `ha-carol` | `carol-of-the-bells.mp3` | Carol of the Bells |
+| `ha-finale` | `mom-returns-and-finale.mp3` | Mom Returns and Finale |
+
+### Ljudeffekter (ElevenLabs Sound Effects, `npm run sfx`)
+`dorrklocka` (delas med lucka 8, se ovan), `tjuvsteg` (tunga kängor i snö), `dorrknack` (hårda knackningar), `fras` (komiskt fräsande), `strykjarn` (strykjärn i tvättnedkastet och bonk), `blaslampa` (blåslampa), `fargburk` (färgburk som träffar), `polissiren` (amerikansk polissiren, 1990-tal), `skapbil` (skåpbil på tomgång och dörrar som slår igen), `penna` (penna mot papper, planritningen). Filer i `web/public/julljud/`. Genererade 2026-12-06. Villkoren för kommersiell användning beror på abonnemanget; **endast privat bruk** tills det är kontrollerat.
+
+### Röster (ElevenLabs, `eleven_v3`)
+Kevin (`uXGWk2cfcLvNxDxc6u5U`), Harry (`Bx1NQbPad2dsrVudYE4P`) och Marv (`F3pAhIuTf9oEymqOvn5A`) är designade med Voice Design 2026-12-06 (svenska, inga imitationer av skådespelarna). Spelaren använder rösten "Kvinnlig player" från lucka 6. Repliker i `server/src/voice/lucka9.ts`, filer i `web/public/julljud/rost/`. **Endast privat bruk** tills villkoren är kontrollerade.
+
+### Filmklipp
+Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" och "Booby Traps (3/5)", *Home Alone* (1990), © Twentieth Century Fox.
