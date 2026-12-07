@@ -35,6 +35,9 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
   const page = svt ? `${SVTPLAY}/video/${step.videoId}` : dm ? `${DAILYMOTION}/video/${step.videoId}` : `https://www.youtube.com/watch?v=${step.videoId}`;
   useOutsideHold(svt);
   const [open, setOpen] = useState(false);
+  /** Extraklippet (bonus) spelas i samma biograf, med egen position. */
+  const [extra, setExtra] = useState(false);
+  const extraAt = useRef(0);
   /** Var filmen stängdes, så att den fortsätter där. */
   const at = useRef(0);
   const card = useFitHeight(fit);
@@ -66,7 +69,19 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
           </a>
         )}
       </section>
+      {step.bonus && (
+        <aside className="video-bonus">
+          {step.bonus.kicker && <p className="video-bonus__kicker">{step.bonus.kicker}</p>}
+          <button type="button" className="video-bonus__link" onClick={() => setExtra(true)}>
+            <span className="video-bonus__icon" aria-hidden="true">▶</span>
+            {step.bonus.text || 'Se ett längre klipp'}
+          </button>
+        </aside>
+      )}
       {open && <Cinema step={step} at={at} onClose={() => setOpen(false)} />}
+      {extra && step.bonus && (
+        <Cinema step={{ ...step, id: `${step.id}-extra`, title: step.bonus.kicker || step.title, videoId: step.bonus.videoId, provider: step.bonus.provider, clipStart: null, clipEnd: null }} at={extraAt} onClose={() => setExtra(false)} />
+      )}
       {step.question && act && (hogwarts ? <HogwartsObservation step={step} busy={busy} act={act} /> : <Observation step={step} busy={busy} act={act} />)}
       {!last && (!step.question || step.done) && (
         <button className="btn btn--primary btn--big gh-next" disabled={busy} onClick={onNext}>

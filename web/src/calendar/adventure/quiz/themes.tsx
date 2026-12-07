@@ -71,7 +71,10 @@ const albertTheme: QuizTheme = {
 /** Doctor Who: samma quiz, med TARDIS-pynt i stället för den färgglada julslingan. */
 const tardisTheme: QuizTheme = { ...standard, Decor: TardisDecor };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme };
+/** Mr. Bean (lucka 8): samma quiz; programledarens ledtråd heter bara Ledtråd, som i en brittisk julfrågesport. */
+const beanTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔎', label: 'Ledtråd' } }, prize: 'julkortet' };
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, bean: beanTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

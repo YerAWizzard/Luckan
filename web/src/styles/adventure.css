@@ -807,6 +807,19 @@
 .ds-line .ds-dialog__speaker {
   margin-right: 0.35em;
 }
+/* Undertext ([undertext: …]): översättningen under repliken, i brödtextens storlek (aldrig mindre), kursiv och
+   med samma färg som repliken så att kontrasten består. */
+.adventure .adventure__step .ds-line__sub {
+  display: block;
+  margin-top: var(--ds-space-1, 0.25rem);
+  padding-top: var(--ds-space-1, 0.25rem);
+  border-top: 1px solid currentColor;
+  border-top-color: color-mix(in srgb, currentColor 30%, transparent);
+  font-size: var(--ds-fs-body, 1rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+}
 .adventure .adventure__step .ds-line--narration {
   justify-self: center;
   background: none;
@@ -1344,6 +1357,55 @@
 .video-card .small-link {
   margin-top: 0.4rem;
 }
+/* Valfri extralänk (step.bonus) mellan filmrutan och knappen vidare. Temat byter färger, typsnitt och dekor via --bonus-*. */
+.video-bonus {
+  margin: var(--step-gap, 1rem) auto 0;
+  padding: var(--ds-space-3, 0.75rem) var(--ds-space-4, 1rem);
+  max-width: min(100%, 34rem);
+  border: 2px dashed var(--bonus-line, rgba(255, 226, 160, 0.6));
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--bonus-bg, rgba(0, 0, 0, 0.3));
+  color: var(--bonus-fg, inherit);
+  text-align: center;
+}
+.video-bonus__kicker {
+  margin: 0 0 var(--ds-space-2, 0.5rem);
+  font-family: var(--bonus-kicker-font, inherit);
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--bonus-kicker-fg, inherit);
+}
+.video-bonus__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.35em 0.2em;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  color: var(--bonus-link, #ffe2a0);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.video-bonus__link:hover,
+.video-bonus__link:focus-visible {
+  text-decoration-style: wavy;
+}
+.video-bonus__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--bonus-icon-bg, #ffe2a0);
+  color: var(--bonus-icon-fg, #2a1608);
+  font-size: 0.8em;
+  text-decoration: none;
+}
 .adventure__step--video .observe {
   margin-top: 1.2rem;
   padding-top: 1rem;
@@ -1723,6 +1785,33 @@
     justify-items: center;
   }
 }
+/* Figurens reaktion i ett spelmoment (Reaction.tsx): kort skutt vid rätt, skak vid fel. */
+.ds-reaction {
+  margin-block: var(--ds-status-gap, 1.25rem);
+}
+.ds-reaction--ok .ds-avatar {
+  animation: ds-react-hop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.ds-reaction--fail .ds-avatar {
+  animation: ds-react-shake 0.5s ease-in-out backwards;
+}
+@keyframes ds-react-hop {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-18px) rotate(-4deg); }
+  100% { transform: translateY(0); }
+}
+@keyframes ds-react-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-3deg); }
+  40% { transform: translateX(8px) rotate(3deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-reaction .ds-avatar {
+    animation: none;
+  }
+}
 .ds-score-review {
   list-style: none;
   margin: var(--ds-space-4) 0;
@@ -1761,6 +1850,26 @@
   font-style: normal;
   font-weight: 700;
   opacity: 0.9;
+}
+/* Visa rätt svar (alla luckor): en liten textlänk, svaret ersätter den på samma rad. */
+.ds-score-review__reveal {
+  display: block;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.ds-score-review__reveal:hover,
+.ds-score-review__reveal:focus-visible {
+  opacity: 1;
 }
 
 /* Frost som spricker (Scene.tsx, story.frost): frost över en punkt i bilden. Vid [scen: spricka] skakar bilden svagt,
@@ -1915,5 +2024,182 @@
   }
   .garland.is-complete {
     animation: none;
+  }
+}
+
+/* Julhälsning på belöningskortet (greeting/Greeting.tsx, generell). Kortets bild är en knapp med uppmaning, diskret
+   hover (lyfts några hela pixlar och får ett varmt sken) och mjukt glitter ovanpå bilden. Popupen visar hälsningens
+   bild hel, utan beskärning (contain, mått efter både bredd och höjd), öppnas med en mjuk vipp-animation och har
+   glitter, blinkande granljus och snö i fönstret ovanpå bilden. Färger via --greeting-* (temat). Reducerad rörelse:
+   inga animationer och inget glitter. */
+.greeting-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-3, 0.75rem);
+  margin: 0 auto 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.greeting-card__art {
+  position: relative;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(60, 20, 10, 0.28);
+  transition: translate 0.35s ease, box-shadow 0.35s ease;
+}
+.greeting-card__art img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 360px);
+  max-height: 56dvh;
+  border-radius: 12px;
+}
+.greeting-card:hover .greeting-card__art,
+.greeting-card:focus-visible .greeting-card__art {
+  translate: 0 -4px;
+  box-shadow: 0 14px 30px rgba(60, 20, 10, 0.32), 0 0 0 3px var(--greeting-glow, #d9b25a), 0 0 28px var(--greeting-glow, #d9b25a);
+}
+.greeting-card:focus-visible {
+  outline: none;
+}
+.greeting-card__cta {
+  pointer-events: none;
+}
+/* Glitter: små guldstjärnor som tindrar i otakt (positioner och fördröjning från komponenten). */
+.greeting-glitter {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.greeting-glitter i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: radial-gradient(circle, #fffbe8 0 12%, rgba(255, 226, 140, 0.9) 13% 26%, transparent 60%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  scale: var(--s, 1);
+  animation: greeting-twinkle 3.4s ease-in-out var(--d, 0s) infinite;
+}
+.greeting-glitter--pop i {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+}
+@keyframes greeting-twinkle {
+  0%, 100% { opacity: 0; rotate: 0deg; }
+  45% { opacity: 0.95; rotate: 45deg; }
+  60% { opacity: 0.2; }
+}
+/* Popupen */
+.greeting-pop {
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff6e4;
+  overflow: visible;
+}
+.greeting-pop::backdrop {
+  background: rgba(14, 6, 6, 0.86);
+}
+.greeting-pop__card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.greeting-pop[open] .greeting-pop__card {
+  animation: greeting-open 0.9s cubic-bezier(0.2, 1.2, 0.35, 1) backwards;
+  transform-origin: 50% 100%;
+}
+.greeting-pop__art {
+  position: relative;
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px var(--greeting-frame, #f8f0dd), 0 0 0 7px var(--greeting-glow, #d9b25a), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+/* Hela bilden syns alltid: begränsad av både bredden och den lediga höjden (knappen under). */
+.greeting-pop__art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1180px);
+  max-height: calc(100dvh - 120px);
+  border-radius: 14px;
+}
+.greeting-pop__close {
+  min-width: 10rem;
+}
+@keyframes greeting-open {
+  0% { opacity: 0; transform: perspective(900px) rotateX(55deg) translateY(40px) scale(0.85); }
+  60% { opacity: 1; transform: perspective(900px) rotateX(-6deg) translateY(-6px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+/* Granens ljus: små glödande punkter som blinkar i otakt. */
+.greeting-pop__lights,
+.greeting-pop__snow {
+  position: absolute;
+  pointer-events: none;
+}
+.greeting-pop__lights i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, var(--c) 45%, transparent 72%);
+  box-shadow: 0 0 10px 3px var(--c);
+  opacity: 0.25;
+  animation: greeting-blink 1.8s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes greeting-blink {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+/* Snö i fönstret: flingor som faller inom ytan. */
+.greeting-pop__snow {
+  overflow: hidden;
+}
+.greeting-pop__snow i {
+  position: absolute;
+  top: -6px;
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+  animation: greeting-snow var(--t, 5s) linear var(--d, 0s) infinite;
+}
+@keyframes greeting-snow {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(4px, 55cqh); }
+  to { transform: translate(-2px, 110cqh); }
+}
+.greeting-pop__snow {
+  container-type: size;
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting-card__art,
+  .greeting-pop[open] .greeting-pop__card,
+  .greeting-glitter i,
+  .greeting-pop__lights i,
+  .greeting-pop__snow i {
+    animation: none;
+    transition: none;
+  }
+  .greeting-card:hover .greeting-card__art,
+  .greeting-card:focus-visible .greeting-card__art {
+    translate: none;
   }
 }

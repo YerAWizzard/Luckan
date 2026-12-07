@@ -321,3 +321,70 @@ Shrek, Åsnan och Pepparkaksgubben: egna röster skapade med ElevenLabs Voice De
 - **Atmosfär:** `vinter-trask` (vintervind) i alla steg utom julkortet.
 - **Effekter (befintliga):** `snosteg-kort`, `knaper`, `vind`, `fniss`, `magi`, `trollstav-ratt`, `ljus-tand`, `julbjallror`, `riv`.
 - **Röster (ElevenLabs):** Vätten = befintliga "Sorting hat - svenska" (`qHsZ5ZYl4gJQdCsKnJe2`, äldre, varm och sagolik mansröst; samma som Sorteringshatten i lucka 5), Kleva = biblioteksrösten "Jessica - Playful, Bright, Warm" (`cgSgspJ2msm6clMCkdW9`), Dorabella = biblioteksrösten "Lily - Velvety Actress" (`pFZP5JQG7iQjIQuC4Bku`), spelaren = "Kvinnlig player". Alla `eleven_v3` med svenska (`language: sv`). Inga nya anpassade röster (användarens beslut 2026-12-06); Voice Design-proven i `data/local/rostprov/` används inte. Alla 15 repliker, även julkortets replik från Kleva, är inlästa och kontrollerade med `npx tsx data/lucka7/verifiering/kontroll.ts`. Dialogen är nyskriven, inget är hämtat ur serien.
+
+## Lucka 8: Merry Christmas, Mr. Bean!
+
+### Musik (befintliga och fria filer, ingen AI-musik)
+Mr. Beans egen musik (ledmotivet "Ecce Homo" och Howard Goodalls musik till serien) är upphovsrättsskyddad och finns inte fritt; vill användaren ha den krävs en egen köpt kopia i `protected/bean/` och ett nytt `own`-musikval. Luckan använder i stället fri, komisk julorkestermusik som redan finns i projektet:
+
+| Steg | Musikval | Fil | Källa | Licens |
+|---|---|---|---|---|
+| Intro och varuhusklippet | `weasel` | hw-vessla.mp3 | Scheming Weasel, Kevin MacLeod | CC BY 3.0 |
+| Julklappskaos, pusslet och kalkonklippet | `holiday-weasel` | holiday-weasel.mp3 | Holiday Weasel, Kevin MacLeod | CC BY 4.0 |
+| Quizet och resultatet | `tension` | o-tannenbaum.mp3 | O Tannenbaum (se tabellen överst) | Public domain |
+| Avslutningen och julkortet | `merry-christmas` (nytt musikval, lagt sist i `TRACKS`) | god-jul.mp3 | We Wish You a Merry Christmas, Kevin MacLeod (samma fil som luckmusiken) | CC BY 3.0 |
+
+Samma spår i flera steg i rad spelar vidare utan omstart, så musiken byter bara tre gånger.
+
+### Ljudbalans (mätt 2026-12-07)
+Integrerad ljudstyrka enligt ITU-R BS.1770, samma metod och referens som lucka 11 (ca -32,5 LUFS i spelet).
+
+| Fil | Integrerad | Spårvolym | Stegnivå (`musicVolume`) | I spelet |
+|---|---|---|---|---|
+| holiday-weasel.mp3 | -19,3 LUFS | 0,22 | 100 % (referens) | ca -32,5 LUFS |
+| hw-vessla.mp3 | -25,4 LUFS | 0,3 (standard) | 148 % | ca -32,5 LUFS |
+| o-tannenbaum.mp3 | -23,5 LUFS | 0,3 (standard) | 119 % | ca -32,5 LUFS |
+| god-jul.mp3 | -16,7 LUFS | 0,16 (`merry-christmas`) | 100 % | ca -32,6 LUFS |
+| varuhus.mp3 (atmosfär) | -30,3 LUFS | 0,65 | × 0,5 under musik | ca -40 LUFS |
+| brasa-stuga.mp3 (atmosfär) | -24,2 LUFS | 0,32 | × 0,5 under musik | ca -40 LUFS |
+
+### Atmosfär
+`brasa-stuga` i lägenheten (intro, kaos, pussel, kalkonen, resultatet, avslutningen) och `varuhus` i varuhusklippet och quizet. `varuhus.mp3` skapades med ElevenLabs Sound Effects (22 s, "busy British department store at Christmas, soft murmuring crowd, distant till beep, faint brass band") och gjordes om till en sömlös slinga på 19,6 s med 2,5 s överton.
+
+### Ljudeffekter (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-07)
+Skapade med ElevenLabs (icke-kommersiellt, ElevenLabs anges som källa). Ligger i `web/public/julljud/`, registrerade sist i `EFFECTS`.
+
+| Effekt | Längd | Beskrivning | Används |
+|---|---|---|---|
+| `prassel` | 1,3 s | Glansigt julpapper som prasslar | Kaoset, avslutningen, varje paket som ställs på hyllan |
+| `paket-ras` | 2,6 s | Paketstapel som välter och rasar ner på trägolv | Kaoset (`[scen: ras]`) |
+| `smallkaramell` | 1,6 s | Smällkaramell som dras isär med en smäll | Avslutningen (`[scen: pang]`) |
+| `dorrklocka` | 2,2 s | Gammaldags ding-dong-dörrklocka | Introt och avslutningen |
+| `tejp` | 1,4 s | Tejp som rivs av rullen | Kaoset, tavelkroken |
+| `sugpropp` | 1,2 s | Blött, komiskt smack | Fyllningen i taket |
+| `ugnsklocka` | 1,2 s | Äggklocka som plingar | Kalkonen är klar |
+| `fotsteg` | 1,8 s | Fotsteg inomhus som närmar sig dörren (filen höjd 12 dB) | Julhälsningen |
+| `kedja` | 1,4 s | Säkerhetskedja som rasslar och hakas av | Julhälsningen |
+| `harkla` | 1,3 s | En man som harklar sig, utan ord | Julhälsningen |
+| `springsteg` | 1,6 s | Hastiga, komiska springsteg över trägolv | Julhälsningen |
+| `brak` | 2,0 s | Komiskt brak i ett annat rum | Julhälsningen (`[scen: ras]`) |
+| `syrsor` | 3,0 s | En ensam syrsa i den pinsamma tystnaden | Julhälsningen |
+| `klocka-tick` | 1,5 s | Armbandsur som tickar (filen höjd 12 dB) | Julhälsningen |
+| `nycklar` | 1,2 s | Nyckelknippa som rasslar | Julhälsningen |
+| `kassar` | 2,0 s | Prasslande kassar som bärs in i all hast (filen höjd 14 dB) | Julklappskaoset |
+| `duns` | 1,5 s | Paket som dunsar ner på trägolv (filen höjd 12 dB) | Julklappskaoset |
+| `sax` | 1,5 s | Sax som klipper julpapper (filen höjd 8 dB) | Julklappskaoset |
+| `papper-riv` | 2,0 s | Julpapper som rivs upp | Tavelkroken i avslutningen |
+
+Nivåerna mättes (BS.1770) och jämnades ut med `EFFECT_VOLUME` mot `dorrklocka` (ca -15 LUFS i spelet). `fotsteg`, `klocka-tick` och `paket-ras` var mycket svaga från ElevenLabs (-32 till -36 LUFS) och höjdes i filen med 12–14 dB (topp under -1 dBFS); `paket-ras` fick volymen 1,0 i stället för 0,7.
+
+Befintliga: `julbjallror` (rätt ordning på hyllan), `boing` (fel).
+
+### Röster
+ElevenLabs, befintliga röster (se `docs/VOICES.md`). Sprak (Ring en vän) läses in med Piper som tidigare.
+
+### Filmklipp (inbäddade från YouTube, inga nedladdningar)
+- Julshoppingen: [Christmas Shopping | Funny Clip | Classic Mr Bean](https://www.youtube.com/watch?v=uLmdTP0Nx8o), officiella kanalen Classic Mr Bean, hela klippet (2:08, inget utsnitt). Användarens val 2026-12-07; ersätter julkrubban ur hela avsnittet.
+- Extraklippet under filmrutan ("Är du på extra Mr. Beanig humor?"): [Christmas Shopping | Funny Clip | Classic Mr. Bean](https://www.youtube.com/watch?v=W91IK06uv5E), officiella kanalen Classic Mr Bean, 5:25, spelas i samma biograf (`bonus` på videosteget).
+- Kalkonen: [Christmas Turkey | Mr. Bean Official](https://www.youtube.com/watch?v=aFgLrWiNHFc), utsnitt 2:30–4:00 (`clipStart` 150, `clipEnd` 240).
+Uppladdaren kontrollerad via YouTube oEmbed (författare "Mr Bean"). © Tiger Aspect; visas bara via YouTubes inbäddning.

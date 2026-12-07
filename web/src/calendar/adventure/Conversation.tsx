@@ -4,13 +4,15 @@ import type { AdventureStepView, ReplayButtonMode } from '../../types';
 import { Dialog } from './quiz/QuizParts';
 import { effectEnded, playEffect, sound } from '../sound';
 import { voiceUrl } from '../voice';
+/** [undertext: …] sist i stycket: översättning som visas under repliken (rösten läser repliken, inte undertexten). */
+import { SUB } from './subtitle';
 
 /** {namn} ersätts med den inloggade spelarens namn (spelarens avatar, t.ex. Amy Pond i lucka 6). */
 const PLAYER = '{namn}';
 const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
 
 type Cue = { name: string; loop: boolean; together: boolean };
-type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag'; scene: string[]; hold: number; show?: number };
+type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag'; scene: string[]; hold: number; show?: number; sub?: string };
 /**
  * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
  * repliken och [musik: svag] håller den extra låg (för musik som ska växa fram); [scen: namn] skickar en händelse
@@ -46,11 +48,16 @@ function parse(text: string, names: string[]): Line[] {
       const scene: string[] = [];
       let hold = 0;
       let show: number | undefined;
+      let sub: string | undefined;
       for (let found = true; found; ) {
-        const c = CUE.exec(p);
-        const t = c ? null : TAG.exec(p);
-        found = !!(c || t);
-        if (c) {
+        const u = SUB.exec(p);
+        const c = u ? null : CUE.exec(p);
+        const t = u || c ? null : TAG.exec(p);
+        found = !!(u || c || t);
+        if (u) {
+          sub = u[1];
+          p = p.replace(SUB, '');
+        } else if (c) {
           cues.unshift({ name: c[1], loop: !!c[2], together: !!c[3] });
           p = p.replace(CUE, '');
         } else if (t) {
@@ -63,7 +70,7 @@ function parse(text: string, names: string[]): Line[] {
         }
       }
       const m = /^([^:\n]{1,40}):\s*([\s\S]+)$/.exec(p);
-      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, swell, scene, hold, show } : { speaker: null, text: p, cues, image, swell, scene, hold, show };
+      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, swell, scene, hold, show, sub } : { speaker: null, text: p, cues, image, swell, scene, hold, show, sub };
     });
 }
 
@@ -213,13 +220,17 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
     const at = alias ? revealAt(name) : -1;
     return named(alias && (at < 0 || i < at) ? alias : name, player);
   };
-  const visible = (name: string) => lines.slice(0, shown).some((l) => l.speaker === name || l.text.includes(name));
+  /** cue: figuren kliver i stället fram vid scenhändelsen [scen: <cue>] (t.ex. när någon hämtas), inte när den nämns. */
+  const visible = (name: string) => {
+    const cue = cast.find((c) => c.name === name)?.cue;
+    return lines.slice(0, shown).some((l) => (cue ? l.scene.includes(cue) || l.speaker === name : l.speaker === name || l.text.includes(name)));
+  };
   const side = (name: string | null) => cast.find((c) => c.name === name)?.side ?? 'left';
   return (
     <div className="ds-conversation" onClick={() => !finished && setShown((n) => n + 1)}>
       <div className="ds-conversation__cast">
         {cast.filter((c) => !c.appear || visible(c.name)).map((c) => (
-          <figure key={`${run}-${c.name}`} className={`ds-avatar ds-avatar--${c.side} ${c.appear ? 'is-appearing' : ''} ${current === c.name ? 'is-talking' : ''}`}>
+          <figure key={`${run}-${c.name}`} data-figure={c.name} className={`ds-avatar ds-avatar--${c.side} ${c.appear ? 'is-appearing' : ''} ${current === c.name ? 'is-talking' : ''}`}>
             {/* Spelarens figur ({namn}) följer användarens val av avatar; övriga figurer har bild ur biblioteket. */}
             {c.name === PLAYER && playerAvatar ? (
               <img src={playerAvatar} alt="" />
@@ -240,6 +251,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
           l.speaker ? (
             <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)}`}>
               {named(l.text, player)}
+              {l.sub && <span className="ds-line__sub">{named(l.sub, player)}</span>}
             </Dialog>
           ) : (
             <div key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} className="ds-line ds-line--narration">
