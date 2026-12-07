@@ -387,6 +387,8 @@ export interface AdminCalendar {
   doors: AdminDoor[];
   media: Record<string, MediaRef>;
   assignments: { userIds: string[]; groupIds: string[] };
+  /** Användare med Testverktyg i kalendern (Autofyll, Slutför, Nollställ). Saknas i äldre svar = inga. */
+  testUserIds?: string[];
 }
 
 export interface AdminUser {

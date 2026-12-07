@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTestHandle } from '../testing/TestTools';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { DigitFound } from '../greveholm/Ghosts';
@@ -101,10 +102,27 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey }: Props) 
   const rows = Array.from({ length: n }, (_, x) => categories.slice(1).map((_, k) => chosen(k + 1, x)));
   const complete = rows.every((r) => r.every((y) => y !== null)) && categories.slice(1).every((_, k) => new Set(rows.map((r) => r[k])).size === n);
 
-  async function check() {
-    const answer = rows.map((r) => r.map((y, k) => categories[k + 1].items[y ?? 0]));
+  async function check(answer = rows.map((r) => r.map((y, k) => categories[k + 1].items[y ?? 0]))) {
     if ((await act({ type: 'logic', stepId: step.id, rows: answer })) === false) setWrong((w) => w + 1);
   }
+  /** Testverktygen: facit (en rad per sak i första kategorin) blir ✓ i rutnätet, som om man valt dem själv. */
+  const fillRows = (solution: string[][]) => {
+    const next: Marks = {};
+    solution.forEach((row, x) =>
+      row.forEach((item, k) => {
+        const y = categories[k + 1]?.items.indexOf(item) ?? -1;
+        if (y >= 0) next[cell(0, k + 1, x, y)] = 2;
+      }),
+    );
+    setState({ ...state, marks: next });
+  };
+  useTestHandle({
+    fill: (s) => fillRows(s.rows as string[][]),
+    submit: async (s) => {
+      fillRows(s.rows as string[][]);
+      await check(s.rows as string[][]);
+    },
+  });
 
   const solution = Array.isArray(step.solution) ? (step.solution as string[][]) : null;
 

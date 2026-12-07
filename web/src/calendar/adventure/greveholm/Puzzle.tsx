@@ -6,6 +6,7 @@ import { playEffect } from '../../sound';
 import { ClueList, toggled } from '../ClueList';
 import { Hints, type Act } from '../Hints';
 import { useSaved } from '../progress/Saved';
+import { useTestHandle } from '../testing/TestTools';
 import { castle } from './castleAudio';
 import { DigitFound } from './Ghosts';
 import { ActionRow } from '../quiz/QuizParts';
@@ -99,10 +100,22 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     setWrong(0);
   }
 
-  async function check() {
-    const r = await act({ type: 'arrange', stepId: step.id, order: placed.map((x) => x ?? '') });
+  async function check(order: (string | null)[] = placed) {
+    const r = await act({ type: 'arrange', stepId: step.id, order: order.map((x) => x ?? '') });
     if (r === false) setWrong((w) => w + 1);
   }
+  // Testverktygen: sakerna placeras rätt (Autofyll) och prövas sedan med samma Pröva som annars (Slutför).
+  useTestHandle({
+    fill: (s) => {
+      setPlaced(s.order as string[]);
+      setPicked(null);
+    },
+    submit: async (s) => {
+      setPlaced(s.order as string[]);
+      setPicked(null);
+      await check(s.order as string[]);
+    },
+  });
 
   const label = (s: string, i: number) => `${s}: ${shown[i] ?? 'tom'}${picked ? `. ${tree ? 'Häng' : 'Ställ'} ${picked} här` : ''}`;
   const slotButton = (s: string, i: number) =>

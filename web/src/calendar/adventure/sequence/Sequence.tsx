@@ -8,6 +8,7 @@ import { soundLevels } from '../../soundSettings';
 import { voiceUrl } from '../../voice';
 import { ActionRow, Dialog, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
+import { testMark, useTestHandle } from '../testing/TestTools';
 
 /** Reglagens färger (temat kan byta dem via --seq-c-<n> i CSS) och toner: en pentatonisk skala, låter alltid fint ihop. */
 const COLORS = ['#7fe3ff', '#3d7bff', '#f2c25b', '#f4f8ff', '#b48cff', '#5fe0b0'];
@@ -84,6 +85,8 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
   const [typed, setTyped] = useState(0);
   const [part, setPart] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
+  /** Testverktyg (Autofyll): nästa rätta reglage markeras. */
+  const [testKey, setTestKey] = useState<number | null>(null);
   const [said, setSaid] = useState(step.done ? lines.done : lines.intro);
   const run = useRef(0);
   const spoken = useRef<Playback | null>(null);
@@ -146,6 +149,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     tone(i, 420);
     setLit(i);
     window.setTimeout(() => setLit((x) => (x === i ? null : x)), 260);
+    setTestKey(null);
     if (seq[from + typed] !== i) {
       // Fel ton: konsolen flimrar och samma del spelas igen.
       const id = ++run.current;
@@ -175,14 +179,33 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
       if (run.current === id) void listen(round + 1);
       return;
     }
-    // Alla omgångar klara: servern bekräftar, figuren säger sin sista replik och sedan börjar sången.
+    await finish();
+  }
+
+  /** Alla omgångar klara: servern bekräftar, figuren säger sin sista replik och sedan börjar sången. */
+  async function finish() {
     const id = run.current;
+    setTestKey(null);
     setRound(sequences.length);
     setPhase('done');
     const ok = await act({ type: 'answer', stepId: step.id, answer: sequences.map((q) => q.join('')).join('|') });
     await say(lines.done);
     if (ok && step.doneAudioId && run.current === id) sound.play(mediaUrl(step.doneAudioId));
   }
+
+  useTestHandle({
+    // Autofyll markerar nästa rätta ton (när det är spelarens tur); Slutför avbryter uppspelningen och avslutar som
+    // när sista tonen trycks rätt.
+    fill: () => {
+      if (phase !== 'play') return;
+      const [from] = partsOf(sequences[round].length)[part];
+      setTestKey(sequences[round][from + typed] ?? null);
+    },
+    submit: () => {
+      run.current++;
+      return finish();
+    },
+  });
 
   /** Spela igen efter att det är löst: bara här i vyn, framstegen ändras inte. */
   const again = () => {
@@ -207,7 +230,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
             <button
               key={i}
               type="button"
-              className={`seq__key ${lit === i ? 'is-lit' : ''}`}
+              className={`seq__key ${lit === i ? 'is-lit' : ''} ${testMark(playing && testKey === i)}`}
               style={{ '--seq-c': `var(--seq-c-${i}, ${COLORS[i]})`, '--seq-a': `${-90 + (360 / count) * i}deg` } as CSSProperties}
               disabled={!playing || busy}
               aria-label={`Ton ${i + 1}`}

@@ -1,5 +1,6 @@
 import { StepTitle } from '../StepTitle';
 import { useEffect, useState, type CSSProperties } from 'react';
+import { testMark, useTestHandle } from '../testing/TestTools';
 import type { AdventureStepView, SpellEffect } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { Hints, type Act } from '../Hints';
@@ -50,11 +51,40 @@ export function Spells({ step, busy, last, act, onNext, onPracticeDone }: Props)
     if (allSolved && local.length && !step.done) onPracticeDone?.();
   }, [allSolved]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function choose(option: number) {
-    const ok = await act({ type: 'part', stepId: step.id, index: at, answer: String(option) });
+  /** Testverktygens Autofyll: rätt formel i den aktuella situationen markeras (skickas inte). */
+  const [testPick, setTestPick] = useState<{ round: number; option: number } | null>(null);
+  // Slutför väljer rätt formel i den aktuella situationen, som ett klick; Nästa situation trycker man själv på som vanligt.
+  // Slutför alla löser de andra olösta situationerna tyst och den sista som ett klick (effekt, ljud och avslutning).
+  useTestHandle({
+    fill: (s) => {
+      const option = (s.rounds as number[])[at];
+      if (typeof option === 'number') setTestPick({ round: at, option });
+    },
+    submit: async (s) => {
+      const option = (s.rounds as number[])[at];
+      if (typeof option === 'number' && !solved[at]) await choose(option);
+    },
+    submitAll: async (s) => {
+      const answers = s.rounds as number[];
+      const open = rounds.map((_, i) => i).filter((i) => !solved[i] && typeof answers[i] === 'number');
+      const final = open.includes(at) ? at : open[open.length - 1];
+      if (final === undefined) return;
+      for (const i of open) {
+        if (i === final) continue;
+        const ok = await act({ type: 'part', stepId: step.id, index: i, answer: String(answers[i]) }, { deferSound: true });
+        if (!ok) return;
+        setLocal((l) => (l.includes(i) ? l : [...l, i]));
+      }
+      setAt(final);
+      await choose(answers[final], final);
+    },
+  });
+
+  async function choose(option: number, index = at) {
+    const ok = await act({ type: 'part', stepId: step.id, index, answer: String(option) });
     if (ok === null) return;
-    setCast({ round: at, option, ok, n: (cast?.n ?? 0) + 1 });
-    if (ok) setLocal((l) => (l.includes(at) ? l : [...l, at]));
+    setCast({ round: index, option, ok, n: (cast?.n ?? 0) + 1 });
+    if (ok) setLocal((l) => (l.includes(index) ? l : [...l, index]));
   }
 
   function next() {
@@ -113,7 +143,7 @@ export function Spells({ step, busy, last, act, onNext, onPracticeDone }: Props)
           onPick={(i) => void choose(i)}
           choices={round.options.map((o, i) => ({
             index: i,
-            className: `hw-option hw-option--spell ${right === i ? 'is-right' : ''} ${cast && !cast.ok && cast.round === at && cast.option === i ? 'is-wrong' : ''}`,
+            className: `hw-option hw-option--spell ${testMark(testPick?.round === at && testPick.option === i)} ${right === i ? 'is-right' : ''} ${cast && !cast.ok && cast.round === at && cast.option === i ? 'is-wrong' : ''}`,
             disabled: busy || isSolved,
             content: <em>{o}</em>,
           }))}

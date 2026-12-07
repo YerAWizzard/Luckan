@@ -506,9 +506,11 @@ export const progressSchema = z.object({
   quiz: quizProgressSchema.default(emptyQuiz),
   /** Försök i trolldrycken: ordningen och hur många som låg rätt. Äldre framsteg saknar fältet. */
   tries: z.record(z.string().max(40), z.array(z.object({ order: z.array(z.string().max(40)).max(6), hits: z.number().int().min(0).max(6) })).max(12)).default({}),
+  /** Testverktygen (Autofyll, Slutför, Nollställ) har använts i luckan: framstegen är ett test, inte en riktig lösning. */
+  test: z.boolean().default(false),
 });
 export type Progress = z.output<typeof progressSchema>;
-export const emptyProgress = (): Progress => ({ done: [], hints: {}, parts: {}, quiz: emptyQuiz(), tries: {} });
+export const emptyProgress = (): Progress => ({ done: [], hints: {}, parts: {}, quiz: emptyQuiz(), tries: {}, test: false });
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('next'), stepId: z.string().max(40) }),
@@ -738,6 +740,128 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
   return { progress: p, correct };
 }
 
+// ---- Testverktyg (behörighet per kalender och användare, se calendar_test_users) ----
+
+/** Steg som testverktygen kan fylla i och skicka in (utmaningar och frågor med rätt svar). */
+export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz';
+/** Steg som kan nollställas: de ifyllbara och quizresultatet (då börjar quizet om, som Försök igen). */
+export const testResettable = (s: Step) => testFillable(s) || s.kind === 'score';
+
+/** Rätt lösning för ett steg i det format stegets vy behöver för att fylla i och skicka in den på vanligt sätt. */
+export function testSolution(data: AdventureData, step: Step): Record<string, unknown> | null {
+  switch (step.kind) {
+    case 'rebus':
+      return { answer: step.answers[0] ?? '', parts: step.parts.map((p) => p.answer) };
+    case 'puzzle':
+      return { order: step.pairs.map((x) => x.item) };
+    case 'logic':
+      return { rows: step.solution };
+    case 'chest':
+      return { code: step.lock ? step.lock.answer.map((a) => step.lock!.options.indexOf(a)) : digitSteps(data).map((s) => s.digit) };
+    case 'potion':
+      return { order: step.answer };
+    case 'spells':
+      return { rounds: step.rounds.map((r) => r.correct) };
+    case 'map':
+      return { unlock: step.unlock ? step.unlock.correct : null, place: step.answer };
+    case 'sequence':
+      return { answer: sequenceAnswer(step) };
+    case 'video':
+      return asksQuestion(step) ? { correct: step.correct } : null;
+    case 'quiz':
+      return { answers: Object.fromEntries(step.questions.map((q) => [q.id, q.correct])) };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Testverktygens Slutför quiz: hur många rätt som går att välja. Redan besvarade frågor ligger kvar, så det minsta är
+ * antalet rätt hittills och det största är det plus alla obesvarade frågor (i alla quizrundor).
+ */
+export function quizTestRange(data: AdventureData, progress: Progress) {
+  const questions = allQuestions(data);
+  const answers = progress.quiz.answers;
+  const min = questions.filter((q) => answers[q.id] === q.correct).length;
+  const open = questions.filter((q) => answers[q.id] === undefined).length;
+  return { min, max: min + open, total: questions.length };
+}
+
+/**
+ * Testverktygens Slutför quiz: alla obesvarade frågor besvaras så att quizet får `correct` rätt totalt (de första
+ * obesvarade rätt, resten fel), och alla steg fram till quizets resultatsteg räknas som klara. Resultatsteget blir då
+ * aktuellt och visas som vanligt. Utan resultatsteg blir steget efter sista quizrundan aktuellt.
+ */
+export function finishQuiz(data: AdventureData, progress: Progress, correct: number): Progress {
+  const p = structuredClone(progress);
+  p.test = true;
+  const { min, max } = quizTestRange(data, p);
+  let right = Math.max(min, Math.min(max, Math.round(correct))) - min;
+  for (const q of allQuestions(data)) {
+    if (p.quiz.answers[q.id] !== undefined) continue;
+    if (right > 0) {
+      p.quiz.answers[q.id] = q.correct;
+      right--;
+      continue;
+    }
+    const removed = p.quiz.removed[q.id] ?? [];
+    const wrong = q.options.findIndex((_, i) => i !== q.correct && !removed.includes(i));
+    p.quiz.answers[q.id] = wrong < 0 ? (q.correct + 1) % q.options.length : wrong;
+  }
+  const score = scoreStep(data);
+  const quizzes = quizSteps(data);
+  const until = score ? data.steps.indexOf(score) : quizzes.length ? data.steps.indexOf(quizzes[quizzes.length - 1]) + 1 : -1;
+  for (const s of data.steps.slice(0, Math.max(0, until))) if (!p.done.includes(s.id)) p.done.push(s.id);
+  return p;
+}
+
+/** Om steget är nått (aktuellt eller tidigare). Testverktygen avslöjar aldrig något om steg längre fram. */
+export const stepReached = (data: AdventureData, progress: Progress, stepId: string) => {
+  const i = data.steps.findIndex((s) => s.id === stepId);
+  return i >= 0 && i <= currentIndex(data, progress);
+};
+
+/**
+ * Nollställer ett steg så att det kan testas igen: det räknas som olöst, och dess delar, ledtrådar och försök tas bort.
+ * Quiz: rundans svar, borttagna alternativ och samtal tas bort, och resultatsteget blir olöst. Resultatsteget: hela
+ * quizet börjar om, som Försök igen. Andra steg och andra användares framsteg påverkas inte.
+ */
+export function resetStep(data: AdventureData, progress: Progress, stepId: string): Progress {
+  const step = data.steps.find((s) => s.id === stepId);
+  const p = structuredClone(progress);
+  p.test = true;
+  if (!step || !testResettable(step)) return p;
+  const forget = (id: string) => {
+    p.done = p.done.filter((d) => d !== id);
+    delete p.parts[id];
+    delete p.hints[id];
+    delete p.tries[id];
+  };
+  forget(step.id);
+  const score = scoreStep(data);
+  if (step.kind === 'score') {
+    for (const s of quizSteps(data)) forget(s.id);
+    p.quiz = emptyQuiz(p.quiz.attempt + 1);
+  }
+  if (step.kind === 'quiz') {
+    // Livlinor som användes på rundans frågor räknas tillbaka, så att rundan kan testas igen på samma villkor.
+    const ids = new Set(step.questions.map((q) => q.id));
+    const back = (n: number) => Math.max(0, n);
+    p.quiz.used = {
+      fifty: back(p.quiz.used.fifty - Object.keys(p.quiz.removed).filter((id) => ids.has(id)).length),
+      phone: back(p.quiz.used.phone - Object.keys(p.quiz.phone).filter((id) => ids.has(id)).length),
+      albert: back(p.quiz.used.albert - p.quiz.albert.filter((id) => ids.has(id)).length),
+    };
+    for (const q of step.questions) {
+      delete p.quiz.answers[q.id];
+      delete p.quiz.removed[q.id];
+      delete p.quiz.phone[q.id];
+    }
+    p.quiz.albert = p.quiz.albert.filter((id) => !step.questions.some((q) => q.id === id));
+    if (score) forget(score.id);
+  }
+  return p;
+}
 
 /** Det senast gjorda valet i luckan (valsteget), för {val} i belöningen. */
 function chosenLabel(data: AdventureData, progress: Progress) {

@@ -41,6 +41,7 @@ import { useAuth } from '../../auth';
 import { Snowfall } from '../../components/Snowfall';
 import { Choice } from './choice/Choice';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
+import { TestHandleProvider, TestPanel, testPanelFor, useTestHandle, useTestToolsAllowed, type TestHandle } from './testing/TestTools';
 
 interface Props {
   block: Block;
@@ -76,6 +77,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const onCue = useCallback((name: string) => setCues((c) => (c.includes(name) ? c : [...c, name])), []);
   const { me } = useAuth();
   const key = (what: string, stepId: string) => savedKey(what, calendarId, block.id, stepId);
+  /** Testverktyg (behörighet per kalender, kontrolleras även på servern). Aldrig i admins förhandsgranskning. */
+  const testTools = useTestToolsAllowed(calendarId, !!preview);
+  const testSlot = useRef<TestHandle | null>(null);
 
   const previewUrl = `/api/admin/calendars/${calendarId}/preview/blocks/${block.id}/adventure`;
   useEffect(() => {
@@ -163,8 +167,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const shown = revisiting && mode === 'replay' ? asUnsolved(step) : step;
   const continueOn = () => go(Math.min(index + 1, view.steps.length - 1));
   const stepAct: typeof act = revisiting
-    ? async (a) => {
-        const ok = await act(a);
+    ? async (a, opts) => {
+        const ok = await act(a, opts);
         // Trollformler och kartans lösenord är delsteg; hela utmaningen är klar först när allt är löst.
         if (ok && a.type !== 'hint' && shown.kind !== 'chest' && shown.kind !== 'spells' && !(shown.kind === 'map' && a.type === 'part') && !(shown.kind === 'rebus' && a.type === 'part')) {
           setPraise(true);
@@ -173,6 +177,21 @@ export function Adventure({ block, calendarId, preview }: Props) {
         return ok;
       }
     : act;
+  /** Testverktygens Nollställ: servern har gjort steget olöst; det sparade läget i webbläsaren töms och steget byggs om. */
+  const testReset = (v: AdventureView) => {
+    for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle']) writeSaved(key(what, step.id), undefined);
+    setView(v);
+    setReplays((n) => n + 1);
+    setPraise(false);
+    setSolvedNow(null);
+    setMode('play');
+  };
+  /** Testverktygens Slutför quiz: servern har besvarat resten av quizet; quizets resultatsteg (nu aktuellt) visas. */
+  const testJump = (v: AdventureView) => {
+    setView(v);
+    setReplays((n) => n + 1);
+    go(v.current);
+  };
   const replay = () => {
     // Bara den här utmaningens sparade läge nollställs; klarade steg och andra utmaningar påverkas inte.
     for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle']) writeSaved(key(what, step.id), undefined);
@@ -231,6 +250,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
         {arrival && arrival !== 'off' && <EnterSound key={`ljud-${step.id}`} name={arrival} />}
         {step.kind === 'quiz' && step.firs !== false && <DancingFirs />}
         <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
+        <TestHandleProvider slot={testSlot}>
         <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
           {step.kind === 'story' && step.garland && <LightGarland config={step.garland} on={!/\[scen:\s*slinga\]/.test(step.text) || cues.includes('slinga')} />}
           {revisiting && mode === 'menu' ? (
@@ -293,6 +313,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
           )}
           {error && <Message tone="error">{error}</Message>}
         </div>
+        </TestHandleProvider>
         </OwlPostGate>
       </div>
       <nav className="adventure__nav" aria-label="Steg i äventyret">
@@ -307,6 +328,19 @@ export function Adventure({ block, calendarId, preview }: Props) {
           />
         ))}
       </nav>
+      {testTools && block.id && testPanelFor(step) && (
+        <TestPanel
+          key={`test-${step.id}`}
+          step={step}
+          calendarId={calendarId}
+          blockId={block.id}
+          slot={testSlot}
+          busy={busy}
+          interactive={(!step.done || mode === 'replay') && !(revisiting && mode === 'menu')}
+          onReset={testReset}
+          onJump={testJump}
+        />
+      )}
     </section>
     </ReplayButtonSetting.Provider>
     </TitleRender.Provider>
@@ -450,11 +484,36 @@ function RebusStep({ step, practice, busy, act, onNext, storageKey }: { step: Ad
   /** Det man skrivit finns kvar om man går till ett annat steg eller stänger luckan. */
   const [answer, setAnswer] = useSaved(storageKey, '');
   const [wrong, setWrong] = useState(0);
+  /** Testverktygens Autofyll för bildledtrådarna (värde per bild; n gör att samma värde kan fyllas i igen). */
+  const [clueFill, setClueFill] = useState<{ values: string[]; n: number } | null>(null);
 
+  async function send(text: string) {
+    if ((await act({ type: 'answer', stepId: step.id, answer: text })) === false) setWrong((w) => w + 1);
+  }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if ((await act({ type: 'answer', stepId: step.id, answer })) === false) setWrong((w) => w + 1);
+    await send(answer);
   }
+  /** En bildledtråd prövas (samma väg för knappen ✓ och testverktygen). */
+  async function checkPart(i: number, a: string) {
+    const ok = await act({ type: 'part', stepId: step.id, index: i, answer: a });
+    if (ok && practice) setRound((r) => (r.includes(i) ? r : [...r, i]));
+    return ok;
+  }
+  useTestHandle({
+    fill: (s) => {
+      setClueFill({ values: (s.parts as string[]) ?? [], n: (clueFill?.n ?? 0) + 1 });
+      setAnswer(String(s.answer ?? ''));
+    },
+    submit: async (s) => {
+      // Som när man själv löser bilderna en i taget och sedan svarar: varje bild prövas, sedan hela lösningen.
+      const values = (s.parts as string[]) ?? [];
+      setClueFill({ values, n: (clueFill?.n ?? 0) + 1 });
+      for (const [i, p] of parts.entries()) if (!p.letter && values[i]) await checkPart(i, values[i]);
+      setAnswer(String(s.answer ?? ''));
+      await send(String(s.answer ?? ''));
+    },
+  });
   /** Med afterText visas texten, bokstäverna och svarsfältet först när alla bildledtrådar är lösta. */
   const reveal = !!step.afterText?.trim() && parts.length > 0;
   const showRest = !reveal || !!step.done || parts.every((p) => p.letter);
@@ -471,11 +530,8 @@ function RebusStep({ step, practice, busy, act, onNext, storageKey }: { step: Ad
               key={i}
               part={p}
               number={i + 1}
-              check={async (a) => {
-                const ok = await act({ type: 'part', stepId: step.id, index: i, answer: a });
-                if (ok && practice) setRound((r) => (r.includes(i) ? r : [...r, i]));
-                return ok;
-              }}
+              fill={clueFill ? { value: clueFill.values[i] ?? '', n: clueFill.n } : null}
+              check={(a) => checkPart(i, a)}
             />
           ))}
         </ol>
@@ -532,8 +588,12 @@ function RevealWrap({ reveal, children }: { reveal: boolean; children: ReactNode
   return reveal ? <div className="rebus__reveal">{children}</div> : <>{children}</>;
 }
 
-function Clue({ part, number, check }: { part: NonNullable<AdventureStepView['parts']>[number]; number: number; check: (answer: string) => Promise<boolean | null> }) {
+function Clue({ part, number, check, fill }: { part: NonNullable<AdventureStepView['parts']>[number]; number: number; check: (answer: string) => Promise<boolean | null>; fill?: { value: string; n: number } | null }) {
   const [value, setValue] = useState('');
+  // Testverktygens Autofyll skriver in bildens svar (skickas inte in).
+  useEffect(() => {
+    if (fill) setValue(fill.value);
+  }, [fill?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wrong, setWrong] = useState(0);
   const word = useMemo(() => {
     if (!part.answer) return null;

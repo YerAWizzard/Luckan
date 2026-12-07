@@ -6,7 +6,7 @@ import { auth, clientIp, requireAdmin, requireUser } from '../auth/session.js';
 import { logSecurity } from '../lib/audit.js';
 import { HttpError, notFound, param, parseBody } from '../lib/http.js';
 import { computeDoorStates, getAccessibleCalendar, listAccessibleCalendars } from '../services/access.js';
-import { actionSchema, adventureView, applyAction, readAdventure, rewardReached, rewardRedeemable } from '../services/adventure.js';
+import { actionSchema, adventureView, applyAction, finishQuiz, quizTestRange, readAdventure, resetStep, rewardReached, rewardRedeemable, stepReached, testFillable, testResettable, testSolution } from '../services/adventure.js';
 import { doorContent, findBlockInCalendar, loadProgress, saveProgress } from '../services/calendars.js';
 import { normalizeAnswer } from '../services/blocks.js';
 import { buildCalendarView } from '../services/view.js';
@@ -148,6 +148,51 @@ export function calendarRoutes(ctx: Ctx): Router {
     res.json({ correct, adventure: adventureView(adventure, progress, redeemed) });
   });
 
+  // ---- Testverktyg: Autofyll, Slutför och Nollställ (behörighet per kalender och användare, avstängd som standard) ----
+
+  const testAllowed = (calendarId: string, userId: string) => !!one(ctx.db, 'SELECT 1 FROM calendar_test_users WHERE calendar_id = ? AND user_id = ?', calendarId, userId);
+
+  /** Om den inloggade användaren får använda testverktygen i kalendern. */
+  r.get('/:calendarId/test-tools', (req, res) => {
+    const a = auth(req);
+    const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
+    res.json({ allowed: testAllowed(cal.id, a.user.id) });
+  });
+
+  /**
+   * solution: rätt lösning för ett nått steg, så att webbläsaren kan fylla i den (Autofyll) eller fylla i och skicka in
+   * den genom stegets vanliga flöde (Slutför). Svaret prövas sedan av den vanliga rättningen; inget registreras här
+   * utöver att framstegen markeras som test. reset: nollställer steget för den inloggade användaren (Nollställ).
+   */
+  r.post('/:calendarId/blocks/:blockId/adventure/test', (req, res) => {
+    const b = parseBody(z.object({ stepId: z.string().max(40), op: z.enum(['solution', 'reset', 'finishQuiz']), correct: z.number().int().min(0).max(200).optional() }), req);
+    const { a, block, data } = openedBlock(req, 'adventure');
+    if (!testAllowed(String(req.params.calendarId), a.user.id)) throw new HttpError(403, 'Testverktygen är inte tillåtna för dig i den här kalendern');
+    const adventure = readAdventure(data);
+    const progress = loadProgress(ctx.db, a.user.id, block.id);
+    const step = adventure.steps.find((s) => s.id === b.stepId);
+    if (!step || !stepReached(adventure, progress, step.id)) throw notFound('Steget hittades inte');
+    const redeemed = !!one(ctx.db, 'SELECT 1 FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
+    if (b.op === 'solution') {
+      if (!testFillable(step)) throw new HttpError(400, 'Steget har ingen lösning att fylla i');
+      saveProgress(ctx.db, a.user.id, block.id, { ...progress, test: true });
+      // Quiz: även hur många rätt som går att välja i Slutför quiz.
+      res.json({ solution: testSolution(adventure, step), ...(step.kind === 'quiz' ? { quiz: quizTestRange(adventure, progress) } : {}) });
+      return;
+    }
+    if (b.op === 'finishQuiz') {
+      if (step.kind !== 'quiz') throw new HttpError(400, 'Steget är inte ett quiz');
+      const next = finishQuiz(adventure, progress, b.correct ?? quizTestRange(adventure, progress).max);
+      saveProgress(ctx.db, a.user.id, block.id, next);
+      res.json({ adventure: adventureView(adventure, next, redeemed) });
+      return;
+    }
+    if (!testResettable(step)) throw new HttpError(400, 'Steget kan inte nollställas');
+    const next = resetStep(adventure, progress, step.id);
+    saveProgress(ctx.db, a.user.id, block.id, next);
+    res.json({ adventure: adventureView(adventure, next, redeemed) });
+  });
+
   r.put('/:calendarId/blocks/:blockId/redeemed', (req, res) => {
     const { redeemed } = parseBody(z.object({ redeemed: z.boolean() }), req);
     const type = findBlockInCalendar(ctx.db, String(req.params.calendarId), String(req.params.blockId))?.type;
@@ -158,6 +203,11 @@ export function calendarRoutes(ctx: Ctx): Router {
     }
     const redeemable = type === 'adventure' ? rewardRedeemable(readAdventure(data)) : data.redeemable !== false;
     if (redeemed && !redeemable) throw new HttpError(403, 'Det här kan inte markeras som använt');
+    // Ett äventyr som körts med testverktygen ger ingen riktig vinst: inlösen registreras inte.
+    if (type === 'adventure' && loadProgress(ctx.db, a.user.id, block.id).test) {
+      res.json({ redeemed, test: true });
+      return;
+    }
     if (redeemed) {
       run(ctx.db, 'INSERT OR IGNORE INTO redemptions (user_id, block_id, redeemed_at) VALUES (?, ?, ?)', a.user.id, block.id, new Date().toISOString());
     } else {

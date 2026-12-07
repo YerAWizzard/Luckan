@@ -285,4 +285,16 @@ UPDATE content_blocks SET data = json_set(data, '$.steps', json((
     // dialoger och är förberett för att senare välja spelarens röst. Befintliga användare får '' (standardavataren).
     sql: `ALTER TABLE users ADD COLUMN player_gender TEXT NOT NULL DEFAULT '';`,
   },
+  {
+    version: 10,
+    name: 'calendar_test_users',
+    // Testverktyg per kalender och användare (Redigera → Mottagare): Autofyll, Slutför och Nollställ i utmaningarna.
+    // Avstängt som standard: ingen rad = ingen behörighet. Tas bort med kalendern eller användaren.
+    sql: `CREATE TABLE calendar_test_users (
+  calendar_id TEXT NOT NULL REFERENCES calendars(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (calendar_id, user_id)
+);`,
+  },
 ];

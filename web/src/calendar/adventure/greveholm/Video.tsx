@@ -5,6 +5,7 @@ import { Paragraphs } from '../../Paragraphs';
 import { sound } from '../../sound';
 import type { Act } from '../Hints';
 import { ChoiceGrid } from '../quiz/QuizParts';
+import { testMark, useTestHandle } from '../testing/TestTools';
 
 const HOST = 'https://www.youtube-nocookie.com';
 const DAILYMOTION = 'https://www.dailymotion.com';
@@ -152,8 +153,27 @@ function useFitHeight(on: boolean) {
 }
 
 /** Observationsfråga om filmklippet (återanvändbar). Svaret finns i klippet; servern rättar. */
-function Observation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
+/**
+ * Observationsfrågans svar (båda vyerna): ett klick på ett alternativ prövas på servern och fel alternativ markeras.
+ * Testverktygen markerar rätt alternativ (Autofyll) eller svarar med det på samma sätt som ett klick (Slutför).
+ */
+function useObservation(step: AdventureStepView, act: Act) {
   const [wrong, setWrong] = useState<number[]>([]);
+  const [testPick, setTestPick] = useState<number | null>(null);
+  const answer = async (i: number) => {
+    setTestPick(null);
+    if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
+  };
+  useTestHandle({
+    fill: (s) => typeof s.correct === 'number' && setTestPick(s.correct),
+    submit: (s) => (typeof s.correct === 'number' ? answer(s.correct) : undefined),
+  });
+  const mark = (i: number) => testMark(!step.done && testPick === i);
+  return { wrong, answer, mark };
+}
+
+function Observation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
+  const { wrong, answer, mark } = useObservation(step, act);
   const right = step.done ? (step.correct ?? null) : null;
   return (
     <div className="observe">
@@ -166,11 +186,9 @@ function Observation({ step, busy, act }: { step: AdventureStepView; busy: boole
           <button
             key={i}
             type="button"
-            className={`observe__option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''}`}
+            className={`observe__option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''} ${mark(i)}`}
             disabled={busy || step.done || wrong.includes(i)}
-            onClick={async () => {
-              if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
-            }}
+            onClick={() => void answer(i)}
           >
             {o}
           </button>
@@ -196,18 +214,16 @@ function Observation({ step, busy, act }: { step: AdventureStepView; busy: boole
  * hw-option). Fråga, svar och återkoppling ligger i en sammanhållen ruta.
  */
 function HogwartsObservation({ step, busy, act }: { step: AdventureStepView; busy: boolean; act: Act }) {
-  const [wrong, setWrong] = useState<number[]>([]);
+  const { wrong, answer, mark } = useObservation(step, act);
   const right = step.done ? (step.correct ?? null) : null;
   return (
     <div className="observe hw-sort hw-observe">
       <p className="hw-sort__question ds-question">{step.question}</p>
       <ChoiceGrid
-        onPick={async (i) => {
-          if ((await act({ type: 'answer', stepId: step.id, answer: String(i) })) === false) setWrong((w) => [...w, i]);
-        }}
+        onPick={(i) => void answer(i)}
         choices={(step.options ?? []).map((o, i) => ({
           index: i,
-          className: `hw-option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''}`,
+          className: `hw-option ${right === i ? 'is-right' : ''} ${wrong.includes(i) ? 'is-wrong' : ''} ${mark(i)}`,
           disabled: busy || step.done || wrong.includes(i),
           content: <span>{o}</span>,
         }))}
