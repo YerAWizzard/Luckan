@@ -1,4 +1,4 @@
-/** Lucka 10 (Mysteriet i Hogwarts hemliga korridorer): repliker exakt som i data/lucka10-hogwarts.json (samtal, resultatintervall och julhälsningens citat), med känslotaggar för eleven_v3. */
+/** Mysteriet i Hogwarts hemliga korridorer (lucka 11 sedan 2026-12-08, tidigare 10; filnamnet behålls): repliker exakt som i data/lucka11-hogwarts.json (samtal, resultatintervall och julhälsningens citat), med känslotaggar för eleven_v3. */
 export const LUCKA10_HATTEN: [string, string][] = [
   [
     "Äntligen! Någon som är vaken. Jag behöver din hjälp, och det brådskar.",

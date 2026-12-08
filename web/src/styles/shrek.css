@@ -372,3 +372,15 @@
     animation: none;
   }
 }
+
+/* Leveransnotisen (reward.notice): fraktsedel på ljust papper med träskbrun streckad kant och julröd stämpel. */
+.adventure--shrek .notice {
+  --notice-paper: var(--sh-snow);
+  --notice-line: var(--sh-bark);
+  --notice-ink: var(--sh-bark-dark);
+  --notice-stamp: var(--sh-red);
+  --notice-status: rgba(124, 154, 46, 0.16);
+}
+.adventure--shrek .notice__title {
+  font-family: var(--sh-font);
+}

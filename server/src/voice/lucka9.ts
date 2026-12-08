@@ -1,5 +1,5 @@
 /**
- * Lucka 9 (Ensam hemma – Operation Rädda julen): engelska repliker exakt som i data/lucka9-ensamhemma.json (även nej-grenen
+ * Ensam hemma – Operation Rädda julen (lucka 10 sedan 2026-12-08, tidigare 9; filnamnet behålls): engelska repliker exakt som i data/lucka10-ensamhemma.json (även nej-grenen
  * och resultatets reaktioner), med känslotaggar för eleven_v3. Undertexterna läses inte. Ändras en replik i luckan måste
  * raden ändras här och rösten läsas in igen (npm run voice:character -- --character kevin|harry|marv|buzz).
  */

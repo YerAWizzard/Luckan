@@ -12,6 +12,7 @@ export const VARIANTS = {
   puzzle: { doors: 'Dörrar i en korridor (Greveholm)', tree: 'Julgran: pynt på grenarna', shelf: 'Hylla: paket i en numrerad rad (med bilder)' },
   logic: { grid: 'Rutnät med ✓ och ✗ och lösningstabell', floorplan: 'Planritning: placera saker i rum (anteckningsrutnätet finns kvar)' },
   map: { standard: 'Hitta gömstället (peka ut en plats)', route: 'Följ fotspåren: gå rätt väg genom slottet, plats för plats' },
+  reward: { standard: 'Kort (temats standard)', 'hogwarts-card': 'Hogwarts: ljusen tänds, guldglitter, julkort i kuvert med sigill och dagens present' },
 } as const;
 
 type Variants = typeof VARIANTS;
@@ -26,6 +27,7 @@ const DEFAULTS: { [K in VariantKind]: (theme: AdventureTheme) => keyof Variants[
   puzzle: () => 'doors',
   logic: () => 'grid',
   map: () => 'standard',
+  reward: () => 'standard',
 };
 
 export const hasVariants = (kind: string): kind is VariantKind => kind in VARIANTS;

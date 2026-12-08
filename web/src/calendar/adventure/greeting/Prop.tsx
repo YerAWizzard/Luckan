@@ -12,7 +12,8 @@ import { voiceUrl } from '../../voice';
  */
 type Prop = NonNullable<AdventureStepView['prop']>;
 
-export function PropRow({ prop, children }: { prop: Prop; children: ReactNode }) {
+/** extra: valfritt innehåll under rekvisitan i samma spalt (t.ex. specialgåvan, SpecialGift). Utan extra som förut. */
+export function PropRow({ prop, children, extra }: { prop: Prop; children: ReactNode; extra?: ReactNode }) {
   const [index, setIndex] = useState(-1);
   const [shake, setShake] = useState(0);
   const voice = useRef<Playback | null>(null);
@@ -41,16 +42,26 @@ export function PropRow({ prop, children }: { prop: Prop; children: ReactNode })
       });
     }
   };
+  const item = (
+    <button type="button" className="greeting-prop__item" onClick={poke} aria-label={prop.label || 'Rekvisita'} aria-describedby="greeting-prop-line">
+      <span key={shake} className={`greeting-prop__art ${shake ? 'is-shaking' : ''}`}>
+        {prop.mediaId && <img src={mediaUrl(prop.mediaId)} alt="" draggable={false} />}
+      </span>
+      {prop.label && <span className="greeting-prop__label">{prop.label}</span>}
+    </button>
+  );
   return (
     <div className="greeting-prop">
       <div className="greeting-prop__row">
         {children}
-        <button type="button" className="greeting-prop__item" onClick={poke} aria-label={prop.label || 'Rekvisita'} aria-describedby="greeting-prop-line">
-          <span key={shake} className={`greeting-prop__art ${shake ? 'is-shaking' : ''}`}>
-            {prop.mediaId && <img src={mediaUrl(prop.mediaId)} alt="" draggable={false} />}
-          </span>
-          {prop.label && <span className="greeting-prop__label">{prop.label}</span>}
-        </button>
+        {extra ? (
+          <div className="greeting-prop__side">
+            {item}
+            {extra}
+          </div>
+        ) : (
+          item
+        )}
       </div>
       <p id="greeting-prop-line" className={`greeting-prop__line ${line ? 'is-said' : ''}`} aria-live="polite">
         <span key={index}>{line ? line.text : prop.hint}</span>

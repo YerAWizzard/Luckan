@@ -2365,6 +2365,364 @@
   }
 }
 
+/* Rekvisitans spalt med extra innehåll under (PropRow med extra, t.ex. specialgåvan). Spalten tar rekvisitans
+   bredd och avstånd till kortet; rekvisitan själv ser ut som förut. */
+.greeting-prop__side {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: clamp(10px, 2.4dvh, 18px);
+  width: clamp(76px, 22vw, 128px);
+  margin-top: clamp(16px, 5dvh, 56px);
+}
+.greeting-prop__side .greeting-prop__item {
+  width: 100%;
+  margin-top: 0;
+}
+
+/* Specialgåvan (greeting/SpecialGift.tsx, generell, reward.special). Ett mindre paket under rekvisitan som vickar
+   till då och då (det går att klicka) och poppar vid klick; sedan en festlig popup: partyljus, emoji som regnar och
+   dansar, ett krämvitt kort med mörk text. Reducerad rörelse: inga animationer. */
+.special-gift {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 78%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.special-gift__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  transform-origin: 50% 90%;
+  animation: special-gift-wiggle 4.2s ease-in-out 1.5s infinite;
+}
+.special-gift__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--greeting-glow, #d9b25a), 0 6px 18px rgb(0 0 0 / 0.35);
+}
+/* Emojin som märke i paketets hörn, studsar lätt. */
+.special-gift__badge {
+  position: absolute;
+  right: -10px;
+  top: -12px;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: #fff8ea;
+  box-shadow: 0 0 0 2px var(--greeting-glow, #d9b25a), 0 3px 8px rgb(0 0 0 / 0.35);
+  font-size: clamp(0.9rem, 3.4vw, 1.15rem);
+  line-height: 1;
+  animation: special-badge 1.1s ease-in-out infinite alternate;
+}
+@keyframes special-badge {
+  from { transform: translateY(0) rotate(-10deg); }
+  to { transform: translateY(-4px) rotate(10deg); }
+}
+.special-gift__emoji {
+  font-size: clamp(2.2rem, 9vw, 3.4rem);
+  line-height: 1;
+}
+.special-gift:hover .special-gift__art,
+.special-gift:focus-visible .special-gift__art {
+  filter: drop-shadow(0 0 10px var(--greeting-glow, #d9b25a));
+}
+.special-gift:focus-visible {
+  outline: 2px solid var(--greeting-glow, #d9b25a);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.special-gift.is-popping .special-gift__art {
+  animation: special-gift-pop 0.52s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.special-gift__label {
+  font-size: var(--ds-fs-link, 1rem);
+  line-height: 1.2;
+  text-align: center;
+  font-weight: 700;
+}
+@keyframes special-gift-wiggle {
+  0%, 78%, 100% { transform: none; }
+  82% { transform: rotate(-10deg) translateY(-3px); }
+  86% { transform: rotate(9deg) translateY(-5px); }
+  90% { transform: rotate(-6deg) translateY(-2px); }
+  94% { transform: rotate(3deg); }
+}
+@keyframes special-gift-pop {
+  0% { transform: none; }
+  30% { transform: scale(0.82, 1.12) rotate(-6deg); }
+  65% { transform: scale(1.35) rotate(8deg); filter: brightness(1.25) drop-shadow(0 0 16px var(--greeting-glow, #d9b25a)); }
+  100% { transform: scale(1.1); }
+}
+
+.special-pop {
+  box-sizing: border-box;
+  width: min(92vw, 36rem);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.special-pop::backdrop {
+  background: rgba(22, 8, 4, 0.84);
+}
+.special-pop__party {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.special-pop__light {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  left: calc(var(--i) * 22% - 18%);
+  background: radial-gradient(circle, var(--c) 0%, transparent 62%);
+  opacity: 0.35;
+  animation: special-light 1.9s ease-in-out calc(var(--i) * -0.38s) infinite alternate;
+}
+.special-pop__light:nth-child(1) { --c: #ff3b5c; top: -12%; }
+.special-pop__light:nth-child(2) { --c: #ffd23f; top: 48%; }
+.special-pop__light:nth-child(3) { --c: #2ee59d; top: -6%; }
+.special-pop__light:nth-child(4) { --c: #4aa8ff; top: 52%; }
+.special-pop__light:nth-child(5) { --c: #ff7ad9; top: 10%; }
+.special-pop__drop {
+  position: absolute;
+  top: -12vh;
+  left: var(--x);
+  font-style: normal;
+  font-size: calc(1.7rem * var(--s));
+  line-height: 1;
+  animation: special-drop 3.4s linear var(--d) infinite backwards;
+}
+.special-pop__card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--step-gap, 1rem);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 20px;
+  border-radius: 22px;
+  background: #fff8ea;
+  color: #2a1a10;
+  text-align: center;
+  box-shadow: 0 0 0 4px #fff8ea, 0 0 0 8px var(--greeting-glow, #d9b25a), 0 0 60px rgb(255 210 63 / 0.45), 0 24px 60px rgb(0 0 0 / 0.55);
+}
+.special-pop[open] .special-pop__card {
+  animation: special-card-in 0.75s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+.special-pop__dancers {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 4vw, 28px);
+  line-height: 1;
+}
+.special-pop__dancer {
+  display: inline-block;
+  font-size: clamp(2rem, 8vw, 3rem);
+  transform-origin: 50% 100%;
+  animation: special-dance 0.9s ease-in-out infinite alternate;
+}
+.special-pop__dancer--main {
+  font-size: clamp(3.4rem, 15vw, 5.4rem);
+  animation-duration: 0.6s;
+}
+.special-pop__dancer--left { animation-delay: -0.3s; }
+.special-pop__dancer--right { animation-delay: -0.6s; animation-direction: alternate-reverse; }
+.special-pop__kicker {
+  margin: 0;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a1c1c;
+}
+.special-pop .special-pop__heading {
+  margin: 0;
+  max-width: 28ch;
+  color: #2a1a10;
+  line-height: 1.15;
+}
+.special-pop__text {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--step-gap, 1rem) * 0.7);
+  max-width: 60ch;
+  line-height: 1.45;
+}
+.special-pop__text p {
+  margin: 0;
+}
+.special-pop__text .ds-list {
+  margin: 0;
+  text-align: left;
+  font-weight: 700;
+}
+.special-pop__close {
+  min-width: 10rem;
+}
+@media (min-width: 768px) {
+  .special-pop__card {
+    padding: 32px;
+  }
+}
+@keyframes special-card-in {
+  from { opacity: 0; transform: scale(0.35) rotate(-8deg); }
+}
+@keyframes special-dance {
+  0% { transform: translateY(0) rotate(-14deg) scale(1, 1); }
+  50% { transform: translateY(-14px) rotate(0deg) scale(0.94, 1.08); }
+  100% { transform: translateY(0) rotate(14deg) scale(1.06, 0.94); }
+}
+@keyframes special-drop {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  55% { transform: translate(14px, 62vh) rotate(var(--r)); }
+  62% { transform: translate(18px, 54vh) rotate(calc(var(--r) * 2)); }
+  100% { transform: translate(-10px, 118vh) rotate(calc(var(--r) * 4)); opacity: 1; }
+}
+@keyframes special-light {
+  from { opacity: 0.18; scale: 0.85; }
+  to { opacity: 0.5; scale: 1.1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .special-gift__art,
+  .special-gift__badge,
+  .special-gift.is-popping .special-gift__art,
+  .special-pop[open] .special-pop__card,
+  .special-pop__dancer {
+    animation: none;
+  }
+}
+
+/* Leveransnotis efter presenten (greeting/Notice.tsx, generell, reward.notice). En fraktsedel som glider in, en
+   stämpel som slås ner snett över den (studs och en liten skakning i sedeln) och sedan figurens kommentar. Färger via
+   --notice-* (temat). Reducerad rörelse: inga animationer. */
+.notice:not(.is-shown) {
+  display: none;
+}
+.notice {
+  display: grid;
+  justify-items: center;
+  gap: var(--step-gap, 1rem);
+  margin: var(--step-gap, 1rem) auto;
+  max-width: min(100%, 34rem);
+}
+.notice__slip {
+  position: relative;
+  width: 100%;
+  padding: clamp(16px, 3.5vw, 24px) clamp(18px, 4vw, 28px);
+  border: 2px dashed var(--notice-line, #8a6a3a);
+  border-radius: var(--ds-radius-md, 10px);
+  background: var(--notice-paper, #fbf3df);
+  color: var(--notice-ink, #2a1a08);
+  text-align: left;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  animation: notice-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-3deg);
+  }
+}
+.notice.is-stamped .notice__slip {
+  animation: notice-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards, notice-jolt 0.35s ease-out;
+}
+@keyframes notice-jolt {
+  30% {
+    translate: 0 4px;
+  }
+  60% {
+    translate: -2px -1px;
+  }
+}
+.notice__slip p {
+  margin: 0 0 0.5em;
+  color: inherit;
+  line-height: 1.45;
+}
+.notice__title {
+  font-weight: 700;
+}
+.notice__status {
+  margin-top: 0.6em;
+  padding: 0.7em 0.9em;
+  border-radius: 8px;
+  background: var(--notice-status, rgba(0, 0, 0, 0.06));
+}
+.notice__status strong {
+  display: block;
+  margin-bottom: 0.3em;
+}
+.notice__status p:last-child,
+.notice__slip > p:last-child {
+  margin-bottom: 0;
+}
+/* Stämpeln: röd ram och versaler, snett över sedelns högra del, slås ner från ovan. Ligger alltid innanför sedeln. */
+.notice__stamp {
+  position: absolute;
+  right: clamp(10px, 4vw, 24px);
+  top: 50%;
+  padding: 0.15em 0.5em;
+  border: 4px solid var(--notice-stamp, #b3191f);
+  border-radius: 8px;
+  color: var(--notice-stamp, #b3191f);
+  font-weight: 900;
+  font-size: clamp(1.3rem, 5vw, 1.9rem);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.35);
+  mix-blend-mode: multiply;
+  rotate: -14deg;
+  translate: 0 -50%;
+  pointer-events: none;
+  animation: notice-stamp 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes notice-stamp {
+  from {
+    opacity: 0;
+    scale: 2.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.92;
+  }
+}
+.notice__quote {
+  animation: notice-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice__slip,
+  .notice.is-stamped .notice__slip,
+  .notice__stamp,
+  .notice__quote {
+    animation: none;
+  }
+}
+
 /* ---------- Minnespussel (stegtypen memory, generell) ----------
    Brickorna i ett rutnät som fyller bredden men krymper efter höjden (dvh). Temat byter färger och baksidans bild via
    --mem-back, --mem-back-image, --mem-face, --mem-line och --mem-glow. Vändningen är en 3D-rotation; med
@@ -2432,31 +2790,57 @@
 .mem-card:focus-visible .mem-card__back {
   box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.25), 0 0 0 3px var(--mem-glow, #f0c860), 0 8px 18px rgba(0, 0, 0, 0.4);
 }
+/* Framsidan: samma mall för alla kort. Bildytan (övre raden) och namnraden (två rader, fast höjd) har fasta mått inom
+   kortet, så att bilder av alla format (vapen, foton) och långa namn alltid ryms innanför kanterna med marginal.
+   minmax(0, …) hindrar en stor bild från att spränga rutnätet (grundorsaken till bilder utanför kortet).
+   Namnen bryts vid behov med avstavning (lang="sv"), aldrig utanför kortet. Storleken följer kortets bredd (cqi). */
 .mem-card__face {
-  grid-template-rows: 1fr auto;
-  gap: 4px;
-  padding: 10% 8% 8%;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: stretch;
+  gap: 6%;
+  padding: 10% 9% 8%;
+  overflow: hidden;
   border: 2px solid var(--mem-line, #c9a24a);
-  background: var(--mem-face, #fbf3df);
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.35), transparent 70%), var(--mem-face, #fbf3df);
+  /* En tunn inre ram i samma färg som kanten, som på ett tryckt kort. */
+  box-shadow: inset 0 0 0 4px var(--mem-face, #fbf3df), inset 0 0 0 5px color-mix(in srgb, var(--mem-line, #c9a24a) 55%, transparent);
   color: var(--mem-ink, #2a1a08);
   transform: rotateY(180deg);
 }
 .mem-card__face img,
 .mem-card__face svg {
+  display: block;
   width: 100%;
   height: 100%;
+  min-width: 0;
   min-height: 0;
   object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+}
+/* Foton (jpg, webp, bildbiblioteket) fyller bildytan med rundade hörn; vapen och symboler (svg, png med
+   genomskinlighet) visas hela med contain. */
+.mem-card__face img:is([src$=".jpg"], [src$=".jpeg"], [src$=".webp"], [src*="/api/media/"]) {
+  object-fit: cover;
+  border-radius: 6px;
+  filter: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 .mem-card__label {
-  font-size: clamp(0.7rem, 2.6vw, 0.9rem);
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: calc(2 * 1.15em);
+  font-size: clamp(0.66rem, 10.5cqi, 0.92rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   text-align: center;
-  overflow-wrap: normal;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 .mem-card.is-matched .mem-card__face {
-  box-shadow: 0 0 0 2px var(--mem-glow, #f0c860), 0 0 18px var(--mem-glow, #f0c860);
+  box-shadow: inset 0 0 0 4px var(--mem-face, #fbf3df), inset 0 0 0 5px color-mix(in srgb, var(--mem-line, #c9a24a) 55%, transparent), 0 0 0 2px var(--mem-glow, #f0c860), 0 0 18px var(--mem-glow, #f0c860);
 }
 .mem-card.is-fresh .mem-card__face {
   animation: mem-match 0.9s ease-out;

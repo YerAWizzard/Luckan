@@ -98,7 +98,7 @@ interface QuizRange {
 }
 
 /** Stegtyper med något att fylla i, och de som kan nollställas (quizresultatet börjar om quizet). */
-const FILLABLE = new Set(['rebus', 'puzzle', 'logic', 'chest', 'potion', 'spells', 'map', 'sequence', 'quiz']);
+const FILLABLE = new Set(['rebus', 'puzzle', 'logic', 'chest', 'potion', 'spells', 'map', 'sequence', 'quiz', 'memory']);
 export const testPanelFor = (s: AdventureStepView) => FILLABLE.has(s.kind) || (s.kind === 'video' && !!s.question) || s.kind === 'score';
 
 /** Utmaningar i flera delar: Slutför gäller en del, Slutför alla resten av utmaningen. Etiketten för en del per stegtyp. */

@@ -422,7 +422,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const before = b.progress ?? emptyProgress();
     const { progress, correct } = b.action ? applyAction(data, before, b.action) : { progress: before, correct: null };
     // Provkörningen visar administratörens eget elevhem (om det finns), annars reservtexten.
-    res.json({ correct, progress, adventure: adventureView(data, progress, false, houseFor(ctx.db, cal.id, a.user.id, data)) });
+    res.json({ correct, progress, adventure: adventureView(data, progress, false, houseFor(ctx.db, cal.id, a.user.id, data), 'preview') });
   });
 
   /** Öppningsstatus per mottagare. */

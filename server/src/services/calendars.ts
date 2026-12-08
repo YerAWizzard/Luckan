@@ -213,6 +213,9 @@ export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audien
         );
   const backId = door.back_media_id ?? calendar.default_back_media_id;
   const refs = loadMediaRefs(db, [backId]);
+  // Mottagaren, för innehåll som bara vissa ska se (reward.special).
+  const person = audience === 'admin' ? undefined : one<{ username: string | null; display_name: string }>(db, 'SELECT username, display_name FROM users WHERE id = ?', audience.userId);
+  const viewer = person ? { username: person.username, displayName: person.display_name } : null;
   return {
     door: { id: door.id, label: door.label, openDate: door.open_date, isBonus: !!door.is_bonus, back: backId ? refs.get(backId) ?? null : null },
     blocks: blocks.map((b) => {
@@ -224,7 +227,7 @@ export function doorContent(db: DB, calendar: CalendarRow, door: DoorRow, audien
           audience === 'admin'
             ? blockForAdmin(b.type, data)
             : b.type === 'adventure'
-              ? adventureView(readAdventure(data), loadProgress(db, audience.userId, b.id), redeemed.has(b.id), houseFor(db, calendar.id, audience.userId, readAdventure(data)))
+              ? adventureView(readAdventure(data), loadProgress(db, audience.userId, b.id), redeemed.has(b.id), houseFor(db, calendar.id, audience.userId, readAdventure(data)), viewer)
               : blockForRecipient(b.type, data, redeemed.has(b.id)),
       };
     }),

@@ -28,6 +28,8 @@ import { voiceUrl } from '../voice';
 import { splitSub, Subtitle } from './subtitle';
 import { GreetingCard } from './greeting/Greeting';
 import { PropRow } from './greeting/Prop';
+import { SpecialGift } from './greeting/SpecialGift';
+import { DeliveryNotice } from './greeting/Notice';
 import { LightGarland } from './garland/LightGarland';
 import { playerAvatarSrc } from '../playerAvatar';
 import { CreditsInfo, stepCredits } from './credits/Credits';
@@ -38,6 +40,7 @@ import { MagicMap } from './hogwarts/MagicMap';
 import { HouseBadge, useLegacyHouseSync } from './hogwarts/HouseBadge';
 import { Memory } from './memory/Memory';
 import { LetterHead, LetterSign, OwlPostGate } from './hogwarts/Letter';
+import { HogwartsCard, HogwartsCardSky } from './hogwarts/HogwartsCard';
 import { HogsmeadeVoucherArt } from './hogwarts/HogsmeadeVoucher';
 import { Dia } from './hogwarts/Diacritics';
 import { useAuth } from '../../auth';
@@ -102,7 +105,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   useEffect(() => {
     if (!step) return;
     sound.play(adventureTrack(step.music, step.audioId), { start: step.musicStart, volume: (step.musicVolume ?? 100) / 100 });
-    if (step.kind === 'reward') sound.effect('magi');
+    if (step.kind === 'reward' && step.variant !== 'hogwarts-card') sound.effect('magi');
     if (step.kind === 'reward' && view?.theme === 'albert') albert.effect('fanfare');
     // Hogwarts: vouchern spelar sin egen diskreta effekt och hattens uppläsning (HogsmeadeVoucherArt).
   }, [step?.id, step?.music, step?.audioId, step?.musicStart, step?.musicVolume]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -233,7 +236,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
       {trolltider && <Snowfall count={46} />}
-      {step.kind === 'reward' && <Confetti key={step.id} />}
+      {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : <Confetti key={step.id} />)}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
       <CreditsInfo key={step.id} credits={stepCredits(step, view.theme, animated)} />
       <div className="adventure__stage" ref={top} tabIndex={-1}>
@@ -322,7 +325,10 @@ export function Adventure({ block, calendarId, preview }: Props) {
                 />
               )}
               {step.kind === 'rebus' && <RebusStep step={shown} practice={revisiting && mode === 'replay' ? step : undefined} busy={busy} act={stepAct} onNext={continueOn} storageKey={key('rebus', step.id)} />}
-              {step.kind === 'reward' && (
+              {step.kind === 'reward' && variantOf('reward', step.variant, view.theme) === 'hogwarts-card' && (
+                <HogwartsCard key={step.id} step={step} storageKey={key('kort', step.id)} next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null} />
+              )}
+              {step.kind === 'reward' && variantOf('reward', step.variant, view.theme) !== 'hogwarts-card' && (
                 <Reward
                   step={step}
                   // Hogsmeade-avslöjandet (lucka 5:s gåva, med hattens uppläsning av den) hör bara till en riktig gåva,
@@ -695,7 +701,7 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
         {/* Julhälsning utan julklappsruta: kortet och knappen står direkt under texten, utan ram runt. */}
         {!gift && step.giftMediaId && step.greeting && (
           step.prop ? (
-            <PropRow prop={step.prop}>
+            <PropRow prop={step.prop} extra={step.special ? <SpecialGift special={step.special} step={step} /> : undefined}>
               <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={step.greeting.title || step.title} />
             </PropRow>
           ) : (
@@ -724,8 +730,10 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
             </blockquote>
           </figure>
         )}
+        {step.notice && <DeliveryNotice notice={step.notice} />}
         {step.code && <code className="voucher__code">{step.code}</code>}
-        {step.validUntil && (
+        {/* Anger avslutningsraden redan giltigheten (t.ex. lucka 4: "Giltig 12–13 december 2026") upprepas den inte. */}
+        {step.validUntil && !/^\s*giltig/i.test(step.footer ?? '') && (
           <p className="voucher__valid">
             Giltig t.o.m. {formatDate(step.validUntil)} {step.validUntil.slice(0, 4)}
           </p>

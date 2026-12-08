@@ -99,6 +99,8 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'ha-attack': { title: 'The Attack on the House (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
   'ha-carol': { title: 'Carol of the Bells (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
   'ha-finale': { title: 'Mom Returns and Finale (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
+  'hp-xmas': { title: "Christmas at Hogwarts (Harry Potter and the Sorcerer's Stone, 2001)", author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(soundtrack)', license: '℗ 2001 Warner Records Inc. Användarens egen kopia, endast privat bruk' },
+  'hp-expecto': { title: 'Harry Potter - Expecto Patronum (Goblins From Mars Trap Remix)', author: 'Goblins From Mars (bygger på John Williams filmmusik)', source: 'https://soundcloud.com/goblinsfrommars', license: 'Remix av upphovsrättsskyddad filmmusik. Användarens egen fil, endast privat bruk, granskas före offentlig lansering' },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
@@ -125,6 +127,9 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (scene && (theme !== 'albert' || step.kind === 'reward' || step.scene === 'studio')) out.push({ kind: 'Bakgrund', ...scene });
   const music = step.audioId ? null : MUSIC[step.music];
   if (music) out.push({ kind: 'Musik', ...music });
+  // Hogwarts-julkortet (vyvarianten hogwarts-card): musiken som tonas in vid kuvertet.
+  const card = step.kind === 'reward' && step.cardMusic && step.cardMusic !== step.music ? MUSIC[step.cardMusic] : null;
+  if (card) out.push({ kind: 'Musik', ...card });
   if (animated && !step.figureMediaId) out.push(LOTTIE);
   if (theme === 'hogwarts' && step.look === 'letter') out.push(CREST, OWLPOST_SOUNDS);
   if (step.kind === 'sorting' && !step.hatImage) out.push(SORTING_HAT);

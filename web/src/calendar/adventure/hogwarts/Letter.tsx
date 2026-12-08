@@ -213,22 +213,7 @@ export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope
       </div>
 
       {/* Gemensamma mönster för papperet */}
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <defs>
-          <linearGradient id="hw-paper-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f4f0e6" />
-            <stop offset=".55" stopColor="#e9e2d2" />
-            <stop offset="1" stopColor="#d8cfbc" />
-          </linearGradient>
-          <filter id="hw-grain-f">
-            <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" />
-            <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .35 0" />
-          </filter>
-          <pattern id="hw-grain" width="320" height="210" patternUnits="userSpaceOnUse">
-            <rect width="320" height="210" filter="url(#hw-grain-f)" />
-          </pattern>
-        </defs>
-      </svg>
+      <PaperDefs />
 
       <button type="button" className="hw-owlpost__skip" onClick={skip}>
         Hoppa över ›
@@ -237,8 +222,30 @@ export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope
   );
 }
 
+/** Papperets gradient och struktur (hw-paper-grad, hw-grain) för kuvertets SVG:er. Delas av ugglepost och Hogwarts-julkortet. */
+export function PaperDefs() {
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+      <defs>
+        <linearGradient id="hw-paper-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f4f0e6" />
+          <stop offset=".55" stopColor="#e9e2d2" />
+          <stop offset="1" stopColor="#d8cfbc" />
+        </linearGradient>
+        <filter id="hw-grain-f">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" />
+          <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .15  0 0 0 .35 0" />
+        </filter>
+        <pattern id="hw-grain" width="320" height="210" patternUnits="userSpaceOnUse">
+          <rect width="320" height="210" filter="url(#hw-grain-f)" />
+        </pattern>
+      </defs>
+    </svg>
+  );
+}
+
 /** Det röda vaxsigillet med Hogwarts H. Två halvor som spricker isär när brevet öppnas. */
-function WaxSeal() {
+export function WaxSeal() {
   const body = (
     <>
       <path d="M50 6 C60 7 66 3 73 10 C82 13 81 22 87 28 C94 36 90 44 93 52 C95 62 88 68 84 76 C80 86 70 85 62 90 C54 95 46 92 38 93 C28 94 22 87 15 81 C7 74 8 66 6 57 C3 48 9 41 10 33 C12 23 20 19 27 13 C34 6 42 5 50 6 Z" fill="url(#hw-wax)" />

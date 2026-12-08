@@ -100,6 +100,10 @@ const TRACKS: Record<AdventureMusic, Track> = {
   // Lucka 13 (Lucia): Kevin MacLeod (CC BY 3.0, Wikimedia Commons). Källor: docs/SOUND-CREDITS.md.
   'lu-midnatt': { src: file('lu-midnatt'), volume: 0.22 },
   'lu-helga-natt': { src: file('lu-helga-natt'), volume: 0.22 },
+  // Lucka 11 (Hogwarts, 2026-12-08): användarens egna filer i protected/hp/. Volymerna är uppmätta (BS.1770) till
+  // samma upplevda nivå som övrig Hogwartsmusik; remixen (-12,8 LUFS i filen) ca 2 dB starkare som final.
+  'hp-xmas': { src: own('xmas-song'), volume: 0.74, own: true },
+  'hp-expecto': { src: own('expecto-patronum'), volume: 0.16, own: true },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';

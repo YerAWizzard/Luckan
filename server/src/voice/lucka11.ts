@@ -1,4 +1,4 @@
-/** Lucka 11 (Shrek – Julkaos i träsket): repliker exakt som i data/lucka11-shrek.json, med känslotaggar för eleven_v3. Genererad med data/lucka11/verifiering/repliker.mjs. */
+/** Shrek – Julkaos i träsket (lucka 9 sedan 2026-12-08, tidigare 11; filnamnet behålls): repliker exakt som i data/lucka9-shrek.json, med känslotaggar för eleven_v3. Genererad med data/lucka11/verifiering/repliker.mjs. */
 export const LUCKA11_SHREK: [string, string][] = [
   [
     "Ingen hemma!",
@@ -189,6 +189,11 @@ export const LUCKA11_ASNAN: [string, string][] = [
   [
     "GOD JUUUL!",
     "[shouting] [excited] GOD JUUUL!"
+  ],
+  // Julkortets leveransnotis (2026-12-08): Åsnan erkänner.
+  [
+    "Jaaa … det där var nog mitt fel. Jag trodde att han var en våffla. Så jag åt upp honom. Förlåt!",
+    "[sheepish] [guilty] Jaaa … [pause] det där var nog mitt fel. Jag trodde att han var en våffla. [nervous laugh] Så jag åt upp honom. [quickly] Förlåt!"
   ]
 ];
 export const LUCKA11_PEPPARKAKSGUBBEN: [string, string][] = [

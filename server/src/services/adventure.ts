@@ -10,7 +10,7 @@ import { stepSound } from '../routes/settings.js';
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'hp-xmas', 'hp-expecto'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
 export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
@@ -392,6 +392,26 @@ const stepSchema = z.discriminatedUnion('kind', [
     kicker: str(80),
     /** Underrubrik direkt under rubriken (valfri). */
     subtitle: str(120),
+    /**
+     * Leveransnotis efter presenten (valfri, generell): en notis som dyker upp delay sekunder efter kortet, stämplas
+     * (stamp, t.ex. FÖRSENAD) och följs av en figurs kommentar (quote, inspelad röst). null = ingen notis (som förut).
+     */
+    notice: z
+      .object({
+        title: str(120),
+        text: str(600),
+        status: str(80),
+        details: str(300),
+        stamp: str(30),
+        delay: z.number().min(0).max(30).default(7),
+        sound: stepSound,
+        stampSound: stepSound,
+        quote: z.object({ name: str(60), text: str(300), mediaId: media }).nullable().default(null),
+      })
+      .nullable()
+      .default(null),
+    /** Vyvarianten hogwarts-card: musiken som tonas in när kuvertet med julkortet visas (null = stegets musik fortsätter). */
+    cardMusic: z.enum(MUSIC).nullable().default(null),
     value: str(100),
     code: str(200),
     footer: str(200),
@@ -403,7 +423,8 @@ const stepSchema = z.discriminatedUnion('kind', [
       .transform((v) => v ?? null),
     giftMediaId: media,
     /** Julklappen i en egen ruta (valfri): etikett (t.ex. "Din julklapp"), namn och beskrivning. Bilden (giftMediaId) visas då i rutan. */
-    gift: z.object({ label: str(60), title: str(160), text: str(600) }).nullable().default(null),
+    /** gift.note: personlig handskriven hälsning under presenten (valfri; tom = ingen). Visas av vyvarianten hogwarts-card. */
+    gift: z.object({ label: str(60), title: str(160), text: str(600), note: str(300) }).nullable().default(null),
     /** En replik från en figur (valfri), med porträtt ur bildbiblioteket. */
     quote: z.object({ name: str(60), text: str(300), mediaId: media }).nullable().default(null),
     /** Hälsning sist på kortet, före nedräkningsraden (footer). */
@@ -416,6 +437,25 @@ const stepSchema = z.discriminatedUnion('kind', [
      */
     voucherTitle: str(120),
     voucherText: str(240),
+    /**
+     * Mina vouchers, fler fält (alla valfria, påverkar inte luckans kort): kort tematisk underrubrik (tom = härleds, men
+     * aldrig avsändare eller datum), egen voucherbild (null = giftMediaId), giltig från (med validUntil = intervall) och
+     * bokat datum (visas som egen rad; en belöning med bokat datum visas även utan Markera som använd).
+     */
+    voucherSubtitle: str(120),
+    voucherMediaId: media,
+    validFrom: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
+    bookedDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
     /**
      * Julhälsning (valfri): kortets bild (giftMediaId) blir klickbar och öppnar en popup med bilden mediaId, hel och
      * utan beskärning. lines = korta repliker (inspelade röster) som spelas slumpat med pauser medan popupen är öppen.
@@ -446,6 +486,24 @@ const stepSchema = z.discriminatedUnion('kind', [
           .array(z.object({ text: z.string().trim().min(1).max(200), sound: stepSound, voice: str(120) }))
           .max(10)
           .default([]),
+      })
+      .nullable()
+      .default(null),
+    /**
+     * Specialgåva (valfri, generell): ett litet extra paket under rekvisitan som öppnar en festlig popup med rubrik,
+     * lista och text, egen musik (music) och studsande emoji (emoji). onlyFor = användarnamn eller visningsnamn som
+     * får se gåvan; tom lista = alla. Filtreras bort på servern för andra (adventureView). null = ingen (som förut).
+     */
+    special: z
+      .object({
+        mediaId: media,
+        label: str(60),
+        title: str(120),
+        heading: str(120),
+        text: str(1200),
+        emoji: str(8),
+        music: z.enum(MUSIC).nullable().default(null),
+        onlyFor: z.array(z.string().trim().min(1).max(60)).max(20).default([]),
       })
       .nullable()
       .default(null),
@@ -1015,12 +1073,25 @@ function chosenLabel(data: AdventureData, progress: Progress) {
   return '';
 }
 
-function stepView(data: AdventureData, step: Step, progress: Progress, redeemed: boolean) {
+/** Vem som tittar: inloggad mottagare, admins förhandsgranskning eller okänd (t.ex. vouchers). */
+export type Viewer = { username: string | null; displayName: string } | 'preview' | null;
+
+/** Specialgåvan (reward.special) syns bara för onlyFor (användarnamn eller visningsnamn); tom lista = alla. */
+function specialFor(special: Extract<Step, { kind: 'reward' }>['special'], viewer: Viewer) {
+  if (!special) return null;
+  const { onlyFor, ...rest } = special;
+  if (!onlyFor.length || viewer === 'preview') return rest;
+  if (!viewer) return null;
+  const names = [viewer.username ?? '', viewer.displayName].map((n) => n.trim().toLowerCase()).filter(Boolean);
+  return onlyFor.some((n) => names.includes(n.trim().toLowerCase())) ? rest : null;
+}
+
+function stepView(data: AdventureData, step: Step, progress: Progress, redeemed: boolean, viewer: Viewer = null) {
   const done = progress.done.includes(step.id);
   if (step.kind === 'reward') {
     const val = chosenLabel(data, progress);
     const fill = (s: string) => (val ? s.replaceAll('{val}', val) : s);
-    return { ...step, text: fill(step.text), value: fill(step.value), done, redeemed: redeemed && step.redeemable !== false };
+    return { ...step, text: fill(step.text), value: fill(step.value), done, redeemed: redeemed && step.redeemable !== false, special: specialFor(step.special, viewer) };
   }
   if (step.kind === 'choice') {
     const i = progress.parts[step.id]?.[0];
@@ -1162,10 +1233,10 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
 }
 
 /** Det mottagaren får se: avklarade steg och det aktuella, aldrig de som kommer sedan. */
-export function adventureView(data: AdventureData, progress: Progress, redeemed: boolean, house?: House | null) {
+export function adventureView(data: AdventureData, progress: Progress, redeemed: boolean, house?: House | null, viewer: Viewer = null) {
   const index = currentIndex(data, progress);
   // Elevhemmet från en tidigare lucka: {elevhem} i rubriker och texter, och house för stegens elevhemsvapen.
-  const steps = data.steps.slice(0, index + 1).map((s) => stepView(data, s, progress, redeemed));
+  const steps = data.steps.slice(0, index + 1).map((s) => stepView(data, s, progress, redeemed, viewer));
   const filled = usesHouse(data);
   const withHouse = house !== undefined && filled;
   return {
@@ -1199,9 +1270,12 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.audioId) out.push({ id: s.audioId, kind: 'audio' });
     if (s.kind === 'sequence' && s.doneAudioId) out.push({ id: s.doneAudioId, kind: 'audio' });
     if (s.kind === 'reward' && s.giftMediaId) out.push({ id: s.giftMediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.voucherMediaId) out.push({ id: s.voucherMediaId, kind: 'image' });
     if (s.kind === 'reward' && s.greeting?.mediaId) out.push({ id: s.greeting.mediaId, kind: 'image' });
     if (s.kind === 'reward' && s.quote?.mediaId) out.push({ id: s.quote.mediaId, kind: 'image' });
     if (s.kind === 'reward' && s.prop?.mediaId) out.push({ id: s.prop.mediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.notice?.quote?.mediaId) out.push({ id: s.notice.quote.mediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.special?.mediaId) out.push({ id: s.special.mediaId, kind: 'image' });
     if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
     if (s.kind === 'puzzle') for (const p of s.pairs) if (p.mediaId) out.push({ id: p.mediaId, kind: 'image' });
