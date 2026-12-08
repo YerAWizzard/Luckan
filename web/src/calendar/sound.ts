@@ -97,6 +97,9 @@ const TRACKS: Record<AdventureMusic, Track> = {
   'kr-deck': { src: file('kr-deck'), volume: 0.2 },
   'kr-stilla-natt': { src: file('kr-stilla-natt'), volume: 0.22 },
   'kr-jodler': { src: file('kr-jodler'), volume: 0.22 },
+  // Lucka 13 (Lucia): Kevin MacLeod (CC BY 3.0, Wikimedia Commons). Källor: docs/SOUND-CREDITS.md.
+  'lu-midnatt': { src: file('lu-midnatt'), volume: 0.22 },
+  'lu-helga-natt': { src: file('lu-helga-natt'), volume: 0.22 },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -223,11 +226,17 @@ export const EFFECTS = {
   'kr-snoras': 'Snö som rasar från ett tak (duns)',
   'kr-tramp': 'Klumpiga klövar i djup snö som snubblar',
   'kr-slade': 'Släde med bjällror som far iväg (och ett avlägset skrik)',
+  // Lucka 13 (Lucia): ElevenLabs Sound Effects.
+  'lu-tagsteg': 'Luciatåget: mjuka steg på stengolv och prasslande särkar',
+  'lu-nysning': 'Liten tomtenysning',
+  'lu-blas-ut': 'Alla ljus blåses ut på en gång',
+  'lu-falsksang': 'Falsk tomtesång, en lång ton som spricker',
+  'lu-kaos': 'Tumult i luciatåget: knuffar, fniss och en ljusstake som skramlar',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 , 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5, pizzakartong: 0.7, tugga: 0.75, 'buzz-steg': 0.85, skivrepa: 0.6, 'polissiren-bort': 0.45, 'skapbil-start': 0.55, 'kr-kedjor': 0.6, 'kr-kyrkklocka': 0.5, 'kr-skallror': 0.55, 'kr-vral': 0.6, 'kr-nysning': 0.65, 'kr-snoras': 0.65, 'kr-tramp': 0.6, 'kr-slade': 0.55 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 , 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5, pizzakartong: 0.7, tugga: 0.75, 'buzz-steg': 0.85, skivrepa: 0.6, 'polissiren-bort': 0.45, 'skapbil-start': 0.55, 'kr-kedjor': 0.6, 'kr-kyrkklocka': 0.5, 'kr-skallror': 0.55, 'kr-vral': 0.6, 'kr-nysning': 0.65, 'kr-snoras': 0.65, 'kr-tramp': 0.6, 'kr-slade': 0.55, 'lu-tagsteg': 0.6, 'lu-nysning': 0.6, 'lu-blas-ut': 0.6, 'lu-falsksang': 0.5, 'lu-kaos': 0.55 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
 const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts', celesta: 'hw-celesta', uggla: 'hw-uggla' };
 /** Uppspelningstakt: snabbare = mer intensivt. */
@@ -456,6 +465,48 @@ class Sound {
     return a;
   }
 
+  /**
+   * Ett ljudklipp som mottagaren själv startar (musikquiz): spelas från start till end sekunder med en kort in- och
+   * uttoning, och musiken och atmosfären sänks nästan helt under tiden. Startas alltid i ett klick (fungerar på iOS) och
+   * spelas även när ljudknappen är avstängd, eftersom mottagaren uttryckligen har bett om det. Stoppas med pause().
+   */
+  clip(src: string, start: number, end: number, volume = 0.9): HTMLAudioElement {
+    const a = new Audio(src);
+    a.preload = 'auto';
+    const peak = Math.min(1, volume * Math.max(0.25, soundLevels.effects() || 1));
+    setVolume(a, 0);
+    const key = `klipp-${++effectRuns}`;
+    this.duck(true, 0.06, key);
+    let stopping = false;
+    const stop = () => {
+      if (stopping) return;
+      stopping = true;
+      rampVolume(a, 0, 600, () => a.pause());
+    };
+    const onTime = () => {
+      if (a.currentTime >= end - 0.6) stop();
+    };
+    const done = () => {
+      a.removeEventListener('timeupdate', onTime);
+      this.duck(false, 0.06, key);
+      releaseMedia(a);
+    };
+    a.addEventListener('timeupdate', onTime);
+    for (const ev of ['ended', 'pause', 'error']) a.addEventListener(ev, done, { once: true });
+    const begin = () => {
+      try {
+        a.currentTime = start;
+      } catch {
+        /* metadata saknas ännu */
+      }
+      rampVolume(a, peak, 500);
+    };
+    if (a.readyState >= 1) begin();
+    else a.addEventListener('loadedmetadata', begin, { once: true });
+    void a.play().catch(() => done());
+    return a;
+  }
+
   /** Stoppar alla pågående ljudeffekter (t.ex. när en dialog spelas upp igen), så att inga ljud dubbleras. */
   stopEffects() {
     for (const a of [...this.active]) a.pause();
@@ -552,6 +603,8 @@ export const AMBIENCES = {
   'stora-salen': { label: 'Stora salen vid julmiddagen: avlägset sorl, bägare och brasa (inomhus)', volume: 0.5 },
   // Lucka 12: alpby en vinternatt (ElevenLabs Sound Effects, sömlös slinga på 22 s; nivån satt som slott-korridor, inte uppmätt).
   'alpby-natt': { label: 'Alpby en vinternatt: vind, knarrande trähus och avlägsen kyrkklocka (utomhus)', volume: 0.55 },
+  // Lucka 13: stenkyrka före gryningen (ElevenLabs Sound Effects, sömlös slinga på 22 s; nivån satt som alpby-natt, inte uppmätt).
+  'lucia-morgon': { label: 'Stenkyrka före gryningen: stillhet, fladdrande ljus och knarrande bänkar (inomhus)', volume: 0.55 },
 } as const satisfies Record<string, { label: string; volume: number }>;
 export type Ambience = keyof typeof AMBIENCES;
 const isAmbience = (name: string): name is Ambience => name in AMBIENCES;

@@ -284,3 +284,25 @@ Alla bilder ligger i bildbiblioteket med fasta id (`npm run library:import -- --
 | `Kr12JulkortWacik` (1280 × 1677) | Julhälsningens popup | [Franz Wacik Krampus und Nikolo.jpg](https://commons.wikimedia.org/wiki/File:Franz_Wacik_Krampus_und_Nikolo.jpg) (1922) | Franz Wacik | Public domain |
 
 Typsnitt: Grenze Gotisch (`web/public/fonts/GrenzeGotisch-Variable.ttf`, Omnibus-Type, SIL OFL 1.1, licens i `OFL-GrenzeGotisch.txt`). Filmklipp (inbäddat): AP, "Traditional Krampus run delights spectators in Austria" (YouTube `Fb6RKRRSQoU`) och extralänken DW Cultures "Krampus: The creepiest Christmas creature you'll ever meet" (`eH3kVX6_CKk`).
+
+## Lucka 13 (En magisk Luciamorgon)
+
+Alla bilder ligger i bildbiblioteket med fasta id (importerade med `python data/lucka13/verifiering/importera.py data/lucka13/bilder`, källfilerna i `data/lucka13/bilder/`), så att samma id fungerar i worktreen, TEST och PROD. Jenny Nyströms julkort visas i originalfärg.
+
+| Id | Används | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| `Lu13BgKyrka` (1800 × 1200) | Mörkret före gryningen (`awaken`) | [Lucia in Vaxholm's church.jpg](https://commons.wikimedia.org/wiki/File:Lucia_in_Vaxholm%27s_church.jpg) | Bengt Nyman | CC BY 2.0 |
+| `Lu13BgTag` (1588 × 1800) | Legenden, filmen, Nisse och tåget, pusslet | [Lucia 2017 D81 4616 (39002373982).jpg](https://commons.wikimedia.org/wiki/File:Lucia_2017_D81_4616_(39002373982).jpg) | Bengt Nyman | CC BY 2.0 |
+| `Lu13BgKor` (1800 × 1350) | Sångerna, quizen, resultatet | [Saint Lucia Day choir in Stockholm (51742487089).jpg](https://commons.wikimedia.org/wiki/File:Saint_Lucia_Day_choir_in_Stockholm_(51742487089).jpg) | Vicky Brock | CC BY-SA 2.0 |
+| `Lu13BgFika` (1800 × 1197) | Luciafikat (med spis-animationen `banner: 'spis'`), julkortet | [Lussekatter med parlsocker.JPG](https://commons.wikimedia.org/wiki/File:Lussekatter_med_parlsocker.JPG) | Moberg | CC BY-SA 3.0 |
+| `Lu13LuciaPortratt` (800 × 800) | Lucias porträtt (samtal, quizledtråd, resultat) | [Birgit Ridderstedt as "Saint Lucy" 1951.jpg](https://commons.wikimedia.org/wiki/File:Birgit_Ridderstedt_as_%22Saint_Lucy%22_1951.jpg), beskuret | C. Erik Ridderstedt | Public domain |
+| `Lu13NissePortratt` (800 × 800) | Nisses porträtt (samtal, pusslet, julkortets citat) | [Nystrom God-Jul 22.jpg](https://commons.wikimedia.org/wiki/File:Nystrom_God-Jul_22.jpg), beskuret | Jenny Nyström | Public domain |
+| `Lu13ItemLucia` (600 × 600) | Pusslet: Lucia | samma som `Lu13BgTag`, beskuret | Bengt Nyman | CC BY 2.0 |
+| `Lu13ItemTarnor` (600 × 600) | Pusslet: tärnorna | [Lucia procession.jpg](https://commons.wikimedia.org/wiki/File:Lucia_procession.jpg), beskuret | Fredrik Magnusson | CC BY 2.0 |
+| `Lu13ItemStjarngossar` (450 × 450) | Pusslet: stjärngossarna | [Stjärngossar.jpg](https://commons.wikimedia.org/wiki/File:Stj%C3%A4rngossar.jpg) (1917), beskuret | Erik Thors | Public domain |
+| `Lu13ItemTomtar` (600 × 600) | Pusslet: tomtarna | [Nystrom God-Jul 05.jpg](https://commons.wikimedia.org/wiki/File:Nystrom_God-Jul_05.jpg), beskuret | Jenny Nyström | Public domain |
+| `Lu13ItemPepparkakor` (600 × 600) | Pusslet: pepparkaksgubbarna | [Gingerbread men.jpg](https://commons.wikimedia.org/wiki/File:Gingerbread_men.jpg), beskuret | Gaetan Lee | CC BY 2.0 |
+| `Lu13Julkort` (800 × 1253) | Julkortet (klickbart) | [Nystrom God-Jul 21.jpg](https://commons.wikimedia.org/wiki/File:Nystrom_God-Jul_21.jpg) | Jenny Nyström | Public domain |
+| `Lu13JulkortHalsning` (1185 × 1800) | Julhälsningens popup | [No. 9458. God Jul! (24207703498).jpg](https://commons.wikimedia.org/wiki/File:No._9458._God_Jul!_(24207703498).jpg) (Nasjonalbiblioteket) | Jenny Nyström | Public domain |
+
+Typsnitt: EB Garamond (befintlig, `web/public/fonts/EBGaramond-Variable.ttf`, SIL OFL 1.1). Filmklipp (inbäddat): Svenska kyrkan Malmö, "Malmö Lucia 2020 S:t Johannes kyrka" (YouTube `MFZWClw6THs`), och extralänken PublicService, "Lucia 2024 - Lucia morning from Sala Sweden" (`jEirlFocbWo`), båda kontrollerade med YouTubes oEmbed 2026-12-08.

@@ -490,3 +490,31 @@ Ljudnivåerna är inte uppmätta i LUFS (ingen ffmpeg på datorn 2026-12-07); sp
 
 ### Röster
 Krampus (Brian) och Sankt Nikolaus (Bill), förinställda ElevenLabs-röster med `eleven_v3` på svenska, se `docs/VOICES.md`.
+
+## Lucka 13: En magisk Luciamorgon
+
+### Musik (`web/public/julljud/`, fri licens)
+| Fil / spår | Steg | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| lu-midnatt.mp3 (`lu-midnatt`) | mörkret, legenden, filmen, pusslet, sångerna, traditionsquizet, resultatet | [It Came Upon a Midnight Clear](https://commons.wikimedia.org/wiki/File:It_Came_Upon_a_Midnight_Clear_(ISRC_USUAN1100191).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| (befintlig) `frankincense` | luciafikat | se lucka 11 | Scott Buckley | CC BY 4.0 |
+| lu-helga-natt.mp3 (`lu-helga-natt`) | julkortet | [Oh Holy Night](https://commons.wikimedia.org/wiki/File:Oh_Holy_Night_(Kevin_MacLeod)_(ISRC_USUAN1100127).oga) (Commons MP3-omkodning) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+Musikquizet har ingen bakgrundsmusik (`music: none`); klippen bär steget.
+
+### Ljudklipp i musikquizet (fältet `audio` per fråga)
+| Fil | Klipp | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| lu-santa-lucia.mp3 | 0–20 s | [Santa Lucia.ogg](https://commons.wikimedia.org/wiki/File:Santa_Lucia.ogg) (Commons MP3-omkodning), napolitansk melodi (Cottrau) | se filsidan | CC BY-SA 3.0 |
+| lu-tusen-juleljus.mp3 | 0–22 s | [Emmy Köhler - Nu tändas tusen juleljus.ogg](https://commons.wikimedia.org/wiki/File:Emmy_K%C3%B6hler_-_Nu_t%C3%A4ndas_tusen_juleljus.ogg) | äldre inspelning | Public domain |
+| lu-staffan.mp3 | 0–22 s | [Staffan, Staffan stalledräng - SMV - SVA BB 5365 25.wav](https://commons.wikimedia.org/wiki/File:Staffan,_Staffan_stalledr%C3%A4ng_-_SMV_-_SVA_BB_5365_25.wav), folkinspelning ur Svenskt visarkiv | Svenskt visarkiv | CC0 |
+| (befintlig) bjallerklang.mp3 | 4–24 s | Jingle Bells (Calm), se ovan | Kevin MacLeod | CC BY 3.0 |
+| (befintlig) kr-stilla-natt.mp3 | 0–22 s | Silent Night, se lucka 12 | Kevin MacLeod | CC BY 3.0 |
+
+Klippens start och slut är satta utan avlyssning (ingen ffmpeg och inga webbläsartester 2026-12-08). Lyssna vid granskningen och justera `audioStart`/`audioEnd` i admin om ett klipp börjar med tystnad eller tal. Nivåerna är inte uppmätta i LUFS; `sound.clip` spelar på 0,9 × effektnivån och sänker musiken till 6 %.
+
+### Ljudeffekter och atmosfär (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-08)
+`lu-tagsteg`, `lu-nysning`, `lu-blas-ut`, `lu-falsksang`, `lu-kaos` och atmosfären `lucia-morgon` (sömlös slinga, 22 s). ElevenLabs villkor, icke-kommersiellt. Återanvända: `kr-kyrkklocka`, `ljus-tand`, `ljus-tands`, `fotsteg`, `tugga`, `julbjallror`, `brasa`, `brasa-stuga`.
+
+### Röster
+Lucia (Sarah) och tomtenissen Nisse (Laura), förinställda ElevenLabs-röster med `eleven_v3` på svenska, se `docs/VOICES.md`.
