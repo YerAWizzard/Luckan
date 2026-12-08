@@ -7,13 +7,17 @@ import { VoucherCard } from './VoucherCard';
 export interface VoucherItem {
   blockId: string;
   doorLabel: string;
+  /** Luckans nummer, för sorteringen. */
+  door: number;
   kind: 'coupon' | 'giftcard' | 'reward';
   kicker: string;
   title: string;
   subtitle: string;
   text: string;
   code: string;
+  validFrom: string | null;
   validUntil: string | null;
+  bookedDate: string | null;
   mediaId: string | null;
   redeemable: boolean;
   redeemed: boolean;
@@ -40,9 +44,10 @@ export function VouchersDialog({ calendarId, onClose }: { calendarId: string; on
   const update = (blockId: string, redeemed: boolean) => setItems((list) => list?.map((v) => (v.blockId === blockId ? { ...v, redeemed } : v)) ?? null);
 
   // Vouchers utan markering (ren information) räknas alltid som aktuella.
-  const used = items?.filter((v) => v.redeemable && v.redeemed) ?? [];
-  // Aktuella sorteras efter närmast utgångsdatum (utan datum sist), annars i luckornas ordning.
-  const active = (items?.filter((v) => !(v.redeemable && v.redeemed)) ?? []).sort((a, b) => (a.validUntil ?? '9999-12-31').localeCompare(b.validUntil ?? '9999-12-31'));
+  // Standardordning: lucknummer (servern sorterar likadant).
+  const byDoor = (a: VoucherItem, b: VoucherItem) => (a.door ?? 0) - (b.door ?? 0);
+  const used = (items?.filter((v) => v.redeemable && v.redeemed) ?? []).sort(byDoor);
+  const active = (items?.filter((v) => !(v.redeemable && v.redeemed)) ?? []).sort(byDoor);
   const shown = filter === 'active' ? active : used;
 
   return (

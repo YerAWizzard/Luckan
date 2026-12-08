@@ -18,6 +18,8 @@ export interface Voucher {
   /** Blockets id; inlösen görs med PUT /api/calendars/:id/blocks/:blockId/redeemed som i luckan. */
   blockId: string;
   doorLabel: string;
+  /** Luckans ordningsnummer (sortering i Mina vouchers). */
+  door: number;
   kind: 'coupon' | 'giftcard' | 'reward';
   /** Vouchertyp, t.ex. "Christmas voucher" (utan lucknummer). */
   kicker: string;
@@ -28,7 +30,11 @@ export interface Voucher {
   /** Kort beskrivning av vad gåvan innebär. */
   text: string;
   code: string;
+  /** Giltighet: validFrom (valfri) och validUntil; båda tomma = "Ingen utgångstid". */
+  validFrom: string | null;
   validUntil: string | null;
+  /** Bokat datum (valfritt), visas som egen rad och aldrig som underrubrik. */
+  bookedDate: string | null;
   mediaId: string | null;
   redeemable: boolean;
   redeemed: boolean;
@@ -62,6 +68,19 @@ function sentenceCase(s: string) {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
+/**
+ * Underrubriken ska vara en kort tematisk text: avsändare ("Från: …"), datum och giltighetstexter
+ * ("Bokningsdatum: …", "Giltig 12–13 december", "Lördag 5 december 2026") har egna platser och används aldrig.
+ */
+const DATE_LIKE = /\d{1,2}\.?\s*(januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december|january|february|march|may|june|july|august|october)\b|\d{4}-\d{2}-\d{2}/i;
+export function isSubtitleCandidate(s: string) {
+  if (!s) return false;
+  if (/^(från|from|till|to)\s*:/i.test(s)) return false;
+  if (/^(bokningsdatum|bokat|datum|giltig|gäller|valid)(?![\p{L}])/iu.test(s)) return false;
+  if (DATE_LIKE.test(s)) return false;
+  return true;
+}
+
 /** Första stycket om det är kort nog, annars ingenting (berättelser hör hemma i luckan). */
 function shortText(text: string) {
   const first = text.split(/\n\s*\n/)[0]?.trim() ?? '';
@@ -77,12 +96,13 @@ export interface RewardLike {
   gift?: { title?: unknown; text?: unknown } | null;
   voucherTitle?: unknown;
   voucherText?: unknown;
+  voucherSubtitle?: unknown;
 }
 
 /** Överrad, rubrik, underrubrik och beskrivning för en belöning enligt voucherstandarden. Äldre luckor utan de nya fälten härleds. */
 export function rewardVoucherText(s: RewardLike) {
   const title = str(s.voucherTitle) || sentenceCase(str(s.gift?.title) || str(s.title));
-  const subtitle = [str(s.subtitle), str(s.value), str(s.title)].find((c) => c && !same(c, title)) ?? '';
+  const subtitle = str(s.voucherSubtitle) || ([str(s.subtitle), str(s.value), str(s.title)].find((c) => isSubtitleCandidate(c) && !same(c, title)) ?? '');
   const text = str(s.voucherText) || str(s.gift?.text) || shortText(str(s.text));
   return { kicker: voucherKicker(str(s.kicker)), title, subtitle, text };
 }
@@ -102,13 +122,16 @@ export function listVouchers(db: DB, calendar: CalendarRow, userId: string, now:
         out.push({
           blockId: b.id,
           doorLabel: door.label,
+          door: doorNumber(door),
           kind: b.type,
           kicker: fallback,
           title: str(d.title) || fallback,
-          subtitle: str(d.value),
+          subtitle: isSubtitleCandidate(str(d.value)) ? str(d.value) : '',
           text: str(d.description),
           code: str(d.code),
+          validFrom: null,
           validUntil: date(d.validUntil),
+          bookedDate: null,
           mediaId: b.type === 'giftcard' ? str(d.mediaId) || null : null,
           redeemable,
           redeemed: redeemable && redeemed.has(b.id),
@@ -124,15 +147,18 @@ export function listVouchers(db: DB, calendar: CalendarRow, userId: string, now:
           if (s.kind !== 'reward') continue;
           const redeemable = s.redeemable !== false;
           // Julhälsningar utan något att lösa in hör inte hemma bland vouchers.
-          if (!redeemable && !str(s.code) && !date(s.validUntil)) continue;
+          if (!redeemable && !str(s.code) && !date(s.validUntil) && !date(s.bookedDate)) continue;
           out.push({
             blockId: b.id,
             doorLabel: door.label,
+            door: doorNumber(door),
             kind: 'reward',
             ...rewardVoucherText(s as RewardLike),
             code: str(s.code),
+            validFrom: date(s.validFrom),
             validUntil: date(s.validUntil),
-            mediaId: str(s.giftMediaId) || null,
+            bookedDate: date(s.bookedDate),
+            mediaId: str(s.voucherMediaId) || str(s.giftMediaId) || null,
             redeemable,
             redeemed: !!s.redeemed,
             test: 'test' in progress && progress.test === true,
@@ -141,5 +167,12 @@ export function listVouchers(db: DB, calendar: CalendarRow, userId: string, now:
       }
     }
   }
-  return out;
+  // Standardordning: lucknummer (stabil sortering behåller blockens ordning inom en lucka).
+  return out.sort((a, b) => a.door - b.door);
+}
+
+/** Lucknumret för sortering: etiketten om den är ett tal, annars dörrens ordningsnummer. */
+function doorNumber(door: { label: string; seq?: number }) {
+  const n = Number.parseInt(door.label, 10);
+  return Number.isFinite(n) ? n : 1000 + (door.seq ?? 0);
 }

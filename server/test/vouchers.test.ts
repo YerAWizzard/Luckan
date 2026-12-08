@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rewardVoucherText, voucherKicker } from '../src/services/vouchers.js';
+import { isSubtitleCandidate, rewardVoucherText, voucherKicker } from '../src/services/vouchers.js';
 
 describe('voucherstandarden', () => {
   it('tar bort lucknummer och emoji ur överraden', () => {
@@ -21,7 +21,19 @@ describe('voucherstandarden', () => {
     });
     // Julklappens namn och text går före rubriken; versalrubriker blir vanlig skrift; långa berättelser tas inte med.
     const long = 'x'.repeat(200);
-    expect(rewardVoucherText({ title: 'JULMYS I HAGA', value: 'Lördag 5 december', text: long })).toMatchObject({ title: 'Julmys i haga', subtitle: 'Lördag 5 december', text: '' });
+    expect(rewardVoucherText({ title: 'JULMYS I HAGA', value: 'Lördag 5 december', text: long })).toMatchObject({ title: 'Julmys i haga', subtitle: '', text: '' });
     expect(rewardVoucherText({ title: 'Kort', gift: { title: 'Paketet', text: 'Det som finns i paketet.' }, text: long })).toMatchObject({ title: 'Paketet', subtitle: 'Kort', text: 'Det som finns i paketet.' });
+  });
+
+  it('använder aldrig avsändare eller datum som underrubrik, men den ifyllda underrubriken går först', () => {
+    expect(isSubtitleCandidate('Från: Vätten, Kleva och Dorabella')).toBe(false);
+    expect(isSubtitleCandidate('Bokningsdatum: Onsdag 16 december 2026')).toBe(false);
+    expect(isSubtitleCandidate('Lördag 5 december 2026')).toBe(false);
+    expect(isSubtitleCandidate('Giltig 12–13 december 2026')).toBe(false);
+    expect(isSubtitleCandidate('Any day of the week')).toBe(true);
+    expect(isSubtitleCandidate('Även kungligheter behöver sovmorgon!')).toBe(true);
+    expect(rewardVoucherText({ title: 'En trollsk jul', value: 'Från: Vätten', voucherTitle: 'En trollsk jul på Kronhuset' }).subtitle).toBe('En trollsk jul');
+    expect(rewardVoucherText({ title: 'X', value: 'Från: Vätten', voucherTitle: 'X' }).subtitle).toBe('');
+    expect(rewardVoucherText({ title: 'Jul på Liseberg', subtitle: 'Premium', voucherSubtitle: 'Egen' }).subtitle).toBe('Egen');
   });
 });
