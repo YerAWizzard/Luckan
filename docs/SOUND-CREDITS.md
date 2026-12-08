@@ -437,6 +437,8 @@ Musikvalen nedan finns kvar i admin. Vill du använda John Williams originalmusi
 ### Röster (ElevenLabs, `eleven_v3`)
 Engelska repliker med svenska undertexter, som i lucka 8 (omarbetat 2026-12-07; inga spelarrepliker). Biblioteksröster ur ElevenLabs delade röstbibliotek, tillagda i kontot 2026-12-07 (inga imitationer av skådespelarna): Kevin = "Valf - Young, Playful & Sarcastic" (`loY1uopAz31XyhAEhNSa`, ung amerikansk pojke), Harry = "Jerry B. - New York Italian Mobster" (`QzTKubutNn9TjrB7Xb2Q`), Marv = "Hugo - Loyal Henchman" (`lAqElvydqyTzitpwAdj6`) och Buzz = "Anatoly" (`UgMQ92GJ3C3bUAtHUKyd`, amerikansk tonåring, hörs bara i slutscenen). De designade svenska rösterna från 2026-12-06 och deras 43 röstfiler används inte längre (filerna är borttagna; rösterna ligger kvar i ElevenLabs-kontot). Repliker i `server/src/voice/lucka9.ts`, filer i `web/public/julljud/rost/`. **Endast privat bruk** tills villkoren är kontrollerade.
 
+Sprak (Ring en vän, en gång) har det korta samtalet (`phoneStyle: kort`) med sin vanliga Piper-röst: sex generiska repliker (hej, trött och alternativ A–D) som kan återanvändas i alla luckor.
+
 ### Filmklipp
 Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" och "Booby Traps (3/5)", *Home Alone* (1990), © Twentieth Century Fox.
 

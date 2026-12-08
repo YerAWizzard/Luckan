@@ -111,6 +111,21 @@ const SCRIPTS: [string, number, PhoneLine['sound']][][] = [
 export const SCRIPT_COUNT = SCRIPTS.length;
 
 /**
+ * Hur Sprak svarar i telefon (luckans phoneStyle). standard = de långa samtalen ovan (luckorna 1–8 och 11, oförändrat);
+ * kort = tre korta, generiska repliker som fungerar i alla luckor och teman och bara säger bokstaven, så att samma
+ * sex inspelningar räcker överallt (PHONE_SHORT_LINES).
+ */
+export const PHONE_STYLES = ['standard', 'kort'] as const;
+export type PhoneStyle = (typeof PHONE_STYLES)[number];
+const SHORT_SCRIPT: [string, number, PhoneLine['sound']][] = [
+  ['Hej, Sprak här!', 700, 'beep'],
+  ['Sprak är trött. Bip bop.', 900, 'compute'],
+  ['Det är alternativ {L}.', 0, 'beep'],
+];
+/** Alla repliker det korta samtalet kan ge (för röstinspelningen). */
+export const PHONE_SHORT_LINES = [SHORT_SCRIPT[0][0], SHORT_SCRIPT[1][0], ...LETTERS.map((l) => SHORT_SCRIPT[2][0].replace('{L}', l))];
+
+/**
  * Visningsordningen för n alternativ (index i den ursprungliga listan). Måste ge exakt samma ordning som
  * displayOrder i web/src/calendar/adventure/quiz/engine.ts (frö `${stegId}:${frågeId}`), så att bokstaven Sprak
  * säger är den som står på skärmen.
@@ -141,7 +156,11 @@ export function displayOrder(n: number, seed: string, shuffle = true): number[] 
 export const optionLabel = (q: Question, i: number, order?: number[]) => `alternativ ${LETTERS[order ? order.indexOf(i) : i]}, ${q.options[i]}`;
 
 /** order: visningsordningen (displayOrder), så att bokstaven följer de alternativ som faktiskt visas. */
-export function phoneCall(q: Question, call: { script: number; decoy: number }, order?: number[]): PhoneLine[] {
+export function phoneCall(q: Question, call: { script: number; decoy: number }, order?: number[], style: PhoneStyle = 'standard'): PhoneLine[] {
+  if (style === 'kort') {
+    const letter = LETTERS[order ? order.indexOf(q.correct) : q.correct];
+    return SHORT_SCRIPT.map(([text, pause, sound]) => ({ text: text.replace('{L}', letter), pause, sound }));
+  }
   const base = SCRIPTS[call.script % SCRIPTS.length];
   // Frågans egen Sprak-replik (valfri) läggs in före det slutgiltiga svaret.
   const script: typeof base = q.sprak ? [...base.slice(0, -1), [q.sprak, 1400, null], base[base.length - 1]] : base;
@@ -180,7 +199,7 @@ export function lifelinesLeft(quiz: QuizProgress, config: LifelineConfig) {
 }
 
 /** Frågan så som mottagaren får den. Facit och kommentarer följer först med svaret. */
-export function questionView(q: Question, quiz: QuizProgress, order?: number[]) {
+export function questionView(q: Question, quiz: QuizProgress, order?: number[], phoneStyle: PhoneStyle = 'standard') {
   const picked = quiz.answers[q.id] ?? null;
   const removed = quiz.removed[q.id] ?? [];
   const answered = picked !== null;
@@ -194,6 +213,6 @@ export function questionView(q: Question, quiz: QuizProgress, order?: number[]) 
     correct: answered ? q.correct : null,
     comment: answered ? (picked === q.correct ? q.right : q.wrong) : null,
     albert: quiz.albert.includes(q.id) ? q.albert : null,
-    phone: quiz.phone[q.id] ? phoneCall(q, quiz.phone[q.id], order) : null,
+    phone: quiz.phone[q.id] ? phoneCall(q, quiz.phone[q.id], order, phoneStyle) : null,
   };
 }

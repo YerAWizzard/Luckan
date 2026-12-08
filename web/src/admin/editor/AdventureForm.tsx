@@ -290,6 +290,15 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
         </select>
       </label>
       {steps.some((s) => s.kind === 'quiz') && <LifelineFields value={data.lifelines} onChange={(lifelines) => onChange({ ...data, lifelines })} />}
+      {steps.some((s) => s.kind === 'quiz') && (
+        <label className="field">
+          <span>Spraks samtal (Ring en vän)</span>
+          <select value={data.phoneStyle ?? 'standard'} onChange={(e) => onChange({ ...data, phoneStyle: e.target.value })}>
+            <option value="standard">Långt samtal med tvekan (standard)</option>
+            <option value="kort">Kort: "Hej, Sprak här!", "Sprak är trött. Bip bop.", "Det är alternativ A–D."</option>
+          </select>
+        </label>
+      )}
       {steps.some((s) => s.kind === 'quiz') && <CommentFields value={data.comments} onChange={(comments) => onChange({ ...data, comments })} />}
       {steps.some((s) => s.kind === 'quiz') && <PhoneIntroFields value={data.phoneIntro} onChange={(phoneIntro) => onChange({ ...data, phoneIntro })} />}
       <p className="muted small">Tre steg med siffra före kistan bildar koden, i den ordning de ligger. En kista med symbollås har i stället ett eget facit, och stegen före kan ge symboler.</p>

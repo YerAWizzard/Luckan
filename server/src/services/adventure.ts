@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { videoSource } from '../lib/youtube.js';
 import { sameAnswer } from './answers.js';
-import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, lifelinesLeft, questionSchema, questionView, displayOrder, quizProgressSchema, secureRandom, useLifeline, type LifelineConfig, type Random } from './quiz.js';
+import { emptyQuiz, lifelineConfigSchema, quizCommentsSchema, LIFELINES, PHONE_STYLES, lifelinesLeft, questionSchema, questionView, displayOrder, quizProgressSchema, secureRandom, useLifeline, type LifelineConfig, type Random } from './quiz.js';
 import { stepSound } from '../routes/settings.js';
 
 /**
@@ -465,6 +465,8 @@ export const adventureSchema = z.object({
   comments: quizCommentsSchema,
   /** Valfritt samtal (samma syntax som vyvarianten conversation) som spelas när Ring en vän väljs, före ringsignalerna. */
   phoneIntro: z.object({ text: str(2000), cast: castSchema }).nullable().default(null),
+  /** Spraks samtal vid Ring en vän: standard (långa samtal, som förut) eller kort (tre generiska repliker, quiz.ts). */
+  phoneStyle: z.enum(PHONE_STYLES).default('standard'),
   steps: z
     .array(stepSchema)
     .min(1)
@@ -1030,7 +1032,7 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       offset: rounds.slice(0, rounds.indexOf(step)).reduce((n, s) => n + s.questions.length, 0),
       round: rounds.indexOf(step) + 1,
       // Spraks svarsbokstav följer den blandade ordning som visas (samma frö som i webbläsaren).
-      questions: shown.map((q) => questionView(q, progress.quiz, displayOrder(q.options.length, `${step.id}:${q.id}`, step.shuffle))),
+      questions: shown.map((q) => questionView(q, progress.quiz, displayOrder(q.options.length, `${step.id}:${q.id}`, step.shuffle), data.phoneStyle ?? 'standard')),
     };
   }
   if (step.kind === 'score') {

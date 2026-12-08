@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { questionSchema, phoneCall, displayOrder, SCRIPT_COUNT, OPTION_COUNT, type Question } from '../services/quiz.js';
+import { questionSchema, phoneCall, displayOrder, SCRIPT_COUNT, OPTION_COUNT, PHONE_SHORT_LINES, type Question } from '../services/quiz.js';
 
 const OUT = path.resolve('web/public/julljud/rost');
 const ALBERT_LINES = ['Hebbe lille!'];
@@ -41,8 +41,9 @@ const input = z
   .object({ blocks: z.array(z.object({ type: z.string(), data: z.any() })) })
   .parse(JSON.parse(fs.readFileSync(values.file, 'utf8')));
 // Med blandade alternativ säger Sprak den bokstav som visas, så replikerna följer stegets visningsordning.
+// Luckor med det korta samtalet (phoneStyle kort) använder bara de generiska replikerna nedan, inte de långa samtalen.
 const questions: { q: Question; order: number[] }[] = input.blocks
-  .filter((b) => b.type === 'adventure')
+  .filter((b) => b.type === 'adventure' && b.data.phoneStyle !== 'kort')
   .flatMap((b) => (b.data.steps ?? []) as { id: string; kind: string; shuffle?: boolean; questions?: unknown[] }[])
   .filter((s) => s.kind === 'quiz')
   .flatMap((s) =>
@@ -65,6 +66,8 @@ for (const { q, order } of questions) {
   }
 }
 for (const text of ALBERT_LINES) lines.set(voiceKey(text), { text, who: 'albert' });
+// Det korta samtalet (phoneStyle kort): samma sex generiska repliker i alla luckor, läses alltid in.
+PHONE_SHORT_LINES.forEach((text, i) => lines.set(voiceKey(text), { text, who: 'sprak', sfx: i === 0 ? 'hello' : i >= 2 ? 'happy' : undefined }));
 
 // Sorteringshatten (lucka 5) har en egen, designad röst (ElevenLabs): replikerna är inspelade och klippta till
 // /julljud/rost (se docs/SOUND-CREDITS.md) och läses inte in med Piper.
