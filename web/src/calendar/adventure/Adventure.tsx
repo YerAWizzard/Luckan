@@ -325,7 +325,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'reward' && (
                 <Reward
                   step={step}
-                  art={hogwarts ? <HogsmeadeVoucherArt /> : null}
+                  // Hogsmeade-avslöjandet (lucka 5:s gåva, med hattens uppläsning av den) hör bara till en riktig gåva,
+                  // inte till julhälsningar utan inlösen (lucka 10), som annars fick lucka 5:s bild och replik ovanpå sin egen.
+                  art={hogwarts && step.redeemable !== false ? <HogsmeadeVoucherArt /> : null}
                   onRedeem={async (redeemed) => {
                     if (!preview) await put(`/api/calendars/${calendarId}/blocks/${block.id}/redeemed`, { redeemed });
                   }}
