@@ -247,6 +247,7 @@ Typsnitt i temat `bean` (`web/src/styles/bean.css`): EB Garamond (brödtext) och
 | Avatarer Kevin, Harry och Marv, `protected/homealone/kevin.png`, `harry.png`, `marv.png` (256 px utsnitt), bildbiblioteket `Mn9MRNNg6I5o5PF7`, `3rc4nHbcxBMhOj7X`, `VNuuk4lzThFa42tU` | Utsnitt ur soundtrackomslaget, [Wikipedia: Home Alone (Original Motion Picture Soundtrack).jpg](https://en.wikipedia.org/wiki/File:Home_Alone_(Original_Motion_Picture_Soundtrack).jpg) | Twentieth Century Fox | © Twentieth Century Fox. **Endast privat bruk**. Låg upplösning: bör bytas mot filmstillbilder (se nedan) |
 | Kevins skrikmin i slutscenen, `protected/homealone/kevin-skrik.png` (380 px, uppskalat utsnitt 190×190 med händerna mot kinderna, skapat 2026-12-07), bildbiblioteket `Ha9KevinSkrikMin` | Utsnitt ur samma soundtrackomslag | Twentieth Century Fox | © Twentieth Century Fox. **Endast privat bruk**. Slutscenen saknar en bild där Kevin ler; avataren (skrikminen) används hela scenen tills en sådan finns (byts i admin, stegets cast) |
 | Buzz julklapp bredvid julkortet, `protected/homealone/paket-buzz.jpg` (640×640, beskuret och nedskalat 2026-12-08), bildbiblioteket `Ha9PaketBuzz` | [Wikimedia Commons: Brown gift box with red ribbon and bow.jpg](https://commons.wikimedia.org/wiki/File:Brown_gift_box_with_red_ribbon_and_bow.jpg) | Shixart1985 | CC BY 2.0 (attribution i informationsrutan via bildbiblioteket) |
+| Fridas specialgåva under Buzz julklapp, `protected/homealone/paket-vitlok.jpg` (480×480, annat utsnitt ur samma foto: paketet till vänster, beskuret och nedskalat 2026-12-08), bildbiblioteket `Ha10PaketVitlok` | [Wikimedia Commons: Brown gift box with red ribbon and bow.jpg](https://commons.wikimedia.org/wiki/File:Brown_gift_box_with_red_ribbon_and_bow.jpg) | Shixart1985 | CC BY 2.0 (attribution i informationsrutan via bildbiblioteket) |
 
 Rubriktypsnittet är [Mountains of Christmas](https://github.com/google/fonts/tree/main/apache/mountainsofchristmas) (Tart Workshop, Apache License 2.0, `web/public/fonts/MountainsofChristmas-Bold.ttf` med licenstexten `Apache-MountainsofChristmas.txt` bredvid), laddat lokalt.
 
@@ -261,7 +262,8 @@ Rubriktypsnittet är [Mountains of Christmas](https://github.com/google/fonts/tr
 | protected/hogwarts/vid-behov-rummet.jpg (`requirement`) | Vid behov-rummet | Hogwarts Legacy, skärmbild | som ovan |
 | protected/hogwarts/stora-salen-ljus.jpg (`greathall-lit`) | Stora salen med svävande ljus | Hogwarts Legacy, skärmbild | som ovan |
 | protected/hogwarts/marodorkartan.jpg | Kartans bakgrund (`map`, variant `route`) | Foto av filmrekvisitan Marodörkartan, källan inte dokumenterad | © Warner Bros. **Endast privat bruk** |
-| Biblioteksbild `Hp10Hatten` | Sorteringshattens porträtt i samtalen (480×480, utsnitt runt hatten som i lucka 5, ändrat 2026-12-08) | hogwarts/sorteringshatten.jpg (Suzelfe, CC BY-SA 4.0, se lucka 5) | CC BY-SA 4.0 |
+| Biblioteksbild `Hp10HattenPortratt` (ersätter `Hp10Hatten`, 2026-12-08) | Sorteringshattens porträtt i samtalen och kortet i minnespusslet (480×480, utsnitt runt hatten som i lucka 5) | hogwarts/sorteringshatten.jpg (Suzelfe, CC BY-SA 4.0, se lucka 5) | CC BY-SA 4.0 |
+| Biblioteksbild `Hp11Hogwartsbrev` (2026-12-08) | Dagens present i Hogwarts-julkortet (lucka 11): det 3D-printade Hogwartsbrevet med rött sigill, 451×398 | Användarens eget foto (`protected/hogwarts/hogwartsbrev-present.jpg`) | Eget foto, privat bruk |
 
 ⚠ **Flaggat för granskning:** de fem bilderna ovan låg tidigare i `web/public/hogwarts` men flyttades 2026-12-07 till skyddad lagring (`protected/hogwarts/`, gitignorerad, adress `/api/protected/hogwarts/…`), eftersom licensen inte är verifierad. De måste kopieras manuellt till varje miljö (TEST: `Adventskalendern/protected/hogwarts/`) och bytas ut före en offentlig lansering. Minnespusslet använder elevhemmens vapen, Hogwartsvapnet och sorteringshatten.jpg (se lucka 5).
 
@@ -307,3 +309,15 @@ Alla bilder ligger i bildbiblioteket med fasta id (importerade med `python data/
 | `Lu13JulkortHalsning` (1185 × 1800) | Julhälsningens popup | [No. 9458. God Jul! (24207703498).jpg](https://commons.wikimedia.org/wiki/File:No._9458._God_Jul!_(24207703498).jpg) (Nasjonalbiblioteket) | Jenny Nyström | Public domain |
 
 Typsnitt: EB Garamond (befintlig, `web/public/fonts/EBGaramond-Variable.ttf`, SIL OFL 1.1). Filmklipp (inbäddat): Svenska kyrkan Malmö, "Malmö Lucia 2020 S:t Johannes kyrka" (YouTube `MFZWClw6THs`), och extralänken PublicService, "Lucia 2024 - Lucia morning from Sala Sweden" (`jEirlFocbWo`), båda kontrollerade med YouTubes oEmbed 2026-12-08.
+
+## Mina vouchers (voucherbilder, 2026-12-08)
+
+16:9-utsnitt av befintliga bilder från respektive lucka, i bildbiblioteket (kategori presentkort) och valda per belöning med `voucherMediaId`. Upphovet är detsamma som för originalen ovan.
+
+| Biblioteks-id | Voucher | Källa | Upphov | Licens |
+|---|---|---|---|---|
+| `Vo3HagaJul` | Lucka 3, Julmys i Haga | utsnitt av `web/public/albert/haga-jul.jpg` ([Goteborg Haga Nygata noc](https://commons.wikimedia.org/wiki/File:Goteborg_Haga_Nygata_noc.jpg)) | Andrzej Otrębski | CC BY-SA 4.0 (beskuren) |
+| `Vo4Sangkammare` | Lucka 4, Frukost på sängen | utsnitt av `web/public/kunglig/sangkammare.jpg` (Queen Mary's State Bedchamber, Hampton Court, 1816, Royal Collection) | Richard Cattermole | Public domain |
+| `Vo5Hogsmeade` | Lucka 5, Julmys i Hogsmeade | utsnitt av `web/public/hogwarts/hogsmeade.webp` | Användarens AI-genererade bild | Användarens egen, privat bruk |
+
+Övriga vouchers återanvänder befintliga biblioteksbilder: lucka 1 `u1SNnbiiw_fGauaA` (Pinchos), lucka 6 `mF4OKQNtNpqX4oby` (TARDIS kontrollrum), lucka 7 `TtBauer1913Glant` (John Bauer, public domain), lucka 15 `KYla445ZfPYtJ7rw` (Jul på Liseberg).

@@ -178,19 +178,22 @@ Kvalitetsreferenser: lucka 11 (Shrek) och lucka 8 (Mr. Bean).
 
 ### Voucherstandard (permanent regel, 2026-12-07)
 Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina vouchers (menyn i kalendern) och presentkort och kuponger i luckorna. Ett gemensamt kort: `web/src/calendar/VoucherCard.tsx`, CSS `.vcard` i `design-system.css`, data från `GET /api/calendars/:id/vouchers` (`server/src/services/vouchers.ts`). Luckornas egna temade belöningskort (`reward` i äventyren) påverkas inte.
-- **Typografisk hierarki, uppifrån:**
-  1. Överrad: vouchertyp och lucknummer, liten diskret text (lucknumret läggs till automatiskt; "· 001" och "· LUCKA 3" i överraden tas bort).
-  2. Största rubrik: **själva gåvan eller upplevelsen** (t.ex. Middag på Pinchos, Frukost på sängen, Filmkväll med varm choklad), aldrig en temarubrik som "Mysteriet är löst!".
-  3. Mellanrubrik: tematisk underrubrik eller värde (valfri).
-  4. Brödtext: en kort beskrivning (en eller två meningar) av vad gåvan innebär. Berättelsetexter hör hemma i luckan, inte i översikten.
-  5. Längst ner, inuti kortet: giltighetstid, eventuell kod och Markera som använd.
-- **Layout:** samma typografi, marginaler och struktur på alla kort; lika höga kort i samma rad på desktop (två kolumner från 768 px, en på mobil); bilder i 16:9 med `object-fit: cover`; julkalenderns tema (granmörkt grönt, krämvitt, guld).
-- **Data för nya belöningar:** fyll i `voucherTitle` (gåvans namn) och `voucherText` (kort beskrivning) i admin (Belöning → "Mina vouchers: …"). Tomma fält härleds för äldre luckor: julklappens namn eller stegets rubrik, underrubriken eller värdet, julklappens text eller brödtextens första stycke om det är högst 160 tecken. Kuponger och presentkort använder rubrik, värde och beskrivning.
-- **Markera som använt** är påslaget som standard och kan stängas av i admin. Belöningar utan inlösen, kod eller giltighetstid (julhälsningar, t.ex. lucka 8) visas inte i Mina vouchers.
+- **Struktur, uppifrån (samma på alla kort, uppdaterad 2026-12-08):**
+  1. Bild i 16:9 (`object-fit: cover`), alltid samma yta och placering. Bilden ska visa själva upplevelsen eller gåvan, i första hand en befintlig bild från luckan. Saknas bild visas en neutral yta med lucknumret.
+  2. Vouchertyp och lucknummer: liten, diskret text (lucknumret läggs till automatiskt; "· 001" och "· LUCKA 3" i överraden tas bort).
+  3. Titel: **själva gåvan eller upplevelsen** (t.ex. Middag på Pinchos, Frukost på sängen, Filmkväll med varm choklad), aldrig en temarubrik som "Mysteriet är löst!".
+  4. Undertitel: kort tematisk text (valfri). **Aldrig avsändare ("Från: …") eller datum** ("Bokningsdatum: …", "Lördag 5 december 2026", "Giltig …"); sådana värden hoppas över automatiskt (`isSubtitleCandidate`).
+  5. Beskrivning: vad som faktiskt ingår, en eller två meningar. Berättelsetexter hör hemma i luckan, inte i översikten.
+  6. Bokat datum (om det finns), egen rad.
+  7. Giltighetstid, alltid: "T.o.m. 13 december 2026", "12–13 december 2026" (intervall) eller **"Ingen utgångstid"** när inget datum finns. Hitta aldrig på utgångsdatum.
+  8. Eventuell kod och Markera som använd.
+- **Layout:** samma typografi, marginaler och struktur på alla kort; lika höga kort i samma rad på desktop (två kolumner från 768 px, en på mobil); julkalenderns tema (granmörkt grönt, krämvitt, guld). **Sortering: lucknummer** (servern och Mina vouchers).
+- **Data för nya belöningar** (admin, Belöning → "Mina vouchers: …"): `voucherTitle` (gåvans namn), `voucherSubtitle` (kort tematisk undertitel), `voucherText` (vad som ingår), `voucherMediaId` (bild, tomt = `giftMediaId`), `validFrom` och `validUntil` (Giltig t.o.m.) samt `bookedDate` (bokat datum). Alla är valfria med säkra standardvärden; tomma fält härleds för äldre luckor: julklappens namn eller stegets rubrik, underrubriken eller värdet (utom avsändare och datum), julklappens text eller brödtextens första stycke om det är högst 160 tecken. Kuponger och presentkort använder rubrik, värde och beskrivning. Fälten påverkar inte luckans eget kort.
+- **Markera som använt** är påslaget som standard och kan stängas av i admin. Belöningar utan inlösen, kod, giltighetstid eller bokat datum (julhälsningar, t.ex. lucka 8, och fysiska gåvor som lucka 2, 9 och 11) visas inte i Mina vouchers.
 - Ändra aldrig gåvans innehåll, värde eller giltighetstid när kortet formateras om.
 
 ### Godkänt och fryst (permanent regel)
-- **Godkända luckor och delar ändras inte igen** utan att användaren ber om just den ändringen. Den aktuella listan över vad som är godkänt (luckor 1–8 och 11, designsystem, typografi, meddelanden, svarsljud, Dialog och röster, ljudmotorn för repliker m.m.) finns i `C:\Codex\Luckan\HANDOVER.md`, avsnitt 11.
+- **Godkända luckor och delar ändras inte igen** utan att användaren ber om just den ändringen. Den aktuella listan över vad som är godkänt (luckor 1–11, där 9 är Shrek, 10 Ensam hemma och 11 Hogwarts efter luckbytet 2026-12-08, designsystem, typografi, meddelanden, svarsljud, Dialog och röster, ljudmotorn för repliker m.m.) finns i `C:\Codex\Luckan\HANDOVER.md`, avsnitt 11.
 - Gäller både funktion och utseende. Behöver en gemensam ändring röra en godkänd del: gör den bakåtkompatibel enligt reglerna ovan och kontrollera den godkända luckan efteråt.
 
 ### Testverktyg (godkänt 2026-12-07, committat i `daaa6b8`)

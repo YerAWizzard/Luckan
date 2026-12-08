@@ -3,6 +3,17 @@
 Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [semantisk versionering](https://semver.org/lang/sv/).
 
 ## [Unreleased]
+
+## [0.3.0] – 2026-12-08
+> PROD-release 2026-12-08 kväll på användarens godkännande: luckorna 9 (Shrek), 10 (Ensam hemma) och 11 (Hogwarts) efter luckbytet samt den globala översynen av Mina vouchers. Ingen migrering. Luckorna 12, 13 och 15 ingår som kod men importeras inte (15 finns sedan tidigare för granskning). Se `HANDOVER.md`.
+### Ändrat
+- Luckbyte: Shrek 11 → 9, Ensam hemma 9 → 10, Hogwarts 10 → 11 (`data/lucka9-shrek.json`, `lucka10-ensamhemma.json`, `lucka11-hogwarts.json`). Röstfilernas kodnamn behålls.
+- Mina vouchers: samma struktur på alla kort (bild 16:9 med reservyta, typ och lucka, titel, undertitel, beskrivning, bokat datum, giltighetstid eller "Ingen utgångstid", Markera som använd), sortering efter lucknummer, avsändare och datum blir aldrig undertitel (`isSubtitleCandidate`). Nya valfria belöningsfält `voucherSubtitle`, `voucherMediaId`, `validFrom` och `bookedDate` (admin). Lucka 4 får giltighet 12–13 december ur sin egen text, lucka 3 bokat datum 12 december (även i luckan), lucka 15 visas med bokat datum 16 december. Voucherbilder för luckorna 3–7 och 15 (nya biblioteksbilder `Vo3HagaJul`, `Vo4Sangkammare`, `Vo5Hogsmeade`).
+- Luckans belöningskort upprepar inte "Giltig t.o.m." när avslutande rad redan anger giltigheten.
+### Tillagt
+- Lucka 9 (Shrek): leveransnotisen (`reward.notice`, stämpeln FÖRSENAD och Åsnans replik).
+- Lucka 10 (Ensam hemma): julkort med Buzz julklapp (`reward.prop`) och specialgåvan (`reward.special`).
+- Lucka 11 (Hogwarts): Hogwarts-julkortet (vyvarianten `hogwarts-card`) med kuvert som öppnas, kortet som växer ur kuvertet, presenten som materialiseras i Patronus-sken, handskriven hälsning (`gift.note`) och fyrverkeri; minnespusslet med Slutför i testverktygen, klickbara ledtrådar i vägvalet, Peeves.
 ### Ändrat
 - Efterstädning efter release 0.2.0: versionsnumret i `package.json` är 0.2.0 (health och serverloggen visade 0.1.0). Server-TEST (`docker-compose.test.yml`, `test.env.example`) är borttagen; TEST är den lokala datorn. Oanvända filer borttagna: `web/public/hogwarts/stora-salen.jpg` (Christ Church Hall, ersatt av `stora-salen-studio.jpg`) och typsnittet `IMFellEnglishSC-Regular.ttf` med licensfil (ingen `@font-face` använde det). Ny permanent regel om efterstädning i `CLAUDE.md`.
 

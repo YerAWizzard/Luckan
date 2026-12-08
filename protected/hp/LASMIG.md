@@ -15,3 +15,10 @@ Välj MP3 320 vid nedladdningen och kör sedan `npm run music:hp` (letar i Hämt
 | potions.mp3 | Fluffy's Harp | Trolldryckslektionen |
 | wondrous.mp3 | Harry's Wondrous World | Trollformler, pergamentet, kartan |
 | christmas.mp3 | Christmas at Hogwarts | Paketet och belöningen |
+
+Lucka 11 (Hogwarts, 2026-12-08), användarens egna filer:
+
+| Fil | Spår | Används |
+|---|---|---|
+| xmas-song.mp3 | Christmas at Hogwarts (John Williams) | `hp-xmas`: brevet, rummet, brickorna, salen, julkortet |
+| expecto-patronum.mp3 | Expecto Patronum (Goblins From Mars Trap Remix) | `hp-expecto`: julkortets final |

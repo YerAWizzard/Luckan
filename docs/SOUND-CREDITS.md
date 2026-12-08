@@ -312,6 +312,8 @@ Skapade med ElevenLabs (gratisversionen: ElevenLabs anges som källa, ingen komm
 ### Röster
 Shrek, Åsnan och Pepparkaksgubben: egna röster skapade med ElevenLabs Voice Design 2026-12-06 (karaktärstyper, inga imitationer av filmens skådespelare). Spelaren: "Kvinnlig player" (samma som lucka 6). Se `docs/VOICES.md`. ElevenLabs anges som källa; ingen kommersiell användning.
 
+Leveransnotisen i julkortet (2026-12-08): en ny replik för Åsnan ("Jaaa … det där var nog mitt fel …", samma röst, svenska, `lucka11.ts`). Notisens ljud återanvänder `ugnsklocka` (notisen) och `duns` (stämpeln).
+
 ### Filmklipp (inbäddade från YouTube, inga nedladdningar)
 - "Donkey Crashes the Shrek Family's Christmas [CLIP]", TNT (officiell kanal): https://www.youtube.com/watch?v=Htqw-PBQnyU
 - "Shrek the Halls – 'Twas the Night Before Christmas… (Extended Preview)", Universal Pictures At Home (officiell kanal): https://www.youtube.com/watch?v=DFvmzwP6U_E
@@ -446,6 +448,16 @@ Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" oc
 
 
 ## Lucka 10: Mysteriet i Hogwarts hemliga korridorer
+
+**Lucka 11 sedan luckbytet 2026-12-08.** Ny musik (2026-12-08, användarens egna filer i skyddad lagring `protected/hp/`, gitignorerade, nås via `/api/protected/hp/`; flyttade från `web/public/hogwarts/` där de lades in):
+
+| Musikval | Fil | Steg | Spår | Upphov | Status |
+|---|---|---|---|---|---|
+| `hp-xmas` | xmas-song.mp3 (2:57, -28,0 LUFS, topp -8,5 dBFS, spårvolym 0,74) | brevet, rummet, brickorna, salen, julkort (början) | Christmas at Hogwarts (*Harry Potter and the Sorcerer's Stone*, ℗ 2001 Warner Records) | John Williams | Upphovsrättsskyddad filmmusik, användarens egen kopia. **Endast privat bruk**, granskas före offentlig lansering. Samma verk som lucka 5:s `hp-christmas` men egen fil och eget id, så att lucka 5 är oförändrad |
+| `hp-expecto` | expecto-patronum.mp3 (2:43, -12,8 LUFS, topp +0,4 dBFS, spårvolym 0,16) | julkort: tonas in när kuvertet visas (`cardMusic`) | Harry Potter - Expecto Patronum (Goblins From Mars Trap Remix) | Goblins From Mars, bygger på John Williams filmmusik | Remix av upphovsrättsskyddad filmmusik, användarens egen fil. **Endast privat bruk**, granskas före offentlig lansering |
+
+Nivåer uppmätta enligt BS.1770 (lokalt avkodat): samma upplevda nivå som övrig Hogwartsmusik (`hw-klockor`, `hw-dalen`, `smygande` ca -17 LUFS i filen); remixen ca 2 dB starkare som final. Remixen tar fart efter ca 18 s (första drop), då knappen Bryt sigillet lyser upp. Övriga steg behåller `sneaky` (kartan) och `weasel`/`holiday-weasel` (Peeves delar). Inga nya röster; avslutningen återanvänder hattens befintliga replik och lucka 5:s kuvertljud (`hw-swoosh`, `hw-gnistor`, `hw-sigill-bryts`, `hw-utveckling`, `hw-celesta`, `hw-fanfar`).
+
 
 ### Musik (befintliga och fria filer, ingen AI-musik)
 | Steg | Spår | Fil |
