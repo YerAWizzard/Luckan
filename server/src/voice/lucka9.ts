@@ -35,6 +35,12 @@ export const LUCKA9_KEVIN: [string, string][] = [
   ["I did it! I actually did it! … Well, WE did it!", "[shouting] [overjoyed] [pause] [sheepish] I did it! I actually did it! … Well, WE did it!"],
   ["A whole cheese pizza. Just for me!", "[delighted] [mouth watering] A whole cheese pizza. Just for me!"],
   ["Uh-oh … Merry Christmas!", "[nervous] [pause] [awkward laugh] Uh-oh … Merry Christmas!"],
+  // Julkortet: hälsningens popup och Kevins replik på kortet.
+  ["Merry Christmas from the McCallisters!", "[cheerful] [shouting happily] Merry Christmas from the McCallisters!"],
+  ["Woo-hoo! Best Christmas ever!", "[excited] [cheering] Woo-hoo! Best Christmas ever!"],
+  ["This house is officially burglar-proof!", "[proudly] [cocky] This house is officially burglar-proof!"],
+  ["Mom? I saved you some pizza. A tiny bit.", "[sheepish] [giggles] Mom? I saved you some pizza. A tiny bit."],
+  ["I’m eight, I saved the house, and I ate the whole pizza. Best Christmas ever!", "[proudly] [cheerful] I’m eight, I saved the house, and I ate the whole pizza. [laughs] Best Christmas ever!"],
 ];
 export const LUCKA9_HARRY: [string, string][] = [
   ["This is the one. Family’s gone for Christmas. Silver, stereo, the works.", "[gruff] [smug] This is the one. Family’s gone for Christmas. Silver, stereo, the works."],
@@ -67,4 +73,7 @@ export const LUCKA9_MARV: [string, string][] = [
 ];
 export const LUCKA9_BUZZ: [string, string][] = [
   ["KEVIN! WHAT DID YOU DO TO MY ROOM?!", "[shouting] [furious] [from upstairs] KEVIN! WHAT DID YOU DO TO MY ROOM?!"],
+  // Julkortet: hälsningen och julklappen bredvid kortet.
+  ["KEVIN! Stay out of my room!", "[shouting] [annoyed] [from upstairs] KEVIN! Stay out of my room!"],
+  ["Don’t touch my stuff!", "[shouting] [grumpy] [muffled, from behind a door] Don’t touch my stuff!"],
 ];

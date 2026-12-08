@@ -27,6 +27,7 @@ import { Conversation, ReplayButtonSetting } from './Conversation';
 import { voiceUrl } from '../voice';
 import { splitSub, Subtitle } from './subtitle';
 import { GreetingCard } from './greeting/Greeting';
+import { PropRow } from './greeting/Prop';
 import { LightGarland } from './garland/LightGarland';
 import { playerAvatarSrc } from '../playerAvatar';
 import { CreditsInfo, stepCredits } from './credits/Credits';
@@ -691,7 +692,13 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
         <Paragraphs text={step.text} />
         {/* Julhälsning utan julklappsruta: kortet och knappen står direkt under texten, utan ram runt. */}
         {!gift && step.giftMediaId && step.greeting && (
-          <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={step.greeting.title || step.title} />
+          step.prop ? (
+            <PropRow prop={step.prop}>
+              <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={step.greeting.title || step.title} />
+            </PropRow>
+          ) : (
+            <GreetingCard greeting={step.greeting} imageId={step.giftMediaId} alt={step.greeting.title || step.title} />
+          )
         )}
         {gift && (
           <section className="voucher__gift">

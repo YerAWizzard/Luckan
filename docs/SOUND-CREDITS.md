@@ -439,6 +439,8 @@ Engelska repliker med svenska undertexter, som i lucka 8 (omarbetat 2026-12-07; 
 
 Sprak (Ring en vän, en gång) har det korta samtalet (`phoneStyle: kort`) med sin vanliga Piper-röst: sex generiska repliker (hej, trött och alternativ A–D) som kan återanvändas i alla luckor.
 
+Julkortet (2026-12-08): Kevins hälsningar i popupen och repliken på kortet (5 filer) och Buzz "KEVIN! Stay out of my room!" och "Don’t touch my stuff!" (2 filer), samma röster, repliker i `server/src/voice/lucka9.ts`. Ny effekt `paket-skak` (julpaket som skakas, något skramlar och piper; ElevenLabs ljudeffekter, `web/public/julljud/paket-skak.mp3`, **endast privat bruk** som övriga genererade effekter) till Buzz julklapp bredvid kortet, tillsammans med `brak`, `kaos` och `duns`.
+
 ### Filmklipp
 Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" och "Booby Traps (3/5)", *Home Alone* (1990), © Twentieth Century Fox.
 

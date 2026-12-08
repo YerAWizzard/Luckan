@@ -85,6 +85,7 @@ interface Step {
   giftMediaId?: string | null;
   gift?: { label: string; title: string; text: string } | null;
   greeting?: AdventureStepView['greeting'];
+  prop?: AdventureStepView['prop'];
   quote?: { name: string; text: string; mediaId: string | null } | null;
   closing?: string;
   redeemable?: boolean;
@@ -422,6 +423,7 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <Text label="Mina vouchers: gåvans namn (huvudrubrik, t.ex. Middag på Pinchos)" value={step.voucherTitle ?? ''} onChange={(v) => set({ voucherTitle: v })} placeholder="Tomt = julklappens namn eller rubriken" />
           <Text label="Mina vouchers: kort beskrivning (en eller två meningar)" value={step.voucherText ?? ''} onChange={(v) => set({ voucherText: v })} multiline />
           <GreetingFields value={step.greeting ?? null} onChange={(greeting) => set({ greeting })} />
+          <PropFields value={step.prop ?? null} onChange={(prop) => set({ prop })} />
         </>
       )}
       <div className="span-all">
@@ -1141,6 +1143,43 @@ function GreetingFields({ value, onChange }: { value: Greeting | null; onChange:
       {value && (
         <button type="button" className="btn btn--small" onClick={() => onChange(null)}>
           Ta bort julhälsningen
+        </button>
+      )}
+    </div>
+  );
+}
+
+type Prop = NonNullable<AdventureStepView['prop']>;
+/** Rekvisita bredvid julkortet (valfri, visas bara med julhälsning): klick skakar bilden och spelar nästa replik. */
+function PropFields({ value, onChange }: { value: Prop | null; onChange: (v: Prop | null) => void }) {
+  const v: Prop = value ?? { mediaId: null, label: '', hint: '', lines: [] };
+  const put = (p: Partial<Prop>) => onChange({ ...v, ...p });
+  const line = (i: number, p: Partial<Prop['lines'][number]>) => put({ lines: v.lines.map((l, k) => (k === i ? { ...l, ...p } : l)) });
+  return (
+    <div className="span-all adv-part">
+      <strong>Rekvisita bredvid julkortet (valfri)</strong>
+      <p className="muted small">En liten klickbar bild bredvid julhälsningens kort (t.ex. ett paket). Varje klick skakar den och spelar nästa replik i tur och ordning: ljudeffekt, valfri inspelad röst (repliken måste ha en röstfil, docs/VOICES.md) och texten under kortet.</p>
+      <MediaField label="Bild (visas kvadratisk)" value={v.mediaId} onChange={(mediaId) => put({ mediaId })} defaultCategory="innehåll" />
+      <Text label="Etikett under bilden (och för skärmläsare)" value={v.label} onChange={(label) => put({ label })} />
+      <Text label="Text före första klicket" value={v.hint} onChange={(hint) => put({ hint })} />
+      {v.lines.map((l, i) => (
+        <div key={i} className="span-all adv-part">
+          <Text label={`Replik ${i + 1}: text`} value={l.text} onChange={(text) => line(i, { text })} multiline />
+          <EffectField label="Ljud" empty="Inget" value={l.sound} onChange={(sound) => line(i, { sound })} />
+          <Text label="Inspelad röst (repliken exakt som i röstfilen, valfri)" value={l.voice} onChange={(voice) => line(i, { voice })} />
+          <button type="button" className="btn btn--small" onClick={() => put({ lines: v.lines.filter((_, k) => k !== i) })}>
+            Ta bort repliken
+          </button>
+        </div>
+      ))}
+      {v.lines.length < 10 && (
+        <button type="button" className="btn btn--small" onClick={() => put({ lines: [...v.lines, { text: '', sound: '', voice: '' }] })}>
+          Lägg till replik
+        </button>
+      )}
+      {value && (
+        <button type="button" className="btn btn--small" onClick={() => onChange(null)}>
+          Ta bort rekvisitan
         </button>
       )}
     </div>

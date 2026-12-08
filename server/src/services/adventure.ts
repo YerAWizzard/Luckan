@@ -432,6 +432,23 @@ const stepSchema = z.discriminatedUnion('kind', [
       })
       .nullable()
       .default(null),
+    /**
+     * Rekvisita bredvid julkortet (valfri, kräver greeting och giftMediaId): en liten klickbar bild (t.ex. ett paket
+     * eller en dörr). Varje klick skakar den, spelar nästa replik (ljudeffekt ur biblioteket och/eller inspelad röst)
+     * och visar dess text. hint = texten innan första klicket. null = ingen rekvisita (som förut).
+     */
+    prop: z
+      .object({
+        mediaId: media,
+        label: str(60),
+        hint: str(160),
+        lines: z
+          .array(z.object({ text: z.string().trim().min(1).max(200), sound: stepSound, voice: str(120) }))
+          .max(10)
+          .default([]),
+      })
+      .nullable()
+      .default(null),
   }),
 ]);
 
@@ -1184,6 +1201,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'reward' && s.giftMediaId) out.push({ id: s.giftMediaId, kind: 'image' });
     if (s.kind === 'reward' && s.greeting?.mediaId) out.push({ id: s.greeting.mediaId, kind: 'image' });
     if (s.kind === 'reward' && s.quote?.mediaId) out.push({ id: s.quote.mediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.prop?.mediaId) out.push({ id: s.prop.mediaId, kind: 'image' });
     if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
     if (s.kind === 'puzzle') for (const p of s.pairs) if (p.mediaId) out.push({ id: p.mediaId, kind: 'image' });

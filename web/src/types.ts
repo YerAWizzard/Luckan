@@ -273,6 +273,8 @@ export interface AdventureStepView {
   /** Julhälsning: kortets bild öppnar en popup med bilden mediaId, slumpade röstrepliker och effektytor (procent). */
   greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null } | null;
   quote?: { name: string; text: string; mediaId: string | null } | null;
+  /** Rekvisita bredvid julkortet: klick skakar bilden och spelar nästa replik (ljud, röst, text). */
+  prop?: { mediaId: string | null; label: string; hint: string; lines: { text: string; sound: string; voice: string }[] } | null;
   closing?: string;
   redeemed?: boolean;
   redeemable?: boolean;

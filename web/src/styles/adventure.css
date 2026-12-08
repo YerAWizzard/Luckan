@@ -2256,6 +2256,115 @@
   }
 }
 
+/* Rekvisita bredvid julkortet (greeting/Prop.tsx, generell, reward.prop). Kortet är huvudsaken; rekvisitan står
+   liten bredvid, nederkanten i linje med kortets bild, även på mobil. Klick skakar bilden (en kort vickning) och
+   replikens text tonas in på en rad med fast höjd under kortet, så att inget hoppar. Reducerad rörelse: ingen
+   skakning, bara texten. Färger via --greeting-* (temat). */
+.greeting-prop {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--step-gap, 1rem) * 0.6);
+  margin: var(--step-gap, 1rem) auto;
+}
+.greeting-prop__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(10px, 2.4vw, 22px);
+  max-width: 100%;
+}
+.greeting-prop__row .greeting-card {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.greeting-prop__row .greeting-card__art img {
+  max-width: min(100%, 380px);
+  max-height: clamp(170px, 36dvh, 400px);
+}
+.greeting-prop__item {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: clamp(76px, 22vw, 128px);
+  margin-top: clamp(16px, 5dvh, 56px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.greeting-prop__art {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 90%;
+  transition: translate 0.25s ease, filter 0.25s ease;
+}
+.greeting-prop__art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+}
+.greeting-prop__item:hover .greeting-prop__art,
+.greeting-prop__item:focus-visible .greeting-prop__art {
+  translate: 0 -3px;
+  filter: drop-shadow(0 0 10px var(--greeting-glow, #d9b25a));
+}
+.greeting-prop__item:focus-visible {
+  outline: 2px solid var(--greeting-glow, #d9b25a);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+.greeting-prop__art.is-shaking {
+  animation: greeting-prop-shake 0.7s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes greeting-prop-shake {
+  0%, 100% { transform: none; }
+  12% { transform: translate(-4px, -2px) rotate(-9deg); }
+  26% { transform: translate(5px, -6px) rotate(8deg); }
+  40% { transform: translate(-5px, -3px) rotate(-7deg); }
+  54% { transform: translate(4px, -5px) rotate(5deg); }
+  68% { transform: translate(-2px, 0) rotate(-3deg); }
+  82% { transform: translate(1px, -1px) rotate(1deg); }
+}
+.greeting-prop__label {
+  font-size: var(--ds-fs-link, 1rem);
+  line-height: 1.2;
+  text-align: center;
+  opacity: 0.9;
+}
+/* Två rader reserverade, så att kortet inte flyttar sig när texten byts. */
+.greeting-prop__line {
+  min-height: 2.9em;
+  max-width: min(100%, 34rem);
+  margin: 0;
+  line-height: 1.45;
+  text-align: center;
+  font-style: italic;
+}
+.greeting-prop__line span {
+  display: inline-block;
+}
+.greeting-prop__line.is-said span {
+  animation: greeting-prop-say 0.45s ease backwards;
+}
+@keyframes greeting-prop-say {
+  from { opacity: 0; translate: 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting-prop__art,
+  .greeting-prop__art.is-shaking,
+  .greeting-prop__line.is-said span {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ---------- Minnespussel (stegtypen memory, generell) ----------
    Brickorna i ett rutnät som fyller bredden men krymper efter höjden (dvh). Temat byter färger och baksidans bild via
    --mem-back, --mem-back-image, --mem-face, --mem-line och --mem-glow. Vändningen är en 3D-rotation; med
