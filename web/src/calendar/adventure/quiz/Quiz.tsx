@@ -5,6 +5,7 @@ import { Lottie } from '../../Lottie';
 import { pickComment } from './comments';
 import { displayOrder } from './engine';
 import { ActionRow, ChoiceGrid } from './QuizParts';
+import { AudioClip } from './AudioClip';
 import type { QuizTheme } from './theme';
 import { answerSound } from '../../sound';
 import { Conversation } from '../Conversation';
@@ -124,6 +125,7 @@ export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', play
         <h3 ref={heading} tabIndex={-1}>
           {q.question}
         </h3>
+        {q.audio && <AudioClip src={q.audio.src} start={q.audio.start} end={q.audio.end} stop={locked !== null} />}
       </div>
       <ChoiceGrid
         className="ah-options"

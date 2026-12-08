@@ -103,6 +103,7 @@ funktionalitet:
 | Egen port per worktree | `web/vite.config.ts` | `feat/luckor-bas` | klar i basen |
 | Vyvariant `tree` för `puzzle` (bakåtkompatibel, standard `doors`), temat `shrek` | `greveholm/Puzzle.tsx`, `variants.ts`, `Adventure.tsx`, `styles/shrek.css`, `main.tsx` | `feat/lucka-11` | klar i lucka 11 |
 | Temat `krampus`, quiztemat med röstad ledtråd (`KrampusHint`), fyra musikspår, åtta effekter och atmosfären `alpby-natt` (bara nya poster sist i listorna) | `krampus.css`, `main.tsx`, `Adventure.tsx`, `quiz/themes.tsx`, `sound.ts`, `types.ts`, `adventure.ts` (`THEMES`, `MUSIC`), `AdventureForm.tsx`, `Credits.tsx` | `feat/lucka-12` | klar i lucka 12 |
+| Valfria ljudklipp per quizfråga (`audio`, `audioStart`, `audioEnd`; tomt = oförändrat), `sound.clip`, `AudioClip.tsx`, `.ds-clip`; temat `lucia`, `portraitHint` (Krampus ledtråd oförändrad), två musikspår, fem effekter och atmosfären `lucia-morgon` | `services/quiz.ts`, `types.ts`, `Quiz.tsx`, `quiz/AudioClip.tsx`, `quiz/themes.tsx`, `sound.ts`, `design-system.css`, `lucia.css`, `main.tsx`, `Adventure.tsx`, `adventure.ts` (`THEMES`, `MUSIC`), `AdventureForm.tsx`, `Credits.tsx` | `feat/lucka-13` | klar i lucka 13 |
 | Stegtyp `choice`, temat `liseberg` (lucka 7) | `choice/Choice.tsx`, `adventure.ts`, `types.ts`, `AdventureForm.tsx`, `Adventure.tsx`, `main.tsx` | `main` (`2aa8054`) | committad som vilande modul 2026-12-07; lucka 15 i PROD för granskning |
 
 ## Liseberg-ögonblicksbilden (historik)

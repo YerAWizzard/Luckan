@@ -142,33 +142,43 @@ const homealoneTheme: QuizTheme = {
 /** Hogwarts (lucka 10): Sorteringshatten ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
 const hogwartsTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🎩', label: 'Fråga Hatten' } }, Hint: HatHint, prize: 'julhälsningen' };
 
-/** Ledtråden från Krampus (lucka 12): hans porträtt ur bildbiblioteket och repliken med inspelad röst (om filen finns). */
-function KrampusHint({ text }: { text: string }) {
-  useEffect(() => {
-    let live = true;
-    let spoken: ReturnType<typeof sound.voice> = null;
-    void voiceUrl(text).then((url) => {
-      if (live && url) spoken = sound.voice(url);
-    });
-    return () => {
-      live = false;
-      spoken?.pause();
-    };
-  }, [text]);
-  return (
-    <div className="ah-albert kr-hint" role="status">
-      <img className="kr-hint__face" src="/api/media/Kr12KrampusPortratt/file" alt="" aria-hidden="true" />
-      <p className="ah-bubble">
-        <strong>Krampus:</strong> {text}
-      </p>
-    </div>
-  );
+/**
+ * Ledtråd från en figur med porträtt ur bildbiblioteket och inspelad röst (om filen finns). Används av Krampus (lucka 12)
+ * och Lucia (lucka 13); klassen styr temats utseende (kr-hint, lu-hint).
+ */
+function portraitHint(name: string, mediaId: string, cls: string) {
+  return function PortraitHint({ text }: { text: string }) {
+    useEffect(() => {
+      let live = true;
+      let spoken: ReturnType<typeof sound.voice> = null;
+      void voiceUrl(text).then((url) => {
+        if (live && url) spoken = sound.voice(url);
+      });
+      return () => {
+        live = false;
+        spoken?.pause();
+      };
+    }, [text]);
+    return (
+      <div className={`ah-albert ${cls}`} role="status">
+        <img className={`${cls}__face`} src={`/api/media/${mediaId}/file`} alt="" aria-hidden="true" />
+        <p className="ah-bubble">
+          <strong>{name}:</strong> {text}
+        </p>
+      </div>
+    );
+  };
 }
+const KrampusHint = portraitHint('Krampus', 'Kr12KrampusPortratt', 'kr-hint');
+const LuciaHint = portraitHint('Lucia', 'Lu13LuciaPortratt', 'lu-hint');
 
 /** Krampus (lucka 12): Krampus ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
 const krampusTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔔', label: 'Fråga Krampus' } }, Hint: KrampusHint, prize: 'julkortet' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme };
+/** Lucia (lucka 13): Lucia ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
+const luciaTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🕯️', label: 'Fråga Lucia' } }, Hint: LuciaHint, prize: 'julkortet' };
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

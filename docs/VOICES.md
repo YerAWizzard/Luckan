@@ -76,3 +76,9 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Repliker:** `server/src/voice/lucka12.ts`, genererad ur `data/lucka12-krampus.json` med `node data/lucka12/verifiering/repliker.mjs` (samtalen, klockspelet, Krampus ledtrådar i quizet, resultatets fyra reaktioner, julkortets citat och julhälsningens läten). 70 repliker: Krampus 43, Nikolaus 27. Ledtrådarna i quizet läses upp av quiztemat (`KrampusHint` i `quiz/themes.tsx`).
 - **Inläsning:** `npm run voice:character -- --character krampus|nikolaus`. Kontroll: `npx tsx data/lucka12/verifiering/rostkontroll.ts` (0 saknas).
 - **Berättelseregel:** spelaren har inga repliker; figurerna talar med varandra och direkt till besökaren.
+
+## Lucia och tomtenissen Nisse (lucka 13)
+- **Röster:** förinställda röster (gränsen för egna röster är nådd): Lucia = "Sarah – Mature, Reassuring, Confident" (`EXAVITQu4vr4xnSDxMaL`), Nisse = "Laura – Enthusiast, Quirky Attitude" (`FGY2WhTYpPnrIDTdsKH5`), båda `eleven_v3`, `language: sv`.
+- **Repliker:** `server/src/voice/lucka13.ts`, genererad ur `data/lucka13-lucia.json` med `node data/lucka13/verifiering/repliker.mjs` (samtalen, pusslets repliker, Lucias ledtrådar i quizet, resultatets fyra reaktioner, julkortets citat och julhälsningens läten). 49 repliker: Lucia 28, Nisse 21. Julhälsningens läten är unika för Nisse ("God jul från Nisse!", "Hihihihi!"), eftersom "God jul!" och "Hihihi!" redan hade filer med andra röster.
+- **Inläsning:** `npm run voice:character -- --character lucia|nisse`. Kontroll: `npx tsx data/lucka13/verifiering/rostkontroll.ts` (0 saknas).
+- **Berättelseregel:** spelaren har inga repliker; Lucia och Nisse talar med varandra och direkt till besökaren. Lite dialog enligt beställningen.

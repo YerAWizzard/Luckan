@@ -9,6 +9,7 @@ import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELARE
 import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
 import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
 import { LUCKA12_KRAMPUS, LUCKA12_NIKOLAUS } from './lucka12.js';
+import { LUCKA13_LUCIA, LUCKA13_NISSE } from './lucka13.js';
 import { LUCKA9_BUZZ, LUCKA9_HARRY, LUCKA9_KEVIN, LUCKA9_MARV } from './lucka9.js';
 
 export interface VoiceVariant {
@@ -393,4 +394,27 @@ export const CHARACTERS: Record<string, Character> = {
     sample: '',
     variants: [],
   },
+  lucia: {
+    name: 'Lucia (lucka 13)',
+    // Sarah – Mature, Reassuring, Confident (förinställd röst): lugn, varm och ung.
+    voiceId: 'EXAVITQu4vr4xnSDxMaL',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA13_LUCIA.map(([t]) => t),
+    say: Object.fromEntries(LUCKA13_LUCIA),
+    sample: '',
+    variants: [],
+  },
+  nisse: {
+    name: 'Tomtenissen Nisse (lucka 13)',
+    // Laura – Enthusiast, Quirky Attitude (förinställd röst): pigg, busig och lite ivrig.
+    voiceId: 'FGY2WhTYpPnrIDTdsKH5',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA13_NISSE.map(([t]) => t),
+    say: Object.fromEntries(LUCKA13_NISSE),
+    sample: '',
+    variants: [],
+  },
+
 };

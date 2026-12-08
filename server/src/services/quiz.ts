@@ -27,6 +27,13 @@ export const questionSchema = z.object({
   wrong: str(300),
   /** Egen replik från Sprak (Ring en vän) om just den här frågan, sägs före hans slutgiltiga svar. Tom = bara standardsamtalet. */
   sprak: str(300),
+  /**
+   * Ljudklipp till frågan (musikquiz, lucka 13): adress till en ljudfil (t.ex. /julljud/x.mp3 eller /api/media/<id>/file).
+   * Tom = ingen spelknapp (alla äldre frågor). audioStart och audioEnd i sekunder; audioEnd 0 = 20 sekunder.
+   */
+  audio: z.string().trim().max(300).regex(/^(\/[^\s]*)?$/, 'ljudklippet ska vara en adress som börjar med /').default(''),
+  audioStart: z.number().min(0).max(3600).default(0),
+  audioEnd: z.number().min(0).max(3600).default(0),
 });
 export type Question = z.output<typeof questionSchema>;
 
@@ -180,6 +187,7 @@ export function questionView(q: Question, quiz: QuizProgress, order?: number[]) 
   return {
     id: q.id,
     question: q.question,
+    audio: q.audio ? { src: q.audio, start: q.audioStart, end: q.audioEnd || q.audioStart + 20 } : null,
     options: q.options.map((o, i) => (!answered && removed.includes(i) ? null : o)),
     removed,
     picked,

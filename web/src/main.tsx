@@ -20,6 +20,7 @@ import './styles/trolltider.css';
 import './styles/bean.css';
 import './styles/homealone.css';
 import './styles/krampus.css';
+import './styles/lucia.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';
