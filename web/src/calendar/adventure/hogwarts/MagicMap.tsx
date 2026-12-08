@@ -2,6 +2,7 @@ import { StepTitle } from '../StepTitle';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import { useSaved } from '../progress/Saved';
+import { ClueList, toggled } from '../ClueList';
 import { playEffect } from '../../sound';
 import { testMark, useTestHandle } from '../testing/TestTools';
 import type { AdventureStepView } from '../../../types';
@@ -268,6 +269,8 @@ function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
   const solved = step.done && step.route ? step.route : null;
   const path = solved ?? (saved[0] === start ? saved : [start]);
   const [wrong, setWrong] = useState(0);
+  // Avbockade ledtrådar: bara ett minnesstöd (som i logikpusslet), påverkar aldrig rättningen.
+  const [usedClues, setUsedClues] = useSaved<number[]>(`${storageKey ?? `karta:${step.id}`}:ledtradar`, []);
   const here = path[path.length - 1];
   const at = (id: string) => places.find((p) => p.id === id);
   const point = (id: string): [number, number] => {
@@ -365,13 +368,7 @@ function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
             </>
           ) : (
             <>
-              {!!step.clues?.length && (
-                <ul className="hw-clues">
-                  {step.clues.map((c, i) => (
-                    <li key={i}>{c}</li>
-                  ))}
-                </ul>
-              )}
+              <ClueList className="hw-route__clues" clues={step.clues ?? []} used={usedClues} onToggle={(i) => setUsedClues(toggled(usedClues, i))} disabled={busy} />
               <p className="hw-route__where" aria-live="polite">
                 Du står vid <strong>{at(here)?.name ?? '…'}</strong>
                 {path.length > 1 ? `, ${path.length - 1} steg från starten` : ''}.
