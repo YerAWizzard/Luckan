@@ -452,7 +452,7 @@ Inbäddade från Movieclips officiella YouTube-kanal: "Kevin Washes Up (1/5)" oc
 | Kartan | `sneaky` | smygande.mp3 |
 | Bakom ekdörren | `wizard` | hw-trollkarl.mp3 |
 | Minnespusslet | `magic` | sockerfen.mp3 |
-| Babblarn och quizet, resultatet | `weasel`, `holiday-weasel` | hw-vessla.mp3, holiday-weasel.mp3 |
+| Peeves och quizet, resultatet | `weasel`, `holiday-weasel` | hw-vessla.mp3, holiday-weasel.mp3 |
 | Stora salen | `valley` | hw-dalen.mp3 |
 | Julhälsningen | `bells` | hw-klockor.mp3 |
 
@@ -470,7 +470,7 @@ Nivåerna är satta som varuhus-slingan (samma källa och prompttyp), inte uppm�
 `fotsteg-sten`, `viskningar`, `dorr-knarr-hp`, `trollformel`, `poltergeist-fniss`, `lejonvral`, `gravling`, `ornskri`, `ormvas`, `kort-vand` och `ljus-tands` är skapade med ElevenLabs Sound Effects (`npm run sfx`, 2026-12-06). `celesta` och `uggla` återanvänder hw-celesta.mp3 och hw-uggla.mp3 från lucka 5 (se ovan).
 
 ### Röster
-Sorteringshatten (`hatten-10`): användarens befintliga röst "Sorting hat - svenska" (samma som i lucka 5). Spelaren (`spelaren-10`): samma röst som i lucka 6 och 11. Repliker i `server/src/voice/lucka10.ts` (eleven_v3), 27 filer i `web/public/julljud/rost`. Babblarn talar bara i berättartexten (ingen röst).
+Sorteringshatten (`hatten-10`): användarens befintliga röst "Sorting hat - svenska" (samma som i lucka 5). Spelaren (`spelaren-10`): samma röst som i lucka 6 och 11. Repliker i `server/src/voice/lucka10.ts` (eleven_v3), 27 filer i `web/public/julljud/rost`. Peeves (tidigare "Babblarn", bytt 2026-12-08) talar bara i berättartexten (ingen röst).
 
 
 ## Lucka 12: Den missförstådda Krampus

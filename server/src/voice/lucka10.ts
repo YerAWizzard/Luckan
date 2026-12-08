@@ -13,8 +13,8 @@ export const LUCKA10_HATTEN: [string, string][] = [
     "[whispers] Hör du det där?"
   ],
   [
-    "Det fnisset känner jag igen. Babblarn, vår poltergeist. Han har susat runt i korridorerna hela kvällen med en säck som klirrar.",
-    "[annoyed] [dry] Det fnisset känner jag igen. Babblarn, vår poltergeist. Han har susat runt i korridorerna hela kvällen med en säck som klirrar."
+    "Det fnisset känner jag igen. Peeves, vår poltergeist. Han har susat runt i korridorerna hela kvällen med en säck som klirrar.",
+    "[annoyed] [dry] Det fnisset känner jag igen. Peeves, vår poltergeist. Han har susat runt i korridorerna hela kvällen med en säck som klirrar."
   ],
   [
     "Det vet ingen. Men jag vet var vi kan börja leta. Ta med mig. Jag är tung av visdom, men lätt att bära.",
@@ -29,32 +29,32 @@ export const LUCKA10_HATTEN: [string, string][] = [
     "[impatient] [amused] Läs den, läs den! Mina ögon är av tyg."
   ],
   [
-    "Typiskt Babblarn. Men vi är två huvuden, även om ett av dem är en hatt.",
-    "[sighs] [dry] Typiskt Babblarn. Men vi är två huvuden, även om ett av dem är en hatt."
+    "Typiskt Peeves. Men vi är två huvuden, även om ett av dem är en hatt.",
+    "[sighs] [dry] Typiskt Peeves. Men vi är två huvuden, även om ett av dem är en hatt."
   ],
   [
     "Han lyssnar inte på böner. Men han har en svaghet: han kan aldrig motstå en tävling.",
     "[thoughtful] [mischievously] Han lyssnar inte på böner. Men han har en svaghet: han kan aldrig motstå en tävling."
   ],
   [
-    "Babblarn! Om vi svarar rätt på dina frågor om julen på Hogwarts, så släpper du ljusen. Avgjort?",
-    "[loudly] [theatrical] Babblarn! Om vi svarar rätt på dina frågor om julen på Hogwarts, så släpper du ljusen. Avgjort?"
+    "Peeves! Om vi svarar rätt på dina frågor om julen på Hogwarts, så släpper du ljusen. Avgjort?",
+    "[loudly] [theatrical] Peeves! Om vi svarar rätt på dina frågor om julen på Hogwarts, så släpper du ljusen. Avgjort?"
   ],
   [
     "Kör du fast, så hjälper jag dig. Jag har suttit på många kloka huvuden.",
     "[warmly] [proud] Kör du fast, så hjälper jag dig. Jag har suttit på många kloka huvuden."
   ],
   [
-    "Hm. Babblarn skrattar så att han trillar ur luften. Försök igen. Jag tror på dig, och det säger jag inte till vem som helst.",
-    "[sighs] [encouraging] Hm. Babblarn skrattar så att han trillar ur luften. Försök igen. Jag tror på dig, och det säger jag inte till vem som helst."
+    "Hm. Peeves skrattar så att han trillar ur luften. Försök igen. Jag tror på dig, och det säger jag inte till vem som helst.",
+    "[sighs] [encouraging] Hm. Peeves skrattar så att han trillar ur luften. Försök igen. Jag tror på dig, och det säger jag inte till vem som helst."
   ],
   [
-    "Inte illa alls! Babblarn muttrar, men han släpper ljusen. Vill du visa honom vad du egentligen kan, får du gärna försöka igen.",
-    "[pleased] Inte illa alls! Babblarn muttrar, men han släpper ljusen. Vill du visa honom vad du egentligen kan, får du gärna försöka igen."
+    "Inte illa alls! Peeves muttrar, men han släpper ljusen. Vill du visa honom vad du egentligen kan, får du gärna försöka igen.",
+    "[pleased] Inte illa alls! Peeves muttrar, men han släpper ljusen. Vill du visa honom vad du egentligen kan, får du gärna försöka igen."
   ],
   [
-    "Strålande! Det där var svar värdiga de klokaste huvuden jag har suttit på. Babblarn är så imponerad att han glömmer att fnissa.",
-    "[excited] [triumphant] Strålande! Det där var svar värdiga de klokaste huvuden jag har suttit på. Babblarn är så imponerad att han glömmer att fnissa."
+    "Strålande! Det där var svar värdiga de klokaste huvuden jag har suttit på. Peeves är så imponerad att han glömmer att fnissa.",
+    "[excited] [triumphant] Strålande! Det där var svar värdiga de klokaste huvuden jag har suttit på. Peeves är så imponerad att han glömmer att fnissa."
   ],
   [
     "Nu. Släpp dem fria.",
@@ -73,8 +73,8 @@ export const LUCKA10_HATTEN: [string, string][] = [
     "[amused] [chuckles] Han sitter i ljuskronan och sjunger julsånger. Falskt. Låt honom hållas, det är ju jul."
   ],
   [
-    "Jag ångrar ingenting. Utom möjligen att jag lånade ut min sångbok till Babblarn.",
-    "[amused] [wry] Jag ångrar ingenting. Utom möjligen att jag lånade ut min sångbok till Babblarn."
+    "Jag ångrar ingenting. Utom möjligen att jag lånade ut min sångbok till Peeves.",
+    "[amused] [wry] Jag ångrar ingenting. Utom möjligen att jag lånade ut min sångbok till Peeves."
   ]
 ];
 
@@ -100,15 +100,15 @@ export const LUCKA10_SPELAREN: [string, string][] = [
     "[reading slowly] ”Ljusen har jag förvandlat till brickor, sex par. Vänd två i taget och hitta det som hör ihop. Den som minns får se salen lysa.”"
   ],
   [
-    "Babblarn! Ge tillbaka dem!",
-    "[shouting] [determined] Babblarn! Ge tillbaka dem!"
+    "Peeves! Ge tillbaka dem!",
+    "[shouting] [determined] Peeves! Ge tillbaka dem!"
   ],
   [
     "De svävar!",
     "[amazed] [whispers] De svävar!"
   ],
   [
-    "Och Babblarn?",
-    "[curious] [laughs softly] Och Babblarn?"
+    "Och Peeves?",
+    "[curious] [laughs softly] Och Peeves?"
   ]
 ];
