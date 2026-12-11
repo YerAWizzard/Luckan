@@ -22,6 +22,43 @@ const media = z.string().min(1).max(64).nullable().optional().transform((v) => v
 /** Figurerna i ett samtal (vyvarianten conversation och quizets phoneIntro). {namn} är spelarens avatar. */
 /** En yta i procent av en bild (vänster, topp, bredd, höjd), t.ex. för effekter ovanpå bilden. */
 const areaSchema = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), w: z.number().min(1).max(100), h: z.number().min(1).max(100) });
+/**
+ * Levande scen (generell, story.stage och reward.greeting.stage): friställda bilder (figurer, föremål) ovanpå stegets
+ * eller kortets bild, med en vilorörelse, valfria bildrutor (t.ex. två danssteg som växlar) och handlingar som startar
+ * på samtalets scenhändelser ([scen: namn]). x = mitten och y = fötterna, i procent av bilden; w = bredd i procent.
+ * lights = punkter som tindrar (granens ljus, fönster). Bara animationer ovanpå riktiga bilder.
+ */
+export const STAGE_MOTIONS = ['none', 'bob', 'sway', 'breathe', 'hop', 'dance', 'wave', 'run', 'chuckle', 'slip', 'shake', 'exit-left', 'exit-right', 'hide'] as const;
+const cueName = z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('');
+const mediaIds = z.array(z.string().min(1).max(64)).max(4).default([]);
+const stageSchema = z.object({
+  actors: z
+    .array(
+      z.object({
+        name: z.string().trim().regex(/^[a-z0-9-]{1,30}$/),
+        mediaId: z.string().min(1).max(64),
+        x: z.number().min(-50).max(150).default(50),
+        y: z.number().min(0).max(120).default(95),
+        w: z.number().min(1).max(100).default(15),
+        z: z.number().int().min(0).max(20).default(1),
+        flip: z.boolean().default(false),
+        idle: z.enum(STAGE_MOTIONS).default('none'),
+        frames: mediaIds,
+        /** Syns först vid scenhändelsen show ('' = från början) och kommer in på sättet enter. */
+        show: cueName,
+        enter: z.enum(['fade', 'left', 'right', 'drop', 'tumble', 'rise']).default('fade'),
+        /** Sträckan för rörelsen run (procent av bildens bredd). */
+        run: z.number().min(0).max(100).default(30),
+        acts: z.array(z.object({ cue: cueName, motion: z.enum(STAGE_MOTIONS), frames: mediaIds })).max(8).default([]),
+      }),
+    )
+    .max(12)
+    .default([]),
+  lights: z.array(z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), c: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffd98a'), s: z.number().min(0.3).max(4).default(1) })).max(80).default([]),
+  snow: z.boolean().default(true),
+});
+export type StageConfig = z.infer<typeof stageSchema>;
+export const stageMedia = (st: StageConfig | null | undefined) => (st?.actors ?? []).flatMap((a) => [a.mediaId, ...a.frames, ...a.acts.flatMap((x) => x.frames)]);
 const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default(''), cue: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('') })).max(4).default([]);
 const base = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
@@ -132,6 +169,8 @@ const stepSchema = z.discriminatedUnion('kind', [
       .object({ x: z.number().min(0).max(100).default(50), y: z.number().min(0).max(100).default(50), size: z.number().min(10).max(100).default(35) })
       .nullable()
       .default(null),
+    /** Levande scen överst i steget (stageSchema), med stegets bild som bakgrund. null = ingen (som förut). */
+    stage: stageSchema.nullable().default(null),
     /**
      * Ljusslinga runt rutan (generell): släckt tills samtalstaggen [scen: slinga] (eller direkt om taggen saknas), då
      * tänds första lampan med ett klick och en ljusvåg går medurs runt rutan på seconds sekunder. Ljuden (ur EFFECTS,
@@ -354,6 +393,15 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Musik som börjar när allt är löst (t.ex. sången som återskapats). */
     doneAudioId: media,
     button: str(60),
+    /** Figurens namn i replikrutan ('' = inget namn, som i lucka 6). */
+    speaker: str(80),
+    /** Klang: sonic = mjuk synton (standard, TARDIS), klocka = klockspel med anslag och efterklang. */
+    toneStyle: z.enum(['sonic', 'klocka']).default('sonic'),
+    /** Meddelande vid fel ton ('' = standard "Frekvensen slog fel – försök igen!"). */
+    wrongText: str(120),
+    /** Effekter vid fel ton och efter en klarad omgång ('' = standard trott-pip/tardis-spakar, 'off' = inget). */
+    wrongSound: str(60),
+    roundSound: str(60),
   }),
   /**
    * Minnespussel (generellt): brickor med symboler (bild eller ikon) i par, utlagda i en fast blandad ordning
@@ -431,6 +479,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     closing: str(200),
     /** Om mottagaren får rutan "Markera som använt". Äldre sparade steg saknar fältet och har rutan. */
     redeemable: z.boolean().default(true),
+    /** Konfetti när belöningen visas (standard som förut); av för en lugnare, mysig avslutning. */
+    confetti: z.boolean().default(true),
     /**
      * Mina vouchers (menyn): gåvans namn som huvudrubrik och en kort beskrivning (en eller två meningar).
      * Tomt = härleds (julklappens namn eller rubriken, julklappens text eller en kort brödtext). Påverkar inte luckans kort.
@@ -469,6 +519,23 @@ const stepSchema = z.discriminatedUnion('kind', [
         lines: z.array(z.string().trim().min(1).max(120)).max(12).default([]),
         lights: areaSchema.nullable().default(null),
         snow: areaSchema.nullable().default(null),
+        /** Levande figurer på kortet (stageSchema), både på kortet och i popupen. null = bara bilden (som förut). */
+        stage: stageSchema.nullable().default(null),
+        /**
+         * Levande kort (alla valfria, tomma = som förut): effekter ovanpå bilden (snö i fönster, stearinljus, brasa,
+         * ånga, tindrande belysning; ytor i procent av bilden), en inledning när popupen öppnas (repliker med inspelad
+         * röst, ljud och pauser, visas som textrad under kortet), ett atmosfärsljud i loop, ljud som blandas med
+         * replikerna och en klickbar yta (t.ex. katten) med egna ljud och repliker. speaker = namnet före replikerna.
+         */
+        speaker: str(40),
+        effects: z.array(areaSchema.extend({ kind: z.enum(['snow', 'flame', 'fire', 'steam', 'twinkle']) })).max(30).default([]),
+        intro: z.array(z.object({ text: str(200), sound: str(60), pause: z.number().min(0).max(10).default(0) })).max(10).default([]),
+        ambience: str(60),
+        sounds: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+        hotspot: areaSchema
+          .extend({ label: str(60), sounds: z.array(z.string().trim().min(1).max(60)).max(6).default([]), lines: z.array(z.string().trim().min(1).max(200)).max(6).default([]) })
+          .nullable()
+          .default(null),
       })
       .nullable()
       .default(null),
@@ -1278,9 +1345,11 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'reward' && s.special?.mediaId) out.push({ id: s.special.mediaId, kind: 'image' });
     if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
+    if (s.kind === 'story') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
+    if (s.kind === 'reward') for (const id of stageMedia(s.greeting?.stage)) out.push({ id, kind: 'image' });
     if (s.kind === 'puzzle') for (const p of s.pairs) if (p.mediaId) out.push({ id: p.mediaId, kind: 'image' });
-    // Bilder i samtalet: [bild: id] sist i ett stycke (Conversation.tsx).
-    if (s.kind === 'story') for (const m of `${s.text}\n${s.declineText}`.matchAll(/\[bild:\s*([A-Za-z0-9_-]+)\]/g)) out.push({ id: m[1], kind: 'image' });
+    // Bilder i samtalet: [bild: id] och [porträtt: id] sist i ett stycke (Conversation.tsx).
+    if (s.kind === 'story') for (const m of `${s.text}\n${s.declineText}`.matchAll(/\[(?:bild|porträtt):\s*([A-Za-z0-9_-]+)\]/g)) out.push({ id: m[1], kind: 'image' });
     return out;
   }));
 }

@@ -504,6 +504,8 @@ Ljudnivåerna är inte uppmätta i LUFS (ingen ffmpeg på datorn 2026-12-07); sp
 ### Ljudeffekter och atmosfär (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-07)
 `kr-kedjor`, `kr-kyrkklocka`, `kr-skallror`, `kr-vral`, `kr-nysning`, `kr-snoras`, `kr-tramp`, `kr-slade` och atmosfären `alpby-natt` (sömlös slinga, 22 s). ElevenLabs villkor, icke-kommersiellt. Återanvända: `julbjallror`, `prassel`, `fniss`, `brasa`, `brak`, `brasa-stuga`.
 
+2026-12-11 (julkortet från Krampus): `kr-mjau` (glatt mjau), `kr-mjau-kort` (litet kvittrande mrrp) och `kr-spinn` (spinnande, sömlös slinga, 8 s), ElevenLabs Sound Effects, icke-kommersiellt. Finalen återanvänder `syrsor`, `paket-ras`, `glidflojt` och `duns`; julkortet har musiken `tension` (O Tannenbaum, United States Air Force Heartland of America Band, public domain) i stället för Stilla natt.
+
 ### Röster
 Krampus (Brian) och Sankt Nikolaus (Bill), förinställda ElevenLabs-röster med `eleven_v3` på svenska, se `docs/VOICES.md`.
 

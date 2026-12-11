@@ -2,7 +2,7 @@
 export const LUCKA12_KRAMPUS: [string, string][] = [
   [
     "GRRRAAAH! Jag är KRAMPUS! Skräcken från bergen! Fasan från …",
-    "[growls] [shouting] [dramatic] GRRRAAAH! Jag är KRAMPUS! Skräcken från bergen! Fasan från …"
+    "[growls] Grrrrrrrr … [roars] RAAAAAAAAH! [shouting] Jag är KRAMPUS! Skräcken från bergen! Fasan från …"
   ],
   [
     "… ursäkta. Fasan från dalen. Jag är lite förkyld.",
@@ -13,24 +13,24 @@ export const LUCKA12_KRAMPUS: [string, string][] = [
     "[frustrated] [whiny] Men jag FÖRSÖKER ju inte! Det är hornen. Alla ser bara hornen."
   ],
   [
-    "Hej förresten! Servus! Jag är egentligen jättesnäll. Jag stickar. Jag bakar vaniljkipferl. Jag har en katt som heter Strudel.",
-    "[cheerful] [excited] Hej förresten! Servus! Jag är egentligen jättesnäll. Jag stickar. Jag bakar vaniljkipferl. Jag har en katt som heter Strudel."
+    "Hej förresten! Jag är egentligen jättesnäll. Jag stickar. Jag bakar lussekatter. Och jag har en riktig katt också! Han heter Strudel von Bisse.",
+    "[cheerful] [excited] Hej förresten! Jag är egentligen jättesnäll. Jag stickar. Jag bakar lussekatter. Och jag har en riktig katt också! Han heter Strudel von Bisse."
   ],
   [
-    "Strudel finns visst! Han är bara … väldigt blyg.",
-    "[defensive] [sheepish] Strudel finns visst! Han är bara … väldigt blyg."
+    "Strudel von Bisse finns visst! Han är bara … väldigt blyg.",
+    "[defensive] [sheepish] Strudel von Bisse finns visst! Han är bara … väldigt blyg."
   ],
   [
     "Kollegor! Vi är kollegor!",
-    "[excited] [laughs] Kollegor! Vi är kollegor!"
+    "[excited] [laughs] Kåleegor! Vi är kåleegor!"
   ],
   [
     "Bara bära säcken. Jag är världens bästa säckbärare. Vad kan gå fel?",
-    "[proudly] [confident] Bara bära säcken. Jag är världens bästa säckbärare. Vad kan gå fel?"
+    "[proudly] [confident] Baara bära säcken. Jag är världens bästa säckbärare. Vad kan gå fel?"
   ],
   [
-    "Jessas! Det där var INTE jag. Det var taket. Taket är skyldigt.",
-    "[panicked] [fast] Jessas! Det där var INTE jag. Det var taket. Taket är skyldigt."
+    "Jösses! Det där var INTE jag. Det var taket. Taket är skyldigt.",
+    "[panicked] [fast] Jösses! Det där var INTE jag. Det var taket. Taket är skyldigt."
   ],
   [
     "MIN natt! Den enda natten om året då någon faktiskt bjuder in mig.",
@@ -45,8 +45,8 @@ export const LUCKA12_KRAMPUS: [string, string][] = [
     "[friendly] [awkward] Mina klor är nyfilade, förresten. Vill du känna? Nej? Okej."
   ],
   [
-    "Mina fans! De har till och med koskällor. Jag har bara kedjor. Kedjor skramlar inte alls lika glatt.",
-    "[excited] [sighs] Mina fans! De har till och med koskällor. Jag har bara kedjor. Kedjor skramlar inte alls lika glatt."
+    "Mina fans! De har till och med koklockor. Jag har bara kedjor. Kedjor skramlar inte alls lika glatt.",
+    "[excited] [sighs] Mina fäns! De har till och med koklockor. Jag har bara kedjor. Kedjor skramlar inte alls lika glatt."
   ],
   [
     "Jag ville kolla att den var tom innan vi fyllde den. Den var inte tom.",
@@ -69,8 +69,8 @@ export const LUCKA12_KRAMPUS: [string, string][] = [
     "[pleading] [softly] Snälla, låt mig! Bara en enda gång vill jag ringa in julen i stället för att skrämma bort den."
   ],
   [
-    "Okej. Jag lyssnar och du ringer. Om jag ringer själv blir det bara koskällor av alltihop.",
-    "[nervous] [eager] Okej. Jag lyssnar och du ringer. Om jag ringer själv blir det bara koskällor av alltihop."
+    "Okej. Jag lyssnar och du ringer. Om jag ringer själv blir det bara koklockor av alltihop.",
+    "[nervous] [eager] Okej. Jag lyssnar och du ringer. Om jag ringer själv blir det bara koklockor av alltihop."
   ],
   [
     "Hörde du? Det lät nästan som musik! Riktig musik!",
@@ -125,52 +125,60 @@ export const LUCKA12_KRAMPUS: [string, string][] = [
     "[impressed] [excited] Fem rätt! Du kan mer om jul än jag, och jag har varit med sedan medeltiden."
   ],
   [
-    "Alla rätt! Jessas! Jag sätter dig på den snälla listan. Två gånger!",
-    "[shouting] [overjoyed] Alla rätt! Jessas! Jag sätter dig på den snälla listan. Två gånger!"
+    "Alla rätt! Jösses! Jag sätter dig på den snälla listan. Två gånger!",
+    "[shouting] [overjoyed] Alla rätt! Jösses! Jag sätter dig på den snälla listan. Två gånger!"
   ],
   [
-    "Är det säcken? Jag lovar att jag inte har ätit av pepparkakshuset. Bara skorstenen.",
-    "[nervous] [fast] Är det säcken? Jag lovar att jag inte har ätit av pepparkakshuset. Bara skorstenen."
+    "NIKOLAUS! Jag har levererat ALLA julklappar! Får jag köra släden nu?",
+    "[shouting] [excited] [proudly] NIKOLAUS! Jag har levererat ALLA julklappar! Får jag köra släden nu?"
   ],
   [
-    "Säg det igen. Långsamt. Jag vill komma ihåg det.",
-    "[touched] [whispers] Säg det igen. Långsamt. Jag vill komma ihåg det."
+    "Nästa år då?",
+    "[hopeful] [pleading] Nästa år då?"
   ],
   [
-    "Jag tror att jag ska gråta. Nej, vänta, det är bara förkylningen …",
-    "[emotional] [sniffles] Jag tror att jag ska gråta. Nej, vänta, det är bara förkylningen …"
+    "HAN SA JA!",
+    "[shouting] [overjoyed] [laughs] HAN SA JA!"
   ],
   [
-    "Titta! Nu ser vi ut som tvillingar!",
-    "[laughs] [delighted] Titta! Nu ser vi ut som tvillingar!"
+    "Jag är okej! Snön är mjuk! Och jag fick ett JA!",
+    "[laughs] [breathless] [proudly] Jag är okej! Snön är mjuk! Och jag fick ett JA!"
   ],
   [
-    "Har släden en handbroms?! … Jag springer! Frohe Weihnachten! God jul!",
-    "[shocked] [shouting] [fast] Har släden en handbroms?! … Jag springer! Frohe Weihnachten! God jul!"
-  ],
-  [
-    "Nästa år får jag bära säcken igen. Nikolaus har lovat. Han sa kanske. Det är nästan ett ja!",
-    "[hopeful] [laughs] Nästa år får jag bära säcken igen. Nikolaus har lovat. Han sa kanske. Det är nästan ett ja!"
+    "Det är ju DET jag har sagt hela tiden! Vänta, jag skickar ett julkort!",
+    "[excited] [triumphant] [laughs] Det är ju DET jag har sagt hela tiden! Vänta, jag skickar ett julkort!"
   ],
   [
     "Grrr … god jul!",
     "[growls] [laughs] Grrr … god jul!"
   ],
   [
-    "Hehehe!",
-    "[giggles] [mischievously] Hehehe!"
-  ],
-  [
-    "Servus!",
-    "[cheerful] Servus!"
+    "Hehehe-hehe!",
+    "[deep voice] [playful] Hehehe-hehe!"
   ],
   [
     "Hoppsan!",
     "[deep voice] [playful] Hoppsan!"
   ],
   [
-    "Jessas!",
-    "[panicked] [fast] Jessas!"
+    "HA! Vad var det jag sa? Här är han ju! Strudel von Bisse! Vänta bara tills Nikolaus får se det här!",
+    "[triumphant] [laughs] [excited] HA! Vad var det jag sa? Här är han ju! Strudel von Bisse! Vänta bara tills Nikolaus får se det här!"
+  ],
+  [
+    "God jul från oss båda! Nu ska vi äta pepparkakor och mysa framför brasan.",
+    "[warmly] [cheerful] God jul från oss båda! Nu ska vi äta pepparkakor och mysa framför brasan."
+  ],
+  [
+    "Han gillar dig! Strudel spinner bara för sina allra bästa vänner.",
+    "[delighted] [warmly] Han gillar dig! Strudel spinner bara för sina allra bästa vänner."
+  ],
+  [
+    "Akta, nu vill han ha en pepparkaka till. Han har redan ätit tre.",
+    "[playful] [laughs] Akta, nu vill han ha en pepparkaka till. Han har redan ätit tre."
+  ],
+  [
+    "Strudel säger mjau. Det betyder god jul på kattiska.",
+    "[playful] [warmly] Strudel säger mjau. Det betyder god jul på kattiska."
   ]
 ];
 export const LUCKA12_NIKOLAUS: [string, string][] = [
@@ -204,7 +212,7 @@ export const LUCKA12_NIKOLAUS: [string, string][] = [
   ],
   [
     "I natt delar vi ut julklapparna i byn. Och Krampus har lovat att bara bära säcken. Ingenting annat.",
-    "[calm] [firm] I natt delar vi ut julklapparna i byn. Och Krampus har lovat att bara bära säcken. Ingenting annat."
+    "[calm] [firm] I natt delar vi ut julklapparna i byn. Och Krampus har lovat att baara bära säcken. Ingenting annat."
   ],
   [
     "Mmmf.",
@@ -247,39 +255,35 @@ export const LUCKA12_NIKOLAUS: [string, string][] = [
     "[relieved] [cheerful] Utmärkt! Liesl får fiolen, Sepp skidorna, Resi göken och Toni pepparkakshuset. Nu ska bara hela byn väckas med julklockorna."
   ],
   [
-    "Krampus, det där är koskällor. Byn ska höra en julmelodi, inte en ko som ramlar nerför en trappa.",
-    "[dry] [amused] Krampus, det där är koskällor. Byn ska höra en julmelodi, inte en ko som ramlar nerför en trappa."
+    "Krampus, det där är koklockor. Byn ska höra en julmelodi, inte en ko som ramlar nerför en trappa.",
+    "[dry] [amused] Krampus, det där är koklockor. Byn ska höra en julmelodi, inte en ko som ramlar nerför en trappa."
   ],
   [
     "Nåväl. Men vår vän här hjälper dig. Lyssna noga på klockorna och ring dem i samma ordning.",
     "[sighs] [warmly] Nåväl. Men vår vän här hjälper dig. Lyssna noga på klockorna och ring dem i samma ordning."
   ],
   [
-    "Krampus. Jag måste erkänna en sak.",
-    "[softly] [sincere] Krampus. Jag måste erkänna en sak."
+    "Absolut inte.",
+    "[deadpan] [firm] Absolut inte."
   ],
   [
-    "Nej. Utan dig och vår vän här hade julen aldrig hunnit fram i natt. Tack, Krampus. Du är en riktigt bra kollega.",
-    "[warmly] [sincere] Nej. Utan dig och vår vän här hade julen aldrig hunnit fram i natt. Tack, Krampus. Du är en riktigt bra kollega."
+    "Kanske.",
+    "[sighs] [dry] Kanske."
   ],
   [
-    "Du. Är. En. Bra. Kollega.",
-    "[slowly] [amused] Du. Är. En. Bra. Kollega."
+    "Krampus, se upp för isen!",
+    "[alarmed] [urgent] Krampus, se upp för isen!"
   ],
   [
-    "… Krampus.",
-    "[deadpan] [weary] … Krampus."
+    "Ett kanske.",
+    "[dry] [amused] Ett kanske."
   ],
   [
-    "Vem glömde att dra åt handbromsen?",
-    "[deadpan] [alarmed] Vem glömde att dra åt handbromsen?"
+    "… Krampus? Har du en katt?",
+    "[confused] [curious] … Krampus? Har du en katt?"
   ],
   [
     "God jul, kära vän. Och kom ihåg: den som ser ut som ett monster kan vara den snällaste av oss alla.",
     "[warmly] [softly] God jul, kära vän. Och kom ihåg: den som ser ut som ett monster kan vara den snällaste av oss alla."
-  ],
-  [
-    "Ho … nej, det där säger inte jag.",
-    "[dry] [amused] Ho … nej, det där säger inte jag."
   ]
 ];

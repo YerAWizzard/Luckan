@@ -27,6 +27,7 @@ import { Conversation, ReplayButtonSetting } from './Conversation';
 import { voiceUrl } from '../voice';
 import { splitSub, Subtitle } from './subtitle';
 import { GreetingCard } from './greeting/Greeting';
+import { LiveStage } from './stage/LiveStage';
 import { PropRow } from './greeting/Prop';
 import { SpecialGift } from './greeting/SpecialGift';
 import { DeliveryNotice } from './greeting/Notice';
@@ -236,7 +237,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
       {trolltider && <Snowfall count={46} />}
-      {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : <Confetti key={step.id} />)}
+      {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : step.confetti !== false && <Confetti key={step.id} />)}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
       <CreditsInfo key={step.id} credits={stepCredits(step, view.theme, animated)} />
       <div className="adventure__stage" ref={top} tabIndex={-1}>
@@ -246,7 +247,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
             {showSymbols && <SymbolBar symbols={view.symbols ?? []} />}
           </div>
         )}
-        {step.banner ? (
+        {step.kind === 'story' && step.stage ? (
+          <LiveStage key={`stage-${step.id}-${replays}`} className="live-stage--banner" image={step.mediaId} stage={step.stage} cues={cues} />
+        ) : step.banner ? (
           <Banner key={`banner-${step.id}`} scene={step.scene} mediaId={step.mediaId} name={step.banner} large={step.kind === 'story'} />
         ) : step.figureMediaId && materialize ? (
           <MaterializeFigure key={`figur-${step.id}`} src={mediaUrl(step.figureMediaId)} style={arrivalStyle} pulses={vanish ? undefined : effectPulses(arrival ?? '')} seconds={effectSeconds(arrival ?? '') ?? 2.8} leaving={vanish} />
@@ -263,7 +266,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
         {step.kind === 'quiz' && step.firs !== false && <DancingFirs />}
         <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
         <TestHandleProvider slot={testSlot}>
-        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner ? 'has-banner' : ''} ${step.banner && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
+        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner || (step.kind === 'story' && step.stage) ? 'has-banner' : ''} ${(step.banner || step.stage) && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
           {step.kind === 'story' && step.garland && <LightGarland config={step.garland} on={!/\[scen:\s*slinga\]/.test(step.text) || cues.includes('slinga')} />}
           {revisiting && mode === 'menu' ? (
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />

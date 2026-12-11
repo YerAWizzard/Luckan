@@ -343,9 +343,12 @@ const KR_MEDIA: Record<string, Credit> = {
   Kr12NikolausPortratt: KR_C('Porträtt', 'Sankt Nikolaus ur vykortet ”6. December” (beskuret)', 'Okänd konstnär', 'Nikolaus_und_Krampus.jpg', PD),
   Kr12Julkort: KR_C('Julkort', 'Nikolaus und Krampus, ”6. December” (vykort, tidigt 1900-tal)', 'Okänd konstnär', 'Nikolaus_und_Krampus.jpg', PD),
   Kr12JulkortWacik: KR_C('Julhälsning', 'Krampus und Nikolo (1922)', 'Franz Wacik', 'Franz_Wacik_Krampus_und_Nikolo.jpg', PD),
+  Kr12KrampusSnall: { kind: 'Porträtt', title: 'Krampus, snäll', author: 'AI-genererad med ChatGPT, tillhandahållen av användaren', source: 'https://chatgpt.com/', license: 'Endast privat bruk' },
+  Kr12KrampusArg: { kind: 'Porträtt', title: 'Krampus, arg', author: 'AI-genererad med ChatGPT, tillhandahållen av användaren', source: 'https://chatgpt.com/', license: 'Endast privat bruk' },
+  Kr12JulkortStuga: { kind: 'Julkort', title: 'Krampus och Strudel von Bisse i stugan', author: 'AI-genererad med ChatGPT, tillhandahållen av användaren', source: 'https://chatgpt.com/', license: 'Endast privat bruk' },
 };
 const KR_VOICES: Credit = { kind: 'Röster', title: 'Krampus och Sankt Nikolaus', author: 'ElevenLabs (förinställda röster Brian och Bill, eleven_v3)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor, icke-kommersiellt' };
-const KR_SFX: Credit = { kind: 'Ljudeffekter', title: 'Kedjor, kyrkklocka, koskällor, vrål, nysning, snöras, klövar, släde och alpbyns natt', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const KR_SFX: Credit = { kind: 'Ljudeffekter', title: 'Kedjor, kyrkklocka, koklockor, vrål, nysning, snöras, klövar, släde, alpbyns natt och Strudels mjau och spinnande', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor, icke-kommersiellt' };
 const KR_FONT: Credit = { kind: 'Typsnitt', title: 'Grenze Gotisch', author: 'Omnibus-Type (Google Fonts)', source: 'https://fonts.google.com/specimen/Grenze+Gotisch', license: 'SIL Open Font License 1.1', licenseUrl: 'https://openfontlicense.org/' };
 function krampusCredits(step: AdventureStepView): Credit[] {
   const ids = new Set<string>();
@@ -354,10 +357,10 @@ function krampusCredits(step: AdventureStepView): Credit[] {
   if (step.quote?.mediaId) ids.add(step.quote.mediaId);
   if (step.giftMediaId) ids.add(step.giftMediaId);
   if (step.greeting?.mediaId) ids.add(step.greeting.mediaId);
-  if (step.kind === 'quiz') ids.add('Kr12KrampusPortratt');
+  if (step.kind === 'quiz') ids.add('Kr12KrampusSnall');
   const out: Credit[] = [...ids].filter((id) => KR_MEDIA[id]).map((id) => KR_MEDIA[id]);
   if (step.kind === 'story' || step.kind === 'score' || step.kind === 'quiz' || step.kind === 'sequence' || step.kind === 'reward') out.push(KR_VOICES);
-  if (step.kind === 'story' || step.kind === 'logic') out.push(KR_SFX);
+  if (step.kind === 'story' || step.kind === 'logic' || step.kind === 'reward') out.push(KR_SFX);
   out.push(KR_FONT);
   return out;
 }

@@ -4,6 +4,19 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-11
+> PROD-release 2026-12-11 på användarens begäran: lucka 12 (Den missförstådda Krampus) importeras i PROD. Ingen migrering. Adminarbetet med öppningsstatus (ocommittat i `main`, under granskning) ingår inte. Lucka 13 ingår fortfarande bara som kod.
+### Tillagt
+- Lucka 12: nya porträtt (arg Krampus i entrén, snäll efter avslöjandet), slutsamtalet i byn (NIKOLAUS! … HAN SA JA!, dans, halkning, ett mjau bakom släden) och julkortet hemifrån Krampus och Strudel von Bisse med levande effekter, inledande repliker, mjau och spinnande, klickbar katt och O Tannenbaum. Ring Sprak (kort samtal) i quizet. Nya röster och uttal (Kåleegor, baara, fäns, GRRRAAAH, Jösses), koklockor.
+- Samtalstaggen `[porträtt: id]` byter en figurs porträtt från en viss replik.
+- Tonsekvensen: valfria `speaker`, `toneStyle` (`klocka` = klockklang), `wrongText`, `wrongSound`, `roundSound`.
+- Julhälsningen: valfria `effects` (snö, låga, brasa, ånga, belysning), `intro`, `ambience`, `sounds`, `hotspot`, `speaker` och `stage`; `reward.confetti` (standard på).
+- Ny modul levande scen (`stage/LiveStage.tsx`, `story.stage`), förberedd för friställda figurbilder.
+- Ljudeffekterna `kr-mjau`, `kr-mjau-kort`, `kr-spinn`.
+### Ändrat
+- Logikrutnätets rubriker skalas med `--ds-font-scale` (Krampus-temat 1.25; övriga luckor oförändrade).
+- Spisanimationen är borttagen ur lucka 12:s final (finns kvar för lucka 25).
+
 ## [0.3.0] – 2026-12-08
 > PROD-release 2026-12-08 kväll på användarens godkännande: luckorna 9 (Shrek), 10 (Ensam hemma) och 11 (Hogwarts) efter luckbytet samt den globala översynen av Mina vouchers. Ingen migrering. Luckorna 12, 13 och 15 ingår som kod men importeras inte (15 finns sedan tidigare för granskning). Se `HANDOVER.md`.
 ### Ändrat

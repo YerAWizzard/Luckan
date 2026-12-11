@@ -169,10 +169,10 @@ function portraitHint(name: string, mediaId: string, cls: string) {
     );
   };
 }
-const KrampusHint = portraitHint('Krampus', 'Kr12KrampusPortratt', 'kr-hint');
+const KrampusHint = portraitHint('Krampus', 'Kr12KrampusSnall', 'kr-hint');
 const LuciaHint = portraitHint('Lucia', 'Lu13LuciaPortratt', 'lu-hint');
 
-/** Krampus (lucka 12): Krampus ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
+/** Krampus (lucka 12): Krampus ger ledtrådarna. Ring en vän (Sprak) med det korta samtalet (phoneStyle kort). */
 const krampusTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔔', label: 'Fråga Krampus' } }, Hint: KrampusHint, prize: 'julkortet' };
 
 /** Lucia (lucka 13): Lucia ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */

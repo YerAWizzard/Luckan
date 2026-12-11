@@ -92,6 +92,7 @@ interface Step {
   quote?: { name: string; text: string; mediaId: string | null } | null;
   closing?: string;
   redeemable?: boolean;
+  confetti?: boolean;
   voucherTitle?: string;
   voucherText?: string;
   voucherSubtitle?: string;
@@ -133,8 +134,13 @@ interface Step {
   tones?: number;
   lines?: { intro: string; rounds: string[]; wrong: string; done: string };
   doneAudioId?: string | null;
+  toneStyle?: 'sonic' | 'klocka';
+  wrongText?: string;
+  wrongSound?: string;
+  roundSound?: string;
   awaken?: { x: number; y: number; figures: string[] } | null;
   frost?: { x: number; y: number; size: number } | null;
+  stage?: AdventureStepView['stage'];
   /** Ljusslinga runt rutan ([scen: slinga]), se LightGarland. */
   garland?: { seconds: number; lamps?: number; click?: string; rise?: string; finish?: string } | null;
   unlock?: unknown;
@@ -379,6 +385,11 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
             onChange={(frost) => set({ frost: (frost ?? null) as Step['frost'] })}
           />
           <Json
+            label='Levande scen överst (valfritt): { "actors": [{ "name": "krampus", "mediaId": "…", "x": 30, "y": 95, "w": 20, "idle": "bob", "show": "in", "enter": "left", "acts": [{ "cue": "dans", "motion": "dance", "frames": ["…", "…"] }] }], "lights": [{ "x": 50, "y": 30 }], "snow": true }. Friställda bilder på stegets bild; handlingarna startar på [scen: namn]. Se docs/MODULES.md.'
+            value={step.stage ?? null}
+            onChange={(stage) => set({ stage: (stage ?? null) as Step['stage'] })}
+          />
+          <Json
             label='Ljusslinga runt rutan (valfritt): { "seconds": 4, "lamps": 0, "click": "", "rise": "", "finish": "" }. Släckt tills [scen: slinga] i samtalet (direkt om taggen saknas): första lampan tänds med ett klick och en ljusvåg går medurs runt rutan på seconds sekunder, sedan ett festligt avslut. lamps 0 = efter rutans storlek. Ljud ur ljudbiblioteket, tomt = lampa-klick, slinga-stegring och slinga-final.'
             value={step.garland ?? null}
             onChange={(garland) => set({ garland: (garland ?? null) as Step['garland'] })}
@@ -430,6 +441,10 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <MediaField label="Replik på kortet: figurens porträtt" value={step.quote?.mediaId ?? null} onChange={(v) => set({ quote: { name: step.quote?.name ?? '', text: step.quote?.text ?? '', mediaId: v } })} defaultCategory="figurer" />
           <Text label="Hälsning sist på kortet (före avslutande rad)" value={step.closing ?? ''} onChange={(v) => set({ closing: v })} />
           <Redeemable value={step.redeemable} onChange={(v) => set({ redeemable: v })} />
+          <label className="check">
+            <input type="checkbox" checked={step.confetti !== false} onChange={(e) => set({ confetti: e.target.checked })} />
+            <span>Konfetti när belöningen visas</span>
+          </label>
           <Text label="Mina vouchers: gåvans namn (huvudrubrik, t.ex. Middag på Pinchos)" value={step.voucherTitle ?? ''} onChange={(v) => set({ voucherTitle: v })} placeholder="Tomt = julklappens namn eller rubriken" />
           <Text label="Mina vouchers: kort beskrivning (en eller två meningar)" value={step.voucherText ?? ''} onChange={(v) => set({ voucherText: v })} multiline />
           <Text label="Mina vouchers: underrubrik (kort tematisk text, inte datum eller avsändare)" value={step.voucherSubtitle ?? ''} onChange={(v) => set({ voucherSubtitle: v })} placeholder="Tomt = underrubriken eller värdet" />
@@ -532,6 +547,16 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <Text label="Antal reglage (3–6)" value={String(step.tones ?? 5)} onChange={(v) => set({ tones: Math.min(6, Math.max(3, Number(v) || 5)) })} />
           <Json label='Figurens repliker: { "intro": "", "rounds": ["efter omgång 1", "…"], "wrong": "", "done": "" }' value={step.lines ?? { intro: '', rounds: [], wrong: '', done: '' }} onChange={(v) => set({ lines: v as Step['lines'] })} />
           <Text label="Musik när allt är löst (ljud-id i biblioteket, valfritt)" value={step.doneAudioId ?? ''} onChange={(v) => set({ doneAudioId: v.trim() || null })} />
+          <label className="field">
+            <span>Klang</span>
+            <select value={step.toneStyle ?? 'sonic'} onChange={(e) => set({ toneStyle: e.target.value as 'sonic' | 'klocka' })}>
+              <option value="sonic">Mjuk synton (standard)</option>
+              <option value="klocka">Klockspel</option>
+            </select>
+          </label>
+          <Text label="Meddelande vid fel ton" value={step.wrongText ?? ''} onChange={(v) => set({ wrongText: v })} placeholder="Frekvensen slog fel – försök igen!" />
+          <EffectField label="Ljud vid fel ton" empty="Standard (trött pip)" value={step.wrongSound ?? ''} onChange={(v) => set({ wrongSound: v })} />
+          <EffectField label="Ljud efter klarad omgång" empty="Standard (TARDIS-spakar)" value={step.roundSound ?? ''} onChange={(v) => set({ roundSound: v })} />
         </>
       )}
       {step.kind === 'memory' && (
@@ -1169,6 +1194,13 @@ function GreetingFields({ value, onChange }: { value: Greeting | null; onChange:
       <Lines label="Ljud: korta repliker (en per rad, spelas slumpat)" value={v.lines} onChange={(lines) => put({ lines })} />
       <Json label='Blinkande ljus i en gran (triangel): { "x": 78, "y": 6, "w": 19, "h": 72 } eller null' value={v.lights} onChange={(lights) => put({ lights: (lights ?? null) as Greeting['lights'] })} />
       <Json label='Snö i ett fönster (rektangel): { "x": 13, "y": 9, "w": 8, "h": 33 } eller null' value={v.snow} onChange={(snow) => put({ snow: (snow ?? null) as Greeting['snow'] })} />
+      <Text label="Vem talar? (namnet före replikerna under kortet)" value={v.speaker ?? ''} onChange={(speaker) => put({ speaker })} />
+      <Json label='Effekter på bilden: [{ "kind": "snow" | "flame" | "fire" | "steam" | "twinkle", "x": 10, "y": 10, "w": 15, "h": 25 }]' value={v.effects ?? []} onChange={(effects) => put({ effects: (effects ?? []) as Greeting['effects'] })} />
+      <Json label='Inledning när hälsningen öppnas: [{ "text": "replik", "sound": "ljud-id", "pause": 0.5 }]' value={v.intro ?? []} onChange={(intro) => put({ intro: (intro ?? []) as Greeting['intro'] })} />
+      <EffectField label="Atmosfärsljud i loop medan hälsningen är öppen" empty="Inget" value={v.ambience ?? ''} onChange={(ambience) => put({ ambience })} />
+      <Json label='Ljud som blandas med replikerna: ["kr-mjau-kort"]' value={v.sounds ?? []} onChange={(sounds) => put({ sounds: (sounds ?? []) as string[] })} />
+      <Json label='Klickbar yta (t.ex. katten): { "x": 39, "y": 41, "w": 15, "h": 36, "label": "Klappa katten", "sounds": ["kr-mjau"], "lines": ["replik"] } eller null' value={v.hotspot ?? null} onChange={(hotspot) => put({ hotspot: (hotspot ?? null) as Greeting['hotspot'] })} />
+      <Json label='Levande figurer på kortet (samma format som samtalets levande scen) eller null' value={v.stage ?? null} onChange={(stage) => put({ stage: (stage ?? null) as Greeting['stage'] })} />
       {value && (
         <button type="button" className="btn btn--small" onClick={() => onChange(null)}>
           Ta bort julhälsningen

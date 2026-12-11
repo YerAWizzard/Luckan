@@ -160,6 +160,8 @@ export interface AdventureStepView {
   awaken?: { x: number; y: number; figures: string[] } | null;
   /** Frost som spricker vid [scen: spricka]. */
   frost?: { x: number; y: number; size: number } | null;
+  /** Levande scen överst i steget (story.stage, se StageConfig). */
+  stage?: StageConfig | null;
   /** Ljusslinga runt rutan ([scen: slinga]), se LightGarland. */
   garland?: { seconds: number; lamps?: number; click?: string; rise?: string; finish?: string } | null;
   /** Tonsekvensen: en följd per omgång, antal reglage, figurens repliker och musiken när allt är löst. */
@@ -167,6 +169,11 @@ export interface AdventureStepView {
   tones?: number;
   lines?: { intro: string; rounds: string[]; wrong: string; done: string };
   doneAudioId?: string | null;
+  /** Tonsekvensens klang, felmeddelande och effekter ('' = standard). */
+  toneStyle?: 'sonic' | 'klocka';
+  wrongText?: string;
+  wrongSound?: string;
+  roundSound?: string;
   cast?: { name: string; mediaId: string | null; side: 'left' | 'right'; appear?: boolean; alias?: string; cue?: string }[];
   failSound?: string;
   /** Uggleposten: adressen på kuvertet ({namn} = mottagarens förnamn) och titlar per förnamn. */
@@ -271,7 +278,7 @@ export interface AdventureStepView {
   giftMediaId?: string | null;
   gift?: { label: string; title: string; text: string; note?: string } | null;
   /** Julhälsning: kortets bild öppnar en popup med bilden mediaId, slumpade röstrepliker och effektytor (procent). */
-  greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null } | null;
+  greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null; stage?: StageConfig | null; speaker?: string; effects?: GreetingEffect[]; intro?: { text: string; sound: string; pause: number }[]; ambience?: string; sounds?: string[]; hotspot?: (Area & { label: string; sounds: string[]; lines: string[] }) | null } | null;
   quote?: { name: string; text: string; mediaId: string | null } | null;
   /** Leveransnotis efter presenten: dyker upp efter delay sekunder, stämplas och följs av en figurs kommentar. */
   notice?: { title: string; text: string; status: string; details: string; stamp: string; delay: number; sound: string; stampSound: string; quote: { name: string; text: string; mediaId: string | null } | null } | null;
@@ -284,6 +291,7 @@ export interface AdventureStepView {
   closing?: string;
   redeemed?: boolean;
   redeemable?: boolean;
+  confetti?: boolean;
   /** Mina vouchers: gåvans namn och kort beskrivning (tomt = härleds). */
   voucherTitle?: string;
   voucherText?: string;
@@ -446,3 +454,25 @@ export interface AdminGroup {
   name: string;
   memberIds: string[];
 }
+
+/** Levande scen (story.stage, greeting.stage): friställda figurer med rörelser som startar på scenhändelser. */
+export type StageMotion = 'none' | 'bob' | 'sway' | 'breathe' | 'hop' | 'dance' | 'wave' | 'run' | 'chuckle' | 'slip' | 'shake' | 'exit-left' | 'exit-right' | 'hide';
+export type StageActor = {
+  name: string;
+  mediaId: string;
+  x: number;
+  y: number;
+  w: number;
+  z: number;
+  flip: boolean;
+  idle: StageMotion;
+  frames: string[];
+  show: string;
+  enter: 'fade' | 'left' | 'right' | 'drop' | 'tumble' | 'rise';
+  run: number;
+  acts: { cue: string; motion: StageMotion; frames: string[] }[];
+};
+export type StageConfig = { actors: StageActor[]; lights: { x: number; y: number; c: string; s: number }[]; snow: boolean };
+type Area = { x: number; y: number; w: number; h: number };
+/** Effekt ovanpå julkortets bild (greeting.effects), yta i procent av bilden. */
+export type GreetingEffect = Area & { kind: 'snow' | 'flame' | 'fire' | 'steam' | 'twinkle' };

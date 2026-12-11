@@ -170,6 +170,18 @@
 .adventure--krampus .logic-cell {
   color: var(--kr-gold-light);
 }
+/* Krampus Garamond har låg x-höjd: rutnätets rubriker kompenseras (--ds-font-scale), med plats för de längre orden. */
+.adventure--krampus .logic-grid {
+  --ds-font-scale: 1.25;
+}
+.adventure--krampus .logic-grid thead th {
+  height: 8.8rem;
+}
+@media (max-width: 560px) {
+  .adventure--krampus .logic-grid thead th {
+    height: 8.4rem;
+  }
+}
 .adventure--krampus .gh-chip {
   border-color: var(--kr-gold);
   background: #fbf4e2;
@@ -284,7 +296,52 @@
   100% { transform: none; opacity: 1; }
 }
 
-/* Krampus ledtråd i quizet: porträttet (vykort ca 1900) i en rund guldram, i originalfärg. */
+/* Finalen i byn (2026-12-11). Rörelserna ligger på porträttbilden (inte namnet) och slutar i utgångsläget. */
+/* [scen: in]: Krampus stövlar in med den alldeles för stora säcken – tunga, gungande steg. */
+.adventure--krampus.adventure--cue-in .ds-avatar[data-figure='Krampus'] img {
+  animation: kr-in 2.2s ease-out backwards;
+}
+@keyframes kr-in {
+  0% { transform: translateX(-140%) rotate(-6deg); }
+  20% { transform: translateX(-100%) translateY(-8px) rotate(5deg); }
+  40% { transform: translateX(-62%) rotate(-5deg); }
+  60% { transform: translateX(-30%) translateY(-8px) rotate(4deg); }
+  80% { transform: translateX(-6%) rotate(-2deg); }
+  100% { transform: none; }
+}
+/* [scen: dans]: HAN SA JA! Krampus skuttar och dansar en stund. */
+.adventure--krampus.adventure--cue-dans .ds-avatar[data-figure='Krampus'] img {
+  animation: kr-dans 0.5s ease-in-out 8 backwards;
+}
+@keyframes kr-dans {
+  0%, 100% { transform: none; }
+  25% { transform: translateY(-16px) rotate(-10deg); }
+  50% { transform: translateY(0) rotate(0deg) scale(1.04, 0.96); }
+  75% { transform: translateY(-16px) rotate(10deg); }
+}
+/* [scen: halka]: han halkar, ramlar baklänges i snön (rutan skakar till) och kravlar upp igen. */
+.adventure--krampus.adventure--cue-halka .ds-avatar[data-figure='Krampus'] img {
+  animation: kr-halka 2.6s cubic-bezier(0.4, 0, 0.5, 1) backwards;
+  transform-origin: 50% 100%;
+}
+.adventure--krampus.adventure--cue-halka .adventure__step {
+  animation: kr-shake 0.7s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.55s both;
+}
+@keyframes kr-halka {
+  0% { transform: none; }
+  12% { transform: translateX(10px) rotate(-8deg); }
+  24% { transform: translateX(22px) translateY(-14px) rotate(-40deg); }
+  38% { transform: translateX(18px) translateY(20px) rotate(-95deg) scale(0.95); filter: brightness(1.25); }
+  70% { transform: translateX(18px) translateY(20px) rotate(-92deg) scale(0.95); filter: brightness(1.25); }
+  85% { transform: translateY(-10px) rotate(6deg); filter: none; }
+  100% { transform: none; }
+}
+/* [scen: springer]: Krampus rusar hem efter något (samma rörelse som efter släden). */
+.adventure--krampus.adventure--cue-springer .ds-avatar[data-figure='Krampus'] {
+  animation: kr-rusar 2.8s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+/* Krampus ledtråd i quizet: det snälla porträttet i en rund guldram, i originalfärg. */
 .kr-hint__face {
   flex: 0 0 auto;
   width: clamp(64px, 12dvh, 96px);
@@ -304,6 +361,7 @@
   .adventure--krampus .adventure__step::after,
   .adventure--krampus[class*='adventure--cue-'] .adventure__step,
   .adventure--krampus[class*='adventure--cue-'] .ds-avatar,
+  .adventure--krampus[class*='adventure--cue-'] .ds-avatar img,
   .kr-hint__face {
     animation: none;
   }

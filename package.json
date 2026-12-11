@@ -1,6 +1,6 @@
 {
   "name": "adventskalendern",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Adventskalendern – digital, personlig adventskalender för webb och PWA.",
   "type": "module",

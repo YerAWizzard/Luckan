@@ -35,11 +35,12 @@ type Act = (a: AdventureAction) => Promise<boolean | null>;
  * En mjuk, "sonisk" ton: sinus med lätt vibrato och en svag överton, som följer effektvolymen och ljudknappen. Spelas i
  * den gemensamma, upplåsta ljudmotorn: en egen AudioContext skapad utanför klicket förblir tyst på iOS.
  */
-function tone(i: number, ms: number) {
+function tone(i: number, ms: number, style: 'sonic' | 'klocka' = 'sonic') {
   const level = soundLevels.effects();
   if (sound.muted || level === 0) return;
   const ctx = audioContext();
   if (!ctx) return;
+  if (style === 'klocka') return bell(ctx, i, level);
   const t = ctx.currentTime;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, t);
@@ -67,6 +68,32 @@ function tone(i: number, ms: number) {
   vibrato.stop(t + ms / 1000 + 0.05);
 }
 
+/**
+ * Klockspelets klang (toneStyle klocka): kort anslag och klockans oharmoniska deltoner som klingar ut under drygt en
+ * sekund, oberoende av takten (en klocka klingar vidare när nästa slås an).
+ */
+function bell(ctx: AudioContext, i: number, level: number) {
+  const t = ctx.currentTime;
+  const out = ctx.createGain();
+  out.gain.value = 0.2 * level;
+  out.connect(ctx.destination);
+  for (const [mult, vol, decay] of [[1, 1, 1.4], [2, 0.45, 1], [2.76, 0.3, 0.7], [5.4, 0.14, 0.35], [8.93, 0.06, 0.18]] as const) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = NOTES[i] * mult;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + decay);
+    osc.connect(g).connect(out);
+    osc.start(t);
+    osc.stop(t + decay + 0.05);
+  }
+}
+
+/** Effekt ur stegets val: '' = modulens standard, 'off' = inget. */
+const stepEffect = (chosen: string | undefined, fallback: string) => (chosen === 'off' ? undefined : chosen || fallback);
+
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 
 /**
@@ -80,6 +107,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
   const sequences = step.sequences ?? [];
   const count = Math.min(step.tones ?? 5, NOTES.length);
   const lines = step.lines ?? { intro: '', rounds: [], wrong: '', done: '' };
+  const style = step.toneStyle ?? 'sonic';
   const [phase, setPhase] = useState<Phase>(step.done ? 'done' : 'intro');
   const [round, setRound] = useState(step.done ? sequences.length : 0);
   const [typed, setTyped] = useState(0);
@@ -131,7 +159,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     for (const [n, i] of seq.entries()) {
       if (run.current !== id) return;
       setLit(i);
-      tone(i, ms * 0.8);
+      tone(i, ms * 0.8, style);
       await wait(ms * 0.75);
       setLit(null);
       await wait(ms * 0.3);
@@ -146,7 +174,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     const seq = sequences[round];
     const parts = partsOf(seq.length);
     const [from, to] = parts[part];
-    tone(i, 420);
+    tone(i, 420, style);
     setLit(i);
     window.setTimeout(() => setLit((x) => (x === i ? null : x)), 260);
     setTestKey(null);
@@ -154,7 +182,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
       // Fel ton: konsolen flimrar och samma del spelas igen.
       const id = ++run.current;
       setPhase('wrong');
-      playEffect('trott-pip', { duck: true });
+      playEffect(stepEffect(step.wrongSound, 'trott-pip'), { duck: true });
       // Tonerna spelas igen först när Doktorn talat klart (och minst lika länge som förut utan röst).
       await Promise.all([say(lines.wrong), wait(2600)]);
       if (run.current === id) void listen(round, part);
@@ -174,7 +202,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
       setPhase('between');
       setRound(round + 1);
       const spokenDone = say(lines.rounds[round] ?? '');
-      playEffect('tardis-spakar', { duck: true });
+      playEffect(stepEffect(step.roundSound, 'tardis-spakar'), { duck: true });
       await Promise.all([spokenDone, wait(2600)]);
       if (run.current === id) void listen(round + 1);
       return;
@@ -243,7 +271,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
         </p>
       </div>
       {said && <Dialog speaker={step.speaker || undefined} className="ds-line ds-line--left">{said}</Dialog>}
-      {phase === 'wrong' && <Message tone="warning">Frekvensen slog fel – försök igen!</Message>}
+      {phase === 'wrong' && <Message tone="warning">{step.wrongText || 'Frekvensen slog fel – försök igen!'}</Message>}
       <ActionRow>
         {phase === 'intro' && (
           <button type="button" className="btn btn--primary btn--big" onClick={() => void listen(0)}>

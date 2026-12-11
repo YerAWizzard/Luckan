@@ -65,7 +65,7 @@ tar -cf - -C protected --exclude=LASMIG.md . | ssh onsdagsluffen 'mkdir -p ~/ons
 ssh onsdagsluffen '~/onsdagsluckan/app/deploy/deploy-prod.sh'
 ```
 
-Höj `APP_VERSION` i `deploy/prod.env` vid ny version om den gamla imagen ska finnas kvar för rollback, och samma version i `package.json` och `package-lock.json` (visas i `/api/health`). Behåll aktuell och föregående image och ta bort äldre `onsdagsluckan`-images efter en lyckad release (efterstädningsregeln i `CLAUDE.md`). Aktuell: 0.3.0, föregående: 0.2.0.
+Höj `APP_VERSION` i `deploy/prod.env` vid ny version om den gamla imagen ska finnas kvar för rollback, och samma version i `package.json` och `package-lock.json` (visas i `/api/health`). Behåll aktuell och föregående image och ta bort äldre `onsdagsluckan`-images efter en lyckad release (efterstädningsregeln i `CLAUDE.md`). Aktuell: 0.4.0, föregående: 0.3.0.
 Migrationer körs automatiskt vid start och är additiva. Filer som tagits bort i git ligger kvar i `app/` men påverkar
 inte bygget, eftersom bygget bara använder det som Dockerfile kopierar.
 

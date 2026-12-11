@@ -1,0 +1,390 @@
+/* ===== Levande scen (generell modul, stage/LiveStage.tsx) =====
+   Friställda bilder ovanpå en bakgrundsbild. .live-actor står med fötterna i (x, y); __move bär in- och utgångar och
+   löpning, __body vilorörelsen och dansen (vridning kring fötterna). Temat kan finjustera per figur med
+   .live-actor--<namn>. Bara animationer ovanpå riktiga bilder. */
+.live-stage {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.live-stage__photo {
+  position: absolute;
+  inset: -2%;
+  background: center / cover no-repeat;
+  animation: live-pan 32s ease-in-out infinite alternate;
+}
+@keyframes live-pan {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.035) translate(-1%, -0.6%);
+  }
+}
+
+/* Bildram överst i ett samtal (story.stage): hel bild i 16:9, krymper efter höjden. */
+.live-stage--banner {
+  z-index: 1;
+  width: min(880px, 100%, calc(46dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: 22px 22px 0 0;
+  border: 2px solid rgba(255, 214, 120, 0.55);
+  border-bottom: 0;
+  background: #14213a;
+  animation: adv-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.live-stage--banner + .adventure__step.has-banner {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: 0;
+}
+@media (max-width: 560px) {
+  .live-stage--banner {
+    border-radius: 16px 16px 0 0;
+  }
+}
+/* Ovanpå en bild som redan visas (julkortet och popupen): samma yta som bilden. */
+.live-stage--overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* --- Tindrande ljus på bildens egna lampor och fönster --- */
+.live-stage__light {
+  position: absolute;
+  z-index: 1;
+  width: calc(0.55% * var(--s, 1));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle, #fff 0 22%, var(--c) 45%, transparent 72%);
+  box-shadow: 0 0 calc(8px * var(--s, 1)) calc(3px * var(--s, 1)) color-mix(in srgb, var(--c) 55%, transparent);
+  mix-blend-mode: screen;
+  animation: live-twinkle 1.9s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes live-twinkle {
+  from {
+    opacity: 0.25;
+    scale: 0.7;
+  }
+  to {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+
+/* --- Snöfall framför figurerna --- */
+.live-stage__snow {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+.live-stage__snow i {
+  position: absolute;
+  top: -4%;
+  width: var(--s, 3px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  filter: blur(0.4px);
+  animation: live-snow var(--t, 8s) linear var(--d, 0s) infinite;
+}
+@keyframes live-snow {
+  to {
+    top: 104%;
+    translate: var(--drift, 0) 0;
+  }
+}
+
+/* --- Figurerna --- */
+.live-actor {
+  position: absolute;
+  translate: -50% -100%;
+}
+.live-actor__move,
+.live-actor__body {
+  transform-origin: 50% 100%;
+}
+.live-actor__body {
+  position: relative;
+}
+.live-stage .live-actor img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  border-radius: 0;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+/* Bildrutorna ligger på varandra: bara den aktuella syns och tar plats. */
+.live-stage .live-actor img:not(.is-on) {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+}
+.live-actor.is-flipped img {
+  transform: scaleX(-1);
+}
+
+/* In: tona in, gå in från vänster eller höger kant, falla ner, ramla ner med snurr (paket) eller resa sig. */
+.live-actor.enter-fade {
+  animation: live-fade 0.8s ease-out both;
+}
+.live-actor.enter-left .live-actor__move {
+  animation: live-in-left 2.6s cubic-bezier(0.25, 0.7, 0.35, 1) both;
+}
+.live-actor.enter-right .live-actor__move {
+  animation: live-in-right 2.6s cubic-bezier(0.25, 0.7, 0.35, 1) both;
+}
+.live-actor.enter-drop .live-actor__move {
+  animation: live-drop 0.9s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+.live-actor.enter-tumble .live-actor__move {
+  animation: live-tumble 1.25s cubic-bezier(0.3, 0, 0.6, 1) calc(var(--i, 0) * 0.12s) both;
+}
+.live-actor.enter-rise .live-actor__move {
+  animation: live-rise 1.2s ease-out both;
+}
+@keyframes live-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Sträckan räknas i figurens egen bredd: --off-left/--off-right sätts av komponenten (avståndet till kanten). */
+@keyframes live-in-left {
+  from {
+    transform: translateX(calc(var(--off-left, 4) * -100%));
+  }
+}
+@keyframes live-in-right {
+  from {
+    transform: translateX(calc(var(--off-right, 4) * 100%));
+  }
+}
+@keyframes live-drop {
+  0% {
+    transform: translateY(-160%);
+  }
+  70% {
+    transform: translateY(0);
+  }
+  82% {
+    transform: translateY(-10%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes live-tumble {
+  0% {
+    transform: translate(-40%, -260%) rotate(-220deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    transform: translate(0, 0) rotate(-12deg);
+  }
+  76% {
+    transform: translate(10%, -28%) rotate(8deg);
+  }
+  88% {
+    transform: translate(16%, 0) rotate(-4deg);
+  }
+  100% {
+    transform: translate(18%, 0) rotate(0);
+  }
+}
+@keyframes live-rise {
+  from {
+    transform: translateY(35%);
+    opacity: 0;
+  }
+}
+
+/* Vilorörelser och handlingar på kroppen (vridning kring fötterna). */
+.live-actor.is-bob .live-actor__body {
+  animation: live-bob 2.6s ease-in-out infinite alternate;
+}
+.live-actor.is-sway .live-actor__body {
+  animation: live-sway 3.6s ease-in-out infinite alternate;
+}
+.live-actor.is-breathe .live-actor__body {
+  animation: live-breathe 3.2s ease-in-out infinite alternate;
+}
+.live-actor.is-hop .live-actor__body {
+  animation: live-hop 0.75s ease-in-out infinite;
+}
+.live-actor.is-dance .live-actor__body {
+  animation: live-dance 0.52s ease-in-out infinite;
+}
+.live-actor.is-wave .live-actor__body {
+  animation: live-sway 1.1s ease-in-out infinite alternate;
+}
+.live-actor.is-chuckle .live-actor__body {
+  animation: live-chuckle 0.34s ease-in-out infinite;
+}
+.live-actor.is-shake .live-actor__body {
+  animation: live-shake 0.14s linear 6;
+}
+.live-actor.is-slip .live-actor__body {
+  animation: live-slip 1.5s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+.live-actor.is-hide {
+  display: none;
+}
+/* Löpning fram och tillbaka (run = sträckan i procent av bildens bredd), vänder vid ändarna. */
+.live-actor.is-run .live-actor__move {
+  animation: live-run 6.5s ease-in-out infinite;
+}
+.live-actor.is-run .live-actor__body {
+  animation: live-hop 0.36s ease-in-out infinite;
+}
+.live-actor.is-exit-left .live-actor__move {
+  animation: live-out-left 2.4s ease-in both;
+}
+.live-actor.is-exit-right .live-actor__move {
+  animation: live-out-right 2.4s ease-in both;
+}
+.live-actor.is-exit-left .live-actor__body,
+.live-actor.is-exit-right .live-actor__body {
+  animation: live-hop 0.5s ease-in-out infinite;
+}
+@keyframes live-bob {
+  to {
+    transform: translateY(-2.5%);
+  }
+}
+@keyframes live-sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes live-breathe {
+  to {
+    transform: scale(1.012, 1.025);
+  }
+}
+@keyframes live-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  50% {
+    transform: translateY(-9%) scale(0.98, 1.03);
+  }
+  85% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+}
+@keyframes live-dance {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-7deg);
+  }
+  25% {
+    transform: translateY(-8%) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0) rotate(7deg);
+  }
+  75% {
+    transform: translateY(-8%) rotate(0deg);
+  }
+}
+@keyframes live-chuckle {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-1.5%) scale(1.02, 0.985);
+  }
+}
+@keyframes live-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3%) rotate(-1deg);
+  }
+  75% {
+    transform: translateX(3%) rotate(1deg);
+  }
+}
+/* Halkar: fötterna glider framåt, armarna i luften och landar på rygg i snön (blir liggande till nästa handling). */
+@keyframes live-slip {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  18% {
+    transform: translate(6%, 0) rotate(-10deg);
+  }
+  34% {
+    transform: translate(14%, -14%) rotate(-38deg);
+  }
+  62% {
+    transform: translate(10%, 4%) rotate(-84deg);
+  }
+  74% {
+    transform: translate(10%, -2%) rotate(-78deg);
+  }
+  100% {
+    transform: translate(10%, 4%) rotate(-82deg);
+  }
+}
+@keyframes live-run {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  46% {
+    transform: translateX(calc(var(--run-span, 2) * 100%)) scaleX(1);
+  }
+  50% {
+    transform: translateX(calc(var(--run-span, 2) * 100%)) scaleX(-1);
+  }
+  96% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+@keyframes live-out-left {
+  to {
+    transform: translateX(calc(var(--off-left, 4) * -100%));
+  }
+}
+@keyframes live-out-right {
+  to {
+    transform: translateX(calc(var(--off-right, 4) * 100%));
+  }
+}
+
+/* Reducerad rörelse: allt står still i sitt läge (liggande efter halkningen, utanför bild efter utgång). */
+.live-stage.is-still *,
+.live-stage.is-still {
+  animation: none !important;
+}
+.live-stage.is-still .live-actor.is-slip .live-actor__body {
+  transform: translate(10%, 4%) rotate(-82deg);
+}
+.live-stage.is-still .live-actor.is-exit-left,
+.live-stage.is-still .live-actor.is-exit-right {
+  display: none;
+}

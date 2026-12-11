@@ -12,7 +12,7 @@ const PLAYER = '{namn}';
 const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
 
 type Cue = { name: string; loop: boolean; together: boolean };
-type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; swell?: 'fram' | 'svag' | 'tyst'; scene: string[]; hold: number; show?: number; sub?: string };
+type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; portrait?: string; swell?: 'fram' | 'svag' | 'tyst'; scene: string[]; hold: number; show?: number; sub?: string };
 /**
  * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
  * repliken, [musik: svag] håller den extra låg (för musik som ska växa fram) och [musik: tyst] tvärstannar den (komisk tystnad); [scen: namn] skickar en händelse
@@ -20,7 +20,7 @@ type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string;
  * replik, eller knapparna, kommer – t.ex. för att låta musiken eller ett ljud höras ensamt en stund.
  */
 /** [visa: n]: repliken visas n sekunder (i stället för beräknad lästid) innan nästa kommer. */
-const TAG = /\s*\[(bild|musik|scen|vänta|visa):\s*([A-Za-z0-9_.-]+)\]\s*$/;
+const TAG = /\s*\[(bild|porträtt|musik|scen|vänta|visa):\s*([A-Za-z0-9_.-]+)\]\s*$/;
 /** Ljudeffekt när repliken visas: [ljud: namn] sist i stycket (namn ur ljudbiblioteket, EFFECTS). */
 const CUE = /\s*\[ljud:\s*([a-z0-9-]+)(\s*,\s*upprepa)?(\s*,\s*samtidigt)?\]\s*$/;
 
@@ -46,6 +46,7 @@ function parse(text: string, names: string[]): Line[] {
       const cues: Cue[] = [];
       let p = raw;
       let image: string | undefined;
+      let portrait: string | undefined;
       let swell: Line['swell'];
       const scene: string[] = [];
       let hold = 0;
@@ -64,6 +65,7 @@ function parse(text: string, names: string[]): Line[] {
           p = p.replace(CUE, '');
         } else if (t) {
           if (t[1] === 'bild') image = t[2];
+          else if (t[1] === 'porträtt') portrait = t[2];
           else if (t[1] === 'scen') scene.unshift(t[2]);
           else if (t[1] === 'vänta') hold = Math.min(60, Number(t[2]) || 0) * 1000;
           else if (t[1] === 'visa') show = Math.min(60, Math.max(0, Number(t[2]) || 0)) * 1000;
@@ -72,7 +74,7 @@ function parse(text: string, names: string[]): Line[] {
         }
       }
       const m = /^([^:\n]{1,40}):\s*([\s\S]+)$/.exec(p);
-      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, swell, scene, hold, show, sub } : { speaker: null, text: p, cues, image, swell, scene, hold, show, sub };
+      return m && names.includes(m[1].trim()) ? { speaker: m[1].trim(), text: m[2], cues, image, portrait, swell, scene, hold, show, sub } : { speaker: null, text: p, cues, image, swell, scene, hold, show, sub };
     });
 }
 
@@ -228,6 +230,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
     return lines.slice(0, shown).some((l) => (cue ? l.scene.includes(cue) || l.speaker === name : l.speaker === name || l.text.includes(name)));
   };
   const side = (name: string | null) => cast.find((c) => c.name === name)?.side ?? 'left';
+  /** [porträtt: id] på en replik byter talarens bild från och med den repliken (t.ex. arg → snäll); annars castens bild. */
+  const portrait = (name: string, fallback: string) => lines.slice(0, shown).reduce((id, l) => (l.speaker === name && l.portrait ? l.portrait : id), fallback);
   return (
     <div className="ds-conversation" onClick={() => !finished && setShown((n) => n + 1)}>
       <div className="ds-conversation__cast">
@@ -237,7 +241,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
             {c.name === PLAYER && playerAvatar ? (
               <img src={playerAvatar} alt="" />
             ) : c.mediaId ? (
-              <img src={mediaUrl(c.mediaId)} alt="" />
+              <img src={mediaUrl(portrait(c.name, c.mediaId))} alt="" />
             ) : (
               // Platshållare tills en riktig bild läggs in i admin (stegets cast).
               <span className="ds-avatar__placeholder" title="Bild saknas">
