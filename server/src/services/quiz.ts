@@ -113,15 +113,48 @@ export const SCRIPT_COUNT = SCRIPTS.length;
 /**
  * Hur Sprak svarar i telefon (luckans phoneStyle). standard = de långa samtalen ovan (luckorna 1–8 och 11, oförändrat);
  * kort = tre korta, generiska repliker som fungerar i alla luckor och teman och bara säger bokstaven, så att samma
- * sex inspelningar räcker överallt (PHONE_SHORT_LINES).
+ * sex inspelningar räcker överallt (PHONE_SHORT_LINES). lucia = fyra lugna, mysiga luciasamtal (LUCIA_SCRIPTS, lucka 13),
+ * byggda som standard med {D} och {R}.
  */
-export const PHONE_STYLES = ['standard', 'kort'] as const;
+export const PHONE_STYLES = ['standard', 'kort', 'lucia'] as const;
 export type PhoneStyle = (typeof PHONE_STYLES)[number];
 const SHORT_SCRIPT: [string, number, PhoneLine['sound']][] = [
   ['Hej, Sprak här!', 700, 'beep'],
   ['Sprak är trött. Bip bop.', 900, 'compute'],
   ['Det är alternativ {L}.', 0, 'beep'],
 ];
+/** Luciasamtalen (phoneStyle lucia): Sprak en luciamorgon, varm och lugn. Lika många som SCRIPTS (samma slumptal). */
+const LUCIA_SCRIPTS: [string, number, PhoneLine['sound']][][] = [
+  [
+    ['Bip... God morgon, och glad Lucia! Sprak här, i tornet på Greveholm.', 900, 'beep'],
+    ['Jag har tänt ett ljus i fönstret och värmt lite glögg i min oljekanna.', 1800, null],
+    ['Låt mig tänka i lugn och ro, som man ska en luciamorgon...', 2600, 'compute'],
+    ['Kanske {D}... Nej, det var nog bara saffranet som pratade.', 1300, null],
+    ['Nu vet jag. Det är {R}. Det är mitt slutgiltiga svar. Ta en lussekatt från mig!', 0, 'beep'],
+  ],
+  [
+    ['Pip pip! Sprak svarar. Jag har ljuskrona på mig i dag. Fem ljus, alla batteridrivna.', 900, 'beep'],
+    ['Ett ögonblick, jag letar i minnesbanken bland julsånger och pepparkaksrecept...', 2600, 'compute'],
+    ['Det surrar lite... {D}? Hmm, det känns inte helt rätt i kretsarna.', 1300, null],
+    ['Oj, en tärna gick förbi min antenn. Ny beräkning, mjukt och försiktigt...', 2000, 'glitch'],
+    ['Där! Svaret är {R}. Det är mitt slutgiltiga svar. God Lucia!', 0, 'beep'],
+  ],
+  [
+    ['Hallå, hallå, en varm hälsning från Sprak! Batteriet är laddat, och hjärtat också.', 900, 'beep'],
+    ['Albert och Herbert sover fortfarande. Jag viskar, så att vi inte väcker dem.', 1600, null],
+    ['Jag bearbetar frågan... i luciatakt... långsamt och vackert...', 2600, 'compute'],
+    ['Det kunde vara {D}... Nej, där brann visst en säkring.', 1300, 'glitch'],
+    ['Mitt slutgiltiga svar är {R}. Bip bop, och en stor lussekram!', 0, 'beep'],
+  ],
+  [
+    ['Bzzt... Sprak här. Jag sitter vid fönstret och tittar på snön. Vad mysigt att du ringer!', 1000, 'beep'],
+    ['Vet du, jag har bakat lussekatter i natt. De blev lite fyrkantiga, men de doftar gott.', 1800, null],
+    ['Nu tänker jag. Kugghjulen snurrar, sakta, som en ljuslåga.', 2600, 'compute'],
+    ['Kanske {D}... Nej. Mina ljus fladdrar när jag säger så.', 1300, null],
+    ['Nu är jag säker. Det är {R}. Det är mitt slutgiltiga svar. Ha en ljus Lucia!', 0, 'beep'],
+  ],
+];
+
 /** Alla repliker det korta samtalet kan ge (för röstinspelningen). */
 export const PHONE_SHORT_LINES = [SHORT_SCRIPT[0][0], SHORT_SCRIPT[1][0], ...LETTERS.map((l) => SHORT_SCRIPT[2][0].replace('{L}', l))];
 
@@ -161,7 +194,8 @@ export function phoneCall(q: Question, call: { script: number; decoy: number }, 
     const letter = LETTERS[order ? order.indexOf(q.correct) : q.correct];
     return SHORT_SCRIPT.map(([text, pause, sound]) => ({ text: text.replace('{L}', letter), pause, sound }));
   }
-  const base = SCRIPTS[call.script % SCRIPTS.length];
+  const scripts = style === 'lucia' ? LUCIA_SCRIPTS : SCRIPTS;
+  const base = scripts[call.script % scripts.length];
   // Frågans egen Sprak-replik (valfri) läggs in före det slutgiltiga svaret.
   const script: typeof base = q.sprak ? [...base.slice(0, -1), [q.sprak, 1400, null], base[base.length - 1]] : base;
   return script.map(([text, pause, sound]) => ({

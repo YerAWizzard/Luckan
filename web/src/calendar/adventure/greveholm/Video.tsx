@@ -81,7 +81,7 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
       )}
       {open && <Cinema step={step} at={at} onClose={() => setOpen(false)} />}
       {extra && step.bonus && (
-        <Cinema step={{ ...step, id: `${step.id}-extra`, title: step.bonus.kicker || step.title, videoId: step.bonus.videoId, provider: step.bonus.provider, clipStart: null, clipEnd: null }} at={extraAt} onClose={() => setExtra(false)} />
+        <Cinema step={{ ...step, id: `${step.id}-extra`, title: step.bonus.kicker || step.title, videoId: step.bonus.videoId, provider: step.bonus.provider, clipStart: null, clipEnd: null, clipFade: null }} at={extraAt} onClose={() => setExtra(false)} />
       )}
       {step.question && act && (hogwarts ? <HogwartsObservation step={step} busy={busy} act={act} /> : <Observation step={step} busy={busy} act={act} />)}
       {!last && (!step.question || step.done) && (
@@ -271,6 +271,28 @@ function Cinema({ step, at, onClose }: { step: AdventureStepView; at: { current:
   }, []);
 
   const dm = step.provider === 'dailymotion';
+  /**
+   * Uttoning (clipFade): de sista sekunderna före clipEnd sänks filmens volym stegvis mot noll med spelarens
+   * setVolume (postMessage, inget skript från YouTube). Spolar man tillbaka får filmen full volym igen.
+   */
+  const faded = useRef(false);
+  const fade = (t: number) => {
+    const span = step.clipFade ?? 0;
+    const stop = step.clipEnd ?? 0;
+    if (!span || !stop) return;
+    const left = stop - t;
+    if (left > span && !faded.current) return;
+    faded.current = left <= span;
+    const volume = Math.round(100 * Math.max(0, Math.min(1, left / span)) ** 1.5);
+    setVolume(volume);
+  };
+  const setVolume = (volume: number) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [volume] }), HOST);
+  /** YouTube kan spara spelarens volym: efter en uttoning återställs den, så att nästa film inte blir tyst. */
+  const restore = () => {
+    if (!faded.current) return;
+    faded.current = false;
+    setVolume(100);
+  };
   useEffect(() => {
     sound.hold(true);
     // Dailymotion berättar inte när filmen pausas, så bakgrundsljudet är tyst tills biografen stängs.
@@ -283,23 +305,34 @@ function Cinema({ step, at, onClose }: { step: AdventureStepView; at: { current:
       } catch {
         return;
       }
-      if (typeof info?.currentTime === 'number') at.current = info.currentTime;
+      if (typeof info?.currentTime === 'number') {
+        at.current = info.currentTime;
+        fade(info.currentTime);
+      }
       const state = info?.playerState as number;
       if (QUIET.includes(state)) sound.hold(true);
       if (DONE.includes(state)) sound.hold(false);
       if (state === 0) {
         at.current = 0;
-        close.current();
+        if (faded.current) {
+          restore();
+          window.setTimeout(() => close.current(), 150);
+        } else close.current();
       }
     };
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('message', onMessage);
+      restore();
       sound.hold(false);
     };
   }, [at, dm]);
 
-  const listen = () => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: step.id, channel: 'widget' }), HOST);
+  const listen = () => {
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: step.id, channel: 'widget' }), HOST);
+    // Med uttoning börjar klippet alltid på full volym (även om en tidigare uttoning sparats i spelaren).
+    if (step.clipFade && step.clipEnd) setVolume(100);
+  };
 
   return (
     <dialog

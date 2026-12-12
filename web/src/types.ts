@@ -81,7 +81,7 @@ export interface CalendarView {
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall' | 'hw-night' | 'hw-stairs' | 'requirement' | 'greathall-lit';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'hp-xmas' | 'hp-expecto';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'lu-tipp-tapp' | 'hp-xmas' | 'hp-expecto' | 'lu-sankta-lucia' | 'lu-sankta-lucia-mjuk';
 export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone' | 'krampus' | 'lucia';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
@@ -207,6 +207,7 @@ export interface AdventureStepView {
   /** Video: valfritt utsnitt i sekunder (YouTube). Saknas = hela filmen. */
   clipStart?: number | null;
   clipEnd?: number | null;
+  clipFade?: number | null;
   /** Video: valfri extralänk under filmrutan (t.ex. ett längre klipp), spelas i samma biograf. */
   bonus?: { kicker: string; text: string; videoId: string; provider: 'youtube' | 'dailymotion' | 'svtplay' } | null;
   questions?: QuizQuestionView[];

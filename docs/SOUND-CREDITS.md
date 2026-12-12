@@ -514,11 +514,29 @@ Krampus (Brian) och Sankt Nikolaus (Bill), förinställda ElevenLabs-röster med
 ### Musik (`web/public/julljud/`, fri licens)
 | Fil / spår | Steg | Källa | Upphov | Licens |
 |---|---|---|---|---|
-| lu-midnatt.mp3 (`lu-midnatt`) | mörkret, legenden, filmen, pusslet, sångerna, traditionsquizet, resultatet | [It Came Upon a Midnight Clear](https://commons.wikimedia.org/wiki/File:It_Came_Upon_a_Midnight_Clear_(ISRC_USUAN1100191).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| lu-midnatt.mp3 (`lu-midnatt`) | legenden, filmen, pusslet, sångerna, traditionsquizet, resultatet | [It Came Upon a Midnight Clear](https://commons.wikimedia.org/wiki/File:It_Came_Upon_a_Midnight_Clear_(ISRC_USUAN1100191).mp3) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| lu-sankta-lucia.mp3 (`lu-sankta-lucia`) | mörkret (första sidan) | [Santa Lucia (song).ogg](https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg), Sankta Lucia på piano i eget arrangemang | Sabbe och CarinaT (Wikimedia Commons) | Public domain |
 | (befintlig) `frankincense` | luciafikat | se lucka 11 | Scott Buckley | CC BY 4.0 |
-| lu-helga-natt.mp3 (`lu-helga-natt`) | julkortet | [Oh Holy Night](https://commons.wikimedia.org/wiki/File:Oh_Holy_Night_(Kevin_MacLeod)_(ISRC_USUAN1100127).oga) (Commons MP3-omkodning) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| lu-tipp-tapp.mp3 (`lu-tipp-tapp`) | julkortet (sedan 2026-12-12) | Tomtarnas julnatt (Midnatt råder, 1898), eget speldosearrangemang: `data/lucka13/verifiering/tipptapp.py` | Melodi: Vilhelm Sefve-Svensson (1849–1929) | Public domain (melodin), eget arrangemang |
+| lu-helga-natt.mp3 (`lu-helga-natt`) | används inte längre i luckan (tidigare julkortet) | [Oh Holy Night](https://commons.wikimedia.org/wiki/File:Oh_Holy_Night_(Kevin_MacLeod)_(ISRC_USUAN1100127).oga) (Commons MP3-omkodning) | Kevin MacLeod | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
 Musikquizet har ingen bakgrundsmusik (`music: none`); klippen bär steget.
+
+`lu-sankta-lucia-mjuk` (2026-12-11): samma fil från 21 s, alltså utan den långa tystnaden: pianot tonas in under 9 s direkt när sidan öppnas (Ljuset i mörkret och tv-inslaget Varför firar vi Lucia?), 145 s, -27,5 LUFS, samma volym 0,22. Samma upphov och licens som `lu-sankta-lucia`.
+
+`lu-sankta-lucia` (2026-12-11): 22 s tystnad, sedan pianoinspelningen (46 s) som tonas in under 9 s, spelad tre gånger med 1,5 s paus och uttoning på slutet (166 s). Tystnaden gör att melodin kommer när Lucia presenteras: klockan, tändstickorna och texterna före hennes första replik tar ca 25 s. Normaliserad till -27 LUFS som `lu-midnatt` (samma spårvolym 0,22).
+
+### Atmosfär `lucia-kyrka` (riktiga inspelningar, 2026-12-11)
+Ersätter ElevenLabs-slingan `lucia-morgon` i alla kyrkscener (steg 1–9). Sömlös slinga på 50 s (4 s överövertoning), -42 LUFS i filen, `volume` 0,55. Mixad med ffmpeg och numpy av tre inspelningar (Freesound HQ-förhandslyssning):
+
+| Lager | Nivå i mixen | Klipp | Källa | Upphov | Licens |
+|---|---|---|---|---|---|
+| Tom kyrka (rumsklang) | -42 LUFS | 5–59 s, högpass 40 Hz | [room-tone empty church in village Bokhoven](https://freesound.org/people/klankbeeld/sounds/788451/) | klankbeeld | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Vintervind vid kyrkfönstret | -49 LUFS | 52–106 s, 80 Hz–3 kHz (som inifrån) | [AMB_Wind_Howling_empty Church close to window](https://freesound.org/people/Tonmeister88/sounds/557380/) | Tonmeister88 | CC0 |
+| Levande ljus | -55 LUFS | 3–57 s, 300 Hz–7 kHz | [Candle wood wick flame mono 01](https://freesound.org/people/roisin.gleeson/sounds/680474/) | roisin.gleeson | CC0 |
+
+### Nivåer på första sidan (2026-12-11)
+Effekterna är satta mot replikerna (ca -19 LUFS) med `EFFECT_VOLUME`: kyrkklockan på avstånd ca -23 LUFS (0,5), tändstickorna nära men små ca -25 LUFS (0,56 och 0,63), springande steg i mittgången ca -24 LUFS (0,79). Atmosfären ligger ca 25 dB under replikerna och sänks till hälften när musiken hörs.
 
 ### Ljudklipp i musikquizet (fältet `audio` per fråga)
 | Fil | Klipp | Källa | Upphov | Licens |
@@ -532,7 +550,19 @@ Musikquizet har ingen bakgrundsmusik (`music: none`); klippen bär steget.
 Klippens start och slut är satta utan avlyssning (ingen ffmpeg och inga webbläsartester 2026-12-08). Lyssna vid granskningen och justera `audioStart`/`audioEnd` i admin om ett klipp börjar med tystnad eller tal. Nivåerna är inte uppmätta i LUFS; `sound.clip` spelar på 0,9 × effektnivån och sänker musiken till 6 %.
 
 ### Ljudeffekter och atmosfär (ElevenLabs Sound Effects, `npm run sfx`, 2026-12-08)
-`lu-tagsteg`, `lu-nysning`, `lu-blas-ut`, `lu-falsksang`, `lu-kaos` och atmosfären `lucia-morgon` (sömlös slinga, 22 s). ElevenLabs villkor, icke-kommersiellt. Återanvända: `kr-kyrkklocka`, `ljus-tand`, `ljus-tands`, `fotsteg`, `tugga`, `julbjallror`, `brasa`, `brasa-stuga`.
+`lu-tagsteg`, `lu-nysning`, `lu-blas-ut`, `lu-falsksang`, `lu-kaos`. (Atmosfären `lucia-morgon` från ElevenLabs ersattes 2026-12-11 av `lucia-kyrka`, se nedan; filen ligger i `arkiv/lucka13-gamla-media/`.) ElevenLabs villkor, icke-kommersiellt. Återanvända: `kr-kyrkklocka`, `ljus-tand`, `ljus-tands`, `fotsteg`, `tugga`, `julbjallror`, `brasa`, `brasa-stuga`.
+
+### Riktiga ljudeffekter på första sidan (BBC Sound Effects, 2026-12-11)
+Ersätter ElevenLabs-effekterna `kr-kyrkklocka`, `ljus-tand`, `ljus-tands` och `fotsteg` i steget Mörkret före gryningen (de används fortfarande i andra luckor). Ligger i skyddad lagring `protected/bbc/` (gitignorerad, följer med tar-steget i `docs/DEPLOYMENT.md`), aldrig i `web/public`. Klippta och nivåjusterade med ffmpeg (loudnorm, topp -1,5 dBTP).
+
+| Effekt / fil | Klipp | Källa | Licens |
+|---|---|---|---|
+| `lu-kyrkklocka` | 10,2–22,2 s (de fem timslagen, efter kvartsslagen) | [BBC Sound Effects 07054162](https://sound-effects.bbcrewind.co.uk/search?q=07054162), Cathedral bell strikes 5 | © BBC, RemArc-licens. **Endast privat bruk.** |
+| `lu-tandsticka`, `lu-tandsticka2` | 3,55–5,45 s och 4,95–6,85 s | [BBC Sound Effects 07067064](https://sound-effects.bbcrewind.co.uk/search?q=07067064), Match struck | © BBC, RemArc-licens. **Endast privat bruk.** |
+| `lu-springsteg` | 4,6–9,6 s | [BBC Sound Effects 07004111](https://sound-effects.bbcrewind.co.uk/search?q=07004111), Running, 1 woman on stone (with approach and stop) | © BBC, RemArc-licens. **Endast privat bruk.** |
+
+### Sprak (Ring en vän, 2026-12-11)
+Livlinan Ring Sprak är påslagen (två gånger) med de nya luciasamtalen (`phoneStyle: lucia`, fyra samtal i `server/src/services/quiz.ts`). Spraks repliker är inlästa med Piper (`npm run voice:lines -- --file data/lucka13-lucia.json --generate`), samma robotröst och samma bip-, räkne- och glappljud som i övriga luckor. Före ringningen säger Nisse och Lucia var sin replik (`phoneIntro`), inspelade med deras ElevenLabs-röster.
 
 ### Röster
 Lucia (Sarah) och tomtenissen Nisse (Laura), förinställda ElevenLabs-röster med `eleven_v3` på svenska, se `docs/VOICES.md`.

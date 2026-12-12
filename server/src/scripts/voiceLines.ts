@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { questionSchema, phoneCall, displayOrder, SCRIPT_COUNT, OPTION_COUNT, PHONE_SHORT_LINES, type Question } from '../services/quiz.js';
+import { questionSchema, phoneCall, displayOrder, SCRIPT_COUNT, OPTION_COUNT, PHONE_SHORT_LINES, type PhoneStyle, type Question } from '../services/quiz.js';
 
 const OUT = path.resolve('web/public/julljud/rost');
 const ALBERT_LINES = ['Hebbe lille!'];
@@ -42,24 +42,24 @@ const input = z
   .parse(JSON.parse(fs.readFileSync(values.file, 'utf8')));
 // Med blandade alternativ säger Sprak den bokstav som visas, så replikerna följer stegets visningsordning.
 // Luckor med det korta samtalet (phoneStyle kort) använder bara de generiska replikerna nedan, inte de långa samtalen.
-const questions: { q: Question; order: number[] }[] = input.blocks
+const questions: { q: Question; order: number[]; style: PhoneStyle }[] = input.blocks
   .filter((b) => b.type === 'adventure' && b.data.phoneStyle !== 'kort')
-  .flatMap((b) => (b.data.steps ?? []) as { id: string; kind: string; shuffle?: boolean; questions?: unknown[] }[])
-  .filter((s) => s.kind === 'quiz')
-  .flatMap((s) =>
+  .flatMap((b) => ((b.data.steps ?? []) as { id: string; kind: string; shuffle?: boolean; questions?: unknown[] }[]).map((s) => ({ s, style: (b.data.phoneStyle ?? 'standard') as PhoneStyle })))
+  .filter(({ s }) => s.kind === 'quiz')
+  .flatMap(({ s, style }) =>
     (s.questions ?? []).map((raw) => {
       const q = questionSchema.parse(raw);
-      return { q, order: displayOrder(q.options.length, `${s.id}:${q.id}`, !!s.shuffle) };
+      return { q, order: displayOrder(q.options.length, `${s.id}:${q.id}`, !!s.shuffle), style };
     }),
   );
 
 type Line = { text: string; who: 'sprak' | 'albert' | 'hatten'; sfx?: 'hello' | 'happy' };
 const lines = new Map<string, Line>();
-for (const { q, order } of questions) {
+for (const { q, order, style } of questions) {
   for (let script = 0; script < SCRIPT_COUNT; script++) {
     for (let decoy = 0; decoy < OPTION_COUNT; decoy++) {
       if (decoy === q.correct) continue;
-      const call = phoneCall(q, { script, decoy }, order);
+      const call = phoneCall(q, { script, decoy }, order, style);
       // Bip-bop när Sprak svarar, glada pip efter det slutgiltiga svaret.
       call.forEach((l, i) => lines.set(voiceKey(l.text), { text: l.text, who: 'sprak', sfx: i === 0 ? 'hello' : i === call.length - 1 ? 'happy' : undefined }));
     }

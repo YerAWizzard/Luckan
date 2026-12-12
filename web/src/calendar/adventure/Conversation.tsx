@@ -232,6 +232,18 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
   const side = (name: string | null) => cast.find((c) => c.name === name)?.side ?? 'left';
   /** [porträtt: id] på en replik byter talarens bild från och med den repliken (t.ex. arg → snäll); annars castens bild. */
   const portrait = (name: string, fallback: string) => lines.slice(0, shown).reduce((id, l) => (l.speaker === name && l.portrait ? l.portrait : id), fallback);
+  /** [bild: id] på en replik eller berättarrad. När bilden laddats växer raden, så den senaste raden centreras igen. */
+  const picture = (l: Line, i: number) =>
+    l.image && (
+      <img
+        className="ds-line__image"
+        src={mediaUrl(l.image)}
+        alt=""
+        onLoad={() => {
+          if (i === shown - 1 && !replay.current) latest.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }}
+      />
+    );
   return (
     <div className="ds-conversation" onClick={() => !finished && setShown((n) => n + 1)}>
       <div className="ds-conversation__cast">
@@ -258,11 +270,12 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
             <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)}`}>
               {named(l.text, player)}
               {l.sub && <span className="ds-line__sub">{named(l.sub, player)}</span>}
+              {picture(l, i)}
             </Dialog>
           ) : (
             <div key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} className="ds-line ds-line--narration">
               {named(l.text, player)}
-              {l.image && <img className="ds-line__image" src={mediaUrl(l.image)} alt="" />}
+              {picture(l, i)}
             </div>
           ),
         )}

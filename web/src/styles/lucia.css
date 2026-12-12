@@ -198,7 +198,8 @@
 .adventure--lucia.adventure--cue-slack:not(.adventure--cue-tand) .scene__shade {
   background-color: rgba(2, 4, 10, 0.92);
 }
-.adventure--lucia.adventure--cue-slack:not(.adventure--cue-tand) .adv-banner {
+.adventure--lucia.adventure--cue-slack:not(.adventure--cue-tand) .adv-banner,
+.adventure--lucia.adventure--cue-slack:not(.adventure--cue-tand) .live-stage--banner {
   filter: brightness(0.15) saturate(0.4);
   transition: filter 0.4s ease;
 }
@@ -261,4 +262,15 @@
   .lu-hint__face {
     animation: none;
   }
+}
+
+/* Historiska bilder i samtalet ([bild: id], Ljuset i mörkret): lagom stora och centrerade, krymper efter höjden,
+   med en tunn guldram som luckans övriga ramar. Originalens färger behålls. */
+.adventure--lucia .ds-line__image {
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(150px, 32dvh, 300px);
+  margin-inline: auto;
+  border: 2px solid rgba(255, 214, 120, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }

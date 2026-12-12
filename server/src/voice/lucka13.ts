@@ -13,20 +13,8 @@ export const LUCKA13_LUCIA: [string, string][] = [
     "[amused] [warmly] Det här är Nisse. Han går i luciatåget för allra första gången."
   ],
   [
-    "Sankta Lucia var en ung kvinna från Syrakusa på Sicilien, för sjutton hundra år sedan. Hon bar mat och ljus till dem som gömde sig i mörkret.",
-    "[whispers] [calm] Sankta Lucia var en ung kvinna från Syrakusa på Sicilien, för sjutton hundra år sedan. Hon bar mat och ljus till dem som gömde sig i mörkret."
-  ],
-  [
-    "Här i Sverige blev hon ljusbärerskan som kommer i vinterns mörkaste tid. Med vit särk, rött band och en krona av ljus.",
-    "[whispers] [warmly] Här i Sverige blev hon ljusbärerskan som kommer i vinterns mörkaste tid. Med vit särk, rött band och en krona av ljus."
-  ],
-  [
     "Och lussekatter, Nisse. Sedan.",
     "[amused] [patient] Och lussekatter, Nisse. Sedan."
-  ],
-  [
-    "Titta nu. Så här ser ett riktigt luciatåg ut, när det tågar in i en kyrka.",
-    "[softly] [warmly] Titta nu. Så här ser ett riktigt luciatåg ut, när det tågar in i en kyrka."
   ],
   [
     "Nisse. Varför står pepparkaksgubbarna först?",
@@ -111,6 +99,62 @@ export const LUCKA13_LUCIA: [string, string][] = [
   [
     "Ett litet ljus räcker långt, Nisse. God jul!",
     "[laughs softly] [warmly] Ett litet ljus räcker långt, Nisse. God jul!"
+  ],
+  [
+    "Gör det, Nisse. Ingen ska behöva vara ensam en luciamorgon.",
+    "[softly] [warmly] Gör det, Nisse. Ingen ska behöva vara ensam en luciamorgon."
+  ],
+  [
+    "Sankta Lucia levde i Syrakusa på Sicilien, för ungefär sjutton hundra år sedan. Att hon fanns är troligt. Det mesta andra är legender.",
+    "[whispers] [calm] Sankta Lucia levde i Syrakusa på Sicilien, för ungefär sjutton hundra år sedan. Att hon fanns är troligt. Det mesta andra är legender."
+  ],
+  [
+    "Legenden säger att hon gav bort hela sin hemgift till de fattiga. Hennes fästman blev så arg att han angav henne för att hon var kristen.",
+    "[whispers] [storytelling] Legenden säger att hon gav bort hela sin hemgift till de fattiga. Hennes fästman blev så arg att han angav henne för att hon var kristen."
+  ],
+  [
+    "Inte en smula. Och enligt legenden kunde ingen rubba henne ur fläcken. Inte ens elden på bålet ville bränna henne.",
+    "[whispers] [amused] Inte en smula. Och enligt legenden kunde ingen rubba henne ur fläcken. Inte ens elden på bålet ville bränna henne."
+  ],
+  [
+    "Det är hennes ögon. En legend säger att hon gav bort dem och fick nya genom ett under. Därför är hon skyddshelgon för dem som inte ser.",
+    "[softly] [calm] Det är hennes ögon. En legend säger att hon gav bort dem och fick nya genom ett under. Därför är hon skyddshelgon för dem som inte ser."
+  ],
+  [
+    "Det vi vet är att hon dog som martyr, troligen år 304. Ett helgon firas på sin dödsdag, och hennes dag blev den trettonde december.",
+    "[whispers] [warmly] Det vi vet är att hon dog som martyr, troligen år 304. Ett helgon firas på sin dödsdag, och hennes dag blev den trettonde december."
+  ],
+  [
+    "Med den gamla kalendern inföll vintersolståndet just då. Därför blev lucianatten årets längsta natt.",
+    "[softly] [mysterious] Med den gamla kalendern inföll vintersolståndet just då. Därför blev lucianatten årets längsta natt."
+  ],
+  [
+    "Inte förr. I bondesamhället trodde man att lucianatten var farlig. Då var övernaturliga väsen i rörelse, och namnet Lucia lät misstänkt likt Lucifer.",
+    "[whispers] [mysterious] Inte förr. I bondesamhället trodde man att lucianatten var farlig. Då var övernaturliga väsen i rörelse, och namnet Lucia lät misstänkt likt Lucifer."
+  ],
+  [
+    "Men man festade också. I Västsverige klädde folk ut sig och gick runt i lussetåg. På vissa håll åt man tre frukostar.",
+    "[amused] [warmly] Men man festade också. I Västsverige klädde folk ut sig och gick runt i lussetåg. På vissa håll åt man tre frukostar."
+  ],
+  [
+    "Den vitklädda lucian med ljus i håret kommer från herrgårdarna i Västergötland. Här är en akvarell från 1848. Herrn i sängen ser lite förskräckt ut.",
+    "[whispers] [amused] Den vitklädda lucian med ljus i håret kommer från herrgårdarna i Västergötland. Här är en akvarell från 1848. Herrn i sängen ser lite förskräckt ut."
+  ],
+  [
+    "Sedan spred sig seden till städerna. År 1928 fick Stockholm sin första lucia, och på 1950-talet firade nästan hela landet.",
+    "[softly] [warmly] Sedan spred sig seden till städerna. År 1928 fick Stockholm sin första lucia, och på 1950-talet firade nästan hela landet."
+  ],
+  [
+    "Melodin är italiensk, en båtsång från Neapel. Den svenska texten skrevs först på 1920-talet.",
+    "[amused] [whispers] Melodin är italiensk, en båtsång från Neapel. Den svenska texten skrevs först på 1920-talet."
+  ],
+  [
+    "Och stjärngossarna kommer från medeltidens kyrkospel om Jesu födelse. Där föreställde de de tre vise männen.",
+    "[whispers] [warmly] Och stjärngossarna kommer från medeltidens kyrkospel om Jesu födelse. Där föreställde de de tre vise männen."
+  ],
+  [
+    "Vill du se hur allt hänger ihop? Det finns ett kort tv-inslag om det. Det tar bara tre minuter.",
+    "[softly] [warmly] Vill du se hur allt hänger ihop? Det finns ett kort tv-inslag om det. Det tar bara tre minuter."
   ]
 ];
 export const LUCKA13_NISSE: [string, string][] = [
@@ -197,5 +241,49 @@ export const LUCKA13_NISSE: [string, string][] = [
   [
     "Jag har sparat en lussekatt åt dig. En halv.",
     "[proudly] [sheepish] Jag har sparat en lussekatt åt dig. En halv."
+  ],
+  [
+    "Ska vi ringa Sprak? Han sitter alldeles ensam uppe i tornet i natt.",
+    "[hopeful] [whispers] Ska vi ringa Sprak? Han sitter alldeles ensam uppe i tornet i natt."
+  ],
+  [
+    "Hela hemgiften? Fick han inte ens en lussekatt?",
+    "[shocked] [whispers] Hela hemgiften? Fick han inte ens en lussekatt?"
+  ],
+  [
+    "Vad håller hon i handen på tavlan? Är det blommor?",
+    "[curious] Vad håller hon i handen på tavlan? Är det blommor?"
+  ],
+  [
+    "Ögon. På en pinne. Jag tar tillbaka det där om blommorna.",
+    "[horrified] [whispers] Ögon. På en pinne. Jag tar tillbaka det där om blommorna."
+  ],
+  [
+    "Den längsta natten! Då var det väl extra mysigt?",
+    "[excited] Den längsta natten! Då var det väl extra mysigt?"
+  ],
+  [
+    "Jag visste att det knarrade i ladan av en anledning.",
+    "[nervous] [whispers] Jag visste att det knarrade i ladan av en anledning."
+  ],
+  [
+    "Tre frukostar? Varför slutade vi med det?",
+    "[outraged] [excited] Tre frukostar? Varför slutade vi med det?"
+  ],
+  [
+    "Han ser ut som jag när någon väcker mig före klockan nio.",
+    "[giggles] Han ser ut som jag när någon väcker mig före klockan nio."
+  ],
+  [
+    "Och sången? Den är väl lika svensk som knäckebröd?",
+    "[proudly] Och sången? Den är väl lika svensk som knäckebröd?"
+  ],
+  [
+    "Så jag har sjungit på italienska hela livet. Bellissimo!",
+    "[proudly] [excited] Så jag har sjungit på italienska hela livet. Bellissimo!"
+  ],
+  [
+    "De vise männen. Med strutar på huvudet. Det är vackert.",
+    "[moved] [softly] De vise männen. Med strutar på huvudet. Det är vackert."
   ]
 ];

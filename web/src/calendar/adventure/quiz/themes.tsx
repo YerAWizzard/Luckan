@@ -175,8 +175,8 @@ const LuciaHint = portraitHint('Lucia', 'Lu13LuciaPortratt', 'lu-hint');
 /** Krampus (lucka 12): Krampus ger ledtrådarna. Ring en vän (Sprak) med det korta samtalet (phoneStyle kort). */
 const krampusTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔔', label: 'Fråga Krampus' } }, Hint: KrampusHint, prize: 'julkortet' };
 
-/** Lucia (lucka 13): Lucia ger ledtrådarna. Ring en vän används inte (lifelines.phone = 0 i luckan). */
-const luciaTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🕯️', label: 'Fråga Lucia' } }, Hint: LuciaHint, prize: 'julkortet' };
+/** Lucia (lucka 13): Lucia ger ledtrådarna. Ring Sprak med de mysiga luciasamtalen (phoneStyle lucia). */
+const luciaTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, phone: { icon: '📞', label: 'Ring Sprak' }, albert: { icon: '🕯️', label: 'Fråga Lucia' } }, Hint: LuciaHint, prize: 'julkortet' };
 
 const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme };
 

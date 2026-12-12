@@ -4,6 +4,18 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-12
+> PROD-release 2026-12-12 på användarens begäran: lucka 13 (En magisk Luciamorgon) importeras i PROD. Ingen migrering. Adminarbetet med öppningsstatus (Öppna och slutför, ocommittat i `main`, under granskning) ingår inte.
+### Tillagt
+- Lucka 13: Lucias och Nisses röster, kyrkans atmosfär, riktiga inspelningar i första scenen (skyddad lagring), Sankta Lucia på piano, Spraks luciasamtal (`phoneStyle` `lucia`) och julkortet med Adèle Söderbergs Lucia och Tomtarnas julnatt (Tipp tapp) på speldosa.
+- Filmsteget: valfri uttoning av ljudet före klippets slut (`clipFade`, bara YouTube).
+### Rättat
+- Samtalen: `[bild: id]` visas även på en figurs replik, inte bara på berättarrader, och raden centreras igen när bilden laddats.
+
+## [0.4.1] – 2026-12-12
+### Rättat
+- Musikvolymen styrs rätt på iPhone och iPad.
+
 ## [0.4.0] – 2026-12-11
 > PROD-release 2026-12-11 på användarens begäran: lucka 12 (Den missförstådda Krampus) importeras i PROD. Ingen migrering. Adminarbetet med öppningsstatus (ocommittat i `main`, under granskning) ingår inte. Lucka 13 ingår fortfarande bara som kod.
 ### Tillagt

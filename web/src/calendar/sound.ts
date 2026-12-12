@@ -19,7 +19,10 @@ const file = (name: string) => `/julljud/${name}.mp3`;
  * gitignorerad, skickas till PROD med tar-steget i docs/DEPLOYMENT.md) och kräver inloggning. Aldrig i web/public.
  */
 const PROTECTED_EFFECTS = new Set(['cyberman-fotsteg', 'cyberman-rost', 'dalek-aktivering', 'dalek-brum', 'dovt-pip', 'hjartslag', 'is-spricker', 'katt-andning', 'katt-spinn', 'katt-vaknar', 'klocktorn-slag', 'klonk', 'knackning', 'nodsignal', 'platkrasch', 'snosteg', 'sonic', 'tardis-avfard', 'tardis-dorr', 'tardis-larm', 'tardis-materialisering', 'tardis-spakar', 'trott-pip']);
-const effectFile = (name: string) => (PROTECTED_EFFECTS.has(name) ? `/api/protected/doctorwho/${name}.mp3` : file(name));
+/** Övriga BBC Sound Effects (RemArc-licens, endast privat bruk): protected/bbc/, gitignorerad, samma hantering. */
+const PROTECTED_BBC = new Set(['lu-kyrkklocka', 'lu-tandsticka', 'lu-tandsticka2', 'lu-springsteg']);
+const effectFile = (name: string) =>
+  PROTECTED_EFFECTS.has(name) ? `/api/protected/doctorwho/${name}.mp3` : PROTECTED_BBC.has(name) ? `/api/protected/bbc/${name}.mp3` : file(name);
 /** Upphovsrättsskyddad musik (egna köpta kopior) ligger i skyddad lagring och kräver inloggning, se CLAUDE.md. */
 const own = (name: string) => `/api/protected/hp/${name}.mp3`;
 /** Ensam hemma-musiken (lucka 9), samma regler som ovan. */
@@ -100,10 +103,17 @@ const TRACKS: Record<AdventureMusic, Track> = {
   // Lucka 13 (Lucia): Kevin MacLeod (CC BY 3.0, Wikimedia Commons). Källor: docs/SOUND-CREDITS.md.
   'lu-midnatt': { src: file('lu-midnatt'), volume: 0.22 },
   'lu-helga-natt': { src: file('lu-helga-natt'), volume: 0.22 },
+  // Eget speldosearrangemang (data/lucka13/verifiering/tipptapp.py), sömlös slinga på 41 s; högre nivå i filen än övriga.
+  'lu-tipp-tapp': { src: file('lu-tipp-tapp'), volume: 0.12 },
   // Lucka 11 (Hogwarts, 2026-12-08): användarens egna filer i protected/hp/. Volymerna är uppmätta (BS.1770) till
   // samma upplevda nivå som övrig Hogwartsmusik; remixen (-12,8 LUFS i filen) ca 2 dB starkare som final.
   'hp-xmas': { src: own('xmas-song'), volume: 0.74, own: true },
   'hp-expecto': { src: own('expecto-patronum'), volume: 0.16, own: true },
+  // Lucka 13 (Lucia), första sidan: Sankta Lucia på piano (public domain, Wikimedia Commons). Filen börjar med 22 s
+  // tystnad och tonas sedan in, så att melodin kommer när Lucia presenteras; -27 LUFS som lu-midnatt.
+  'lu-sankta-lucia': { src: file('lu-sankta-lucia'), volume: 0.22 },
+  // Samma pianoinspelning utan tystnaden i början (berättelsen om Lucias historia, tv-inslaget), -27,5 LUFS.
+  'lu-sankta-lucia-mjuk': { src: file('lu-sankta-lucia-mjuk'), volume: 0.22 },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -240,11 +250,16 @@ export const EFFECTS = {
   'kr-mjau': 'Katt: glatt mjau (Strudel von Bisse)',
   'kr-mjau-kort': 'Katt: litet kvittrande mrrp',
   'kr-spinn': 'Katt: mjukt spinnande (slinga)',
+  // Lucka 13 (Lucia), riktiga inspelningar ur BBC Sound Effects (protected/bbc/).
+  'lu-kyrkklocka': 'Katedralklocka som slår fem',
+  'lu-tandsticka': 'Tändsticka som tänds',
+  'lu-tandsticka2': 'Tändsticka som tänds (en till)',
+  'lu-springsteg': 'Någon springer på stengolv och stannar',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 , 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5, pizzakartong: 0.7, tugga: 0.75, 'buzz-steg': 0.85, skivrepa: 0.6, 'polissiren-bort': 0.45, 'skapbil-start': 0.55, 'kr-kedjor': 0.6, 'kr-kyrkklocka': 0.5, 'kr-skallror': 0.55, 'kr-vral': 0.6, 'kr-nysning': 0.65, 'kr-snoras': 0.65, 'kr-tramp': 0.6, 'kr-slade': 0.55, 'lu-tagsteg': 0.6, 'lu-nysning': 0.6, 'lu-blas-ut': 0.6, 'lu-falsksang': 0.5, 'lu-kaos': 0.55, 'paket-skak': 0.7, 'kr-mjau': 0.6, 'kr-mjau-kort': 0.55, 'kr-spinn': 0.35 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 , 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5, pizzakartong: 0.7, tugga: 0.75, 'buzz-steg': 0.85, skivrepa: 0.6, 'polissiren-bort': 0.45, 'skapbil-start': 0.55, 'kr-kedjor': 0.6, 'kr-kyrkklocka': 0.5, 'kr-skallror': 0.55, 'kr-vral': 0.6, 'kr-nysning': 0.65, 'kr-snoras': 0.65, 'kr-tramp': 0.6, 'kr-slade': 0.55, 'lu-tagsteg': 0.6, 'lu-nysning': 0.6, 'lu-blas-ut': 0.6, 'lu-falsksang': 0.5, 'lu-kaos': 0.55, 'paket-skak': 0.7, 'kr-mjau': 0.6, 'kr-mjau-kort': 0.55, 'kr-spinn': 0.35, 'lu-kyrkklocka': 0.5, 'lu-tandsticka': 0.56, 'lu-tandsticka2': 0.63, 'lu-springsteg': 0.79 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
 const EFFECT_FILE: Partial<Record<Effect, string>> = { 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts', celesta: 'hw-celesta', uggla: 'hw-uggla' };
 /** Uppspelningstakt: snabbare = mer intensivt. */
@@ -611,8 +626,8 @@ export const AMBIENCES = {
   'stora-salen': { label: 'Stora salen vid julmiddagen: avlägset sorl, bägare och brasa (inomhus)', volume: 0.5 },
   // Lucka 12: alpby en vinternatt (ElevenLabs Sound Effects, sömlös slinga på 22 s; nivån satt som slott-korridor, inte uppmätt).
   'alpby-natt': { label: 'Alpby en vinternatt: vind, knarrande trähus och avlägsen kyrkklocka (utomhus)', volume: 0.55 },
-  // Lucka 13: stenkyrka före gryningen (ElevenLabs Sound Effects, sömlös slinga på 22 s; nivån satt som alpby-natt, inte uppmätt).
-  'lucia-morgon': { label: 'Stenkyrka före gryningen: stillhet, fladdrande ljus och knarrande bänkar (inomhus)', volume: 0.55 },
+  // Lucka 13: riktiga inspelningar (Freesound): tom bykyrka, vintervind vid kyrkfönstret och svagt sprakande ljus; sömlös slinga på 50 s, -42 LUFS.
+  'lucia-kyrka': { label: 'Tom stenkyrka en vintermorgon: stillhet, vind vid fönstret och levande ljus (inomhus, riktiga inspelningar)', volume: 0.55 },
 } as const satisfies Record<string, { label: string; volume: number }>;
 export type Ambience = keyof typeof AMBIENCES;
 const isAmbience = (name: string): name is Ambience => name in AMBIENCES;

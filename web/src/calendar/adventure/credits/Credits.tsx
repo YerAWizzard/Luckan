@@ -91,6 +91,7 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'kr-jodler': { title: 'Andachtsjodler (traditionell alpin jul)', author: 'Info des Weltdachverbandes, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Andachtsjodler.ogg', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   'lu-midnatt': { title: 'It Came Upon a Midnight Clear', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:It_Came_Upon_a_Midnight_Clear_(ISRC_USUAN1100191).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   'lu-helga-natt': { title: 'O Holy Night (O helga natt, Adam 1847)', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Oh_Holy_Night_(Kevin_MacLeod)_(ISRC_USUAN1100127).oga', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
+  'lu-tipp-tapp': { title: 'Tomtarnas julnatt (Midnatt råder, 1898), speldosa', author: 'Vilhelm Sefve-Svensson, eget arrangemang för luckan', source: 'https://en.wikipedia.org/wiki/Tomtarnas_julnatt', license: 'Public domain' },
   'merry-christmas': { title: 'We Wish You a Merry Christmas', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:We_Wish_you_a_Merry_Christmas_(ISRC_USUAN1100369).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
   'haga-jul': { title: 'Juleaften, åh hvor er du sød / Nu er det jul igen (78-varvare)', author: 'Det gule Palæs orkester, Köpenhamn (Winner)', source: 'https://archive.org/details/78_juleaften-aah-hvor-er-du-sd-nu-er-det-jul-igen_det-gule-pals-orkester_gbia7038556a', license: 'Äldre inspelning, traditionella melodier. Endast privat bruk' },
   'ha-memory': { title: 'Somewhere in My Memory (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
@@ -101,6 +102,8 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'ha-finale': { title: 'Mom Returns and Finale (Home Alone, 1990)', author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Home_Alone_(soundtrack)', license: HA_PRIVATE },
   'hp-xmas': { title: "Christmas at Hogwarts (Harry Potter and the Sorcerer's Stone, 2001)", author: 'John Williams', source: 'https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(soundtrack)', license: '℗ 2001 Warner Records Inc. Användarens egen kopia, endast privat bruk' },
   'hp-expecto': { title: 'Harry Potter - Expecto Patronum (Goblins From Mars Trap Remix)', author: 'Goblins From Mars (bygger på John Williams filmmusik)', source: 'https://soundcloud.com/goblinsfrommars', license: 'Remix av upphovsrättsskyddad filmmusik. Användarens egen fil, endast privat bruk, granskas före offentlig lansering' },
+  'lu-sankta-lucia': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
+  'lu-sankta-lucia-mjuk': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
@@ -372,8 +375,12 @@ const LU_MEDIA: Record<string, Credit> = {
   Lu13BgKyrka: KR_C('Bakgrund', 'Luciatåg i Vaxholms kyrka', 'Bengt Nyman', "Lucia_in_Vaxholm's_church.jpg", 'CC BY 2.0', CC_BY_2),
   Lu13BgTag: KR_C('Bakgrund', 'Lucia med tärnor, Vaxholm 2017', 'Bengt Nyman', 'Lucia_2017_D81_4616_(39002373982).jpg', 'CC BY 2.0', CC_BY_2),
   Lu13BgKor: KR_C('Bakgrund', 'Luciakör i Stockholm 2021', 'Vicky Brock', 'Saint_Lucia_Day_choir_in_Stockholm_(51742487089).jpg', 'CC BY-SA 2.0', CC_BY_SA_2),
+  Lu13HistLuciaSicilien: KR_C('Bild i samtalet', 'Sankta Lucia, ca 1473–74 (National Gallery of Art, Washington)', 'Francesco del Cossa', 'Francesco_del_Cossa,_Saint_Lucy,_c._1473-1474,_NGA_369.jpg', 'CC0'),
+  Lu13HistKoberg1848: KR_C('Bild i samtalet', 'Lucedagen på Koberg 1848, akvarell (Nordiska museet)', 'Fritz von Dardel', 'Luciafirande_på_Koberg_i_Västergötland_1848._Akvarell_av_Fritz_von_Dardel_-_Nordiska_museet_-_NMA.0033692.jpg', PD),
+  Lu13HistLucia1928: KR_C('Bild i samtalet', 'Solveig Hedengran, Stockholms lucia 1928 (Stockholmskällan)', 'Jan de Meyere', 'Solveig_Hedengran_Lucia.jpg', PD),
+  Lu13BgLuciafika: KR_C('Bakgrund', 'Luciakaffe på Bar-Lock-Institutet, 13 december 1943 (Stockholmskällan)', 'Okänd fotograf', 'Luciafest_1943.jpg', PD),
   Lu13BgFika: KR_C('Bakgrund', 'Lussekatter med pärlsocker', 'Moberg', 'Lussekatter_med_parlsocker.JPG', 'CC BY-SA 3.0', CC_BY_SA_3),
-  Lu13LuciaPortratt: KR_C('Porträtt', 'Birgit Ridderstedt som Lucia, 1951 (beskuret)', 'C. Erik Ridderstedt', 'Birgit_Ridderstedt_as_%22Saint_Lucy%22_1951.jpg', PD),
+  Lu13LuciaPortratt: KR_C('Porträtt', 'Lucia med ljuskrona och rött band, Vaxholm 2017 (beskuret)', 'Bengt Nyman', 'Lucia_2017_D81_4616_(39002373982).jpg', 'CC BY 2.0', CC_BY_2),
   Lu13NissePortratt: KR_C('Porträtt', 'Tomte med gris och paket, God Jul-kort (beskuret)', NYSTROM, 'Nystrom_God-Jul_22.jpg', PD),
   Lu13ItemLucia: KR_C('Bild', 'Lucia med ljuskrona (beskuren)', 'Bengt Nyman', 'Lucia_2017_D81_4616_(39002373982).jpg', 'CC BY 2.0', CC_BY_2),
   Lu13ItemTarnor: KR_C('Bild', 'Tärnor med ljus (beskuren)', 'Fredrik Magnusson', 'Lucia_procession.jpg', 'CC BY 2.0', CC_BY_2),
@@ -381,7 +388,7 @@ const LU_MEDIA: Record<string, Credit> = {
   Lu13ItemTomtar: KR_C('Bild', 'Tomtar i snön, God Jul-kort (beskuret)', NYSTROM, 'Nystrom_God-Jul_05.jpg', PD),
   Lu13ItemPepparkakor: KR_C('Bild', 'Pepparkaksgubbar (beskuren)', 'Gaetan Lee', 'Gingerbread_men.jpg', 'CC BY 2.0', CC_BY_2),
   Lu13Julkort: KR_C('Julkort', 'Tomten ringer i julklockan, God Jul-kort', NYSTROM, 'Nystrom_God-Jul_21.jpg', PD),
-  Lu13JulkortHalsning: KR_C('Julhälsning', 'God Jul! Tomtar vid grötfatet, kort nr 9458 (Nasjonalbiblioteket)', NYSTROM, 'No._9458._God_Jul!_(24207703498).jpg', PD),
+  Lu13JulkortLucia: KR_C('Julhälsning', 'God Jul! Lucia med ljuskrona, julkort', 'Adèle Söderberg (1880–1916)', 'Adèle_Söderberg_-_Christmas_card.jpg', PD),
 };
 const LU_CLIPS: Credit[] = [
   KR_C('Ljudklipp', 'Santa Lucia (napolitansk sång)', 'Okänd ensemble', 'Santa_Lucia.ogg', 'CC BY-SA 3.0', CC_BY_SA_3),
@@ -389,9 +396,16 @@ const LU_CLIPS: Credit[] = [
   KR_C('Ljudklipp', 'Staffan, Staffan stalledräng (folkinspelning, Svenskt visarkiv SVA BB 5365)', 'Svenskt visarkiv', 'Staffan,_Staffan_stalledräng_-_SMV_-_SVA_BB_5365_25.wav', 'CC0'),
   { kind: 'Ljudklipp', title: 'Jingle Bells (Calm) och Silent Night', author: 'Kevin MacLeod (incompetech.com)', source: 'https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3', license: 'CC BY 3.0', licenseUrl: CC_BY_3 },
 ];
-const LU_VIDEO_NOTE: Credit = { kind: 'Film', title: 'Luciatåg i S:t Johannes kyrka, Malmö 2020 (inbäddad från YouTube)', author: 'Svenska kyrkan Malmö', source: 'https://www.youtube.com/watch?v=MFZWClw6THs', license: 'Inbäddning via YouTube' };
+const LU_TV4: Credit = { kind: 'Film', title: 'Därför firar vi Lucia – historielektion på 3 minuter (Nyhetsmorgon, inbäddad från YouTube)', author: 'TV4 Nyhetsmorgon', source: 'https://www.youtube.com/watch?v=_7S7Y-NaWjM', license: 'Inbäddning via YouTube' };
+const LU_VIDEO_NOTE: Credit = { kind: 'Film', title: 'Sankta Lucia (första minuten, inbäddad från YouTube)', author: 'Theudebrand (YouTube)', source: 'https://www.youtube.com/watch?v=wcCnso0PcAs', license: 'Inbäddning via YouTube' };
 const LU_VOICES: Credit = { kind: 'Röster', title: 'Lucia och tomtenissen Nisse', author: 'ElevenLabs (förinställda röster Sarah och Laura, eleven_v3)', source: 'https://elevenlabs.io/', license: 'ElevenLabs villkor, icke-kommersiellt' };
-const LU_SFX: Credit = { kind: 'Ljudeffekter', title: 'Kyrkans morgonstillhet, luciatågets steg, tumult, nysning, falsk sång och ljus som blåses ut', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const LU_SFX: Credit = { kind: 'Ljudeffekter', title: 'Luciatågets steg, tumult, nysning, falsk sång och ljus som blåses ut', author: 'Skapade med ElevenLabs Sound Effects', source: 'https://elevenlabs.io/sound-effects', license: 'ElevenLabs villkor, icke-kommersiellt' };
+const LU_BBC: Credit = { kind: 'Ljudeffekter', title: 'Kyrkklockan som slår fem, tändstickor och springande steg (riktiga inspelningar)', author: 'BBC Sound Effects', source: 'https://sound-effects.bbcrewind.co.uk/', license: 'RemArc-licens, endast privat bruk' };
+const LU_KYRKA: Credit[] = [
+  { kind: 'Atmosfär', title: 'Room-tone empty church in village Bokhoven (tom kyrka)', author: 'klankbeeld (Freesound)', source: 'https://freesound.org/people/klankbeeld/sounds/788451/', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+  { kind: 'Atmosfär', title: 'Vind vid fönstret i en tom kyrka på vintern', author: 'Tonmeister88 (Freesound)', source: 'https://freesound.org/people/Tonmeister88/sounds/557380/', license: 'CC0' },
+  { kind: 'Atmosfär', title: 'Levande ljus (candle flame)', author: 'roisin.gleeson (Freesound)', source: 'https://freesound.org/people/roisin.gleeson/sounds/680474/', license: 'CC0' },
+];
 const LU_FONT: Credit = { kind: 'Typsnitt', title: 'EB Garamond', author: 'Georg Duffner och Octavio Pardo (Google Fonts)', source: 'https://fonts.google.com/specimen/EB+Garamond', license: 'SIL Open Font License 1.1', licenseUrl: 'https://openfontlicense.org/' };
 function luciaCredits(step: AdventureStepView): Credit[] {
   const ids = new Set<string>();
@@ -402,11 +416,15 @@ function luciaCredits(step: AdventureStepView): Credit[] {
   if (step.giftMediaId) ids.add(step.giftMediaId);
   if (step.greeting?.mediaId) ids.add(step.greeting.mediaId);
   if (step.kind === 'quiz') ids.add('Lu13LuciaPortratt');
+  // Historiska bilder på replikerna ([bild: id]) i Ljuset i mörkret.
+  for (const m of (step.text ?? '').matchAll(/\[bild:\s*(Lu13\w+)\]/g)) ids.add(m[1]);
   const out: Credit[] = [...ids].filter((id) => LU_MEDIA[id]).map((id) => LU_MEDIA[id]);
   if (step.kind === 'quiz' && step.questions?.some((q) => q.audio)) out.push(...LU_CLIPS);
-  if (step.kind === 'video') out.push(LU_VIDEO_NOTE);
+  if (step.kind === 'video') out.push(step.id === 'varfor' ? LU_TV4 : LU_VIDEO_NOTE);
   if (step.kind === 'story' || step.kind === 'score' || step.kind === 'quiz' || step.kind === 'puzzle' || step.kind === 'reward') out.push(LU_VOICES);
   if (step.kind === 'story' || step.kind === 'puzzle') out.push(LU_SFX);
+  if (step.id === 'morkret') out.push(LU_BBC);
+  if (step.ambience === 'lucia-kyrka') out.push(...LU_KYRKA);
   out.push(LU_FONT);
   return out;
 }
