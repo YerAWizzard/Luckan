@@ -229,10 +229,16 @@ export function audioContext(): AudioContext | null {
  * ligger kvar på 1): musiken spelades då alltid på full styrka och sänktes aldrig under repliker, och uttoningar som
  * väntade på volymen 0 tog aldrig slut. Där styrs volymen i stället med en GainNode i den gemensamma ljudmotorn (samma
  * lösning som castleAudio och sleighAudio). Övriga webbläsare använder volume precis som förut.
+ *
+ * iOS känns igen på enheten, inte genom att läsa tillbaka volymen: nyare WebKit visar det nya värdet direkt och
+ * återställer det först efteråt (HTMLMediaElement::setVolume), så provet nedan ser olåst ut på en iPhone. iPadOS
+ * uppger sig vara en Mac men har pekskärm. Provet finns kvar för äldre webbläsare som avvisar värdet direkt.
  */
 export const volumeLocked = (() => {
   try {
     if (typeof Audio === 'undefined') return false;
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return true;
     const a = new Audio();
     a.volume = 0.5;
     return Math.abs(a.volume - 0.5) > 0.01;
