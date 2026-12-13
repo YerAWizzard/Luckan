@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { mediaUrl } from '../../api';
 import type { AdventureStepView, ReplayButtonMode } from '../../types';
 import { Dialog } from './quiz/QuizParts';
-import { effectEnded, playEffect, sound, type Playback } from '../sound';
+import { effectEnded, leaveEffect, playEffect, sound, type Playback } from '../sound';
 import { voiceUrl } from '../voice';
 /** [undertext: …] sist i stycket: översättning som visas under repliken (rösten läser repliken, inte undertexten). */
 import { SUB } from './subtitle';
@@ -12,10 +12,10 @@ const PLAYER = '{namn}';
 const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
 
 type Cue = { name: string; loop: boolean; together: boolean };
-type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; portrait?: string; swell?: 'fram' | 'svag' | 'tyst'; scene: string[]; hold: number; show?: number; sub?: string };
+type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; portrait?: string; swell?: 'fram' | 'stig' | 'svag' | 'tyst'; scene: string[]; hold: number; show?: number; sub?: string };
 /**
  * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
- * repliken, [musik: svag] håller den extra låg (för musik som ska växa fram) och [musik: tyst] tvärstannar den (komisk tystnad); [scen: namn] skickar en händelse
+ * repliken, [musik: stig] gör samma sak men låter den växa fram långsamt (STIG_MS), [musik: svag] håller den extra låg (för musik som ska växa fram) och [musik: tyst] tvärstannar den (komisk tystnad); [scen: namn] skickar en händelse
  * till scenen (onCue), t.ex. att staden vaknar. [vänta: 10] väntar så många sekunder (högst 60) efter repliken innan nästa
  * replik, eller knapparna, kommer – t.ex. för att låta musiken eller ett ljud höras ensamt en stund.
  */
@@ -32,6 +32,8 @@ const DIALOG_DUCK = 0.45;
 const FAINT_DUCK = 0.18;
 /** [musik: tyst]: musiken (och atmosfären) tvärstannar under repliken, t.ex. för en komisk tystnad; tillbaka på nästa replik. */
 const STOP_MS = 90;
+/** [musik: stig]: musiken växer fram så här långsamt, t.ex. när ett brus övergår i musik. */
+const STIG_MS = 2600;
 /** [ljud: paus] mellan två effekter. */
 const PAUSE_MS = 600;
 
@@ -69,7 +71,7 @@ function parse(text: string, names: string[]): Line[] {
           else if (t[1] === 'scen') scene.unshift(t[2]);
           else if (t[1] === 'vänta') hold = Math.min(60, Number(t[2]) || 0) * 1000;
           else if (t[1] === 'visa') show = Math.min(60, Math.max(0, Number(t[2]) || 0)) * 1000;
-          else if (t[2] === 'fram' || t[2] === 'svag' || t[2] === 'tyst') swell = t[2];
+          else if (t[2] === 'fram' || t[2] === 'stig' || t[2] === 'svag' || t[2] === 'tyst') swell = t[2];
           p = p.replace(TAG, '');
         }
       }
@@ -124,6 +126,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
     let cancelled = false;
     let t = 0;
     let spoken: Playback | null = null;
+    const started: { name: string; audio: HTMLAudioElement | null }[] = [];
     // Start i nästa tick: React kör effekter två gånger vid montering i utvecklingsläget (StrictMode). Den första,
     // avbrutna körningen hinner då aldrig starta, så första repliken får sin röst och sina ljud även i TEST.
     const begin = window.setTimeout(() => {
@@ -146,6 +149,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
           if (cancelled) return;
           const a = playEffect(c.name, { duck: true, loop: c.loop });
           audio ??= a;
+          started.push({ name: c.name, audio: a });
           if (c.loop) {
             looping.current = a;
             return;
@@ -155,7 +159,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
         await Promise.all(playing);
       })();
       // Repliken läses upp med inspelad röst om en finns (voiceUrl), samtidigt som ljudeffekten.
-      const started = Date.now();
+      const startedAt = Date.now();
       const voice = line?.speaker
         ? voiceUrl(line.text).then((url) => {
             if (cancelled || !url) return;
@@ -178,7 +182,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       // Nästa replik kommer först när rösten och ljudeffekten har spelat klart och repliken hunnit läsas.
       void Promise.all([voice, effects]).then(() => {
         if (cancelled) return;
-        const read = shown === 0 ? delay : (spoken ? 500 : (lines[shown - 1]?.show ?? readingTime(lines[shown - 1]?.text ?? ''))) - (Date.now() - started);
+        const read = shown === 0 ? delay : (spoken ? 500 : (lines[shown - 1]?.show ?? readingTime(lines[shown - 1]?.text ?? ''))) - (Date.now() - startedAt);
         // Med [visa: n] bestämmer repliken själv sin tid: ingen extra halv sekund efter ljudet (t.ex. [visa: 0] [vänta: 0.1]).
         const floor = lines[shown - 1]?.show !== undefined ? 0 : audio || spoken ? 500 : 0;
         t = window.setTimeout(() => setShown((n) => n + 1), Math.max(floor, read) + (lines[shown - 1]?.hold ?? 0));
@@ -190,6 +194,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       window.clearTimeout(t);
       // Klick till nästa replik: rösten tystnar i stället för att prata i munnen på nästa (sista repliken får tala klart).
       if (!finished) (spoken as Playback | null)?.pause();
+      for (const s of started) leaveEffect(s.name, s.audio);
     };
   }, [shown, run, declined]); // eslint-disable-line react-hooks/exhaustive-deps
   // Autoscroll: den senaste repliken glider mjukt in mitt i bild.
@@ -199,7 +204,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
   // Musiken sänks medan samtalet pågår och höjs igen när det är klart.
   useEffect(() => {
     const swell = lines[shown - 1]?.swell;
-    sound.duck(!finished && shown > 0 && swell !== 'fram', swell === 'tyst' ? 0 : swell === 'svag' ? FAINT_DUCK : DIALOG_DUCK, 'dialog', swell === 'tyst' ? STOP_MS : 500);
+    sound.duck(!finished && shown > 0 && swell !== 'fram' && swell !== 'stig', swell === 'tyst' ? 0 : swell === 'svag' ? FAINT_DUCK : DIALOG_DUCK, 'dialog', swell === 'tyst' ? STOP_MS : swell === 'stig' ? STIG_MS : 500);
   }, [finished, shown, lines]);
   useEffect(() => () => sound.duck(false, DIALOG_DUCK, 'dialog'), []);
   // Fortsätter samtalet (t.ex. nej-grenen) är dialogen inte längre färdigspelad.
@@ -229,6 +234,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
     const cue = cast.find((c) => c.name === name)?.cue;
     return lines.slice(0, shown).some((l) => (cue ? l.scene.includes(cue) || l.speaker === name : l.speaker === name || l.text.includes(name)));
   };
+  /** Talare i casten utan bild (och inte spelaren): en röst utan figur, t.ex. en berättare. Temat kan stilsätta .ds-line--unseen. */
+  const unseen = (name: string) => name !== PLAYER && cast.some((c) => c.name === name && !c.mediaId);
   const side = (name: string | null) => cast.find((c) => c.name === name)?.side ?? 'left';
   /** [porträtt: id] på en replik byter talarens bild från och med den repliken (t.ex. arg → snäll); annars castens bild. */
   const portrait = (name: string, fallback: string) => lines.slice(0, shown).reduce((id, l) => (l.speaker === name && l.portrait ? l.portrait : id), fallback);
@@ -267,7 +274,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       <div className="ds-conversation__lines" aria-live="polite">
         {lines.slice(0, shown).map((l, i) =>
           l.speaker ? (
-            <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)}`}>
+            <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)} ${unseen(l.speaker) ? 'ds-line--unseen' : ''}`}>
               {named(l.text, player)}
               {l.sub && <span className="ds-line__sub">{named(l.sub, player)}</span>}
               {picture(l, i)}

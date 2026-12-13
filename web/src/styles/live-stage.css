@@ -388,3 +388,660 @@
 .live-stage.is-still .live-actor.is-exit-right {
   display: none;
 }
+
+/* --- Kameran (stage.camera): hela världen utom snöfallet åker in mot en punkt. Utan kamera finns ingen extra ruta. --- */
+.live-stage__world {
+  display: contents;
+}
+.live-stage__world.has-camera {
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 3s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+/* Ljus som tänds vid en scenhändelse (stage.lightsShow): ett i taget. */
+.live-stage__light.is-lit-up {
+  animation:
+    live-lit 0.45s ease-out calc(var(--n) * var(--lit-step, 0.17s)) backwards,
+    live-twinkle 1.9s ease-in-out calc(var(--n) * var(--lit-step, 0.17s) + 0.45s) infinite alternate;
+}
+@keyframes live-lit {
+  from {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+/* --- Effekter (stage.effects, StageEffects.tsx). Ytan sätts i procent; delarna ligger inuti. --- */
+.fx {
+  position: absolute;
+  pointer-events: none;
+}
+.fx i {
+  position: absolute;
+  display: block;
+}
+/* Rök: mjuka puffar som stiger från ytans nederkant. */
+.fx--smoke i {
+  left: 50% !important;
+  bottom: 0;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 244, 250, 0.75), rgba(226, 230, 242, 0.3) 45%, transparent 70%);
+  opacity: 0;
+  animation: fx-smoke 6s linear calc(var(--i) * -1.2s) infinite;
+}
+@keyframes fx-smoke {
+  0% {
+    bottom: 0;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.35);
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    bottom: 88%;
+    opacity: 0;
+    transform: translateX(25%) scale(2);
+  }
+}
+/* Varmt sken som fladdrar: fönster, gatlyktor, brasa. */
+.fx--glow {
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 214, 120, 0.85), rgba(255, 164, 60, 0.35) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation:
+    live-fade 1.4s ease-out backwards,
+    fx-glow 2.7s ease-in-out var(--d) infinite alternate;
+}
+@keyframes fx-glow {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.72;
+  }
+  60% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+/* Tassavtryck som trampas fram ett i taget (trampdyna och fyra tår). --p = mindre längre bort. */
+.fx--paws i {
+  width: 4.2%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 58deg;
+  scale: calc(var(--p) * 1) calc(var(--p) * 0.8);
+  border-radius: 48% 48% 44% 44%;
+  background: radial-gradient(ellipse at 50% 72%, rgba(36, 58, 104, 0.82) 0 34%, transparent 37%);
+  animation: fx-paw 0.3s ease-out calc(var(--i) * 0.42s) backwards;
+}
+.fx--paws b {
+  position: absolute;
+  width: 23%;
+  height: 29%;
+  border-radius: 50%;
+  background: rgba(36, 58, 104, 0.82);
+}
+.fx--paws b:nth-child(1) {
+  left: 4%;
+  top: 25%;
+}
+.fx--paws b:nth-child(2) {
+  left: 26%;
+  top: 5%;
+}
+.fx--paws b:nth-child(3) {
+  left: 52%;
+  top: 5%;
+}
+.fx--paws b:nth-child(4) {
+  left: 74%;
+  top: 25%;
+}
+@keyframes fx-paw {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+/* Snöfall i en avgränsad yta, t.ex. utanför ett fönster. */
+.fx--snow {
+  overflow: hidden;
+}
+.fx--snow i {
+  top: -6%;
+  width: calc(2px + var(--s) * 2px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  animation: live-snow calc(3.5s + var(--s) * 2.5s) linear calc(var(--i) * -0.83s) infinite;
+}
+/* Tv-brus: två lager fina ränder som hoppar. */
+.fx--static {
+  overflow: hidden;
+  border-radius: 9% / 12%;
+  transform: skewY(var(--skew));
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.34) 0 1px, rgba(0, 0, 0, 0.5) 1px 3px),
+    repeating-radial-gradient(circle at 17% 32%, #e9edf4 0 0.6px, #20242c 1.1px 1.9px);
+  background-size:
+    100% 100%,
+    71px 53px;
+  animation:
+    /* Bildröret vaknar strax efter klicket (ljudet tv-pa). */
+    fx-crt 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) 0.45s backwards,
+    fx-static 0.16s steps(1) infinite;
+}
+@keyframes fx-static {
+  0% {
+    background-position:
+      0 0,
+      0 0;
+    filter: brightness(0.9);
+  }
+  25% {
+    background-position:
+      0 2px,
+      -31px 17px;
+    filter: brightness(1.25);
+  }
+  50% {
+    background-position:
+      0 1px,
+      23px -29px;
+    filter: brightness(0.75);
+  }
+  75% {
+    background-position:
+      0 3px,
+      -11px 41px;
+    filter: brightness(1.1);
+  }
+}
+@keyframes fx-crt {
+  0% {
+    clip-path: inset(49.5% 45% 49.5% 45%);
+  }
+  45% {
+    clip-path: inset(49% 0 49% 0);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+/* Bild som tonas in. crt: i en gammal tv-ruta, med linjer, sken och rundade hörn. */
+.fx--picture {
+  overflow: hidden;
+  transform: skewY(var(--skew));
+  animation: live-fade 1.8s ease-in-out backwards;
+}
+.live-stage .fx--picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+}
+.fx--picture.fx--crt {
+  border-radius: 9% / 12%;
+  box-shadow: 0 0 34px 8px rgba(170, 205, 255, 0.4);
+  animation: fx-tune 0.9s steps(7) backwards;
+}
+.fx--picture.fx--crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 32% 20%, rgba(255, 255, 255, 0.26), transparent 46%),
+    radial-gradient(ellipse, transparent 62%, rgba(0, 0, 0, 0.5));
+  animation: fx-flicker 3.1s steps(6) infinite;
+}
+@keyframes fx-tune {
+  0% {
+    opacity: 0;
+    translate: 0 -24%;
+  }
+  40% {
+    opacity: 0.6;
+    translate: 0 14%;
+  }
+  70% {
+    opacity: 0.8;
+    translate: 0 -6%;
+  }
+}
+@keyframes fx-flicker {
+  50% {
+    opacity: 0.8;
+  }
+}
+/*
+ * Takras (avalanche): många små snökorn i olika storlek och form som faller och slår ned 0,8 s efter start, pulvermoln
+ * (b) som väller upp vid nedslaget och en oregelbunden snövall (::before och ::after) som växer fram och blir liggande
+ * i ytans nederkant.
+ */
+.fx--avalanche::before,
+.fx--avalanche::after {
+  content: '';
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -2%;
+  transform-origin: 50% 100%;
+  /* Driva av mjuka, överlappande kullar: ojämn överkant, avtunnade sidor och en mjuk övergång mot marken. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to top, transparent 0, #000 9%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14%, #000 86%, transparent 100%), linear-gradient(to top, transparent 0, #000 9%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+/* Bakre driva: blåare och lägre kontrast, ger djup. Kullarna är breda och olika höga, så att överkanten blir ojämn. */
+.fx--avalanche::after {
+  height: 44%;
+  background:
+    radial-gradient(ellipse 24% 52% at 8% 100%, #d6e3f4 0, #c4d6ec 70%, rgba(176, 197, 226, 0) 100%),
+    radial-gradient(ellipse 22% 100% at 30% 100%, #e3ecf8 0, #cbdbef 68%, rgba(176, 197, 226, 0) 100%),
+    radial-gradient(ellipse 20% 66% at 52% 100%, #dae6f5 0, #c4d5ec 70%, rgba(176, 197, 226, 0) 100%),
+    radial-gradient(ellipse 24% 86% at 72% 100%, #e5eef9 0, #cddcf0 68%, rgba(176, 197, 226, 0) 100%),
+    radial-gradient(ellipse 22% 48% at 93% 100%, #d8e5f5 0, #c4d6ec 70%, rgba(176, 197, 226, 0) 100%);
+  animation: fx-berm 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.8s backwards;
+}
+/* Främre driva: ljusare kullar med blåvit skugga mot marken, täcker trions fötter. */
+.fx--avalanche::before {
+  z-index: 1;
+  height: 34%;
+  background:
+    radial-gradient(ellipse 15% 44% at 6% 100%, #f6f9fd 0, #e0eaf7 70%, rgba(190, 208, 232, 0) 100%),
+    radial-gradient(ellipse 19% 100% at 24% 100%, #fff 0, #f1f6fc 40%, #d3e0f2 78%, rgba(190, 208, 232, 0) 100%),
+    radial-gradient(ellipse 12% 58% at 40% 100%, #fcfeff 0, #e9f0fa 55%, rgba(190, 208, 232, 0) 100%),
+    radial-gradient(ellipse 21% 82% at 57% 100%, #fff 0, #f0f5fc 42%, #d1dff2 78%, rgba(190, 208, 232, 0) 100%),
+    radial-gradient(ellipse 13% 38% at 75% 100%, #f8fbfe 0, #e4edf8 65%, rgba(190, 208, 232, 0) 100%),
+    radial-gradient(ellipse 15% 62% at 90% 100%, #fff 0, #eef4fb 50%, rgba(190, 208, 232, 0) 100%),
+    linear-gradient(to top, rgba(160, 185, 220, 0.6), rgba(160, 185, 220, 0) 45%);
+  animation: fx-berm 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.9s backwards;
+}
+@keyframes fx-berm {
+  from {
+    transform: scaleY(0);
+  }
+}
+.fx--avalanche i {
+  top: 0;
+  width: calc(1px + var(--s) * 5px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff, #dbe6f5 75%);
+  opacity: 0;
+  animation:
+    fx-fall 0.58s cubic-bezier(0.5, 0, 0.9, 0.6) calc(var(--d) * 0.2) both,
+    fx-melt 0.5s ease-in 1s forwards;
+}
+.fx--avalanche i:nth-child(3n + 1) {
+  aspect-ratio: 1.5;
+  border-radius: 45% 55% 40% 60%;
+}
+.fx--avalanche i:nth-child(4n + 2) {
+  clip-path: polygon(50% 0, 100% 40%, 80% 100%, 20% 100%, 0 40%);
+  border-radius: 0;
+}
+.fx--avalanche i:nth-child(5n + 3) {
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  border-radius: 0;
+  background: #fff;
+}
+@keyframes fx-fall {
+  0% {
+    top: 0;
+    opacity: 0;
+    rotate: 0deg;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(90% - var(--s) * 8%);
+    opacity: 1;
+    rotate: var(--a);
+  }
+}
+@keyframes fx-melt {
+  to {
+    opacity: 0;
+  }
+}
+.fx--avalanche b {
+  position: absolute;
+  bottom: 4%;
+  left: calc(var(--k) * 15% - 8%);
+  width: 34%;
+  aspect-ratio: 1.3;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 250, 255, 0.9), rgba(226, 236, 250, 0.45) 50%, transparent 72%);
+  opacity: 0;
+  animation: fx-dust 2.4s ease-out calc(0.8s + var(--k) * 0.06s) both;
+}
+@keyframes fx-dust {
+  0% {
+    opacity: 0;
+    transform: translateY(20%) scale(0.3);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--k) * 6% - 12%), -90%) scale(1.9);
+  }
+}
+/* Glitter: gnistor åt alla håll från ytans mitt, en gång. */
+.fx--burst i {
+  left: 50% !important;
+  top: 60%;
+  width: calc(3px + var(--s) * 5px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe9a8;
+  box-shadow: 0 0 10px 3px rgba(255, 205, 100, 0.8);
+  opacity: 0;
+  animation: fx-burst 1.5s cubic-bezier(0.1, 0.7, 0.3, 1) calc(var(--d) * 0.35) both;
+}
+@keyframes fx-burst {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(calc(50px + var(--s) * 90px)) scale(0.3);
+  }
+}
+/* Mörker (dark): ytan mörknar mjukt med ett varmt sken i mitten, som från ett tänt stearinljus. Försvinner när hide inträffar. */
+.fx--dark {
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(255, 196, 110, 0.2) 0, rgba(255, 160, 70, 0.07) 13%, transparent 28%),
+    radial-gradient(ellipse at 50% 55%, rgba(5, 6, 16, 0.12) 0, rgba(5, 6, 16, 0.55) 20%, rgba(5, 6, 16, 0.9) 55%);
+  animation: live-fade 1.2s ease-out backwards;
+}
+.fx--dark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 190, 100, 0.55) 0, rgba(255, 150, 60, 0.18) 9%, transparent 22%);
+  mix-blend-mode: screen;
+  animation: fx-candle 1.7s ease-in-out infinite alternate;
+}
+@keyframes fx-candle {
+  0% {
+    opacity: 0.7;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+/* Skakning (quake): hela scenen skakar 0,7 s när effekten visas. Själva ytan syns inte. */
+.fx--quake {
+  visibility: hidden;
+}
+.live-stage__world:has(.fx--quake) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  animation: fx-quake 0.7s linear;
+}
+@keyframes fx-quake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  10% {
+    translate: -7px 4px;
+  }
+  22% {
+    translate: 6px -5px;
+  }
+  34% {
+    translate: -5px -3px;
+  }
+  46% {
+    translate: 5px 4px;
+  }
+  58% {
+    translate: -3px 3px;
+  }
+  72% {
+    translate: 3px -2px;
+  }
+  86% {
+    translate: -1px 1px;
+  }
+}
+/* Teven i filmsteget (vyvarianten tv, Video.tsx): lika mycket luft runt om i kortet och mellan teven och texten. */
+.video-card:has(> .tv-set) {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-3);
+}
+.tv-set {
+  position: relative;
+  width: min(100%, calc(clamp(200px, 100dvh - 24rem, 54dvh) * 16 / 9));
+  margin-inline: auto;
+}
+.live-stage--tv {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ds-radius-md, 14px);
+  background: #101a24;
+}
+.tv-set__play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 13%, 92px);
+  aspect-ratio: 1;
+  padding: 0 0 0 4px;
+  border: 3px solid #fff6e1;
+  border-radius: 50%;
+  background: rgba(20, 24, 34, 0.72);
+  color: #fff6e1;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  translate: -50% -50%;
+  animation: live-fade 0.7s ease-out 3.4s backwards;
+}
+.tv-set__play:is(:hover, :focus-visible) {
+  background: rgba(150, 34, 28, 0.92);
+}
+.adventure__step .tv-set__note {
+  margin-block: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Reducerad rörelse: skeendena visas i sitt slutläge, rök och glitter utelämnas. */
+.live-stage.is-still .live-stage__world {
+  transition: none;
+}
+.live-stage.is-still .fx--avalanche :is(i, b) {
+  display: none;
+}
+.live-stage.is-still .fx--avalanche::before,
+.live-stage.is-still .fx--avalanche::after {
+  animation: none;
+}
+.live-stage.is-still .fx--dark,
+.live-stage.is-still .fx--dark::after,
+.live-stage.is-still .live-stage__world:has(.fx--quake) {
+  animation: none;
+}
+.live-stage.is-still .fx--static {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-set__play {
+    animation: none;
+  }
+}
+
+/* --- Fler effekter: ghost (kallt, blekt ljus som svävar), warm (kall och mörk till varm på 4 s), portal (virvel av ljus), grain (filmkorn och repor). --- */
+.fx--ghost {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 35% 45%, rgba(214, 234, 255, 0.55), transparent 55%),
+    radial-gradient(ellipse at 68% 58%, rgba(190, 215, 255, 0.4), transparent 50%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+  animation:
+    live-fade 1.6s ease-out backwards,
+    fx-ghost 7s ease-in-out var(--d) infinite alternate;
+}
+@keyframes fx-ghost {
+  0% {
+    opacity: 0.35;
+    translate: -4% 3%;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0.45;
+    translate: 5% -4%;
+    scale: 1.06;
+  }
+}
+/* Varm: hela ytan går från kall och mörk till varm på 4 s när effekten visas och förblir varm. */
+.fx--warm {
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 178, 90, 0.34), rgba(255, 140, 60, 0.1) 60%, transparent 85%);
+  mix-blend-mode: screen;
+  animation: fx-warm-in 4s ease-in-out backwards;
+}
+.fx--warm::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 22, 48, 0.62);
+  animation: fx-warm-cold 4s ease-in-out forwards;
+}
+@keyframes fx-warm-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fx-warm-cold {
+  to {
+    opacity: 0;
+  }
+}
+/* Portal: en virvel av ljus över ytan som snurrar upp och tonar ut. */
+.fx--portal {
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent, rgba(160, 235, 255, 0.85), transparent 28%, rgba(255, 224, 160, 0.8) 50%, transparent 72%, rgba(190, 150, 255, 0.8), transparent);
+  -webkit-mask-image: radial-gradient(circle, transparent 8%, #000 30%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 8%, #000 30%, transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: fx-portal 3.6s ease-in-out forwards;
+}
+@keyframes fx-portal {
+  0% {
+    opacity: 0;
+    rotate: 0deg;
+    scale: 0.2;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    rotate: 540deg;
+    scale: 1.5;
+  }
+}
+/* Filmkorn och repor: brus och lodräta repor som hoppar till i takt med filmen. */
+.fx--grain {
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  animation: fx-grain 0.5s steps(5) infinite;
+}
+.fx--grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 18%, rgba(255, 255, 255, 0.5) 18.2%, transparent 18.5%),
+    linear-gradient(90deg, transparent 71%, rgba(255, 255, 255, 0.35) 71.15%, transparent 71.4%);
+  animation: fx-scratch 1.3s steps(4) infinite;
+}
+@keyframes fx-grain {
+  0% {
+    background-position: 0 0;
+  }
+  20% {
+    background-position: -37px 21px;
+  }
+  40% {
+    background-position: 52px -18px;
+  }
+  60% {
+    background-position: -14px -46px;
+  }
+  80% {
+    background-position: 30px 40px;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes fx-scratch {
+  0%,
+  100% {
+    translate: 0 0;
+    opacity: 0.9;
+  }
+  25% {
+    translate: 23% 0;
+    opacity: 0.4;
+  }
+  50% {
+    translate: -9% 0;
+    opacity: 0.8;
+  }
+  75% {
+    translate: 41% 0;
+    opacity: 0.2;
+  }
+}
+.live-stage.is-still :is(.fx--ghost, .fx--grain, .fx--grain::after) {
+  animation: none;
+}
+.live-stage.is-still .fx--warm,
+.live-stage.is-still .fx--warm::before,
+.live-stage.is-still .fx--portal {
+  animation: none;
+}
+.live-stage.is-still .fx--warm::before,
+.live-stage.is-still .fx--portal {
+  opacity: 0;
+}

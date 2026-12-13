@@ -104,6 +104,8 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'hp-expecto': { title: 'Harry Potter - Expecto Patronum (Goblins From Mars Trap Remix)', author: 'Goblins From Mars (bygger på John Williams filmmusik)', source: 'https://soundcloud.com/goblinsfrommars', license: 'Remix av upphovsrättsskyddad filmmusik. Användarens egen fil, endast privat bruk, granskas före offentlig lansering' },
   'lu-sankta-lucia': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
   'lu-sankta-lucia-mjuk': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
+  'sv-jul-igen': { title: 'Nu är det jul igen och Anders Perssons stuga (78-varvare)', author: 'Farbror Sven Olof med pianoackompanjemang, Svenskt visarkiv/Musikverket', source: 'https://commons.wikimedia.org/wiki/File:Nu_är_det_jul_igen_-_Anders_Perssons_stuga_-_SMV_-_MM78_1946A.wav', license: 'CC0' },
+  'sv-juldagsmorgon': { title: 'När juldagsmorgon glimmar (78-varvare)', author: 'Polyphon-kvartetten, Svenskt visarkiv/Musikverket', source: 'https://commons.wikimedia.org/wiki/File:När_juldagsmorgon_glimmar_-_SMV_-_78F_0227B.wav', license: 'CC0' },
 };
 
 const CREST: Credit = { kind: 'Bild', title: 'Hogwarts vapen (Hogwarts Crest)', author: 'MinaLima, Warner Bros. (harrypotter.com)', source: 'https://www.harrypotter.com/features/the-macusa-seal-and-other-emblems-of-the-wizarding-world', license: '© & TM Warner Bros. Entertainment Inc. Privat bruk, granskas före offentlig lansering' };
@@ -144,6 +146,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'bean') out.push(...beanCredits(step));
   if (theme === 'krampus') out.push(...krampusCredits(step));
   if (theme === 'lucia') out.push(...luciaCredits(step));
+  if (theme === 'kattjul') out.push(...kattjulCredits(step));
   if (theme === 'hogwarts') out.push(...hp10Credits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
@@ -427,4 +430,51 @@ function luciaCredits(step: AdventureStepView): Credit[] {
   if (step.ambience === 'lucia-kyrka') out.push(...LU_KYRKA);
   out.push(LU_FONT);
   return out;
+}
+
+/* Lucka 14 (Jul på Åsgränd, Pelle Svanslös): pappkalendern från 1997 i original och bilder från Wikimedia Commons. */
+const KJ_KALENDER = KR_C('Figurer och gränd', 'Pelle Svanslös, TVs och radions julkalender 1997 (beskuren, figurerna friställda)', 'Ellen Auensen, Gotlands museum', 'Pelle_Svanslös_papperskalender.jpg', 'CC BY 4.0, endast privat bruk tills konstnärens rätt är klarlagd', CC_BY_4);
+const KJ_BAKSIDA: Credit = { ...KJ_KALENDER, title: 'Kalenderns baksida med figurerna, 1997 (friställda)', source: 'https://commons.wikimedia.org/wiki/File:TVs_och_radions_julkalender_1997_baksida.jpg' };
+const KJ_STADEN = KR_C('Bakgrund', 'Uppsala Cathedral in February (beskuren)', 'Andrew Friberg', 'Uppsala_Cathedral_in_February.jpg', 'CC BY-SA 4.0', CC_BY_SA_4);
+const KJ_HUSET = KR_C('Bakgrund', 'Pelle Svanslös hus (beskuren)', 'Ojan', 'Pelle_Svanslös_hus.jpg', PD);
+const KJ_RUMMET = KR_C('Bakgrund', 'Joulukuusi (Julgranen), 1930 (beskuren)', 'Dora Wahlroos', 'Dora_Wahlroos_Joulukuusi_1930.jpg', PD);
+const KJ_TV = KR_C('Teven', 'Trinitron KV-1320UB (friställd)', 'The Science Museum UK', 'Trinitron_KV-1320UB_front.jpg', 'CC BY 4.0', CC_BY_4);
+const KJ_STAKE = KR_C('Ljusstaken', 'Den elektriska juljusstaken (friställd)', 'Tekniska museet', 'Den_elektriska_juljusstaken.jpg', 'CC BY 4.0', CC_BY_4);
+const KJ_PAKET = KR_C('Julklappar', 'Christmas gifts or presents (friställda)', 'Bim24', 'Christmas_gifts_or_presents.jpg', 'CC0');
+const KJ_ASK = KR_C('Öppnat paket', 'Open Pink Gift Box with White Ribbon (friställt, omfärgat till rött)', 'Jpquidores', 'Open_Pink_Gifft_Box_with_White_Ribbon.JPG', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.sv');
+const KJ_BRUS: Credit = { kind: 'Ljudeffekt', title: 'Teven slås på (CRT monitor turns on)', author: 'Darklanlan, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:CRT_monitor_turns_on.ogg', license: 'CC0' };
+const KJ_BBC: Credit = { ...LU_BBC, title: 'Tv-brus och tv-störningar, strömbrytare, öppen spis, tickande klocka och jamande (riktiga inspelningar)' };
+const KJ_TEVE = [KJ_RUMMET, KJ_TV, KJ_STAKE, KJ_KALENDER, KJ_BRUS, KJ_BBC];
+const KJ_KOKET = KR_C('Bakgrund', 'Köket (Carl Larsson, 1898, beskuren)', 'Carl Larsson', 'Köket_av_Carl_Larsson_1898.jpg', PD);
+const KJ_JULAFTON = KR_C('Bakgrund', 'Julaftonen (Carl Larsson, 1904, beskuren)', 'Carl Larsson', 'Julaftonen_av_Carl_Larsson_1904.jpg', PD);
+const KJ_VINTER = KR_C('Bakgrund', 'Winter Moonlight (Gustaf Fjæstad, 1895, beskuren)', 'Gustaf Fjæstad', 'Gustaf_Fjæstad_-_Winter_Moonlight_-_NM_1628_-_Nationalmuseum.jpg', PD);
+const KJ_CH = (id: string, title: string): Credit => KR_C('Julgransprydnad', `${title} (friställd)`, 'Cooper Hewitt', `Ornament,_Christmas_(USA),_1850–99_(CH_${id}).jpg`, PD);
+const KJ_HALM = (file: string, title: string): Credit => KR_C('Julgransprydnad', `${title} (friställd)`, 'Avery Jensen', file, 'CC BY-SA 4.0', CC_BY_SA_4);
+const KJ_JULKORT2 = [KJ_VINTER, KJ_BAKSIDA, KJ_PAKET];
+const KJ_MEDIA: Record<string, Credit[]> = {
+  Kj14BgTvrum: KJ_TEVE,
+  Kj14BgStaden: [KJ_STADEN],
+  Kj14BgHuset: [KJ_HUSET],
+  Kj14BgGrand: [KJ_KALENDER],
+  Kj14BgGanget: [KJ_KALENDER],
+  Kj14Julkort: [KJ_KALENDER],
+  Kj14BgJulrum: [KJ_RUMMET],
+  Kj14Paket: [KJ_PAKET],
+  Kj14PaketOppet: [KJ_ASK],
+  Kj14BgKok: [KJ_KOKET],
+  Kj14BgBord: [KJ_JULAFTON],
+  Kj14BgVinter: [KJ_VINTER],
+  Kj14Julkort2: KJ_JULKORT2,
+  Kj14TrionByst: [KJ_BAKSIDA],
+  Kj14PyntHund: [KJ_CH('18409259', 'Pyntad hund')],
+  Kj14PyntApple: [KJ_CH('18409273', 'Pyntat äpple')],
+  Kj14PyntKorg: [KJ_CH('18409279', 'Pyntad korg')],
+  Kj14PyntBock: [KJ_HALM('Julbock_-_straw_goat_-_9901_3.jpg', 'Halmbock')],
+  Kj14PyntStjarna: [KJ_HALM('Straw_Yule_ornament_-_9907_1.jpg', 'Halmstjärna')],
+  Kj14PyntFlinga: [KJ_HALM('Straw_Yule_ornament_-_snowflake_-_9905_1.jpg', 'Halmflinga')],
+  ...Object.fromEntries(['Pelle', 'Maja', 'Trion', 'PPelle', 'PMaja', 'PMans', 'PBillBull'].map((k) => [`Kj14${k}`, [KJ_BAKSIDA]])),
+};
+function kattjulCredits(step: AdventureStepView): Credit[] {
+  const ids = [step.mediaId, step.backdropMediaId, step.giftMediaId, ...(step.stage?.effects ?? []).map((e) => e.mediaId), ...(step.stage?.actors ?? []).map((a) => a.mediaId), ...(step.people ?? []).map((p) => p.mediaId), step.kind === 'quiz' ? 'Kj14PMaja' : null];
+  return [...new Set(ids.flatMap((id) => (id && KJ_MEDIA[id]) || []))].concat(LU_FONT);
 }

@@ -406,6 +406,31 @@ describe('Adventskalendern API', () => {
     await act('explode', [fridaInfo.id], [3]).expect(400);
   });
 
+  it('Val: svar och värde är tomma före valet, rätt efter, och {val} blir värdet', async () => {
+    const url = `/api/admin/calendars/${calId}/progress`;
+    const door = doors[3];
+    const steps = [
+      { id: 'val', kind: 'choice', title: 'Välj', alternatives: [{ label: 'Vanlig', reply: 'Bra val', text: 'Beskrivning', value: 'Vanlig film' }, { label: 'Hemlig', reply: 'Överraskning!', value: 'Hemliga filmen' }] },
+      { id: 'pris', kind: 'reward', title: 'Biljett', text: 'Du ser {val}', voucherText: 'Biobiljett till {val}', code: 'KOD-9' },
+    ];
+    await admin.put(`/api/admin/calendars/${calId}/doors/${door.id}/blocks`).set(H).send({ blocks: [{ type: 'adventure', data: { title: 'Val', steps } }] }).expect(200);
+    await admin.post(url).set(H).send({ action: 'open', userIds: [fridaInfo.id], doorIds: [door.id] }).expect(200);
+    const get = async () => (await frida.get(`/api/calendars/${calId}/doors/${door.id}`)).body.blocks[0];
+    const block = await get();
+    const before = block.data.steps[0].alternatives;
+    expect(before.map((a: { reply: string; value: string }) => [a.reply, a.value])).toEqual([['', ''], ['', '']]);
+    expect(JSON.stringify(block.data)).not.toContain('Hemliga filmen');
+    await frida.post(`/api/calendars/${calId}/blocks/${block.id}/adventure`).set(H).send({ type: 'answer', stepId: 'val', answer: '1' }).expect(200);
+    const after = (await get()).data.steps[0];
+    expect(after.chosen).toBe(1);
+    expect(after.alternatives.map((a: { reply: string; value: string }) => [a.reply, a.value])).toEqual([['', ''], ['Överraskning!', 'Hemliga filmen']]);
+    await frida.post(`/api/calendars/${calId}/blocks/${block.id}/adventure`).set(H).send({ type: 'next', stepId: 'val' }).expect(200);
+    const reward = (await get()).data.steps[1];
+    expect(reward.text).toBe('Du ser Hemliga filmen');
+    expect(reward.voucherText).toBe('Biobiljett till Hemliga filmen');
+    await admin.post(url).set(H).send({ action: 'unopen', userIds: [fridaInfo.id], doorIds: [door.id], reset: true }).expect(200);
+  });
+
   it('låser upp framtida luckor per mottagare och låser dem igen', async () => {
     const url = `/api/admin/calendars/${calId}/progress`;
     const act = (action: string, d: number[]) => admin.post(url).set(H).send({ action, userIds: [olleInfo.id], doorIds: d.map((i) => doors[i].id) });

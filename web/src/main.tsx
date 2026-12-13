@@ -22,6 +22,7 @@ import './styles/bean.css';
 import './styles/homealone.css';
 import './styles/krampus.css';
 import './styles/lucia.css';
+import './styles/kattjul.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';
@@ -29,6 +30,7 @@ import './styles/design-system.css';
 import './styles/step-layout.css';
 import './styles/admin.css';
 import './styles/test-tools.css';
+import './styles/find.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

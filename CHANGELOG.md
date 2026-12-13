@@ -4,6 +4,15 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-14
+> PROD-release 2026-12-14 på användarens begäran: lucka 14 (Jul på Åsgränd, Pelle Svanslös) importeras i PROD. Ingen migrering. Adminarbetet med öppningsstatus, QA-verktygen och modulerna för lucka 16–20 (ocommittade) ingår inte.
+### Tillagt
+- Lucka 14: temat `kattjul`, berättarröst utan figur, Spraks kattsamtal (`phoneStyle` `katt`), ljud och musik enligt `docs/SOUND-CREDITS.md`.
+- Nya stegtyper `guess` (Vem är det?) och `find` (Hitta prydnaderna), vyvarianten `tv` för film, scenens effekter och kamera (`stage.effects`, `stage.camera`) och `backdropMediaId`.
+- Val: `text`, `value` och vyvarianten `ticket` (biobiljetter).
+### Ändrat
+- Val: svar och värde skickas till spelaren först när alternativet är valt. `{val}` fylls även i voucherns texter.
+
 ## [0.5.0] – 2026-12-12
 > PROD-release 2026-12-12 på användarens begäran: lucka 13 (En magisk Luciamorgon) importeras i PROD. Ingen migrering. Adminarbetet med öppningsstatus (Öppna och slutför, ocommittat i `main`, under granskning) ingår inte.
 ### Tillagt

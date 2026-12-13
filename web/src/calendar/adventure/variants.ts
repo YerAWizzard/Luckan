@@ -6,12 +6,13 @@ import type { AdventureTheme } from '../../types';
  */
 export const VARIANTS = {
   chest: { wood: 'Träkista med kodlås (Greveholm)', royal: 'Kunglig kista med guld och damm' },
-  video: { popup: 'Filmruta med popup', hogwarts: 'Hogwarts: höjdanpassad med pergamentfråga' },
+  video: { popup: 'Filmruta med popup', hogwarts: 'Hogwarts: höjdanpassad med pergamentfråga', tv: 'Gammal tv som slås på (levande scen, stage)' },
   quiz: { standard: 'Standard', albert: 'Tv-studio med Albert och Herbert' },
   story: { standard: 'Standard', materialize: 'Figuren materialiseras (blinkar, skakar till, texten kommer efter)', conversation: 'Samtal: figurer till vänster och höger, repliker en i taget', dematerialize: 'Figuren dematerialiseras (tonar bort med blinkande sken, texten kommer efter)' },
   puzzle: { doors: 'Dörrar i en korridor (Greveholm)', tree: 'Julgran: pynt på grenarna', shelf: 'Hylla: paket i en numrerad rad (med bilder)' },
   logic: { grid: 'Rutnät med ✓ och ✗ och lösningstabell', floorplan: 'Planritning: placera saker i rum (anteckningsrutnätet finns kvar)' },
   map: { standard: 'Hitta gömstället (peka ut en plats)', route: 'Följ fotspåren: gå rätt väg genom slottet, plats för plats' },
+  choice: { standard: 'Standard', ticket: 'Biobiljetter' },
   reward: { standard: 'Kort (temats standard)', 'hogwarts-card': 'Hogwarts: ljusen tänds, guldglitter, julkort i kuvert med sigill och dagens present' },
 } as const;
 
@@ -27,6 +28,7 @@ const DEFAULTS: { [K in VariantKind]: (theme: AdventureTheme) => keyof Variants[
   puzzle: () => 'doors',
   logic: () => 'grid',
   map: () => 'standard',
+  choice: () => 'standard',
   reward: () => 'standard',
 };
 

@@ -2,13 +2,15 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import type { StageActor, StageConfig, StageMotion } from '../../../types';
 import { usePrefersReducedMotion } from '../../stage';
+import { StageEffects } from './StageEffects';
 
 /**
  * Levande scen (generell modul, docs/MODULES.md): friställda bilder ovanpå en bakgrundsbild. Varje figur har en
  * vilorörelse (idle) och valfria bildrutor som växlar (t.ex. två danssteg). Handlingar (acts) startar på samtalets
  * scenhändelser ([scen: namn]); den senast utlösta gäller. Figurer med show syns först vid sin scenhändelse och kommer
  * in på sättet enter. lights tindrar på bildens egna ljus. Bara animationer ovanpå riktiga bilder, inga egenritade
- * figurer. Med reducerad rörelse står allt stilla i sitt läge.
+ * figurer. effects lägger rök, sken, tassavtryck, tv-brus m.m. ovanpå bilden och camera åker in mot en punkt vid en
+ * scenhändelse (hela världen utom snöfallet följer med). Med reducerad rörelse står allt stilla i sitt läge.
  */
 const FRAME_MS = 260;
 
@@ -39,6 +41,24 @@ function stateOf(actor: StageActor, cues: string[]): { visible: boolean; motion:
   return { visible, motion: chosen?.motion ?? actor.idle, frames, act };
 }
 
+/** Kamerans läge: den senast utlösta åkningen. null = scenen har ingen kamera (ingen extra ruta i layouten, som förut). */
+function cameraStyle(stage: StageConfig, cues: string[]): CSSProperties | null {
+  const shots = stage.camera ?? [];
+  if (!shots.length) return null;
+  let best = -2;
+  let shot = null as (typeof shots)[number] | null;
+  for (const s of shots) {
+    const at = s.cue ? cues.indexOf(s.cue) : -1;
+    if ((s.cue && at < 0) || at < best) continue;
+    best = at;
+    shot = s;
+  }
+  const { x, y, zoom, s } = shot ?? { x: 50, y: 50, zoom: 1, s: 0 };
+  // Punkten (x, y) hamnar mitt i rutan, men bildens kant dras aldrig in i bild.
+  const shift = (p: number) => Math.max(100 - 100 * zoom, Math.min(0, 50 - p * zoom)).toFixed(2);
+  return { transform: `translate(${shift(x)}%, ${shift(y)}%) scale(${zoom})`, transitionDuration: `${s}s` };
+}
+
 export function LiveStage({ image, stage, cues = [], className = '' }: { image: string | null; stage: StageConfig; cues?: string[]; className?: string }) {
   const reduced = usePrefersReducedMotion();
   const [tick, setTick] = useState(0);
@@ -49,11 +69,15 @@ export function LiveStage({ image, stage, cues = [], className = '' }: { image: 
     const t = window.setInterval(() => setTick((n) => n + 1), FRAME_MS);
     return () => window.clearInterval(t);
   }, [flipping]);
+  const camera = cameraStyle(stage, cues);
+  const lit = !stage.lightsShow || cues.includes(stage.lightsShow);
   return (
     <div className={`live-stage ${reduced ? 'is-still' : ''} ${className}`} aria-hidden="true">
+      <div className={`live-stage__world ${camera ? 'has-camera' : ''}`} style={camera ?? undefined}>
       <div className="live-stage__photo" style={image ? { backgroundImage: `url(${mediaUrl(image)})` } : undefined} />
-      {stage.lights.map((l, i) => (
-        <span key={`l${i}`} className="live-stage__light" style={{ left: `${l.x}%`, top: `${l.y}%`, '--c': l.c, '--s': l.s, '--d': `${(spread(i, 0.618, 0.21) * 2.6).toFixed(2)}s` } as CSSProperties} />
+      <StageEffects effects={stage.effects ?? []} cues={cues} />
+      {lit && stage.lights.map((l, i) => (
+        <span key={`l${i}`} className={`live-stage__light ${stage.lightsShow ? 'is-lit-up' : ''}`} style={{ '--n': i, left: `${l.x}%`, top: `${l.y}%`, '--c': l.c, '--s': l.s, '--d': `${(spread(i, 0.618, 0.21) * 2.6).toFixed(2)}s` } as CSSProperties} />
       ))}
       {stage.actors.map((a, i) => {
         const st = states[i];
@@ -87,6 +111,7 @@ export function LiveStage({ image, stage, cues = [], className = '' }: { image: 
           </div>
         );
       })}
+      </div>
       {stage.snow && !reduced && (
         <div className="live-stage__snow">
           {SNOW.map((s, i) => (

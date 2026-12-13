@@ -82,3 +82,14 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Repliker:** `server/src/voice/lucka13.ts`, genererad ur `data/lucka13-lucia.json` med `node data/lucka13/verifiering/repliker.mjs` (samtalen, pusslets repliker, Lucias ledtrådar i quizet, resultatets fyra reaktioner, julkortets citat och julhälsningens läten). 49 repliker: Lucia 28, Nisse 21. Julhälsningens läten är unika för Nisse ("God jul från Nisse!", "Hihihihi!"), eftersom "God jul!" och "Hihihi!" redan hade filer med andra röster.
 - **Inläsning:** `npm run voice:character -- --character lucia|nisse`. Kontroll: `npx tsx data/lucka13/verifiering/rostkontroll.ts` (0 saknas).
 - **Berättelseregel:** spelaren har inga repliker; Lucia och Nisse talar med varandra och direkt till besökaren. Lite dialog enligt beställningen.
+
+## Lucka 14: Sprak (Piper, 0 credits)
+- **Ring Sprak** (två gånger) har fyra kattiga samtal (`phoneStyle: katt`, `KATT_SCRIPTS` i `server/src/services/quiz.ts`) och en egen kommentar per fråga (`sprak`). Samma Piper-robotröst som i övriga luckor, 131 nya filer.
+- **Inläsning:** `npm run voice:lines -- --file data/lucka14-uppsala.json --generate`. Ändras en fråga, ett alternativ eller ordningen läses bara de nya replikerna in.
+
+## Lucka 14: berättaren (inläst 2026-12-13)
+- **Röst:** "Ola Paulakoski – Deep, Soft and Engaging" (`7UMEOkIJdI4hjmR2SWNq`, biblioteksröst, svensk berättarröst för sagor; sparad i kontot som "Berättaren (lucka 14) Ola P."), `eleven_v3`, `language_code: sv`, inställningar stability 0,5, similarity 0,75, style 0, speaker boost, speed 1.
+- **Repliker:** 48, 3 448 tecken, ordagrant ur `data/lucka14/berattartext.md` (filnamnen är den synliga textens kontrollsumma). Berättaren läser också figurernas repliker (Måns, Bill, Bull, Maja och Pelle citeras i berättarrösten); inga egna röster för figurerna. Kontroll: `npx tsx data/lucka14/verifiering/rostkontroll.ts` (0 saknas).
+- **Kostnad:** 1 858 credits totalt för lucka 14 (354 första omgången, 1 504 för de 39 nya replikerna inklusive nio omtagningar av för långsamma eller tysta filer), bokfört i `data/credits.jsonl`. Inläst med ett engångsskript utanför projektet (samma anrop som `voice:character`).
+- **Nivå (mätt):** de 39 nya filerna är justerade till ca -16 LUFS (några hamnar på -17,1 till -17,5 för att toppen hålls under -1 dB), topp högst -1 dB, justerade i efterhand (webbläsaravkodning, mjuk begränsning, VLC-kodning). De nio första filerna är orörda. Ordagrann transkribering saknas (ingen STT-behörighet): lyssna igenom.
+

@@ -328,3 +328,38 @@ Typsnitt: EB Garamond (befintlig, `web/public/fonts/EBGaramond-Variable.ttf`, SI
 | `Vo5Hogsmeade` | Lucka 5, Julmys i Hogsmeade | utsnitt av `web/public/hogwarts/hogsmeade.webp` | Användarens AI-genererade bild | Användarens egen, privat bruk |
 
 Övriga vouchers återanvänder befintliga biblioteksbilder: lucka 1 `u1SNnbiiw_fGauaA` (Pinchos), lucka 6 `mF4OKQNtNpqX4oby` (TARDIS kontrollrum), lucka 7 `TtBauer1913Glant` (John Bauer, public domain), lucka 15 `KYla445ZfPYtJ7rw` (Jul på Liseberg).
+
+## Lucka 14: Jul på Åsgränd (temat `kattjul`, Pelle Svanslös)
+
+Allt är hämtat från Wikimedia Commons (2026-12-12 och 2026-12-13); länkarna finns i informationsrutan (`KJ_MEDIA` i `credits/Credits.tsx`). Bilderna byggs av `data/lucka14/verifiering/bilder.py`.
+
+| Bild-id | Verk | Upphov | Licens |
+|---|---|---|---|
+| Kj14BgGrand, Kj14BgGanget, Kj14Julkort, Kj14TvBild | [TVs och radions julkalender 1997, Pelle Svanslös (pappkalendern)](https://digitaltmuseum.se/0210213434558), beskuren och uppskalad | Ellen Auensen, foto Gotlands museum | CC BY 4.0, **endast privat bruk**, se nedan |
+| Kj14Pelle, Kj14Maja, Kj14Trion, Kj14PPelle, Kj14PMaja, Kj14PMans, Kj14PBillBull | Kalenderns baksida, figurerna friställda | Ellen Auensen, foto Gotlands museum | CC BY 4.0, **endast privat bruk**, se nedan |
+| Kj14BgStaden | Uppsala Cathedral in February (beskuren) | Andrew Friberg | CC BY-SA 4.0 |
+| Kj14BgHuset | Pelle Svanslös hus (beskuren) | Ojan | Public domain |
+| Kj14BgTvrum, Kj14BgJulrum | Joulukuusi (1930, beskuren) | Dora Wahlroos | Public domain |
+| i Kj14BgTvrum | Trinitron KV-1320UB front (friställd) | The Science Museum UK | CC BY 4.0 |
+| i Kj14BgTvrum | Den elektriska juljusstaken (friställd) | Tekniska museet | CC BY 4.0 |
+| Kj14Paket | Christmas gifts or presents (friställda) | Bim24 | CC0 |
+| Kj14PaketOppet | Open Pink Gifft Box with White Ribbon (friställt, omfärgat till rött) | Jpquidores | CC BY-SA 3.0 (bearbetningen delas med samma licens) |
+| Kj14BgKok | [Köket](https://commons.wikimedia.org/wiki/File:K%C3%B6ket_av_Carl_Larsson_1898.jpg) (1898, beskuren) | Carl Larsson (död 1919) | Public domain |
+| Kj14BgBord | [Julaftonen](https://commons.wikimedia.org/wiki/File:Julaftonen_av_Carl_Larsson_1904.jpg) (1904, beskuren) | Carl Larsson | Public domain |
+| Kj14BgVinter | [Winter Moonlight](https://commons.wikimedia.org/wiki/File:Gustaf_Fj%C3%A6stad_-_Winter_Moonlight_-_NM_1628_-_Nationalmuseum.jpg) (1895, beskuren) | Gustaf Fjæstad (död 1948) | Public domain |
+| Kj14PyntHund | [Ornament, Christmas (CH 18409259)](https://commons.wikimedia.org/wiki/File:Ornament,_Christmas_(USA),_1850%E2%80%9399_(CH_18409259).jpg) (friställd) | Cooper Hewitt, Smithsonian Design Museum | Public domain |
+| Kj14PyntApple | [Ornament, Christmas Tree (CH 18409273)](https://commons.wikimedia.org/wiki/File:Ornament,_Christmas_Tree_(USA),_1850%E2%80%9399_(CH_18409273).jpg) (friställt, skugga borttagen) | Cooper Hewitt | Public domain |
+| Kj14PyntKorg | [Ornament, Christmas Tree (CH 18409279)](https://commons.wikimedia.org/wiki/File:Ornament,_Christmas_Tree_(USA),_1850%E2%80%9399_(CH_18409279).jpg) (friställd, skugga och bakgrund borttagna) | Cooper Hewitt | Public domain |
+| Kj14PyntBock, Kj14PyntStjarna, Kj14PyntFlinga | [Julbock 9901 3](https://commons.wikimedia.org/wiki/File:Julbock_-_straw_goat_-_9901_3.jpg), [Straw Yule ornament 9907 1](https://commons.wikimedia.org/wiki/File:Straw_Yule_ornament_-_9907_1.jpg), [snowflake 9905 1](https://commons.wikimedia.org/wiki/File:Straw_Yule_ornament_-_snowflake_-_9905_1.jpg) (friställda; röd julkula respektive gul rest borttagna) | Avery Jensen | CC BY-SA 4.0 (bearbetningen delas med samma licens) |
+| Kj14TrionByst | Kalenderns baksida, Måns, Bill och Bull som byst | Ellen Auensen, foto Gotlands museum | CC BY 4.0, **endast privat bruk** tills kopplingen till figurernas rättighetsinnehavare är utredd |
+| Kj14Julkort2 | Julkort "God Jul från Åsgränd": kollage av Winter Moonlight (Fjæstad), Pelle, Maja och trion ur kalenderns baksida (Auensen) och julklappar (Bim24, CC0). Typsnitt Pinyon Script och Cinzel Decorative (OFL). Gjort lokalt med `utkast/skript/julkort.py` | se respektive källa | Som ingående delar; **endast privat bruk** (figurerna) |
+| Kj14Julkort3 | Julkort "God Jul från Åsgränd" (används): Joulukuusi (Wahlroos), Pelle, Maja och trion ur kalenderns baksida (Auensen) och julklappar (Bim24, CC0). Typsnitt Pinyon Script och Cinzel Decorative (OFL). Gjort lokalt med `utkast/skript/julkort3.py` | se respektive källa | Som ingående bilder |
+| Kj14TvRam | Tv-ram med genomskinlig ruta, utskuren ur Trinitron KV-1320UB (se Kj14BgTvrum) med `utkast/skript/tvram.py` | The Science Museum UK | CC BY 4.0 |
+
+**Granskas före offentlig lansering:** museet har publicerat kalendern med CC BY 4.0, men det är oklart om licensen omfattar Ellen Auensens egen upphovsrätt och SVT:s och Knutssons rättsinnehavares rätt till figurerna. Används därför bara privat bakom inloggning. Figurerna är originalbilder som bara friställts och rörs med CSS; inget är omritat. På baksidan går det inte att avgöra vem av de två som är Bill respektive Bull, så de visas alltid tillsammans.
+
+**Skyddat material som inte ingår:** bokillustrationerna, stillbilder ur julkalendern och bilder ur filmerna. Det kräver tillstånd av rättsinnehavarna (böckerna, SVT respektive filmproducenterna).
+
+**Film:** [SVT Play, Julkalendern 60 år, avsnitt 38](https://www.svtplay.se/video/82m46LM/julkalendern-60-ar/38-pelle-svanslos-1997), 1 min 52 s. Bara länk: SVT tillåter inte inbäddning, och klippet kan bara ses i Sverige.
+
+**Faktakällor:** svenska Wikipedia (Pelle Svanslös, julkalendern 1997) och [Uppsala universitet](https://www.uu.se/nyheter/2026/2026-05-08-gosta-knutsson---sagofarbrorn-i-uppsala-universitets-kallare).

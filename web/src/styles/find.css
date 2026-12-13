@@ -1,0 +1,225 @@
+/*
+ * Hitta prydnaderna (stegtypen find, Find.tsx): bilden är mörk utom ett ljussken som följer pekaren (--lx, --ly sätts
+ * direkt i DOM). Temat styr färgerna via --find-accent, --find-glow, --find-fg, --find-paper och --find-title-font.
+ */
+/* Samma panelbredd som berättelsestegen, något bredare. */
+.adventure .adventure__step.adventure__step--find {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+@property --find-dk {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.94;
+}
+.find-scene {
+  --find-ar: var(--find-ar-m, 1.4);
+  position: relative;
+  /* Höjden räknas av mot rubrik, räknare, meddelande och knapp, så att hela steget rymmas på skärmen. */
+  width: min(100%, max(280px, calc((100dvh - 30rem) * var(--find-ar))));
+  aspect-ratio: var(--find-ar);
+  margin-inline: auto;
+  overflow: hidden;
+  container-type: size;
+  border: 2px solid var(--find-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--find-paper, #0b1626);
+  /* Lodrät dragning scrollar sidan; vågrät och tryck flyttar ljuset. */
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+@media (min-width: 720px) {
+  .find-scene {
+    --find-ar: 1.7778;
+  }
+}
+/* Bilden i 16:9 med full höjd; på smala skärmar flyttas den så att prydnaderna ligger mitt i utsnittet. */
+.find-canvas {
+  --lx: 50%;
+  --ly: 55%;
+  position: absolute;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  left: clamp(calc(100cqw - 100cqh * 16 / 9), calc(50cqw - var(--find-fx, 0.5) * 100cqh * 16 / 9), 0px);
+  transition: --find-dk 1.4s ease;
+}
+.find-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.find-dark {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 190, 100, 0.2) 0, transparent 14cqh),
+    radial-gradient(circle at var(--lx) var(--ly), rgba(6, 8, 18, 0) 0, rgba(6, 8, 18, calc(var(--find-dk) * 0.3)) 12cqh, rgba(6, 8, 18, var(--find-dk)) 30cqh);
+}
+.find-item {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(var(--w) * 1.7778cqh));
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  translate: -50% -50%;
+}
+.find-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.find-item:focus-visible {
+  outline: 3px solid var(--find-glow, #ffcf80);
+  outline-offset: 2px;
+}
+.find-item[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+/* Hittad: lyser kvar ovanför mörkret. */
+.find-item.is-found {
+  z-index: 3;
+  filter: drop-shadow(0 0 8px var(--find-glow, #ffcf80));
+  animation: find-pop 0.6s ease-out;
+}
+.find-item.is-found::after {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--find-glow, #ffcf80) 55%, transparent), transparent 65%);
+  pointer-events: none;
+  animation: find-glow 2.6s ease-in-out infinite alternate;
+}
+@keyframes find-pop {
+  from {
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.2;
+  }
+}
+@keyframes find-glow {
+  from {
+    opacity: 0.6;
+  }
+}
+/* Ljus som tänds när prydnader hittas (t.ex. granens ljus). */
+.find-light {
+  position: absolute;
+  z-index: 4;
+  width: calc(var(--s) * 2.6cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, var(--c) 28%, transparent 68%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+  transition: opacity 0.8s ease;
+}
+.find-light.is-on {
+  opacity: 1;
+  animation: find-twinkle 1.9s ease-in-out infinite alternate;
+}
+@keyframes find-twinkle {
+  from {
+    opacity: 0.6;
+  }
+}
+.find-msg {
+  /* Reserverar plats för ett meddelande, så att panelen inte hoppar när texten kommer. */
+  display: grid;
+  align-content: start;
+  min-height: 5.5rem;
+}
+.find-msg > * {
+  margin-block: 0;
+}
+.find-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-3, 16px);
+  margin-block: var(--step-gap, 20px);
+}
+.find-count {
+  min-width: 4.5rem;
+  color: var(--find-fg, #fff6e1);
+  font-family: var(--find-title-font, inherit);
+  font-size: var(--ds-fs-indicator, 1.25rem);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .find-canvas {
+    transition: none;
+  }
+  .find-item.is-found,
+  .find-item.is-found::after,
+  .find-light.is-on {
+    animation: none;
+  }
+  .find-light {
+    transition: none;
+  }
+}
+
+/* Läget drift (step.mode): ljus bild där sakerna svävar i mjuka banor runt sin plats (--dx, --dy, --dur, --del per sak). */
+.find-scene--drift {
+  cursor: default;
+}
+.find-scene--drift .find-item:not(.is-found) {
+  animation: find-drift var(--dur, 7s) ease-in-out var(--del, 0s) infinite alternate;
+}
+@keyframes find-drift {
+  0% {
+    transform: translate(calc(var(--dx, 3cqh) * -1), calc(var(--dy, 3cqh) * 0.6));
+  }
+  50% {
+    transform: translate(calc(var(--dx, 3cqh) * 0.4), calc(var(--dy, 3cqh) * -1));
+  }
+  100% {
+    transform: translate(var(--dx, 3cqh), calc(var(--dy, 3cqh) * 0.5));
+  }
+}
+/* Avledare ser ut som övriga saker; bara svaret skiljer. */
+.find-item--decoy {
+  z-index: 1;
+}
+/* Liten bild som följer ljusskenet (t.ex. en lykta). */
+.find-glowimg {
+  position: absolute;
+  z-index: 5;
+  left: var(--lx);
+  top: var(--ly);
+  width: 11cqh;
+  height: 11cqh;
+  object-fit: contain;
+  pointer-events: none;
+  translate: -50% -50%;
+  transition: left 0.18s ease-out, top 0.18s ease-out;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .find-scene--drift .find-item:not(.is-found) {
+    animation: none;
+  }
+  .find-glowimg {
+    transition: none;
+  }
+}

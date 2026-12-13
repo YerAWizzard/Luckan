@@ -1,0 +1,165 @@
+/* Valet som biobiljetter (vyvarianten ticket). Krämfärgat papper, perforerad kontrollremsa, ockra ram.
+   Färgerna kan bytas med variablerna nedan (på .tk-grid eller högre upp). */
+.ds-choices.tk-grid {
+  --tk-paper: #f6ecd2;
+  --tk-ink: #2b2118;
+  --tk-ochre: #b8802a;
+  --tk-green: #14352a;
+  --tk-green-ink: #f3e3b3;
+  --tk-stub: 76px;
+  grid-auto-rows: auto;
+  max-width: 920px;
+  margin-inline: auto;
+}
+@media (min-width: 720px) {
+  .ds-choices.tk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --tk-stub: 88px;
+  }
+}
+
+.ds-choices.tk-grid .ds-choice.tk {
+  --tk-lift: 0px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  height: auto;
+  min-height: 132px;
+  padding: 0;
+  overflow: visible;
+  text-align: left;
+  color: var(--tk-ink);
+  background: var(--tk-paper);
+  border: 3px solid var(--tk-ochre);
+  border-radius: var(--ds-radius-s, 8px);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.28);
+  cursor: pointer;
+  transform: translateY(var(--tk-lift));
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.35s ease, filter 0.35s ease;
+  animation: tk-in 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.ds-choices.tk-grid .ds-choice.tk:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.ds-choices.tk-grid .ds-choice.tk:nth-child(3) {
+  animation-delay: 0.5s;
+}
+.ds-choices.tk-grid .ds-choice.tk:nth-child(4) {
+  animation-delay: 0.75s;
+}
+.ds-choices.tk-grid .ds-choice.tk:not(:disabled):hover,
+.ds-choices.tk-grid .ds-choice.tk:focus-visible {
+  --tk-lift: -4px;
+  box-shadow: 0 12px 20px rgb(0 0 0 / 0.35);
+}
+.ds-choices.tk-grid .ds-choice.tk:focus-visible {
+  outline: 3px solid var(--tk-green-ink);
+  outline-offset: 3px;
+}
+
+.tk__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-space-2, 8px);
+  padding: var(--ds-space-4, 16px) var(--ds-space-4, 16px) var(--ds-space-4, 16px) var(--ds-space-5, 24px);
+  overflow-wrap: normal;
+}
+.tk__label {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tk__text {
+  font-size: 0.85em;
+  line-height: 1.45;
+  opacity: 0.88;
+}
+.tk__mark {
+  font-size: 2.2em;
+  line-height: 1;
+  font-weight: 700;
+}
+
+/* Kontrollremsan: perforerad kant åt vänster och en liten stjärna. */
+.tk__stub {
+  flex: 0 0 var(--tk-stub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 3px dashed var(--tk-ochre);
+  background: rgb(184 128 42 / 0.12);
+  color: var(--tk-ochre);
+  transform-origin: 0 0;
+}
+.tk__star {
+  width: 30px;
+  height: 30px;
+}
+
+/* Den hemliga biljetten: mörkgrön baksida med frågetecken. */
+.ds-choices.tk-grid .ds-choice.tk--secret {
+  color: var(--tk-green-ink);
+  background: var(--tk-green);
+}
+.tk--secret .tk__stub {
+  color: var(--tk-green-ink);
+  background: rgb(243 227 179 / 0.1);
+  border-left-color: var(--tk-green-ink);
+}
+.tk--secret .tk__main {
+  align-items: center;
+  text-align: center;
+}
+
+/* Valt: kontrollremsan rivs av och faller bort, den andra biljetten tonas ned. */
+.ds-choices.tk-grid .ds-choice.tk.is-dim {
+  opacity: 0.55;
+  filter: saturate(0.6);
+  box-shadow: none;
+}
+.ds-choices.tk-grid .ds-choice.tk.is-locked {
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+}
+.tk.is-torn .tk__stub {
+  animation: tk-tear 0.7s ease-in forwards;
+}
+
+@keyframes tk-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tk-tear {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  25% {
+    transform: rotate(8deg) translate(4px, -4px);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(24deg) translate(30px, 60px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-choices.tk-grid .ds-choice.tk {
+    animation: none;
+    transition: none;
+  }
+  .tk.is-torn .tk__stub {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -2,7 +2,8 @@ import { StepTitle } from '../StepTitle';
 import { useEffect, useRef, useState } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
-import { sound } from '../../sound';
+import { leaveEffect, playEffect, sound } from '../../sound';
+import { LiveStage } from '../stage/LiveStage';
 import type { Act } from '../Hints';
 import { ChoiceGrid } from '../quiz/QuizParts';
 import { testMark, useTestHandle } from '../testing/TestTools';
@@ -25,10 +26,12 @@ interface Props {
   hogwarts?: boolean;
   /** Kompakt startyta som följer skärmhöjden (step-layout.css, punkt 6). Används av nya videosteg. */
   fit?: boolean;
+  /** Vyvarianten tv: en gammal tv (step.stage) som slås på, med spela-knappen i rutan. */
+  tv?: boolean;
 }
 
 /** Spelaren laddas först när man trycker på spela. Filmen visas då i en biograf över hela sidan. */
-export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = false }: Props) {
+export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = false, tv = false }: Props) {
   const dm = step.provider === 'dailymotion';
   // SVT Play går inte att bädda in (frame-ancestors bara svt.se): filmen öppnas på svtplay.se i en ny flik.
   const svt = step.provider === 'svtplay';
@@ -49,6 +52,9 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
       <Paragraphs text={step.text} />
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
       <section ref={card} className={`video-card ${fit ? 'video-card--fit' : ''}`} aria-label="Filmklipp">
+        {tv && step.stage ? (
+          <TvSet step={step} page={svt ? page : null} site={site} onPlay={() => setOpen(true)} />
+        ) : (
         <div className="gh-tv">
           {svt ? (
             <a className="gh-tv__play" href={page} target="_blank" rel="noopener noreferrer" onClick={() => sound.hold(true)}>
@@ -64,6 +70,7 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
             </button>
           )}
         </div>
+        )}
         {!svt && (
           <a className="small-link" href={page} target="_blank" rel="noopener noreferrer">
             Fungerar inte filmen? Öppna den på {site} ↗
@@ -89,6 +96,47 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
           {step.button || 'Fortsätt'}
         </button>
       )}
+    </>
+  );
+}
+
+/** Så länge brusar teven innan bilden kommer (ljudet tv-pa tonar ut just då). */
+const TV_NOISE_MS = 4400;
+
+/** Vyvarianten tv: scenen med teven. Den slås på med knaster (scenhändelsen teve) och får sedan bild (bild). */
+function TvSet({ step, page, site, onPlay }: { step: AdventureStepView; page: string | null; site: string; onPlay: () => void }) {
+  const [cues, setCues] = useState<string[]>([]);
+  useEffect(() => {
+    let noise: HTMLAudioElement | null = null;
+    const on = window.setTimeout(() => {
+      noise = playEffect('tv-pa', { duck: true });
+      setCues(['teve']);
+    }, 700);
+    const picture = window.setTimeout(() => setCues(['teve', 'bild']), 700 + TV_NOISE_MS);
+    return () => {
+      window.clearTimeout(on);
+      window.clearTimeout(picture);
+      leaveEffect('tv-pa', noise);
+    };
+  }, []);
+  const at = step.playAt ?? { x: 50, y: 50 };
+  const label = page ? 'Spela filmen (öppnas på SVT Play i en ny flik)' : `Spela filmen (visas från ${site})`;
+  const common = { className: 'tv-set__play', style: { left: `${at.x}%`, top: `${at.y}%` }, 'aria-label': label };
+  return (
+    <>
+      <div className="tv-set">
+        <LiveStage className="live-stage--tv" image={step.mediaId} stage={step.stage!} cues={cues} />
+        {page ? (
+          <a {...common} href={page} target="_blank" rel="noopener noreferrer" onClick={() => sound.hold(true)}>
+            <span aria-hidden="true">▶</span>
+          </a>
+        ) : (
+          <button type="button" {...common} onClick={onPlay}>
+            <span aria-hidden="true">▶</span>
+          </button>
+        )}
+      </div>
+      <p className="tv-set__note">{page ? 'Tryck på teven. Filmen öppnas på SVT Play i en ny flik ↗' : `Tryck på teven. Filmen visas från ${site}`}</p>
     </>
   );
 }

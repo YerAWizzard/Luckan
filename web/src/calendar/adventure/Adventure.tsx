@@ -47,6 +47,8 @@ import { Dia } from './hogwarts/Diacritics';
 import { useAuth } from '../../auth';
 import { Snowfall } from '../../components/Snowfall';
 import { Choice } from './choice/Choice';
+import { Find } from './find/Find';
+import { Guess } from './guess/Guess';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 import { TestHandleProvider, TestPanel, testPanelFor, useTestHandle, useTestToolsAllowed, type TestHandle } from './testing/TestTools';
 
@@ -125,6 +127,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const homealone = view?.theme === 'homealone';
   const krampus = view?.theme === 'krampus';
   const lucia = view?.theme === 'lucia';
+  const kattjul = view?.theme === 'kattjul';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -151,7 +154,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       setView(r.adventure);
       // En hittad siffra eller en öppnad kista ska hinna synas innan man går vidare.
       const found = (v?: AdventureView | null) => (v?.digits ?? []).filter((d) => d !== null).length + (v?.symbols ?? []).filter(Boolean).length;
-      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'puzzle' || (step?.kind === 'video' && action.type !== 'next') || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || step?.kind === 'memory' || found(r.adventure) > found(view);
+      const stay = step?.kind === 'sequence' || step?.kind === 'chest' || step?.kind === 'quiz' || step?.kind === 'logic' || step?.kind === 'puzzle' || (step?.kind === 'video' && action.type !== 'next') || step?.kind === 'potion' || step?.kind === 'spells' || step?.kind === 'map' || step?.kind === 'memory' || (step?.kind === 'guess' && action.type !== 'next') || found(r.adventure) > found(view);
       if (moved && !stay) go(r.adventure.current);
       return r.correct;
     } catch (err) {
@@ -232,14 +235,14 @@ export function Adventure({ block, calendarId, preview }: Props) {
   return (
     <TitleRender.Provider value={hogwarts ? hogwartsTitle : plainTitle}>
     <ReplayButtonSetting.Provider value={view.replayButton ?? 'after'}>
-    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${liseberg ? 'adventure--liseberg' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${bean ? 'adventure--bean' : ''} ${homealone ? 'adventure--homealone' : ''} ${krampus ? 'adventure--krampus' : ''} ${lucia ? 'adventure--lucia' : ''} ${portal ? 'is-portal' : ''} ${cues.map((c) => `adventure--cue-${c}`).join(' ')}`} aria-label={view.title || 'Juläventyr'}>
-      <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
+    <section className={`adventure ${haunted ? 'adventure--greveholm' : ''} ${showtime ? 'adventure--albert' : ''} ${royal ? 'adventure--royal' : ''} ${hogwarts ? 'adventure--hogwarts' : ''} ${tardis ? 'adventure--tardis' : ''} ${liseberg ? 'adventure--liseberg' : ''} ${shrek ? 'adventure--shrek' : ''} ${trolltider ? 'adventure--trolltider' : ''} ${bean ? 'adventure--bean' : ''} ${homealone ? 'adventure--homealone' : ''} ${krampus ? 'adventure--krampus' : ''} ${lucia ? 'adventure--lucia' : ''} ${kattjul ? 'adventure--kattjul' : ''} ${portal ? 'is-portal' : ''} ${cues.map((c) => `adventure--cue-${c}`).join(' ')}`} data-step={step.id} aria-label={view.title || 'Juläventyr'}>
+      <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.backdropMediaId ?? step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
       {trolltider && <Snowfall count={46} />}
       {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : step.confetti !== false && <Confetti key={step.id} />)}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
-      <CreditsInfo key={step.id} credits={stepCredits(step, view.theme, animated)} />
+      <CreditsInfo key={`info-${step.id}`} credits={stepCredits(step, view.theme, animated)} />
       <div className="adventure__stage" ref={top} tabIndex={-1}>
         {step.kind !== 'reward' && (view.digits.length > 0 || showSymbols) && (
           <div className="adventure__top">
@@ -308,10 +311,12 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
               {step.kind === 'sequence' && <Sequence step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
               {step.kind === 'choice' && <Choice step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
+              {step.kind === 'guess' && <Guess step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
+              {step.kind === 'find' && <Find step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
               {step.kind === 'story' && step.house && view.house !== undefined && <HouseBadge house={view.house} />}
               {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
-              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} tv={variantOf('video', step.variant, view.theme) === 'tv'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} floorplan={variantOf('logic', step.variant, view.theme) === 'floorplan'} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} solvedNow={solvedNow === step.id} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
               {step.kind === 'chest' && (

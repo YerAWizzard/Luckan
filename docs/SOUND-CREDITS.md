@@ -566,3 +566,67 @@ Livlinan Ring Sprak är påslagen (två gånger) med de nya luciasamtalen (`phon
 
 ### Röster
 Lucia (Sarah) och tomtenissen Nisse (Laura), förinställda ElevenLabs-röster med `eleven_v3` på svenska, se `docs/VOICES.md`.
+
+## Lucka 14: Jul på Åsgränd (Pelle Svanslös)
+
+Inga ElevenLabs-anrop (0 credits). Nya filer i `web/public/julljud/`, hämtade från Wikimedia Commons 2026-12-13:
+
+| Namn | Innehåll | Källa och upphov | Licens |
+|---|---|---|---|
+| `sv-jul-igen` (musik) | Nu är det jul igen och Anders Perssons stuga, sång och piano, 82 s | [MM78 1946A](https://commons.wikimedia.org/wiki/File:Nu_är_det_jul_igen_-_Anders_Perssons_stuga_-_SMV_-_MM78_1946A.wav), Farbror Sven Olof, Svenskt visarkiv/Musikverket | CC0 |
+| `sv-juldagsmorgon` (musik) | När juldagsmorgon glimmar, 178 s | [78F 0227B](https://commons.wikimedia.org/wiki/File:När_juldagsmorgon_glimmar_-_SMV_-_78F_0227B.wav), Polyphon-kvartetten, Svenskt visarkiv/Musikverket | CC0 |
+
+Musikfilerna är klippta, filtrerade och normaliserade till cirka -23,5 dB RMS, med mjuk in- och uttoning. Skivknastret är originalets. Nivåerna är mätta men inte avlyssnade i luckan.
+Återanvänt ur biblioteket: musiken `lu-midnatt`, `lu-tipp-tapp`, `sneaky`, `kr-bergakungen`, `accordion` och `kr-stilla-natt` samt effekter och atmosfärer (källor ovan; en del äldre effekter är skapade med ElevenLabs för tidigare luckor).
+Sprak (Ring Sprak, två gånger) har egna kattsamtal (`phoneStyle: katt`) inlästa lokalt med Piper, samma robotröst som i övriga luckor (0 credits), se `docs/VOICES.md`.
+
+### Riktiga ljud på introsidan och i tv-steget (2026-12-13)
+Inga AI-ljud och 0 credits. Ersätter den tidigare `tv-pa` samt ElevenLabs-effekterna `ljusslinga` och `kr-mjau-kort` i steget Julen 1997 (de används fortfarande i andra steg). Innehåller BBC-material och ligger därför i `protected/bbc/` (gitignorerad, följer med tar-steget i `docs/DEPLOYMENT.md`). Byggs med `data/lucka14/verifiering/ljud.sh`.
+
+| Effekt / fil | Innehåll | Källa | Licens |
+|---|---|---|---|
+| `tv-pa` (4,6 s, -23 LUFS, nivå 0,5) | Klick och duns, relä, avmagnetisering, brus som växer fram, knaster, uttoning när bilden kommer | [CRT monitor turns on](https://commons.wikimedia.org/wiki/File:CRT_monitor_turns_on.ogg) (Darklanlan); BBC 07027125 Light switch, 0010006 TV static, 07041178 Television sound interference | CC0; © BBC, RemArc-licens. **Endast privat bruk.** |
+| `stake-klick` (2,1 s, nivå 0,4) | Sex klick, ett per ljus i staken | BBC 07027125 Light switch, wall mounted | © BBC, RemArc-licens. **Endast privat bruk.** |
+| `katt-jam` (1,6 s, -16 LUFS, nivå 0,3) | Ett jamande | BBC 07045202 Tom cat, individual meows | © BBC, RemArc-licens. **Endast privat bruk.** |
+| `julrum-97` (atmosfär, slinga 56 s, -24,5 LUFS, nivå 0,26) | Öppen spis och svagt tickande klocka | BBC 07059050 Open fire burning, 07022139 Domestic clock ticking | © BBC, RemArc-licens. **Endast privat bruk.** |
+
+Källsidor: `https://sound-effects.bbcrewind.co.uk/search?q=<nummer>`. Nivåerna är uppmätta men inte avlyssnade.
+
+Originalmusiken till julkalendern 1997 är skyddad och ingår inte. Den kräver en egen köpt fil eller tillstånd.
+
+### Lucka 14, förbättringen: riktiga ljud och ny musik (2026-12-13)
+Inga AI-ljud och 0 credits. Byggs med `data/lucka14/verifiering/ljud.sh` (`KJ=1`). BBC-ljuden ligger i `protected/bbc/` (gitignorerad), övrigt i `web/public/julljud/`. Effekter normaliserade till cirka -21 LUFS, topp under -6 dBFS; nivåerna är uppmätta men **inte avlyssnade**. Hanteringen är densamma som för `katt-jam`.
+
+| Effekt (längd, LUFS, topp) | Innehåll | Källa | Licens |
+|---|---|---|---|
+| `kj-steg` (3,6 s, -24, -6,8), `kj-steg-kort` (1,8 s, -23, -7,2) | Mjuka steg i snö | BBC 07004054 | © BBC, RemArc-licens. **Endast privat bruk.** |
+| `kj-smyg` (3,4 s, -25, -7,3) | Smygande steg | BBC 07043090 (likspänning borttagen) | samma |
+| `kj-skratt` (2,9 s, -22, -7,3) | Skratt | BBC 07042187 | samma |
+| `kj-visselpipa` (1,4 s, -21, -13) | Glidflöjt nedåt | BBC 07042146 | samma |
+| `kj-snoras` (3,2 s, -21, -8,6; duns vid 0,8 s) | Snöras | BBC 07039192 + 07034183 | samma |
+| `kj-boing` (1,7 s, -21, -12) | Boing | BBC 07042176 | samma |
+| `kj-duns` (1,3 s, -22, -7,4) | Duns inifrån huset | BBC 07034183 + 07002080 | samma |
+| `kj-klirr` (1,9 s, -23, -7,1), `kj-kok` (8 s, -24, -6,6) | Glas och porslin, kökslivet | BBC 07002080, 07056100, 07067066 | samma |
+| `kj-klick` (0,3 s, topp -7,2) | Strömbrytare | BBC 07027125 | samma |
+| `kj-bjallror` (4,5 s, -21, -7,3) | Julbjällror | BBC 07012094, 07012095 | samma |
+| `kj-papper` (3,5 s, -21, -7,2) | Julklappspapper | BBC 07045125 | samma |
+| `kj-knack` (1,4 s, -24, -7,1) | Knackning | BBC 07037541 | samma |
+| `kj-jam` (1,2 s, -21, -12), `kj-fras` (1,8 s, -21, -8) | Katt: jamande, fräsande | BBC 07045200, 07042105 | samma |
+| `kj-riv` (0,5 s, -22, -6,8) | Papper som rivs | `riv.mp3` i projektet (CC0) | CC0 |
+
+Musik (sömlösa slingor, 4 s överövertoning, -23,5 LUFS, nivå 0,26):
+
+| Fil | Verk | Upphov | Licens |
+|---|---|---|---|
+| `kj-vakt.mp3` (96 s, topp -10) | Tomtarnas vaktparad | [Wikimedia Commons](https://commons.wikimedia.org/w/index.php?search=Tomtarnas+vaktparad&ns6=1) | CC0 |
+| `kj-soldat.mp3` (120 s, topp -9; dynamiken jämnad med kompressor) | Parade of the Wooden Soldiers | United States Air Force Band, [Wikimedia Commons](https://commons.wikimedia.org/w/index.php?search=Parade+of+the+Wooden+Soldiers+USAF+Band&ns6=1) | Public domain |
+| `kj-fluff.mp3` (61 s, topp -8) | Fluffing a Duck | Kevin MacLeod ([incompetech](https://incompetech.com/)), Commons | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Exakta Commons-filnamn för musiken är inte kontrollerade (söklänkar anges).
+
+### Lucka 14, berättarrösten och atmosfärerna (2026-12-13)
+- **Berättarröst:** ElevenLabs, biblioteksrösten "Ola Paulakoski – Deep, Soft and Engaging" (`7UMEOkIJdI4hjmR2SWNq`), `eleven_v3`, nio repliker (354 credits). Villkor: ElevenLabs (betald plan), privat bruk. Se `docs/VOICES.md`.
+- **Atmosfärer (sound.ts, AMBIENCES):** promenaden och kattganget `forort-vinterkvall` (befintlig, samma slinga utan omstart); köket `kj-kok-loop` (BBC 07067066 m.fl. som `kj-kok`, korsblandad 1,5 s till en sömlös slinga på 6,4 s, `protected/bbc/`, endast privat bruk, volym 0,25); busstrecket `slade-vind-loop` (Freesound ZIP.Creates 726319, CC0, klippt 0,5-11,5 s och korsblandad 2 s till 8,9 s, volym 0,6). Korsblandningen gjordes i webbläsaren (equal-power) och kodades med VLC.
+- **Dörrljud:** `dorr-knarr` på raden "Och in kommer de, alla tre." i granen (befintlig effekt).
+
+- **Berättarrösten, andra omgången (2026-12-14):** 39 nya repliker med samma röst (totalt 48, 1 858 credits). Berättaren gör figurernas repliker. Dörrljudet heter nu `kj-dorr` (alias till `dorr-knarr`, volym 0,2); `dorr-knarr` är oförändrad.

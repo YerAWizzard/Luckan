@@ -81,8 +81,8 @@ export interface CalendarView {
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall' | 'hw-night' | 'hw-stairs' | 'requirement' | 'greathall-lit';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'lu-tipp-tapp' | 'hp-xmas' | 'hp-expecto' | 'lu-sankta-lucia' | 'lu-sankta-lucia-mjuk';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone' | 'krampus' | 'lucia';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kj-vakt' | 'kj-soldat' | 'kj-fluff' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'lu-tipp-tapp' | 'hp-xmas' | 'hp-expecto' | 'lu-sankta-lucia' | 'lu-sankta-lucia-mjuk' | 'sv-jul-igen' | 'sv-juldagsmorgon';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone' | 'krampus' | 'lucia' | 'kattjul';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -144,7 +144,7 @@ export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find';
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';
   /** Vyvariant (visuell mall) för stegtypen, se calendar/adventure/variants.ts. Tomt = temats standardvy. */
@@ -234,6 +234,8 @@ export interface AdventureStepView {
   musicStart?: number;
   musicVolume?: number;
   mediaId: string | null;
+  /** Egen sidbakgrund bakom bilden (valfri); saknas den används mediaId. */
+  backdropMediaId?: string | null;
   audioId: string | null;
   figureMediaId?: string | null;
   /** Animation i en bildram med scenens bild överst i steget. */
@@ -300,9 +302,24 @@ export interface AdventureStepView {
   voucherMediaId?: string | null;
   validFrom?: string | null;
   bookedDate?: string | null;
-  /** Val: alternativen (etikett och svar) och det valda (index), null tills något valts. */
-  alternatives?: { label: string; reply: string }[];
+  /** Val: alternativen (etikett, svar, beskrivning och värde i belöningen) och det valda (index), null tills något valts. Svar och värde är tomma för de ovalda. */
+  alternatives?: { label: string; reply: string; text?: string; value?: string }[];
   chosen?: number | null;
+  /** Vem är det? (guess): figurerna att välja mellan. Omgångarna (cases) har facit och avslöjande först när de är lösta. */
+  cases?: { clues: string[]; correct: number | null; reply: string; mediaId: string | null; sound: string; motion: 'hop' | 'sway' | 'shake' | 'glow' }[];
+  people?: { name: string; mediaId: string | null; wrong: string }[];
+  /** Hitta prydnaderna (find): prydnaderna (svar och ljud först när de är hittade), de hittade (index), finalen och sluttexten (found). */
+  ornaments?: { name: string; mediaId: string | null; x: number; y: number; w: number; hint: string; reply: string; sound: string }[];
+  got?: number[];
+  /** Find: läget (tomt = ljussken, drift = svävande saker), avledare, bilden som följer ljuset och inledningen före start. */
+  mode?: '' | 'drift';
+  decoys?: { name: string; mediaId: string | null; x: number; y: number; w: number; hint: string; reply: string; sound: string }[];
+  glowMediaId?: string | null;
+  intro?: string;
+  lights?: { x: number; y: number; c: string; s: number }[];
+  finale?: boolean;
+  /** Filmsteget med en tv (variant tv): spela-knappens plats på scenen. */
+  playAt?: { x: number; y: number };
   /** Rebus: text som visas, tillsammans med bokstäverna och svarsfältet, först när alla bildledtrådar är lösta. */
   afterText?: string;
   /** Berättelse: visa spelarens elevhem (sorteringsresultatet) med vapen. */
@@ -473,7 +490,8 @@ export type StageActor = {
   run: number;
   acts: { cue: string; motion: StageMotion; frames: string[] }[];
 };
-export type StageConfig = { actors: StageActor[]; lights: { x: number; y: number; c: string; s: number }[]; snow: boolean };
+export type StageEffect = { kind: 'smoke' | 'glow' | 'paws' | 'static' | 'picture' | 'avalanche' | 'burst' | 'snow' | 'dark' | 'quake' | 'ghost' | 'warm' | 'portal' | 'grain'; x: number; y: number; w: number; h: number; mediaId: string | null; show: string; hide: string; z: number; skew: number; crt: boolean };
+export type StageConfig = { actors: StageActor[]; lights: { x: number; y: number; c: string; s: number }[]; snow: boolean; lightsShow?: string; effects?: StageEffect[]; camera?: { cue: string; x: number; y: number; zoom: number; s: number }[] };
 type Area = { x: number; y: number; w: number; h: number };
 /** Effekt ovanpå julkortets bild (greeting.effects), yta i procent av bilden. */
 export type GreetingEffect = Area & { kind: 'snow' | 'flame' | 'fire' | 'steam' | 'twinkle' };

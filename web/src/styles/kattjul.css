@@ -1,0 +1,415 @@
+/* Tema "kattjul" (lucka 14, Jul på Åsgränd med Pelle Svanslös): Uppsala i snö, skymningsblått, granngrönt och ockragult
+   fönsterljus. Rubriker i IM Fell, brödtext i EB Garamond (fonterna laddas av trolltider/hogwarts och lucia).
+   Bara färger, typsnitt, ramar och ljuseffekter ovanpå riktiga foton och målningar; mått kommer från designsystemet.
+   Scenhändelser ([scen: x]): skymning (fotot mörknar), gran (granen tänds och rummet ljusnar). */
+@font-face {
+  font-family: 'Kattjul Fell';
+  src: url('/fonts/IMFeENrm28P.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Kattjul Garamond';
+  src: url('/fonts/EBGaramond-Variable.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+.adventure--kattjul {
+  --kj-night: #13233a;
+  --kj-deep: #0b1626;
+  --kj-green: #2f5a48;
+  --kj-ochre: #f0b84e;
+  --kj-cream: #fff6e1;
+  --kj-ink: #2a2119;
+  /* En ram för alla rutor: samma linje, hörn och (berättelserna) bredd på bild och textpanel. */
+  --kj-line: 2px solid rgba(240, 184, 78, 0.55);
+  --kj-radius: 22px;
+  --kj-title: 'Kattjul Fell', Georgia, serif;
+  --kj-body: 'Kattjul Garamond', Georgia, serif;
+  --ah-gold: var(--kj-ochre);
+  --ds-voucher-footer-bg: rgba(19, 35, 58, 0.94);
+  --msg-ok-fg: #fff0c9;
+  --msg-ok-bg: rgba(30, 66, 52, 0.96);
+  --msg-ok-line: var(--kj-ochre);
+  --msg-error-fg: var(--kj-ink);
+  --msg-error-bg: #f6dfc0;
+  --msg-error-line: #a4622a;
+  --msg-hint-fg: var(--kj-ink);
+  --msg-hint-bg: var(--kj-cream);
+  --msg-hint-line: var(--kj-ochre);
+  --msg-font: var(--kj-body);
+  --lifeline-count-bg: var(--kj-ochre);
+  --lifeline-count-fg: var(--kj-deep);
+  --guess-accent: var(--kj-ochre);
+  --guess-fg: var(--kj-cream);
+  --guess-paper: var(--kj-cream);
+  --guess-ink: var(--kj-ink);
+  --guess-title-font: var(--kj-title);
+  --find-accent: var(--kj-ochre);
+  --find-glow: #ffcf80;
+  --find-fg: var(--kj-cream);
+  --find-paper: var(--kj-deep);
+  --find-title-font: var(--kj-title);
+  background: var(--kj-deep);
+  font-family: var(--kj-body);
+}
+.adventure--kattjul .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(240, 184, 78, 0.24), transparent 60%),
+    linear-gradient(rgba(13, 26, 46, 0.35), rgba(9, 18, 32, 0.62));
+}
+.adventure--kattjul > .snow {
+  z-index: 0;
+}
+.adventure--kattjul .adventure__step {
+  border: var(--kj-line);
+  border-radius: var(--kj-radius);
+  background: linear-gradient(rgba(24, 44, 70, 0.94), rgba(11, 22, 38, 0.96));
+  color: var(--kj-cream);
+  box-shadow: 0 0 40px rgba(240, 184, 78, 0.14), 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+.adventure--kattjul .adventure__step :is(h2, h3, h4) {
+  font-family: var(--kj-title);
+  font-weight: 400;
+  color: #ffe2a0;
+}
+.adventure--kattjul .adventure__step .voucher h3 {
+  color: var(--kj-green);
+}
+.adventure--kattjul .adventure__step .voucher {
+  color: var(--kj-ink);
+}
+.adventure--kattjul .btn--primary {
+  background: linear-gradient(#3b7059, #264b3b);
+  border-color: var(--kj-ochre);
+  color: #fff;
+}
+.adventure--kattjul .btn--ghost {
+  border-color: var(--kj-ochre);
+  color: var(--kj-cream);
+}
+.adventure--kattjul .adventure__nav {
+  flex-wrap: wrap;
+}
+.adventure--kattjul .adventure__nav button.is-active::before {
+  background: var(--kj-ochre);
+  box-shadow: 0 0 10px var(--kj-ochre);
+}
+.adventure--kattjul .ds-dialog {
+  border-color: var(--kj-ochre);
+}
+.adventure--kattjul .ah-score {
+  border-color: var(--kj-ochre);
+  background: var(--kj-deep);
+}
+.kj-hint__face {
+  flex: 0 0 auto;
+  width: clamp(64px, 12dvh, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--kj-ochre, #f0b84e);
+}
+/* Berättelserna: bilden ovanför och textkortet under, ett kort med gemensam ram och rundade hörn, samma bredd.
+   Texten får sin naturliga höjd; är den längre än fönstret rullar sidan, som i de andra luckorna. */
+.adventure--kattjul {
+  --kj-w: min(820px, 100%, calc(56dvh * 16 / 9));
+}
+.adventure--kattjul .adventure__stage:has(> .live-stage--banner) {
+  row-gap: 0;
+}
+.adventure--kattjul .live-stage--banner {
+  position: relative;
+  width: var(--kj-w);
+  margin: 0 auto;
+  border: var(--kj-line);
+  border-bottom: 0;
+  border-radius: var(--kj-radius) var(--kj-radius) 0 0;
+}
+.adventure--kattjul .live-stage--banner + .adventure__step.has-banner {
+  width: var(--kj-w);
+  margin-top: 0;
+  border: var(--kj-line);
+  border-top: 0;
+  border-radius: 0 0 var(--kj-radius) var(--kj-radius);
+}
+.adventure--kattjul .ds-conversation__replay {
+  margin-top: 0.4rem;
+}
+/* Från 600 px höjd står bilden och rubriken kvar när texten rullar under dem (sidan rullar, ingen inre ruta), så att
+   kamerans slutläge syns medan replikerna kommer. Bildhöjden räknas ur bredden (cqw = scenens bredd) så att rubriken kan
+   sticka direkt under bilden. */
+@media (min-height: 600px) {
+  .adventure--kattjul .adventure__stage:has(> .live-stage--banner) {
+    container-type: inline-size;
+    --kj-w: min(820px, 100cqw, calc(46dvh * 16 / 9));
+    --kj-img-h: calc(var(--kj-w) * 9 / 16);
+    --kj-sticky-top: 0px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .adventure--kattjul .live-stage--banner {
+    position: sticky;
+    top: var(--kj-sticky-top);
+    z-index: 3;
+    flex: none;
+  }
+  .adventure--kattjul .live-stage--banner + .adventure__step.has-banner {
+    flex: none;
+  }
+  .adventure--kattjul .live-stage--banner + .adventure__step.has-banner > h3:first-child {
+    position: sticky;
+    top: calc(var(--kj-sticky-top) + var(--kj-img-h) - 1px);
+    z-index: 2;
+    margin-inline: calc(-1 * var(--step-pad));
+    margin-top: calc(-1 * var(--step-pad));
+    padding: var(--step-pad) var(--step-pad) 0.5rem;
+    background: #162841;
+  }
+  .adventure--kattjul .live-stage--banner + .adventure__step.has-banner > h3:first-child::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 14px;
+    background: linear-gradient(#162841, transparent);
+    pointer-events: none;
+  }
+  /* Den senaste repliken (scrollIntoView) hamnar under bild och rubrik. */
+  .sheet:has(.adventure--kattjul .live-stage--banner) {
+    scroll-padding-top: calc(min(461px, 46dvh, (100vw - 16px) * 9 / 16) + 6rem);
+  }
+}
+
+.adventure--kattjul .ds-conversation__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding-block: 1rem;
+}
+.adventure--kattjul .ds-conversation__lines > .ds-line--left {
+  align-self: flex-start;
+}
+.adventure--kattjul .ds-conversation__lines > .ds-line--right {
+  align-self: flex-end;
+}
+/* Berättaren och andra röster utan figur: uppläst text, rak stil, centrerad, jämnt avstånd och ingen skiljelinje.
+   Stumma scenanvisningar (Duns!, Klick.) är kursiva och dämpade. Samma textstorlek för båda. Namnet finns kvar för skärmläsare. */
+.adventure--kattjul .adventure__step .ds-line.ds-line--unseen {
+  --ds-font-scale: 1;
+  max-width: 100%;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  font-style: normal;
+}
+.adventure--kattjul .adventure__step .ds-line.ds-line--narration {
+  --ds-font-scale: 1;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font-style: italic;
+  opacity: 0.72;
+}
+.adventure--kattjul .ds-conversation__lines > .ds-line--unseen {
+  align-self: center;
+}
+.adventure--kattjul .ds-line--unseen .ds-dialog__speaker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Figur utan bild (Berättaren): ingen platshållare och ingen yta. */
+.adventure--kattjul .ds-avatar[data-figure='Berättaren'] {
+  display: none;
+}
+.adventure--kattjul .ds-conversation__cast:not(:has(.ds-avatar:not([data-figure='Berättaren']))) {
+  display: none;
+}
+@media (max-width: 560px) {
+  .adventure--kattjul {
+    --kj-radius: 16px;
+  }
+}
+/* Fotot ligger stilla och pixelrätt mot sina effekter (tv-ramen i julen97, filmstund och filmkvall). */
+.adventure--kattjul:is([data-step='julen97'], [data-step='filmstund'], [data-step='filmkvall']) .live-stage__photo {
+  inset: 0;
+  animation: none;
+}
+/* Julkortet (steg 14): förhandsvisningen står exakt i mitten. Bildens bredd sätts här i stället för att följa den
+   högre art-ytan (max-height på bilden gör annars att ytan blir bredare än bilden och bilden hamnar åt vänster). */
+.adventure--kattjul {
+  --kj-card-h: clamp(220px, 42dvh, 440px);
+  --greeting-frame: var(--kj-cream);
+  --greeting-glow: var(--kj-ochre);
+}
+.adventure--kattjul .greeting-card {
+  justify-self: center;
+}
+.adventure--kattjul .greeting-card__art img {
+  width: min(420px, calc(var(--kj-card-h) * 1600 / 1067), calc(100vw - 4 * var(--step-pad)));
+  max-width: none;
+  max-height: none;
+  height: auto;
+}
+/* Samma ram och linje runt förhandsvisningen och i popupen. */
+.adventure--kattjul :is(.greeting-card__art, .greeting-pop__art) {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--kj-ochre), 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+.adventure--kattjul :is(.greeting-card__art, .greeting-pop__art) img {
+  border-radius: 4px;
+}
+/* Vouchern: granngrönt i stället för rött (marginalerna kommer från step-layout.css). */
+.adventure--kattjul .adventure__step .voucher__closing {
+  color: var(--kj-green);
+}
+/* Tv-ramen (Kj14TvRam) ligger pixelrätt över bruset och tonas inte in: den är en del av bilden. */
+.adventure--kattjul .fx--picture:has(img[src*='Kj14TvRam']) {
+  animation: none;
+}
+/* Staken: ett ljus per klick i ljudet stake-klick. */
+.adventure--kattjul[data-step='julen97'] {
+  --lit-step: 0.35s;
+}
+/* Promenaden: eftermiddagen blir kväll ovanför domkyrkan. */
+.adventure--kattjul .live-stage__photo {
+  transition: filter 4s ease;
+}
+.adventure--kattjul.adventure--cue-skymning .live-stage__photo {
+  filter: brightness(0.5) saturate(1.1);
+}
+/* Teverummet och julfesten: halvmörkt tills teven respektive granen tänds. */
+.adventure--kattjul[data-step='granen'] .live-stage__photo {
+  filter: brightness(0.6) saturate(0.85);
+}
+.adventure--kattjul[data-step='granen'].adventure--cue-gran .live-stage__photo {
+  filter: none;
+}
+.adventure--kattjul.adventure--cue-gran .adventure__step {
+  box-shadow: 0 0 80px rgba(240, 184, 78, 0.38), 0 14px 40px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 2.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--kattjul .live-stage__photo {
+    transition: none;
+  }
+}
+
+/* ===== Vem är det? (stegtypen guess, alla teman). Temat byter färger via --guess-*. ===== */
+.guess-board {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-5, 24px);
+  width: min(100%, 44rem);
+  min-height: 14.5rem;
+  margin-inline: auto;
+}
+.guess-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  aspect-ratio: 4 / 5;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 3px solid var(--guess-accent, #ffd98a);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--guess-accent, #ffd98a);
+  text-align: center;
+}
+.guess-card > span {
+  font-family: var(--guess-title-font, inherit);
+  font-size: 5rem;
+  line-height: 1;
+  animation: guess-wait 2.6s ease-in-out infinite;
+}
+.guess-card.is-open {
+  background: var(--guess-paper, #fff6e1);
+  color: var(--guess-ink, #2a2119);
+  box-shadow: 0 0 34px rgba(255, 217, 138, 0.65);
+  animation: guess-flip 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+}
+.guess-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.guess-card--hop.is-open img { animation: guess-hop 0.7s ease 0.6s 2; }
+.guess-card--sway.is-open img { animation: guess-sway 1.5s ease-in-out 0.6s 2; }
+.guess-card--shake.is-open img { animation: guess-shake 0.3s linear 0.6s 4; }
+.guess-card--glow.is-open { animation: guess-flip 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) backwards, guess-glow 1.6s ease-in-out 0.7s 3 alternate; }
+@keyframes guess-wait { 50% { transform: rotate(-7deg) scale(1.08); } }
+@keyframes guess-flip { from { transform: perspective(700px) rotateY(180deg) scale(0.85); } }
+@keyframes guess-hop { 40% { transform: translateY(-14px); } }
+@keyframes guess-sway { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes guess-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@keyframes guess-glow { to { box-shadow: 0 0 64px rgba(255, 217, 138, 1); } }
+.adventure__step .guess-clues {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.guess-clues li:not(.guess-clues__more) {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--guess-paper, #fff6e1);
+  color: var(--guess-ink, #2a2119);
+  animation: guess-clue 0.45s ease-out backwards;
+}
+@keyframes guess-clue { from { opacity: 0; transform: translateX(24px); } }
+.guess-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-gap, 16px);
+  width: min(100%, 44rem);
+  margin: var(--step-gap, 20px) auto 0;
+}
+.guess-person {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--guess-fg, inherit);
+  font: inherit;
+  cursor: pointer;
+}
+.guess-person img {
+  width: min(100%, clamp(84px, 15dvh, 124px));
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--guess-accent, #ffd98a);
+  transition: transform 0.25s ease;
+}
+.guess-person:not(:disabled):is(:hover, :focus-visible) img { transform: scale(1.06) rotate(-3deg); }
+.guess-person.is-wrong img { opacity: 0.45; animation: guess-shake 0.3s linear 2; }
+@media (min-width: 768px) {
+  .guess-people { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .guess-board { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .guess-card { width: 8.5rem; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guess-card, .guess-card *, .guess-clues li, .guess-person img { animation: none !important; transition: none !important; }
+}
+/* Julkortet följs av fler steg: luft under Fortsätt. */
+.adventure--kattjul .adventure__step--reward > .btn--big:last-child {
+  margin-bottom: var(--step-pad);
+}

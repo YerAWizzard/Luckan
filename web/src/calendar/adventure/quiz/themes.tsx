@@ -178,7 +178,12 @@ const krampusTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifeline
 /** Lucia (lucka 13): Lucia ger ledtrådarna. Ring Sprak med de mysiga luciasamtalen (phoneStyle lucia). */
 const luciaTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, phone: { icon: '📞', label: 'Ring Sprak' }, albert: { icon: '🕯️', label: 'Fråga Lucia' } }, Hint: LuciaHint, prize: 'julkortet' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme };
+/** Kattjul (lucka 14, Pelle Svanslös): ledtrådarna viskas i gränden. Ring Sprak med kattsamtalen (phoneStyle katt). */
+const GrandHint = portraitHint('Viskning i gränden', 'Kj14PMaja', 'kj-hint');
+const kattjulTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, phone: { icon: '📞', label: 'Ring Sprak' }, albert: { icon: '🐾', label: 'Fråga Åsgränd' } }, Hint: GrandHint, prize: 'julkortet' };
+
+
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme, kattjul: kattjulTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

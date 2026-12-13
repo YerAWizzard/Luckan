@@ -48,6 +48,18 @@ function actionsFor(data: AdventureData, step: Step, s: Record<string, unknown>)
         ...(s.unlock === null ? [] : [{ type: 'part' as const, stepId: id, index: -1, answer: String(s.unlock) }]),
         (s.route as string[]).length ? { type: 'arrange' as const, stepId: id, order: s.route as string[] } : { type: 'choose' as const, stepId: id, place: String(s.place) },
       ];
+    case 'guess':
+      return [...(s.cases as number[]).map((c, index) => ({ type: 'part' as const, stepId: id, index, answer: String(c) })), { type: 'next' as const, stepId: id }];
+    case 'find':
+      return [...(s.items as number[]).map((index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), { type: 'next' as const, stepId: id }];
+    case 'explore':
+      return [...(s.places as number[]).map((index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), ...(s.final === null ? [] : [{ type: 'part' as const, stepId: id, index: 10, answer: String(s.final) }]), { type: 'next' as const, stepId: id }];
+    case 'toss':
+      return [...(s.throws as number[]).map((power, index) => ({ type: 'part' as const, stepId: id, index, answer: String(power) })), { type: 'next' as const, stepId: id }];
+    case 'bins':
+      return [...(s.bins as number[]).map((bin, index) => ({ type: 'part' as const, stepId: id, index, answer: String(bin) })), { type: 'next' as const, stepId: id }];
+    case 'melody':
+      return [...(s.rounds as number[]).map((c, index) => ({ type: 'part' as const, stepId: id, index, answer: String(c) })), { type: 'next' as const, stepId: id }];
     case 'memory':
       return [{ type: 'answer', stepId: id, answer: (s.pairs as number[][]).map((p) => p.join('-')).join(',') }];
     case 'sequence':
@@ -121,6 +133,38 @@ describe('testverktyg: lösningar', () => {
         for (const step of data.steps.filter(testFillable)) expect(solves(data, step), `${file}: ${step.id} (${step.kind})`).toBe(true);
       }
     }
+  });
+});
+
+describe('testverktyg: hitta prydnaderna (find)', () => {
+  const item = (name: string) => ({ name, x: 10, y: 10, w: 8, reply: `Hittade ${name}`, sound: '' });
+  const findData = adventureSchema.parse({
+    title: 'Find',
+    theme: 'kattjul',
+    steps: [
+      { id: 'intro', kind: 'story', title: 'Hej' },
+      { id: 'f', kind: 'find', items: [item('a'), item('b'), item('c')], finale: true },
+      { id: 'pris', kind: 'reward', title: 'Belöning' },
+    ],
+  });
+  const part = (p: Progress, index: number) => applyAction(findData, p, { type: 'part', stepId: 'f', index, answer: String(index) }, () => 0);
+
+  it('lösningen klarar steget genom vanliga åtgärder', () => {
+    expect(solves(findData, findData.steps[1])).toBe(true);
+  });
+
+  it('finalen går inte att hitta före de andra, och en prydnad räknas bara en gång', () => {
+    let r = part(reachedAt(findData, 'f'), 2);
+    expect(r.correct).toBe(false);
+    expect(r.progress.parts.f ?? []).toEqual([]);
+    r = part(r.progress, 0);
+    r = part(r.progress, 0);
+    expect(r.correct).toBe(true);
+    expect(r.progress.parts.f).toEqual([0]);
+    expect(part(r.progress, 5).correct).toBeNull();
+    r = part(part(r.progress, 1).progress, 2);
+    expect(r.correct).toBe(true);
+    expect(r.progress.parts.f).toEqual([0, 1, 2]);
   });
 });
 
