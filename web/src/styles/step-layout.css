@@ -85,6 +85,10 @@
 .adventure .adventure__step--reward {
   padding-block: 0;
 }
+/* Belöningar med mer än vouchern i rutan (paket, banner, knappar): steget är ramen och har samma marginal som alla steg. */
+.adventure .adventure__step--reward:has(> :is(.pv-stage, .pv-unfold)) {
+  padding: clamp(16px, 3dvh, var(--step-pad)) var(--step-pad) calc(var(--step-pad) + 8px);
+}
 /* Kompakt videostart (återanvändbar, Video med fit): rutan är bara en startyta – filmen spelas i en egen popup – så
    den behöver inte vara 16:9. Höjden följer den lediga skärmhöjden: 220–300 px på desktop, 140–180 px på mobil,
    så att hela steget med fråga, återkoppling och knappen vidare ryms utan scroll på en normal desktop. */
@@ -125,7 +129,7 @@
 
 /* 7. Nya luckor (16–25, 31 och 24½; temaklasserna nedan). Godkända luckor påverkas inte. */
 /* Många stegprickar radbryts i stället för att hamna utanför skärmen. */
-.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .adventure__nav {
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard, .adventure--liseberg) .adventure__nav {
   flex-wrap: wrap;
 }
 /* Ord delas aldrig i knappar och namn (steget har overflow-wrap: anywhere). */

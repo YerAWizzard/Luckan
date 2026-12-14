@@ -323,15 +323,10 @@ export function Wheel({ step, busy, last, act, onNext }: Props) {
                 <stop offset="1" style={{ stopColor: 'var(--wheel-lamp, #ffd45c)' }} />
               </radialGradient>
             </defs>
-            {/* Fast ram med lampor */}
+            {/* Fast ram */}
             <circle r="250" fill="url(#wh-brass)" className="wheel__shadow" />
             <circle r="232" style={{ fill: 'var(--wheel-frame, #5b1a14)' }} />
             <circle r="216" fill="url(#wh-brass)" />
-            <g className="wheel__lamps">
-              {Array.from({ length: LAMPS }, (_, i) => (
-                <circle key={i} className={`wheel__lamp ${i % 2 ? 'is-odd' : ''}`} cx={pt((i * 360) / LAMPS, 224).split(' ')[0]} cy={pt((i * 360) / LAMPS, 224).split(' ')[1]} r="7" fill="url(#wh-lamp)" />
-              ))}
-            </g>
             {/* Snurrande hjul */}
             <g ref={wheelG}>
               {segs.map((sg, i) => (
@@ -361,6 +356,23 @@ export function Wheel({ step, busy, last, act, onNext }: Props) {
               <circle cx="0" cy={PIVOT_Y} r="7" fill="url(#wh-peg)" stroke="#5a3a0a" strokeWidth="1.5" />
             </g>
           </svg>
+          {/* Lamporna: två egna lager som bara tonas (opacity), så att hjulet aldrig ritas om för deras skull. */}
+          {[0, 1].map((odd) => (
+            <svg key={odd} className={`wheel__lamps ${odd ? 'is-odd' : ''}`} viewBox="-256 -256 512 512" aria-hidden="true">
+              {Array.from({ length: LAMPS }, (_, i) => i)
+                // Lampan överst sitter bakom visaren.
+                .filter((i) => i % 2 === odd && i > 0)
+                .map((i) => {
+                  const [cx, cy] = pt((i * 360) / LAMPS, 224).split(' ');
+                  return (
+                    <g key={i}>
+                      <circle cx={cx} cy={cy} r="12" className="wheel__halo" />
+                      <circle cx={cx} cy={cy} r="7" fill="url(#wh-lamp)" />
+                    </g>
+                  );
+                })}
+            </svg>
+          ))}
           {burst > 0 && (
             <div key={burst} className="wheel__burst" aria-hidden="true">
               {SPARKS.map((s, i) => (

@@ -22,7 +22,7 @@ export const LUCKA15_KANINEN: [string, string][] = [
   ],
   [
     "… ingenting.",
-    "[confused] … ingenting."
+    "[confused] Här finns ju … ingenting. | klipp"
   ],
   [
     "De är BORTA! Mina brända mandlar! Dina, menar jag. Dina brända mandlar!",
@@ -30,7 +30,15 @@ export const LUCKA15_KANINEN: [string, string][] = [
   ],
   [
     "VEM?",
-    "[shocked] Vem?"
+    "[shocked] Men, vem då? Vem? | klipp"
+  ],
+  [
+    "Här är Slänggungan! Hatten sa att tjuven hade bråttom hit. Men … varför står den still?",
+    "[playful] Här är Slänggungan! Hatten sa att tjuven hade bråttom hit. Men … varför står den still?"
+  ],
+  [
+    "En strut? Det var ju min strut! Vart tog tjuven vägen?",
+    "[surprised] En strut? Det var ju min strut! Vart tog tjuven vägen?"
   ],
   [
     "Hade passageraren långa öron?",
@@ -86,15 +94,15 @@ export const LUCKA15_KANINEN: [string, string][] = [
   ],
   [
     "Här är de! Varenda mandel! Och så lappen. Nu ska vi se vem som är tjuven.",
-    "[playful] Här är de! Varenda mandel! Och så lappen. Nu ska vi se vem som är tjuven."
+    "[playful] Här är de! Varenda manndel! Och så lappen. Nu ska vi se vem som är tjuven."
   ],
   [
     "\"Göm struten riktigt väl. Annars äter jag upp allt innan gästen kommer. Hälsningar … jag.\"",
-    "[reading aloud] \"Göm struten riktigt väl. Annars äter jag upp allt innan gästen kommer. Hälsningar … jag.\""
+    "[reading aloud] Det står så här på lappen. … Göm struten riktigt väl. Annars äter jag upp allt, innan gästen kommer. Hälsningar … jag. | klipp"
   ],
   [
     "Jag.",
-    "[embarrassed] [quietly] Jag."
+    "[embarrassed] [quietly] Det var jag. Jag. | klipp"
   ],
   [
     "Det är min handstil.",
@@ -106,7 +114,7 @@ export const LUCKA15_KANINEN: [string, string][] = [
   ],
   [
     "Första mandeln är din. Och jag har en överraskning till. Men den får man svara sig till!",
-    "[playful] Första mandeln är din. Och jag har en överraskning till. Men den får man svara sig till!"
+    "[playful] Första mandäln är din. Och jag har en överraskning till. Men den får man svara sig till!"
   ],
   [
     "Hoppsan! Där var det visst några kluringar. Ingen fara – vill du skutta igenom frågorna en gång till, eller ska vi gå vidare?",
@@ -164,6 +172,14 @@ export const LUCKA15_HATTEN: [string, string][] = [
   ]
 ];
 export const LUCKA15_FLYGAREN: [string, string][] = [
+  [
+    "Någon hoppade på i full fart, med en strut i famnen. Sedan blev det tvärstopp, och nu sitter alla gungor i fel ordning.",
+    "[excited] Någon hoppade på i full fart, med en strut i famnen. Sedan blev det tvärstopp, och nu sitter alla gungor i fel ordning."
+  ],
+  [
+    "Få igång henne, så berättar jag. Jag såg allt där uppifrån.",
+    "[excited] Få igång henne, så berättar jag. Jag såg allt där uppifrån."
+  ],
   [
     "Hon går igen! Tack! Förra passageraren flög av i sådan fart att hela gungan stannade.",
     "[excited] Hon går igen! Tack! Förra passageraren flög av i sådan fart att hela gungan stannade."

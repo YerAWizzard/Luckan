@@ -17,8 +17,11 @@
   flex-direction: column;
   align-items: center;
   gap: var(--step-gap, var(--ds-space-4, 16px));
-  min-height: min(560px, 78dvh);
   width: 100%;
+}
+.pv-stage .ds-dialog {
+  min-height: 0;
+  padding-block: 0;
 }
 .pv-figure {
   width: 84px;
@@ -32,7 +35,7 @@
   position: relative;
   width: 100%;
   max-width: 460px;
-  height: clamp(260px, 46dvh, 400px);
+  height: clamp(200px, 34dvh, 340px);
   display: grid;
   place-items: center;
   perspective: 900px;
@@ -239,28 +242,48 @@
   animation: pv-unfold 0.9s ease-out backwards;
   transform-origin: top center;
 }
-.voucher--premium {
+/* Steget är ramen (step-layout.css). Vouchern är temats vanliga voucher som ett kort i den, utan egen ram. */
+.adventure .voucher.voucher--premium {
   width: 100%;
-  border: 2px solid var(--pv-gold);
-  box-shadow: 0 0 0 4px rgba(244, 201, 93, 0.25), 0 14px 30px rgba(0, 0, 0, 0.3);
+  padding: clamp(16px, 2.4dvh, 24px);
+  border-radius: var(--ds-radius-l, 18px);
+  box-shadow: none;
 }
-.voucher--premium .pv-photo {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: var(--step-gap, 16px);
+.pv-head {
+  display: grid;
+  gap: var(--ds-space-3, 12px);
+  align-items: center;
+  margin-bottom: var(--ds-space-3, 12px);
+}
+.pv-head .voucher__image {
+  height: clamp(110px, 18dvh, 170px);
+  margin: 0;
+  object-position: center;
+}
+@media (min-width: 768px) {
+  .pv-head {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: var(--ds-space-5, 24px);
+  }
 }
 .voucher--premium .pv-terms {
   display: block;
-  margin-top: var(--ds-space-3, 12px);
+  margin: var(--ds-space-4, 16px) 0 var(--ds-space-1, 4px);
   font-size: var(--ds-fs-label, 0.875rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.voucher--premium ul {
+.voucher--premium .pv-terms + br {
+  display: none;
+}
+.adventure .voucher--premium .ds-list {
   padding-left: 1.2em;
+}
+@media (min-width: 768px) {
+  .adventure .voucher--premium .ds-list {
+    grid-template-columns: repeat(2, auto);
+    column-gap: 3em;
+  }
 }
 
 /* ---------- Banner med öppettider ---------- */
@@ -270,8 +293,8 @@
   gap: var(--ds-space-3, 12px);
   width: 100%;
   min-height: 56px;
-  padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px) var(--ds-space-2, 8px) var(--ds-space-2, 8px);
-  border: 2px solid var(--pv-gold);
+  padding: var(--ds-space-3, 12px) var(--ds-space-4, 16px);
+  border: 1px solid var(--pv-gold);
   border-radius: 14px;
   background: linear-gradient(135deg, var(--pv-deep), var(--pv-green));
   color: var(--pv-cream);

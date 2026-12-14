@@ -6,7 +6,7 @@
  *   npm run qa:shots -- --door N --steps 1,4 --viewports all        valda steg i fyra storlekar
  *   npm run qa:shots -- --door N --steps 1 --play 1,6,12,18         spelar steget och tar en bild vid varje sekund
  *   … --reduced        prefers-reduced-motion        --out <mapp>   standard: data/local/qa/lucka<N>
- *   … --click "text"   klickar på knappen med texten innan bilden tas (popup, quizsvar)
+ *   … --click "text"   klickar på knappen med texten innan bilden tas (popup, quizsvar), --wait S väntar S sekunder efter klicket
  *
  * Kör först: npm run qa:user -- --door N --state complete (alla sidor) eller --state fresh (första besöket, för --play).
  */
@@ -18,7 +18,7 @@ import { blocked, deadline, guard, launch, openDoor, print, SIZES, selectStep, S
 const { values: o } = parseArgs({
   options: {
     door: { type: 'string' }, steps: { type: 'string', default: 'all' }, viewports: { type: 'string', default: 'mobil,desktop' },
-    play: { type: 'string' }, click: { type: 'string' }, reduced: { type: 'boolean', default: false }, out: { type: 'string' },
+    play: { type: 'string' }, click: { type: 'string' }, wait: { type: 'string', default: '1.4' }, reduced: { type: 'boolean', default: false }, out: { type: 'string' },
     url: { type: 'string' }, max: { type: 'string' },
   },
 });
@@ -61,6 +61,25 @@ function measure() {
   }
   for (const el of document.querySelectorAll('.adventure__step :is(h3, p, button, .ds-line)'))
     if (visible(el) && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== 'inline') issues.push(`text bredare än sin ruta: ${name(el)}`);
+  // Namn bryts aldrig över flera rader.
+  for (const el of document.querySelectorAll('.ds-dialog__speaker, .ds-conversation__cast figcaption'))
+    if (visible(el) && !/\s/.test(el.textContent.trim()) && el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).fontSize) * 2) issues.push(`brutet namn: ${name(el)}`);
+  // Knappar och text mot ramen de ligger i (steget, vouchern, popupen): minst 16 px på alla sidor.
+  for (const ram of document.querySelectorAll('.adventure__step, .voucher, [role="dialog"].pv-popup')) {
+    const f = ram.getBoundingClientRect();
+    if (!visible(ram) || (getComputedStyle(ram).borderTopWidth === '0px' && getComputedStyle(ram).borderBottomWidth === '0px' && getComputedStyle(ram).backgroundImage === 'none')) continue;
+    for (const el of ram.querySelectorAll('button, a.btn, h2, h3, p, li')) {
+      if (!visible(el) || !el.textContent.trim() || getComputedStyle(el).position === 'absolute' || el.closest('[aria-hidden="true"]')) continue;
+      // Text mäts utan elementets egen padding (rubriker kan fylla hela bredden), knappar med sin kant.
+      const k = el.getBoundingClientRect();
+      const c = getComputedStyle(el);
+      const p = (s) => (el.matches('button, a.btn') ? 0 : parseFloat(c[`padding${s}`]));
+      const e = { left: k.left + p('Left'), right: k.right - p('Right'), top: k.top + p('Top'), bottom: k.bottom - p('Bottom') };
+      const sida = { vänster: e.left - f.left, höger: f.right - e.right, överkant: e.top - f.top, nederkant: f.bottom - e.bottom };
+      const kort = Object.entries(sida).filter(([, v]) => v < 16);
+      if (kort.length) issues.push(`${Object.values(sida).some((v) => v < 2) ? 'ligger på ramen' : 'för liten padding'}: ${name(el)} (${kort.map(([k, v]) => `${k} ${px(v)} px`).join(', ')})`);
+    }
+  }
   // Bild och kort är ett kort (design-system.css): samma kanter, ram och hörn, ingen glipa.
   const bild = document.querySelector('.live-stage--banner, .adv-banner');
   const kort = document.querySelector('.adventure__step.has-banner');
@@ -124,7 +143,7 @@ try {
         await page.waitForTimeout(1600);
         if (o.click) {
           await page.getByRole('button', { name: o.click }).first().click({ timeout: 5000 });
-          await page.waitForTimeout(1400);
+          await page.waitForTimeout(Math.min(20, Number(o.wait)) * 1000);
         }
         await page.evaluate(() => document.querySelector('.sheet')?.scrollTo({ top: 0, behavior: 'instant' }));
         await page.waitForTimeout(150);

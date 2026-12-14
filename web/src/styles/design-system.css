@@ -265,6 +265,10 @@
   text-align: center;
   text-wrap: balance;
 }
+/* Figurens namn bryts aldrig. */
+.ds-dialog__speaker {
+  white-space: nowrap;
+}
 
 /* ---------- Yta utan layoutförskjutningar ---------- */
 .ds-stage {

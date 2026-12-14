@@ -156,7 +156,8 @@ export function PremiumReward({ step, storageKey, next }: { step: AdventureStepV
                 <span key={i} style={s as CSSProperties} />
               ))}
             </div>
-            <button type="button" className="pv-pack" onClick={open} disabled={phase !== 'package'} aria-label={premium.openButton}>
+            {/* Paketet går också att klicka på; knappen under är den som skärmläsare och tangentbord använder. */}
+            <button type="button" className="pv-pack" onClick={open} disabled={phase !== 'package'} tabIndex={-1} aria-hidden="true">
               {(openImg ? openGift : gift) && <img src={openImg ? openGift : gift} alt="" />}
             </button>
             {rising && (
@@ -193,11 +194,15 @@ export function PremiumReward({ step, storageKey, next }: { step: AdventureStepV
       {!showScene && (
         <div className="pv-unfold">
           <article className="voucher voucher--premium">
-            {photo && <img className="pv-photo" src={mediaUrl(photo)} alt="" />}
-            {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
-            <StepTitle text={step.title} />
-            {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
-            {step.value && <p className="voucher__value">{step.value}</p>}
+            <header className="pv-head">
+              {photo && <img className="voucher__image" src={mediaUrl(photo)} alt="" />}
+              <div>
+                {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
+                <StepTitle text={step.title} />
+                {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
+                {step.value && <p className="voucher__value">{step.value}</p>}
+              </div>
+            </header>
             <Paragraphs text={step.text} render={renderLine} />
             {step.code && <code className="voucher__code">{step.code}</code>}
             {step.validUntil && !/^\s*giltig/i.test(step.footer ?? '') && (
