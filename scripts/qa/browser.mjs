@@ -88,7 +88,8 @@ export async function openDoor(browser, { door, who, size, url = 'http://localho
   await page.addInitScript(audioLog);
   const calendar = `${url}/kalender/${login.calendarId}`;
   await page.goto(calendar, { waitUntil: 'networkidle' }).catch((e) => blocked(`TEST svarar inte på ${url}: ${e.message.split('\n')[0]}`));
-  const button = page.locator(`button[aria-label^="Lucka ${Number(door) || 1},"]`);
+  // Etiketten kan vara annat än ett tal ("24½", "Nyårsafton"). 0 = kalendersidan, där lucka 1 visar att inloggningen gäller.
+  const button = page.locator(`button[aria-label^=${JSON.stringify(`Lucka ${String(door) === '0' ? 1 : door},`)}]`);
   if (!(await button.count())) {
     // Vanlig inloggning på sidan, precis som en användare.
     await page.goto(url, { waitUntil: 'networkidle' });

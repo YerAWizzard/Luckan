@@ -37,6 +37,7 @@ export interface DoorStyle {
 }
 
 export interface SecretConfigLine {
+  set?: 'A' | 'B';
   speaker?: string;
   text: string;
   mediaId?: string | null;
@@ -50,7 +51,7 @@ export interface SecretConfig {
   delay?: number;
   notBefore?: string;
   minHoursAfterOpen?: number;
-  surprise?: { flyerMediaId?: string | null; sound?: string; arriveSound?: string; button?: string; lines?: SecretConfigLine[] };
+  surprise?: { flyerMediaId?: string | null; sound?: string; arriveSound?: string; music?: string; petMediaId?: string | null; button?: string; lines?: SecretConfigLine[] };
   countdown?: { title?: string; lines?: SecretConfigLine[] };
 }
 
@@ -70,6 +71,7 @@ export interface Theme {
 export type DoorState = 'opened' | 'openable' | 'locked';
 
 export interface SecretLine {
+  set?: 'A' | 'B';
   speaker: string;
   text: string;
   side: 'left' | 'right';
@@ -85,6 +87,8 @@ export interface Surprise {
   flyer: string | null;
   sound: string;
   arriveSound: string;
+  music?: string;
+  petMediaId?: string | null;
   button: string;
   lines: SecretLine[];
 }
@@ -204,6 +208,7 @@ export interface AdventureStepView {
   kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody' | 'recap';
   /** Årsåterblicken: rutorna och standardtiden per bild. */
   slides?: RecapSlide[];
+  tracks?: AdventureMusic[];
   seconds?: number;
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';

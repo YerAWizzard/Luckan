@@ -658,6 +658,8 @@ const stepSchema = z.discriminatedUnion('kind', [
       .max(150)
       .default([]),
     seconds: z.number().min(2).max(30).default(6),
+    /** Musikspår som delar återblicken jämnt mellan sig, i ordning. Tom lista = stegets musik. */
+    tracks: z.array(z.enum(MUSIC)).max(8).default([]),
     button: str(60),
   }),
   z.object({

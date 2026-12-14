@@ -2,9 +2,10 @@ import { post } from '../../api';
 import type { SecretConfig, SecretConfigLine } from '../../types';
 import { Feedback, formatDateTime, MediaField, useAction, useLoad } from '../common';
 import { EffectField } from '../SoundsAdmin';
+import { MUSIC } from './AdventureForm';
 import { Text } from './fields';
 
-function LineFields({ label, lines, onChange }: { label: string; lines: SecretConfigLine[]; onChange: (l: SecretConfigLine[]) => void }) {
+function LineFields({ label, lines, onChange, sets }: { sets?: boolean; label: string; lines: SecretConfigLine[]; onChange: (l: SecretConfigLine[]) => void }) {
   return (
     <fieldset className="adv-step span-all">
       <legend>{label}</legend>
@@ -24,6 +25,16 @@ function LineFields({ label, lines, onChange }: { label: string; lines: SecretCo
             </label>
             <Text label="Röstfil (adress som börjar med /, tomt = inspelning för texten)" value={l.voice ?? ''} onChange={(voice) => patch({ voice })} />
             <EffectField label="Ljud när repliken visas" empty="Inget" value={l.sound ?? ''} onChange={(sound) => patch({ sound })} />
+            {sets && (
+              <label className="field">
+                <span>Uppsättning (A och B visas växelvis)</span>
+                <select value={l.set ?? ''} onChange={(e) => patch({ set: (e.target.value || undefined) as 'A' | 'B' | undefined })}>
+                  <option value="">Alltid</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                </select>
+              </label>
+            )}
             <button type="button" className="btn btn--small btn--ghost" onClick={() => onChange(lines.filter((_, j) => j !== i))}>
               Ta bort replik {i + 1}
             </button>
@@ -57,10 +68,22 @@ export function SecretFields({ value, onChange }: { value: SecretConfig | null; 
           <MediaField label="Överraskningen: bild som flyger över kalendern (tom = ljussken)" value={surprise.flyerMediaId} onChange={(flyerMediaId) => set({ surprise: { ...surprise, flyerMediaId } })} />
           <EffectField label="Ljud under flygningen" empty="Inget" value={surprise.sound ?? ''} onChange={(sound) => set({ surprise: { ...surprise, sound } })} />
           <EffectField label="Ljud när luckan visar sig" empty="Inget" value={surprise.arriveSound ?? ''} onChange={(arriveSound) => set({ surprise: { ...surprise, arriveSound } })} />
+          <label className="field">
+            <span>Musik under överraskningen</span>
+            <select value={surprise.music ?? ''} onChange={(e) => set({ surprise: { ...surprise, music: e.target.value } })}>
+              <option value="">Kalenderns musik</option>
+              {Object.entries(MUSIC).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+          <MediaField label="Figur vid replikerna, t.ex. Max (tom = ingen)" value={surprise.petMediaId} onChange={(petMediaId) => set({ surprise: { ...surprise, petMediaId } })} defaultCategory="figurer" />
           <Text label="Överraskningens slutknapp" value={surprise.button ?? ''} onChange={(button) => set({ surprise: { ...surprise, button } })} placeholder="Titta på kalendern" />
           <LineFields label="Överraskningens repliker" lines={surprise.lines ?? []} onChange={(lines) => set({ surprise: { ...surprise, lines } })} />
           <Text label="Nedräkningens rubrik (för tidigt klick)" value={countdown.title ?? ''} onChange={(title) => set({ countdown: { ...countdown, title } })} />
-          <LineFields label="Nedräkningens repliker" lines={countdown.lines ?? []} onChange={(lines) => set({ countdown: { ...countdown, lines } })} />
+          <LineFields sets label="Nedräkningens repliker" lines={countdown.lines ?? []} onChange={(lines) => set({ countdown: { ...countdown, lines } })} />
         </div>
       )}
     </div>

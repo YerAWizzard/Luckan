@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { mediaUrl } from '../../../api';
 import type { AdventureStepView, RecapSlide } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
-import { sound, useMuted } from '../../sound';
+import { adventureTrack, sound, useMuted } from '../../sound';
 import { ActionRow } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
 import './recap.css';
@@ -104,13 +104,23 @@ export function Recap({ step, busy, last, onNext }: { step: AdventureStepView; b
     return () => sound.duck(false, 0.2, 'recap');
   }, [loud]);
 
+  // Flera musikspår: de delar rutorna jämnt mellan sig; sound.play tonar över. Fördröjningen gör att spåret vinner
+  // över stegets musik, som startas efter att den här komponenten monterats.
+  const tracks = step.tracks ?? [];
+  const passed = frames.slice(0, i + 1).filter((f) => f.slide).length;
+  const track = tracks.length ? tracks[Math.min(tracks.length - 1, Math.floor((Math.max(0, passed - 1) * tracks.length) / Math.max(1, step.slides?.length ?? 1)))] : null;
+  useEffect(() => {
+    if (!track) return;
+    const t = window.setTimeout(() => sound.play(adventureTrack(track, null), { volume: (step.musicVolume ?? 100) / 100 }), 0);
+    return () => window.clearTimeout(t);
+  }, [track, step.musicVolume]);
+
   // Bara de närmaste bilderna laddas i förväg.
   useEffect(() => {
     for (const f of frames.slice(i + 1, i + 4)) if (f.slide?.mediaId) new Image().src = mediaUrl(f.slide.mediaId);
   }, [frames, i]);
 
   const total = step.slides?.length ?? 0;
-  const at = frames.slice(0, i + 1).filter((f) => f.slide).length;
 
   return (
     <>
@@ -154,8 +164,8 @@ export function Recap({ step, busy, last, onNext }: { step: AdventureStepView; b
           })}
         </div>
         {total > 0 && (
-          <div className="recap__progress" role="progressbar" aria-label="Återblickens förlopp" aria-valuemin={0} aria-valuemax={total} aria-valuenow={ended ? total : at}>
-            <i style={{ width: `${((ended ? total : at) / total) * 100}%` }} />
+          <div className="recap__progress" role="progressbar" aria-label="Återblickens förlopp" aria-valuemin={0} aria-valuemax={total} aria-valuenow={ended ? total : passed}>
+            <i style={{ width: `${((ended ? total : passed) / total) * 100}%` }} />
           </div>
         )}
       </div>

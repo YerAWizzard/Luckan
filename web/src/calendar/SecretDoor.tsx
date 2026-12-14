@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { get, post } from '../api';
-import type { CalendarView, SecretLine, Surprise, ViewDoor } from '../types';
+import { get, mediaUrl, post } from '../api';
+import type { AdventureMusic, CalendarView, SecretLine, Surprise, ViewDoor } from '../types';
 import { splitSub, Subtitle } from './adventure/subtitle';
-import { playEffect, sound, type Playback } from './sound';
+import { adventureTrack, CALENDAR_MUSIC, playEffect, sound, type Playback } from './sound';
 import { voiceUrl } from './voice';
 import './secret-door.css';
 
@@ -104,12 +104,19 @@ export function SurpriseOverlay({ surprise, onDone }: { surprise: Surprise; onDo
       a?.pause();
     };
   }, [surprise]);
+  useEffect(() => {
+    const src = surprise.music ? adventureTrack(surprise.music as AdventureMusic, null) : null;
+    if (!src) return;
+    sound.play(src);
+    return () => sound.play(CALENDAR_MUSIC);
+  }, [surprise]);
   return (
     <div className={`secret secret--${phase}`} role="dialog" aria-modal="true" aria-label="En överraskning">
       <div className="secret__flyer" aria-hidden="true">
         {surprise.flyer ? <img src={surprise.flyer} alt="" /> : <span className="secret__glow" />}
       </div>
       <div className="secret__panel">
+        {phase !== 'fly' && surprise.petMediaId && <img className="secret__pet" src={mediaUrl(surprise.petMediaId)} alt="" />}
         {phase === 'talk' && <Lines lines={surprise.lines} onDone={() => setPhase('end')} />}
         {/* Sista repliken står kvar vid knappen. */}
         {phase === 'end' && surprise.lines.length > 0 && <Bubble line={surprise.lines[surprise.lines.length - 1]} />}
@@ -145,6 +152,11 @@ export function SecretCountdown({ door, onClose, onReady }: { door: ViewDoor; on
   const ref = useRef<HTMLDialogElement>(null);
   const [left, setLeft] = useState(door.secret?.waitSeconds ?? 0);
   useEffect(() => ref.current?.showModal(), []);
+  // Uppsättning A och B turas om mellan klicken.
+  const setKey = `secret-set:${door.id}`;
+  const [set] = useState<'A' | 'B'>(() => (localStorage.getItem(setKey) === 'B' ? 'B' : 'A'));
+  useEffect(() => localStorage.setItem(setKey, set === 'A' ? 'B' : 'A'), [setKey, set]);
+  const lines = door.secret?.lines.filter((l) => !l.set || l.set === set) ?? [];
   useEffect(() => {
     const until = Date.now() + (door.secret?.waitSeconds ?? 0) * 1000;
     const t = window.setInterval(() => {
@@ -161,7 +173,7 @@ export function SecretCountdown({ door, onClose, onReady }: { door: ViewDoor; on
     <dialog ref={ref} className="secret-wait" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className="secret-wait__body">
         <h2>{door.secret?.title || 'Inte riktigt än'}</h2>
-        {!!door.secret?.lines.length && <Lines lines={door.secret.lines} />}
+        {lines.length > 0 && <Lines lines={lines} />}
         <p className="secret-wait__clock" role="timer">
           {clock(left)}
         </p>

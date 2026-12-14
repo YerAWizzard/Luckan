@@ -24,6 +24,8 @@ const lineSchema = z.object({
   voice: z.string().trim().max(200).regex(/^(\/.*)?$/).default(''),
   /** Effekt ur ljudbiblioteket när repliken visas. */
   sound: str(60),
+  /** Nedräkningen: uppsättning A eller B visas växelvis. Utan värde visas repliken alltid. */
+  set: z.enum(['A', 'B']).optional(),
 });
 
 export const secretSchema = z.object({
@@ -42,6 +44,10 @@ export const secretSchema = z.object({
       /** Effekt ur ljudbiblioteket när flygningen börjar och när luckan visar sig. */
       sound: str(60),
       arriveSound: str(60),
+      /** Spår ur ljudbibliotekets musik (TRACKS) under överraskningen. Tomt = kalenderns musik fortsätter. */
+      music: str(40),
+      /** Figur som står och studsar vid replikerna, t.ex. Max. */
+      petMediaId: media,
       lines: z.array(lineSchema).max(20).default([]),
       /** Knappen som avslutar överraskningen. */
       button: str(60),
@@ -147,7 +153,7 @@ export function pendingSurprise(db: DB, cal: CalendarRow, userId: string): { doo
 }
 
 export const secretMediaIds = (secret: Secret) =>
-  [secret.surprise.flyerMediaId, ...[...secret.surprise.lines, ...secret.countdown.lines].map((l) => l.mediaId)].filter((id): id is string => !!id);
+  [secret.surprise.flyerMediaId, secret.surprise.petMediaId, ...[...secret.surprise.lines, ...secret.countdown.lines].map((l) => l.mediaId)].filter((id): id is string => !!id);
 
 /** Replikerna med bildernas adresser, så som mottagaren får dem. */
 export function secretLines(db: DB, lines: Secret['surprise']['lines']) {
