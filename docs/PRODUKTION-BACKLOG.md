@@ -15,9 +15,9 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 | 21 | mån 21 dec | [Svensson Svensson](produktion/manus-21.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 22 | tis 22 dec | [Elf](produktion/manus-22.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 23 | ons 23 dec | [The Holiday](produktion/manus-23.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 24 | tors 24 dec | [Grinchen & The Secret Christmas Finale](#lucka-24--grinchen--the-secret-christmas-finale) (med hemlig bonuslucka) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
-| 25 | fre 25 dec | [Christmas Day](#lucka-25--christmas-day) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
-| 31 | tors 31 dec | [New Year's Eve](#lucka-31--new-years-eve) (med ny modul Year in Review) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
+| 24 | tors 24 dec | [Grinchen & The Secret Christmas Finale](#lucka-24--grinchen--the-secret-christmas-finale) (med hemlig bonuslucka) | utkast klart (i TEST) | – | 0 / 500 | användaren spelar |
+| 25 | fre 25 dec | [Christmas Day](#lucka-25--christmas-day) | utkast klart (i TEST) | – | 0 / 500 | användaren spelar |
+| 31 | tors 31 dec | [New Year's Eve](#lucka-31--new-years-eve) (med ny modul Year in Review) | utkast klart (i TEST) | – | 0 / 500 | användaren spelar |
 
 **Pausat 2026-12-13 på användarens begäran (usage).** Detaljerad överlämning: överst i `C:\Codex\Luckan\HANDOVER.md`.
 
@@ -29,7 +29,7 @@ Lucka 24 är tänkt som en större avslutning. Animationen med öppna spisen och
 - [ ] 19–21: porträtt, Piper-röster (19 har redan några), svaga bilder i 20 (Zero)
 - [ ] 22–23: porträtt (22 engelska röster klara), Grindstugans foton i 23 (tillåtet att hämta; ej web/public)
 - [ ] Användaren spelar och godkänner 16 (öppnar 16/12) före PROD
-- [ ] 24, 25, 31: manus saknas; 24 kräver ny funktion (hemlig bonuslucka)
+- [x] 24, 24½, 25, 31: manus och drafts i TEST (2026-12-14); status och brister överst i HANDOVER.md
 
 ## Upplägg för finalen och bonusluckorna (**bekräftat** 2026-12-13)
 | Nr | Lucka | Blir synlig | Kan öppnas tidigast |
