@@ -2088,6 +2088,8 @@
 .greeting-card__art {
   position: relative;
   display: block;
+  /* Samma gräns som bilden: annars blir ytan lika bred som originalfotot och bilden hamnar snett. */
+  max-width: min(100%, 420px);
   border-radius: 12px;
   transition: translate 0.35s ease, box-shadow 0.35s ease;
 }

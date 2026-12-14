@@ -421,7 +421,7 @@ export interface AdventureStepView {
   itemLamps?: Record<string, number>;
   /** Belöning: banner med öppettider. */
   schedule?: ScheduleConfig | null;
-  /** Belöning, vyvarianten premium: paketet, biljetterna och julkortet. */
+  /** Belöning, vyvarianten premium: paketet och biljetterna (vouchern är den vanliga). */
   premium?: {
     from: string;
     figureMediaId: string | null;
@@ -430,11 +430,11 @@ export interface AdventureStepView {
     openButton: string;
     tickets: number;
     ticketMediaId: string | null;
+    voucherImageId?: string | null;
     ticketLabel: string;
     ticketDate: string;
     openSound: string;
     winSound: string;
-    card: { mediaId: string | null; title: string; text: string; from: string; button: string } | null;
   } | null;
   /** Bandet (bins) och kastspelet (toss): saker. På bandet visas bin (lådan) och svar först för sorterade. */
   things?: { name: string; mediaId: string | null; bin?: number | null; reply?: string; sound?: string }[];

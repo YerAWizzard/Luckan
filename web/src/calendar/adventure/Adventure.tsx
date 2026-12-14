@@ -353,7 +353,16 @@ export function Adventure({ block, calendarId, preview }: Props) {
                 <HogwartsCard key={step.id} step={step} storageKey={key('kort', step.id)} next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null} />
               )}
               {step.kind === 'reward' && variantOf('reward', step.variant, view.theme) === 'premium' && (
-                <PremiumReward key={step.id} step={step} storageKey={key('paket', step.id)} next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null} />
+                <PremiumReward key={step.id} step={step} storageKey={key('paket', step.id)} next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null}>
+                  <Reward
+                    // Paketets bild hör till paketvyn; vouchern har sin egen bild (eller biljettfotot).
+                    step={{ ...step, giftMediaId: step.premium?.voucherImageId ?? step.premium?.ticketMediaId ?? null }}
+                    onRedeem={async (redeemed) => {
+                      if (!preview) await put(`/api/calendars/${calendarId}/blocks/${block.id}/redeemed`, { redeemed });
+                    }}
+                    next={null}
+                  />
+                </PremiumReward>
               )}
               {step.kind === 'reward' && !['hogwarts-card', 'premium'].includes(variantOf('reward', step.variant, view.theme)) && (
                 <Reward

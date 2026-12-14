@@ -49,16 +49,20 @@ export const LUCKA15_KANINEN: [string, string][] = [
     "[playful] Långa öron … det kan ju vara precis vem som helst!"
   ],
   [
+    "En lykta och en stjärna, rakt ner i julmarknaden. Då ligger de någonstans bland stånden!",
+    "[playful] En lykta och en stjärna, rakt ner i julmarknaden. Då ligger de någonstans bland stånden!"
+  ],
+  [
+    "Jag föreslår att vi går runt och undersöker dem. Noga. Ett i taget.",
+    "[playful] Jag föreslår att vi går runt och undersöker dem. Noga. Ett i taget."
+  ],
+  [
+    "Precis vad jag också hade gjort!",
+    "[playful] Precis vad jag också hade gjort!"
+  ],
+  [
     "Har du sett någon med långa öron och socker på tassarna?",
     "[playful] Har du sett någon med långa öron och socker på tassarna?"
-  ],
-  [
-    "Inte jag! Någon annan!",
-    "[playful] Inte jag! Någon annan!"
-  ],
-  [
-    "Den är stulen!",
-    "[playful] Den är stulen!"
   ],
   [
     "Sa jag? Det minns jag inte alls. Vi går vidare.",
@@ -67,10 +71,6 @@ export const LUCKA15_KANINEN: [string, string][] = [
   [
     "Något som lyser! Det är lyktan!",
     "[excited] Något som lyser! Det är lyktan!"
-  ],
-  [
-    "Och den smakar grädde.",
-    "[playful] Och den smakar grädde."
   ],
   [
     "Det står \"miljonär sökes\" på det här hjärtat. Jag har elva kronor och en knapp. Kan man söka ändå?",
@@ -87,6 +87,10 @@ export const LUCKA15_KANINEN: [string, string][] = [
   [
     "Tomte, tomte, tomte, tomte … stjärna!",
     "[playful] Tomte, tomte, tomte, tomte … stjärna!"
+  ],
+  [
+    "Vi har en lykta och en stjärna. Men fortfarande ingen strut.",
+    "[playful] Vi har en lykta och en stjärna. Men fortfarande ingen strut."
   ],
   [
     "Titta, den pekar! Mot ljusen i Luma Celestia!",
@@ -167,6 +171,14 @@ export const LUCKA15_HATTEN: [string, string][] = [
     "[mischievously] Den kom flygande från Slänggungan. Tomtarna är fortfarande chockade."
   ],
   [
+    "Håll upp stjärnan mot himlen, så får du se.",
+    "[mischievously] Håll upp stjärnan mot himlen, så får du se."
+  ],
+  [
+    "Ta med lyktan. Och håll ögonen på marken. Den som har bråttom spiller.",
+    "[mischievously] Ta med lyktan. Och håll ögonen på marken. Den som har bråttom spiller."
+  ],
+  [
     "Långa öron, socker på tassarna. Jag sa ju det.",
     "[mischievously] Långa öron, socker på tassarna. Jag sa ju det."
   ]
@@ -197,15 +209,11 @@ export const LUCKA15_FLYGAREN: [string, string][] = [
     "[excited] Nästan! Minst antal lampor först, flest sist."
   ],
   [
-    "Äntligen! Musik! Dansa!",
-    "[excited] Äntligen! Musik! Dansa!"
+    "Börja där det luktar godast. Det hade tjuven gjort.",
+    "[excited] Börja där det luktar godast. Det hade tjuven gjort."
   ]
 ];
 export const LUCKA15_KOCKEN: [string, string][] = [
-  [
-    "Vildsvinskebab! Långsamt grillad, snabbt uppäten.",
-    "[deadpan] Vildsvinskebab! Långsamt grillad, snabbt uppäten."
-  ],
   [
     "Ja. Jag tittar på en.",
     "[deadpan] Ja. Jag tittar på en."
@@ -213,12 +221,8 @@ export const LUCKA15_KOCKEN: [string, string][] = [
 ];
 export const LUCKA15_BASKERN: [string, string][] = [
   [
-    "Men hej, stammisen! Var struten slut redan?",
-    "[warmly] Men hej, stammisen! Var struten slut redan?"
-  ],
-  [
-    "Konstigt. Du sa att du skulle gömma den väl.",
-    "[warmly] Konstigt. Du sa att du skulle gömma den väl."
+    "Borta? Vad konstigt! Du sa ju att du skulle gömma struten så väl.",
+    "[warmly] Borta? Vad konstigt! Du sa ju att du skulle gömma struten så väl."
   ],
   [
     "Se upp med grädden, det ramlade ner något i den nyss.",

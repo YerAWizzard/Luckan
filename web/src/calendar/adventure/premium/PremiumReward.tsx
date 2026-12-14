@@ -1,27 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { mediaUrl } from '../../../api';
 import type { AdventureStepView } from '../../../types';
-import { Paragraphs } from '../../Paragraphs';
-import { formatDate } from '../../stage';
 import { playEffect } from '../../sound';
-import { StepTitle } from '../StepTitle';
 import { Confetti } from '../Scene';
 import { useSaved } from '../progress/Saved';
 import { ActionRow, Dialog } from '../quiz/QuizParts';
 import { useSpeaker } from '../speak';
-import { PopupShell, ScheduleBanner } from './Schedule';
+import { ScheduleBanner } from './Schedule';
 import './premium.css';
 
 type Phase = 'package' | 'shake' | 'burst' | 'tickets' | 'win' | 'title' | 'voucher';
-type Premium = NonNullable<AdventureStepView['premium']>;
 
 const SPARKS = Array.from({ length: 14 }, (_, i) => ({ left: `${6 + ((i * 37) % 88)}%`, top: `${10 + ((i * 53) % 70)}%`, animationDelay: `${(i % 7) * 0.35}s`, animationDuration: `${2.4 + (i % 4) * 0.5}s` }));
-const STARS = Array.from({ length: 12 }, (_, i) => ({ left: `${4 + ((i * 29) % 92)}%`, animationDelay: `${(i % 6) * 0.6}s`, animationDuration: `${4 + (i % 4)}s` }));
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-/** Rader som börjar med "Bokningsvillkor" blir en liten underrubrik; texten i övrigt är oförändrad. */
-const renderLine = (line: string) => (/^\s*Bokningsvillkor\b/i.test(line) ? <strong className="pv-terms">{line}</strong> : line);
 
 /** Ljussvep bokstav för bokstav; orden hålls ihop så att inget bryts mitt i. */
 function Reveal({ text }: { text: string }) {
@@ -41,51 +33,15 @@ function Reveal({ text }: { text: string }) {
   );
 }
 
-/** Julkortet: ett vikt kort som öppnas i 3D, med uppläst text och fallande stjärnor. */
-function ChristmasCard({ card, onClose }: { card: NonNullable<Premium['card']>; onClose: () => void }) {
-  const speak = useSpeaker();
-  useEffect(() => {
-    const t = window.setTimeout(() => speak(card.text), 1300);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card.text]);
-  return (
-    <PopupShell label={card.title || card.button} onClose={onClose} className="pv-popup--card">
-      <div className="pv-cardstage">
-        <div className="pv-stars" aria-hidden="true">
-          {STARS.map((s, i) => (
-            <span key={i} style={s as CSSProperties}>
-              ✦
-            </span>
-          ))}
-        </div>
-        <div className="pv-card">
-          <div className="pv-card__inside">
-            <Paragraphs text={card.text} />
-            {card.from && <p className="pv-card__from">/ {card.from}</p>}
-          </div>
-          <div className="pv-card__front">
-            {card.mediaId && <img src={mediaUrl(card.mediaId)} alt="" />}
-            {card.title && <span className="pv-card__title">{card.title}</span>}
-          </div>
-        </div>
-      </div>
-      <ActionRow>
-        <button type="button" className="btn btn--ghost" onClick={onClose}>
-          Stäng
-        </button>
-      </ActionRow>
-    </PopupShell>
-  );
-}
-
-/** Belöningens vyvariant premium: paketet öppnas, biljetterna stiger upp, texten avslöjas och vouchern vecklas ut. */
-export function PremiumReward({ step, storageKey, next }: { step: AdventureStepView; storageKey: string; next: (() => void) | null }) {
+/**
+ * Belöningens vyvariant premium: paketet öppnas, biljetterna stiger upp, texten avslöjas och vouchern vecklas ut.
+ * Vouchern (children) är den vanliga belöningen (Reward i Adventure.tsx), utan egen variant. Julkort är ett eget steg med greeting.
+ */
+export function PremiumReward({ step, storageKey, next, children }: { step: AdventureStepView; storageKey: string; next: (() => void) | null; children: ReactNode }) {
   const premium = step.premium;
   const [opened, setOpened] = useSaved<boolean>(storageKey, false);
   const [phase, setPhase] = useState<Phase>(opened ? 'voucher' : 'package');
   const [openImg, setOpenImg] = useState(false);
-  const [cardOpen, setCardOpen] = useState(false);
   const timers = useRef<number[]>([]);
   const speak = useSpeaker();
   const clear = () => {
@@ -193,46 +149,23 @@ export function PremiumReward({ step, storageKey, next }: { step: AdventureStepV
       )}
       {!showScene && (
         <div className="pv-unfold">
-          <article className="voucher voucher--premium">
-            <header className="pv-head">
-              {photo && <img className="voucher__image" src={mediaUrl(photo)} alt="" />}
-              <div>
-                {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
-                <StepTitle text={step.title} />
-                {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
-                {step.value && <p className="voucher__value">{step.value}</p>}
-              </div>
-            </header>
-            <Paragraphs text={step.text} render={renderLine} />
-            {step.code && <code className="voucher__code">{step.code}</code>}
-            {step.validUntil && !/^\s*giltig/i.test(step.footer ?? '') && (
-              <p className="voucher__valid">
-                Giltig t.o.m. {formatDate(step.validUntil)} {step.validUntil.slice(0, 4)}
-              </p>
-            )}
-            {step.closing && <p className="voucher__closing">{step.closing}</p>}
-            {step.footer && <p className="voucher__footer">{step.footer}</p>}
-          </article>
-          <ScheduleBanner schedule={step.schedule} />
-          <ActionRow>
-            {premium.card && (
-              <button type="button" className="btn btn--ghost" onClick={() => setCardOpen(true)} aria-haspopup="dialog">
-                {premium.card.button}
-              </button>
-            )}
-            {opened && (
-              <button type="button" className="btn btn--ghost" onClick={replay}>
-                Öppna paketet igen
-              </button>
-            )}
-          </ActionRow>
+          {children}
+          <div className="pv-after">
+            <ScheduleBanner schedule={step.schedule} />
+            <ActionRow>
+              {next && (
+                <button type="button" className="btn btn--primary" onClick={next}>
+                  Fortsätt
+                </button>
+              )}
+              {opened && (
+                <button type="button" className="btn btn--ghost" onClick={replay}>
+                  Öppna paketet igen
+                </button>
+              )}
+            </ActionRow>
+          </div>
         </div>
-      )}
-      {cardOpen && premium.card && <ChristmasCard card={premium.card} onClose={() => setCardOpen(false)} />}
-      {next && phase === 'voucher' && (
-        <button className="btn btn--primary btn--big" onClick={next}>
-          Fortsätt
-        </button>
       )}
     </>
   );

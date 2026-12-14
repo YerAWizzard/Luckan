@@ -718,11 +718,12 @@ const stepSchema = z.discriminatedUnion('kind', [
         openButton: str(60),
         tickets: z.number().int().min(1).max(4).default(2),
         ticketMediaId: media,
+        /** Voucherns bild (tomt = biljettfotot). Beskärs uppifrån som alla voucherbilder. */
+        voucherImageId: media,
         ticketLabel: str(60),
         ticketDate: str(60),
         openSound: stepSound,
         winSound: stepSound,
-        card: z.object({ mediaId: media, title: str(80), text: str(400), from: str(80), button: str(60) }).nullable().default(null),
       })
       .nullable()
       .default(null),
@@ -1873,7 +1874,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'find') for (const o of [...s.items, ...s.decoys]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'find' && s.glowMediaId) out.push({ id: s.glowMediaId, kind: 'image' });
     if (s.kind === 'explore') for (const o of s.places) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
-    if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.card?.mediaId]) if (m) out.push({ id: m, kind: 'image' });
+    if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.voucherImageId]) if (m) out.push({ id: m, kind: 'image' });
     if (s.kind === 'toss') for (const id of [s.itemMediaId, ...s.items.map((o) => o.mediaId)]) if (id) out.push({ id, kind: 'image' });
     if (s.kind === 'bins') for (const o of [...s.bins, ...s.items]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });

@@ -234,56 +234,18 @@
 
 /* ---------- Vouchern ---------- */
 .pv-unfold {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
   gap: var(--step-gap, var(--ds-space-4, 16px));
   width: 100%;
   animation: pv-unfold 0.9s ease-out backwards;
   transform-origin: top center;
 }
-/* Steget är ramen (step-layout.css). Vouchern är temats vanliga voucher som ett kort i den, utan egen ram. */
-.adventure .voucher.voucher--premium {
-  width: 100%;
-  padding: clamp(16px, 2.4dvh, 24px);
-  border-radius: var(--ds-radius-l, 18px);
-  box-shadow: none;
-}
-.pv-head {
+/* Under vouchern: bannern och knapparna, med stegets vanliga marginal. */
+.pv-after {
   display: grid;
-  gap: var(--ds-space-3, 12px);
-  align-items: center;
-  margin-bottom: var(--ds-space-3, 12px);
-}
-.pv-head .voucher__image {
-  height: clamp(110px, 18dvh, 170px);
-  margin: 0;
-  object-position: center;
-}
-@media (min-width: 768px) {
-  .pv-head {
-    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-    gap: var(--ds-space-5, 24px);
-  }
-}
-.voucher--premium .pv-terms {
-  display: block;
-  margin: var(--ds-space-4, 16px) 0 var(--ds-space-1, 4px);
-  font-size: var(--ds-fs-label, 0.875rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.voucher--premium .pv-terms + br {
-  display: none;
-}
-.adventure .voucher--premium .ds-list {
-  padding-left: 1.2em;
-}
-@media (min-width: 768px) {
-  .adventure .voucher--premium .ds-list {
-    grid-template-columns: repeat(2, auto);
-    column-gap: 3em;
-  }
+  gap: var(--step-gap, 16px);
+  width: 100%;
+  padding: 0 var(--step-pad) calc(var(--step-pad) + 8px);
 }
 
 /* ---------- Banner med öppettider ---------- */
@@ -507,97 +469,6 @@
   color: #3d4a43;
 }
 
-/* ---------- Julkort ---------- */
-.pv-popup--card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-space-4, 16px);
-  padding: var(--ds-space-6, 32px) var(--ds-space-4, 16px) var(--ds-space-4, 16px);
-  background: radial-gradient(circle at 50% 0, var(--pv-green), var(--pv-deep));
-  color: var(--pv-cream);
-}
-.pv-cardstage {
-  position: relative;
-  width: 100%;
-  display: grid;
-  place-items: center;
-  perspective: 1100px;
-  padding: var(--ds-space-3, 12px) 0;
-}
-.pv-card {
-  position: relative;
-  width: min(100%, 320px);
-  aspect-ratio: 3 / 4;
-  transform-style: preserve-3d;
-}
-.pv-card__inside {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--ds-space-2, 8px);
-  padding: var(--ds-space-5, 24px) var(--ds-space-4, 16px);
-  border-radius: 6px;
-  background: var(--pv-cream);
-  color: var(--pv-deep);
-  border: 2px solid var(--pv-gold);
-  font-size: var(--ds-fs-body, 1rem);
-  line-height: 1.45;
-  overflow-wrap: break-word;
-}
-.pv-card__inside p {
-  margin: 0;
-}
-.pv-card__from {
-  text-align: right;
-  font-style: italic;
-  font-weight: 700;
-}
-.pv-card__front {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 6px;
-  border: 2px solid var(--pv-gold);
-  background: var(--pv-deep);
-  transform-origin: left center;
-  backface-visibility: hidden;
-  animation: pv-cardopen 1.3s cubic-bezier(0.5, 0, 0.2, 1) 0.5s forwards;
-}
-.pv-card__front img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.pv-card__title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: var(--ds-space-4, 16px) var(--ds-space-3, 12px) var(--ds-space-3, 12px);
-  background: linear-gradient(to top, rgba(8, 48, 30, 0.95), transparent);
-  color: var(--pv-cream);
-  text-align: center;
-  font-family: var(--lb-font-head, var(--font-display, Georgia, serif));
-  font-size: var(--ds-fs-subtitle, 1.5rem);
-  line-height: 1.2;
-}
-.pv-stars {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.pv-stars span {
-  position: absolute;
-  top: -10%;
-  color: var(--pv-gold);
-  animation: pv-fall 5s linear infinite;
-  opacity: 0;
-}
-
 /* ---------- Animationer ---------- */
 @keyframes pv-pulse {
   50% { transform: scale(1.08); opacity: 0.8; }
@@ -647,22 +518,9 @@
 @keyframes pv-fade {
   0% { opacity: 0; }
 }
-@keyframes pv-cardopen {
-  0% { transform: rotateY(0); opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: rotateY(-125deg); opacity: 0; visibility: hidden; }
-}
-@keyframes pv-fall {
-  0% { opacity: 0; transform: translateY(0) rotate(0); }
-  10%, 80% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateY(520px) rotate(200deg); }
-}
 
 @media (min-width: 768px) {
   .pv-sched__body {
-    padding: var(--ds-space-6, 32px);
-  }
-  .pv-popup--card {
     padding: var(--ds-space-6, 32px);
   }
 }
@@ -672,12 +530,10 @@
   .pv-glow,
   .pv-pack,
   .pv-sparks span,
-  .pv-stars span,
   .pv-rays,
   .pv-ticket__foil {
     animation: none !important;
   }
-  .pv-stars,
   .pv-sparks,
   .pv-rays {
     display: none;
@@ -687,8 +543,5 @@
   .pv-unfold,
   .pv-backdrop {
     animation: pv-fade 0.4s ease-out backwards !important;
-  }
-  .pv-card__front {
-    animation: pv-fade 0.4s ease-out reverse forwards !important;
   }
 }

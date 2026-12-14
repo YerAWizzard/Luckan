@@ -54,6 +54,9 @@ Tabellen gäller båda faserna. I version 2 börjar arbetet vid `bygg`.
 ## Bilder, porträtt och ljud (användarens beslut 2026-12-14, alla kommande luckor)
 Följ "Stående godkännande för material" i `CLAUDE.md`: privat, lösenordsskyddat och icke-kommersiellt projekt, så CC0 eller kommersiell licens krävs inte. Lagliga källor (officiella pressbilder, karaktärsporträtt, tillåtet filmmaterial), korrekt porträtt före irrelevant fri bild, källan på en rad, ingen upprepad licensresearch, inga stopp för nedladdningsfrågor. Ofritt material läggs i `protected/` eller mediabiblioteket, aldrig i `web/public`.
 
+## Kvalitetsreferens: lucka 15, scenen före Slänggungan (användaren 2026-12-14)
+Önskad nivå framöver: en kort dialogscen (4 repliker) med bild och levande figurer överst, ett tydligt skäl till att vi går vidare och en röst per figur. Varje spelmoment får en sådan övergång. Vouchers och julkort använder alltid de vanliga komponenterna (`Reward`, `GreetingCard`), julkortet som eget steg; bygg aldrig egna varianter. Korta ord uttalas fel av förinställda engelska röster: spela in en svensk bärfras och klipp ut ordet.
+
 ## Effektiv research (permanent, 2026-12-14)
 Huvudagenten och alla subagenter: befintligt material först, högst två sökrundor och 3 minuter per resurs, timeout 30–60 s på externa kommandon, byt källa när en tjänst är långsam, sluta när något är tillräckligt bra och upprepa aldrig misslyckade sökningar. Saknas en mindre viktig resurs används en tydligt markerad platshållare och produktionen fortsätter. Mer tid bara som ett medvetet beslut för särskilt viktiga bilder. Fullständiga regler: `CLAUDE.md`, "Effektiv research".
 
