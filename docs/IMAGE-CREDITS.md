@@ -446,6 +446,12 @@ Bilder från Wikimedia Commons, hämtade 2026-12-14. TARDIS-interiören och Soni
 | To19Fragor | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
 | To19Klart | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
 | To19Kortet | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19LadaLeksak | [wooden toy box](https://www.flickr.com/photos/64405158@N02/7613137288) | sadiehart | CC BY 2.0 | skalad, utfylld till kvadrat |
+| To19LadaMusik | [29. the instrument case](https://www.flickr.com/photos/8542711@N08/12209497633) | rosipaw | CC BY-NC-SA 2.0 | skalad, utfylld till kvadrat |
+| To19LadaTomte | [Box 1 -Wooden Chest.](https://www.flickr.com/photos/37753256@N08/3466702375) | ~Brenda-Starr~ | CC BY 2.0 | skalad, utfylld till kvadrat |
+| To19FigTag2 | [Vintage Wind-Up Tin Toy Train, Made in Japan](https://www.flickr.com/photos/51764518@N02/8403144188) | France1978 | CC BY-SA 2.0 | friställd från enfärgad bakgrund |
+| To19FigKlocka2 | [Alarm Clock 1](https://www.flickr.com/photos/11121568@N06/4293345631) | Alan Cleaver | CC BY 2.0 | friställd från enfärgad bakgrund |
+| To19FigNisse4 | [Jenny Nystrom. God Jul](https://www.rawpixel.com/image/9976607/jenny-nystrom-god-jul) | Okänd | CC CC0 1.0 | friställd från enfärgad bakgrund |
 
 Filmstillbilderna (Fleischer Studios) finns bara i mediabiblioteket (kräver inloggning), aldrig i web/public: endast privat bruk.
 Musik: holiday-weasel och god-jul (se docs/SOUND-CREDITS.md). Filmklippet spelas från YouTube (Fleischer Cartoons!).
@@ -458,6 +464,7 @@ Alla från Wikimedia Commons, hämtade 2026-12-14. Bearbetning: `data/lucka16/ve
 |---|---|---|---|---|---|
 | Wz16BgFonster | dunsen | [2025.11.23 Cat in Window Minsk Belarus.jpg](https://commons.wikimedia.org/wiki/File:2025.11.23_Cat_in_Window_Minsk_Belarus.jpg) | Dina Panayotis | CC BY-SA 4.0 | beskuren ovanför katten |
 | Wz16BgUggla | balkongen | [Great Gray Owl on snow.jpg](https://commons.wikimedia.org/wiki/File:Great_Gray_Owl_on_snow.jpg) | Drsarahgrace | CC BY-SA 4.0 | nedskalad |
+| Wz16BgKrakbo | resan | The Burrow (studioturen) monterad på vinterbilden Stångenäs | Karen Roe; W.carter | CC BY-SA 4.0 | montage, mörkad |
 | Wz16BgKapsyl | kapsylen | [Old Australian Bottle openers.jpg](https://commons.wikimedia.org/wiki/File:Old_Australian_Bottle_openers.jpg) | Kgbo | CC BY-SA 4.0 | nedskalad |
 | Wz16BgHemma | resan (hemma) | [House by a road at night in Tuntorp 2.jpg](https://commons.wikimedia.org/wiki/File:House_by_a_road_at_night_in_Tuntorp_2.jpg) | W.carter | CC BY 4.0 | beskuren |
 | Wz16BgHuset | resan, vaningarna | [Full moon rising over Stångenäs Solar Park in winter 2.jpg](https://commons.wikimedia.org/wiki/File:Full_moon_rising_over_St%C3%A5ngen%C3%A4s_Solar_Park_in_winter_2.jpg) | W.carter | CC BY-SA 4.0 | beskuren |
@@ -546,6 +553,8 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 | Sv21Golf | [Rocking the Snow White Apple Watch with my Luke Skywalker golf glove (which I picked up at a course in Pakistan btw!) and @xtianbovine's Dad's 7-iron. I'm not any good at golf -- shot a 132-- but today was the first day I'd say I'm able to competently pl](https://www.flickr.com/photos/77725780@N00/17078708890) | dpstyles™ | BY 2.0 | beskuren, mjuk oval kant |
 | Sv21Klocka | [russian wristwatch](https://www.flickr.com/photos/28847016@N08/21838850705) | Kurt:S | BY 2.0 | beskuren, mjuk oval kant |
 | Sv21Grep | [Pitchfork Forgotten](https://www.flickr.com/photos/20581458@N00/9047908673) | GollyGforce - Living My Worst Nightmare | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Hobal | [Balloni (hay bale)](https://www.flickr.com/photos/8935325@N08/14115129050) | Riccardo Maria Mantero | CC BY-NC-ND 2.0 | beskuren, mjuk oval kant |
+| Sv21Hink2 | [Gill Lane lonesome tree and water bucket..](https://www.flickr.com/photos/85319781@N00/324223164) | jimmedia | CC BY-NC 2.0 | beskuren, mjuk oval kant |
 | Sv21PGustavS, Sv21PLena, Sv21PLina, Sv21PMax | [Svensson, Svensson, seriebild](https://www.svtplay.se/svensson-svensson) | SVT | Skyddad, endast privat bruk | beskurna porträtt |
 | Sv21Skinka | [Christmas ham](https://commons.wikimedia.org/w/index.php?curid=54420367) | Santeri Viinamäki | BY-SA 4.0 | beskuren, mjuk kant |
 | Sv21Sill | [Pickled herring!](https://www.flickr.com/photos/44093058@N06/31269598302) | blondinrikard | BY 2.0 | beskuren, mjuk kant |
@@ -677,10 +686,20 @@ Saknas (laddas upp i admin): Spraks porträtt, årsfilmens bilder, bilden från 
 | Gr24PCindy, Gr24PMayor | [TMDB, How the Grinch Stole Christmas (2000)](https://www.themoviedb.org/movie/8871/images/backdrops), beskurna filmbilder | Universal Pictures | Skyddad, endast privat bruk |
 | _5tnA9e48dEx2Tto (Grinchen) | Användarens egen uppladdning (återanvänd) | okänt | Endast privat bruk |
 
-## Lucka 24 (tema grinch): generiska foton via Openverse, hämtade 2026-12-14
+## Lucka 24 (tema grinch): filmbilder via TMDB (endast privat bruk) och generiska foton via Openverse, hämtade 2026-12-14
 
 | Id | Original | Upphov | Licens |
 |---|---|---|---|
+| Gr24FCindy | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FBerg | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FMynning | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FGrotta | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FJunk | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FSlade | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FApparat | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FAnkomst | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FFest | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
+| Gr24FMax | How the Grinch Stole Christmas (2000), filmbild via TMDB (https://www.themoviedb.org/movie/8871/images/backdrops) | Universal Pictures | Skyddad, endast privat bruk |
 | Gr24Torg | Christmas in Tartu (https://www.flickr.com/photos/78660462@N05/30311164232) | VisitEstonia | CC BY-NC-SA 2.0 |
 | Gr24Berg | Mont Blanc under the Stars (https://www.flickr.com/photos/92082510@N04/16811075866) | *rboed* | CC BY 2.0 |
 | Gr24Mynning | Temporary Fox Den - Alaska (https://www.flickr.com/photos/50830796@N04/32695733000) | JLS Photography - Alaska | CC BY-NC-ND 2.0 |
@@ -710,12 +729,13 @@ Saknas (laddas upp i admin): Spraks porträtt, årsfilmens bilder, bilden från 
 | Ju25Nu | [Carl Larsson. Nu är det jul igen – olja 1907.jpg](https://commons.wikimedia.org/wiki/File:Carl_Larsson._Nu_%C3%A4r_det_jul_igen_%E2%80%93_olja_1907.jpg) | Carl Larsson | Public domain | beskuren och skalad |
 | Ju25Julafton | [Julaftonen by Carl Larsson 1904 edit.jpg](https://commons.wikimedia.org/wiki/File:Julaftonen_by_Carl_Larsson_1904_edit.jpg) | Carl Larsson | Public domain | beskuren och skalad |
 | Ju25Dosa | [Antique music box](https://www.flickr.com/photos/91994044@N00/29331021064) | quinet | by 2.0 | beskuren och skalad |
-| Ju25Kort | [Nystrom God-Jul 01.jpg](https://commons.wikimedia.org/wiki/File:Nystrom_God-Jul_01.jpg) | Jenny Nyström | Public domain | skalad |
+| Ju25Kort2 | [Julemotiv tegnet av Jenny Nystrøm (24207683468).jpg](https://commons.wikimedia.org/wiki/File:Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_(24207683468).jpg) | National Library of Norway | No restrictions | skalad |
 | Ju25Kula | [Tardis Ornament](https://www.flickr.com/photos/45416094@N02/8309621982) | limecools | by-nc-sa 2.0 | skalad |
-| Ju25Brev | [sealed](https://www.flickr.com/photos/72794895@N00/2048577203) | zappowbang | by 2.0 | skalad |
-| Ju25Troja | [Finished!](https://www.flickr.com/photos/45609637@N00/76252848) | Brian Sawyer | by-sa 2.0 | skalad |
+| Ju25Uggla | [postman](https://www.flickr.com/photos/55595914@N05/18609399169) | begemot_dn | CC BY-NC 2.0 | beskuren och skalad |
+| Ju25Troja2 | [Weasley Jumpers](https://www.flickr.com/photos/40646519@N00/51761161202) | Joe Shlabotnik | CC BY-NC-SA 2.0 | skalad |
 | Ju25Burk | [Hot and Sweet Pepper Jelly](https://www.flickr.com/photos/8350055@N07/5014474537) | Campobello Island | by-nc-sa 2.0 | beskuren och skalad |
-| Ju25Klocka | [CENCERROS - COWBELLS](https://www.flickr.com/photos/128099735@N08/49487308107) | Miquel Fabré | by-nc-nd 2.0 | skalad |
+| Ju25Klocka2 | [Zermatt '07 180](https://www.flickr.com/photos/69349066@N00/498562597) | Royal Olive | CC BY-NC-ND 2.0 | beskuren och skalad |
+| Ju25Ved | [fire W ood in a W oven Basket](https://www.flickr.com/photos/92686475@N00/49575996572) | Timothy Valentine | CC BY-NC-SA 2.0 | beskuren och skalad |
 | Ju25Strumpa | [Christmas Stockings](https://www.flickr.com/photos/7365168@N03/3097416766) | Hammer51012 | by-sa 2.0 | skalad |
 
 Porträtten är lucka 19:s (To19Tomten, To19NisseSju). Bilderna ligger bara i mediabiblioteket (kräver inloggning).

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AdventureMusic, AdventureScene, AdventureStepView, AdventureTheme } from '../../../types';
+import { IMAGE_CREDITS } from './imageCredits';
 
 /**
  * Upphov till bild, musik och film i flerstegsluckor (återanvändbart). Visas i en diskret informationsruta i popupens
@@ -147,11 +148,8 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'krampus') out.push(...krampusCredits(step));
   if (theme === 'lucia') out.push(...luciaCredits(step));
   if (theme === 'kattjul') out.push(...kattjulCredits(step));
-  // Lucka 16–20: tomma poster tills luckans byggare lägger in upphovet (typsnitt väljs senare).
-  if (theme === 'burrow') out.push(...burrowCredits(step));
-  if (theme === 'dickens') out.push(...dickensCredits(step));
-  if (theme === 'cartoon') out.push(...cartoonCredits(step));
-  if (theme === 'nightmare') out.push(...nightmareCredits(step));
+  // Luckorna 16–25, 24½ och 31: bilderna i steget, efter id (imageCredits.ts).
+  out.push(...libraryCredits(step, theme));
   if (theme === 'hogwarts') out.push(...hp10Credits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
@@ -479,67 +477,21 @@ const KJ_MEDIA: Record<string, Credit[]> = {
   Kj14PyntFlinga: [KJ_HALM('Straw_Yule_ornament_-_snowflake_-_9905_1.jpg', 'Halmflinga')],
   ...Object.fromEntries(['Pelle', 'Maja', 'Trion', 'PPelle', 'PMaja', 'PMans', 'PBillBull'].map((k) => [`Kj14${k}`, [KJ_BAKSIDA]])),
 };
-/** Burrow (lucka 16), Dickens (17), Cartoon (19) och Nightmare (20): upphovet till bilder, ljud och typsnitt läggs in av luckans byggare. */
-const burrowCredits = (_step: AdventureStepView): Credit[] => [];
-const dickensCredits = (_step: AdventureStepView): Credit[] => [];
-const cartoonCredits = (step: AdventureStepView): Credit[] => {
-  const c = (kind: string, title: string, author: string, license: string, source = 'Wikimedia Commons'): Credit => ({ kind, title, author, license, source });
-  const film = c('Bakgrund', 'Christmas Comes But Once a Year (1936), stillbild', 'Fleischer Studios', 'Endast privat bruk (public domain i USA)', 'Internet Archive');
-  if (step.kind === 'bins')
-    return [
-      film,
-      c('Föremål', 'Nallebjörn (Steiff)', 'Okänd', PD),
-      c('Föremål', 'Trumpet', 'Yamaha Corporation', 'CC BY-SA 4.0'),
-      c('Föremål', 'Långkalsonger (The Met)', 'Okänd', 'CC0'),
-      c('Föremål', 'Snurra av plåt', 'Kim Traynor', 'CC BY-SA 3.0'),
-      c('Föremål', 'Trumma', 'Vladimir Morozov', 'CC BY 2.0'),
-      c('Föremål', 'Grötfat', 'Keypunch', 'CC BY-SA 3.0'),
-      c('Föremål', 'Leksakslok', 'Alf van Beem', 'CC0'),
-      c('Föremål', 'Speldosa', 'Rama', 'CC BY-SA 2.0 FR'),
-      c('Föremål', 'Kam', 'Crisco 1492', 'CC BY-SA 4.0'),
-    ];
-  if (step.kind !== 'story') return [film];
-  return [film, c('Porträtt', 'Tomten, ur vykortet Wishing You a Merry Xmas', 'Okänd', PD), c('Porträtt', 'Nissar ur julmotiv', 'Jenny Nyström', PD)];
-};
-const NM_MEDIA: Record<string, [string, string, string]> = {
-  Nm20Manen: ["Blodmåne över en gammal kyrkogård", "W.carter", "CC0"],
-  Nm20Pumpor: ["Halloweenpumpor", "Carly Lesser &amp;  Art Drauglis from Washington, DC", "CC BY-SA 2.0"],
-  Nm20Dorr: ["Liten dörr i ett träd", "Tricia63", "CC BY-SA 4.0"],
-  Nm20Julstad: ["Julbelyst hus i snö", "Andre Carrotflower", "CC BY-SA 4.0"],
-  Nm20Verkstad: ["Belamrat förråd", "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina", "CC BY-SA 4.0"],
-  Nm20Orkester: ["Dimma över en kyrkogård, målning av Leypold", "Carl Julius von Leypold", "Public domain"],
-  Nm20Julnatt: ["Fullmåne över hustak", "W.carter", "CC BY-SA 4.0"],
-  Nm20Grav: ["Kyrkogård i dimma", "Kirk Pomerleau", "CC BY-SA 4.0"],
-  Nm20Kulle: ["Snöig kulle i månljus", "Vian", "CC BY-SA 4.0"],
-  Nm20JackPortratt: ["Jack (utklädd)", "Bob B. Brown", "Public domain"],
-  Nm20SallyPortratt: ["Sally (utklädd)", "Bob B. Brown", "Public domain"],
-  Nm20ZeroPortratt: ["Zero (dekoration)", "Konrad Summers", "CC BY-SA 2.0"],
-  Nm20HattPortratt: ["Borgmästarens hatt", "Okänd (se källsidan)", "CC0"],
-  Nm20ZeroGlow: ["Zero, spökhunden", "Konrad Summers", "CC BY-SA 2.0"],
-  Nm20Anka: ["Badanka", "Chenspec", "CC BY-SA 4.0"],
-  Nm20Krans: ["Julkrans", "Silar", "CC0"],
-  Nm20Strumpa: ["Julstrumpor", "Stanley Scott Collection", "Public domain"],
-  Nm20Docka: ["Docka", "Auckland Museum", "CC BY 4.0"],
-  Nm20Ask: ["Ask med rosett", "Shixart1985", "CC BY 2.0"],
-  Nm20Huvud: ["Krympt huvud", "No machine-readable author provided. Frankie Roberto~commonswiki assumed (based on copyright claims).", "Public domain"],
-  Nm20Nalle: ["Nalle", "Marsilar", "CC BY-SA 4.0"],
-  Nm20Bil: ["Träbil", "Gausanchennai", "CC BY-SA 4.0"],
-  Nm20Speldosa: ["Speldosa", "Bernard Gagnon", "CC BY-SA 4.0"],
-  Nm20Fluga: ["Svart fluga", "Unknown authorUnknown author", "CC BY 4.0"],
-  Nm20Luva: ["Tomteluva", "Tuphuggy", "CC BY-SA 4.0"],
-  Nm20Med: ["Gammal kälke", "User:Mattes", "CC BY-SA 2.0"],
-  Nm20Paket: ["Paket", "Shixart1985", "CC BY 2.0"],
-  Nm20JackFynd: ["Jack (utklädd)", "Bob B. Brown", "Public domain"],
-  Nm20Angel: ["Stenängel", "Andrew Tryon", "CC BY-SA 2.0"],
-  Nm20Pumpa: ["Pumpa", "Carly Lesser &amp;  Art Drauglis from Washington, DC", "CC BY-SA 2.0"],
-};
-const nightmareCredits = (step: AdventureStepView): Credit[] => {
-  const ids = [step.mediaId, step.giftMediaId, step.glowMediaId, ...[...(step.cast ?? []), ...(step.ornaments ?? []), ...(step.decoys ?? [])].map((x) => x.mediaId), ...(step.stage?.effects ?? []).map((e) => e.mediaId)];
-  return [...new Set(ids)].flatMap((id) => {
-    const x = id ? NM_MEDIA[id] : undefined;
-    return x ? [{ kind: 'Bild', title: x[0], author: x[1], license: x[2], source: 'Wikimedia Commons' }] : [];
-  });
-};
+/**
+ * Upphovet till biblioteksbilderna i steget (IMAGE_CREDITS, ur docs/IMAGE-CREDITS.md). Id:n söks i hela steget (bakgrund,
+ * figurer, föremål, scen och bilder i texten). Figurer med alias nämns inte, så att namnet inte avslöjas i förväg.
+ */
+function libraryCredits(step: AdventureStepView, theme: AdventureTheme): Credit[] {
+  const data = JSON.stringify({ ...step, cast: (step.cast ?? []).filter((c) => !c.alias) });
+  const out = new Map<string, Credit>();
+  for (const id of data.match(/[A-Za-z0-9_]+/g) ?? []) {
+    // Luckan Kattjul har egna poster för sina bilder.
+    if (!Object.hasOwn(IMAGE_CREDITS, id) || (theme === 'kattjul' && id.startsWith('Kj14'))) continue;
+    const [title, author, license, source] = IMAGE_CREDITS[id];
+    out.set(`${title}|${author}`, { kind: 'Bild', title, author, license, source });
+  }
+  return [...out.values()];
+}
 function kattjulCredits(step: AdventureStepView): Credit[] {
   const ids = [step.mediaId, step.backdropMediaId, step.giftMediaId, ...(step.stage?.effects ?? []).map((e) => e.mediaId), ...(step.stage?.actors ?? []).map((a) => a.mediaId), ...(step.people ?? []).map((p) => p.mediaId), step.kind === 'quiz' ? 'Kj14PMaja' : null];
   return [...new Set(ids.flatMap((id) => (id && KJ_MEDIA[id]) || []))].concat(LU_FONT);
