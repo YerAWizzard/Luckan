@@ -24,7 +24,7 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 Lucka 24 är tänkt som en större avslutning. Animationen med öppna spisen och fåtöljen (`spis`) är bevarad till lucka 25; lucka 23 använder en egen anpassad variant och originalet ändras inte.
 
 ## Kompletteringar 2026-12-14 (nästa arbete, i denna ordning)
-- [ ] 16: karaktärsporträtt (fria foton av skådespelarna på Wikimedia Commons), Kråkboet-bilden i steg 5, Piper-röster för alla repliker utan inspelning
+- [ ] 16 (porträtt hämtade och i bygg.py; bygg + import väntar på användarens OK, se HANDOVER): karaktärsporträtt (fria foton av skådespelarna på Wikimedia Commons), Kråkboet-bilden i steg 5, Piper-röster för alla repliker utan inspelning
 - [ ] 17–18: porträtt, Piper-röster
 - [ ] 19–21: porträtt, Piper-röster (19 har redan några), svaga bilder i 20 (Zero)
 - [ ] 22–23: porträtt, Piper-röster, Grindstugans foton i 23 (tillåtet att hämta; ej web/public)
