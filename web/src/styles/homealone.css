@@ -34,9 +34,12 @@
 }
 
 /* Rutan: grön filt, röd kant och en ljusslinga med stora gammaldags C9-lampor i fem färger. */
+.adventure--homealone {
+  --panel-border: 3px solid var(--ha-red);
+}
 .adventure--homealone .adventure__step {
+  border: var(--panel-border);
   position: relative;
-  border: 3px solid var(--ha-red);
   background: linear-gradient(rgba(13, 74, 44, 0.93), rgba(6, 42, 25, 0.96)), var(--ha-green-deep);
   color: var(--ha-cream);
   box-shadow:

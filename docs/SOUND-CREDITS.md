@@ -630,3 +630,16 @@ Exakta Commons-filnamn för musiken är inte kontrollerade (söklänkar anges).
 - **Dörrljud:** `dorr-knarr` på raden "Och in kommer de, alla tre." i granen (befintlig effekt).
 
 - **Berättarrösten, andra omgången (2026-12-14):** 39 nya repliker med samma röst (totalt 48, 1 858 credits). Berättaren gör figurernas repliker. Dörrljudet heter nu `kj-dorr` (alias till `dorr-knarr`, volym 0,2); `dorr-knarr` är oförändrad.
+## Lucka 15: Jul på Liseberg (2026-12-14)
+BBC Sound Effects (RemArc, endast privat bruk), `protected/bbc/`, byggda med `data/lucka15/ljud/bygg.py`.
+
+| Fil | Används | Källa |
+|---|---|---|
+| li-klick.mp3 | Lyckohjulets pinnar mot visaren | 07010170, ratchet screwdriver |
+| li-klocka.mp3 | Vinst på hjulet och biljetterna | 07012087, desk bell |
+| li-tivoli-loop.mp3 | Nöjesfält på håll | 07022448, general fairground atmosphere |
+| li-karusell-loop.mp3 | Slänggungan | 07007141, steam roundabouts |
+| li-sorl-loop.mp3 | Julmarknaden | 07035148, murmuring crowd |
+
+Röster: ElevenLabs, förinställda röster (`server/src/voice/lucka15.ts`).
+

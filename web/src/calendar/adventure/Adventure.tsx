@@ -49,6 +49,9 @@ import { Snowfall } from '../../components/Snowfall';
 import { Choice } from './choice/Choice';
 import { Find } from './find/Find';
 import { Guess } from './guess/Guess';
+import { Explore } from './explore/Explore';
+import { Wheel } from './wheel/Wheel';
+import { PremiumReward } from './premium/PremiumReward';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 import { TestHandleProvider, TestPanel, testPanelFor, useTestHandle, useTestToolsAllowed, type TestHandle } from './testing/TestTools';
 
@@ -108,7 +111,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
   useEffect(() => {
     if (!step) return;
     sound.play(adventureTrack(step.music, step.audioId), { start: step.musicStart, volume: (step.musicVolume ?? 100) / 100 });
-    if (step.kind === 'reward' && step.variant !== 'hogwarts-card') sound.effect('magi');
+    if (step.kind === 'reward' && step.variant !== 'hogwarts-card' && step.variant !== 'premium') sound.effect('magi');
     if (step.kind === 'reward' && view?.theme === 'albert') albert.effect('fanfare');
     // Hogwarts: vouchern spelar sin egen diskreta effekt och hattens uppläsning (HogsmeadeVoucherArt).
   }, [step?.id, step?.music, step?.audioId, step?.musicStart, step?.musicVolume]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -240,7 +243,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
       {trolltider && <Snowfall count={46} />}
-      {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : step.confetti !== false && <Confetti key={step.id} />)}
+      {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : step.variant !== 'premium' && step.confetti !== false && <Confetti key={step.id} />)}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
       <CreditsInfo key={`info-${step.id}`} credits={stepCredits(step, view.theme, animated)} />
       <div className="adventure__stage" ref={top} tabIndex={-1}>
@@ -313,6 +316,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'choice' && <Choice step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'guess' && <Guess step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'find' && <Find step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
+              {step.kind === 'explore' && <Explore player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} step={step}busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
+              {step.kind === 'wheel' && <Wheel step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
               {step.kind === 'story' && step.house && view.house !== undefined && <HouseBadge house={view.house} />}
               {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
@@ -336,7 +341,19 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'reward' && variantOf('reward', step.variant, view.theme) === 'hogwarts-card' && (
                 <HogwartsCard key={step.id} step={step} storageKey={key('kort', step.id)} next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null} />
               )}
-              {step.kind === 'reward' && variantOf('reward', step.variant, view.theme) !== 'hogwarts-card' && (
+              {step.kind === 'reward' && variantOf('reward', step.variant, view.theme) === 'premium' && (
+                <PremiumReward key={step.id} step={step} storageKey={key('paket', step.id)} next={view.total > index + 1 ? () => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1)) : null}>
+                  <Reward
+                    // Paketets bild hör till paketvyn; vouchern har sin egen bild (eller biljettfotot).
+                    step={{ ...step, giftMediaId: step.premium?.voucherImageId ?? step.premium?.ticketMediaId ?? null }}
+                    onRedeem={async (redeemed) => {
+                      if (!preview) await put(`/api/calendars/${calendarId}/blocks/${block.id}/redeemed`, { redeemed });
+                    }}
+                    next={null}
+                  />
+                </PremiumReward>
+              )}
+              {step.kind === 'reward' && !['hogwarts-card', 'premium'].includes(variantOf('reward', step.variant, view.theme)) && (
                 <Reward
                   step={step}
                   // Hogsmeade-avslöjandet (lucka 5:s gåva, med hattens uppläsning av den) hör bara till en riktig gåva,

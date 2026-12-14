@@ -1,0 +1,174 @@
+/* Lyckohjulet (stegtypen wheel, Wheel.tsx). Temat byter färger via --wheel-red, --wheel-cream, --wheel-green,
+   --wheel-brass(-light/-dark), --wheel-frame, --wheel-lamp och --wheel-ink; mått och placering är gemensamma. */
+.wheel {
+  --wheel-size: min(86vw, 52dvh, 460px);
+  display: grid;
+  grid-template-areas: 'talk' 'stage' 'side';
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--step-gap, 16px);
+  width: 100%;
+}
+.wheel__talk {
+  grid-area: talk;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3, 12px);
+  width: 100%;
+}
+.wheel__portrait {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--wheel-brass, #d9a441);
+}
+.wheel__dialog {
+  flex: 1;
+}
+.wheel__stage {
+  grid-area: stage;
+  position: relative;
+  width: var(--wheel-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+  touch-action: pan-y;
+  /* Skuggan ligger på ytan, inte som filter på hjulet (som då räknades om i varje bildruta). */
+  border-radius: 50%;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wheel__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wheel__seg--red { fill: var(--wheel-red, #c8102e); }
+.wheel__seg--cream { fill: var(--wheel-cream, #fff7e6); }
+.wheel__seg--green { fill: var(--wheel-green, #0f5132); }
+.wheel__num {
+  font-family: var(--wheel-font, inherit);
+  font-weight: 800;
+  paint-order: stroke;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.wheel__num--red,
+.wheel__num--green { fill: var(--wheel-cream, #fff7e6); stroke: rgba(0, 0, 0, 0.35); }
+.wheel__num--cream { fill: var(--wheel-ink, #3a1410); stroke: rgba(255, 255, 255, 0.5); }
+.wheel__win {
+  fill: #fff6b0;
+  opacity: 0.5;
+  animation: wheel-win 0.9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.wheel__lamps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  will-change: opacity;
+  animation: wheel-blink 0.9s ease-in-out infinite alternate;
+}
+.wheel__lamps.is-odd { animation-direction: alternate-reverse; }
+.wheel__halo { fill: var(--wheel-lamp, #ffd45c); opacity: 0.35; }
+@keyframes wheel-blink {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+@keyframes wheel-win {
+  from { opacity: 0.15; }
+  to { opacity: 0.6; }
+}
+/* Gnistor ur navet vid vinst */
+.wheel__burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wheel__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--wheel-brass-light, #f6dd8e);
+  opacity: 0;
+  animation: wheel-spark 1.1s ease-out forwards;
+  animation-delay: calc(var(--i) * 12ms);
+}
+.wheel__spark--1 { background: var(--wheel-red, #c8102e); }
+.wheel__spark--2 { background: #fff; width: 8px; height: 8px; }
+@keyframes wheel-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--wheel-size) * -0.6)) scale(0.4); }
+}
+.wheel__side {
+  grid-area: side;
+  display: grid;
+  gap: var(--step-gap, 16px);
+  width: 100%;
+  align-content: start;
+}
+.wheel__prize {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 4.5rem;
+  padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px);
+  border-radius: var(--ds-radius-md, 14px);
+  text-align: center;
+  color: var(--wheel-ink, #3a1410);
+}
+.wheel__prize:has(*) {
+  background: linear-gradient(180deg, var(--wheel-brass-light, #f6dd8e), var(--wheel-brass, #d9a441));
+  border: 2px solid var(--wheel-brass-dark, #8a5a14);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  animation: wheel-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.wheel__prize-no { font-size: var(--ds-fs-subtitle, 1.6rem); line-height: 1.2; }
+.wheel__prize-text { font-size: var(--ds-fs-body, 1.1rem); line-height: 1.3; }
+@keyframes wheel-pop {
+  from { opacity: 0; transform: scale(0.7); }
+}
+.wheel__clue {
+  min-height: calc(3 * 1.4em + 2 * var(--ds-space-3, 12px));
+  visibility: hidden;
+}
+.wheel__clue.is-on {
+  visibility: visible;
+  animation: wheel-fade 0.5s ease backwards;
+}
+@keyframes wheel-fade {
+  from { opacity: 0; }
+}
+.wheel__actions.is-hidden { visibility: hidden; }
+.wheel__actions .btn { min-height: 44px; }
+
+@media (min-width: 768px) {
+  .wheel {
+    --wheel-size: min(48vw, 62dvh, 520px);
+    grid-template-areas: 'stage talk' 'stage side';
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--step-gap, 16px) calc(var(--step-gap, 16px) * 2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel__lamps,
+  .wheel__win,
+  .wheel__prize,
+  .wheel__clue.is-on,
+  .wheel__spark { animation: none; }
+  .wheel__spark { display: none; }
+}

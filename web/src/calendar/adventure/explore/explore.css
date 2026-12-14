@@ -1,0 +1,140 @@
+/* Utforska (stegtypen explore, Explore.tsx): stegets bild med platser att klicka på. Temat byter färger via --explore-accent,
+   --explore-fg, --explore-paper, --explore-ink och --explore-title-font; mått och placering är gemensamma. */
+.adventure .adventure__step.adventure__step--explore {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+.explore-scene {
+  position: relative;
+  /* Höjden räknas av mot rubrik, räknare, samtal och knapp, så att bilden ryms på skärmen. */
+  width: min(100%, max(280px, calc((100dvh - 30rem) * 1.7778)));
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  overflow: hidden;
+  container-type: size;
+  border: 2px solid var(--explore-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--explore-paper, #0b1626);
+}
+.explore-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.explore-pin {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--explore-fg, #fff6e1);
+  font: inherit;
+  cursor: pointer;
+  translate: -50% -50%;
+}
+.explore-pin__mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  border: 3px solid var(--explore-accent, #f0b84e);
+  border-radius: 50%;
+  background: var(--explore-paper, #0b1626);
+  color: var(--explore-fg, #fff6e1);
+  font-family: var(--explore-title-font, inherit);
+  font-size: 1.4rem;
+  line-height: 1;
+  box-shadow: 0 0 0 0 var(--explore-accent, #f0b84e);
+  animation: explore-beckon 2.2s ease-in-out infinite;
+}
+.explore-pin img {
+  width: max(44px, 14cqh);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.explore-pin__name {
+  max-width: 14ch;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--explore-paper, #0b1626);
+  color: var(--explore-fg, #fff6e1);
+  font-size: var(--ds-fs-label, 0.875rem);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.explore-pin.is-seen .explore-pin__mark {
+  background: var(--explore-accent, #f0b84e);
+  color: var(--explore-ink, #2a2119);
+  animation: none;
+}
+.explore-pin.is-open .explore-pin__mark,
+.explore-pin.is-open img {
+  outline: 3px solid var(--explore-fg, #fff6e1);
+  outline-offset: 2px;
+}
+.explore-pin:focus-visible {
+  outline: 3px solid var(--explore-fg, #fff6e1);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+@keyframes explore-beckon {
+  50% {
+    box-shadow: 0 0 0 10px transparent;
+    scale: 1.08;
+  }
+}
+.adventure__step .explore-count {
+  margin: var(--step-gap, 20px) 0 0;
+  color: var(--explore-fg, inherit);
+  font-family: var(--explore-title-font, inherit);
+  font-size: var(--ds-fs-indicator, 1.25rem);
+  text-align: center;
+}
+.explore-talk {
+  width: min(100%, 44rem);
+  margin: var(--step-gap, 20px) auto 0;
+}
+.adventure__step .explore-clues {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 44rem);
+  margin: var(--step-gap, 20px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+.explore-clues li {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--explore-paper-light, var(--explore-fg, #fff6e1));
+  color: var(--explore-ink, #2a2119);
+  animation: explore-clue 0.45s ease-out backwards;
+}
+@keyframes explore-clue {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.explore-final {
+  display: grid;
+  gap: var(--step-gap, 20px);
+  margin-top: var(--step-gap, 20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-pin__mark,
+  .explore-clues li {
+    animation: none;
+  }
+}

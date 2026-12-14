@@ -64,10 +64,13 @@
 }
 
 /* Rutan: flaskgrön filt med dubbel guldram, som ett gammaldags julkort. */
+.adventure--bean {
+  --panel-border: 1px solid rgba(217, 178, 90, 0.6);
+}
 .adventure--bean .adventure__step {
+  border: var(--panel-border);
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(217, 178, 90, 0.6);
   background:
     linear-gradient(180deg, rgba(255, 236, 190, 0.07), transparent 24%),
     linear-gradient(rgba(30, 63, 44, 0.88), rgba(16, 36, 26, 0.94));

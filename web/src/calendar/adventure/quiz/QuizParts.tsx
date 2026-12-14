@@ -58,8 +58,14 @@ export function ChoiceGrid({ choices, onPick, columns = 'auto', label = 'Svarsal
 export function Dialog({ children, speaker, tone = '', className = '', ref }: { children: ReactNode; speaker?: string; tone?: string; className?: string; ref?: Ref<HTMLParagraphElement> }) {
   return (
     <p ref={ref} className={`ds-dialog ${tone ? `ds-dialog--${tone}` : ''} ${className}`} role="status">
-      {speaker && <strong className="ds-dialog__speaker">{speaker}: </strong>}
-      {children}
+      {speaker ? (
+        // Ett enda flexbarn: annars blir namnet en egen smal kolumn som bryts mitt i ordet.
+        <span className="ds-dialog__line">
+          <strong className="ds-dialog__speaker">{speaker}:</strong> {children}
+        </span>
+      ) : (
+        children
+      )}
     </p>
   );
 }

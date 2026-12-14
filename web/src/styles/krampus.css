@@ -58,10 +58,13 @@
 }
 
 /* Rutan: granmörkt timmer med snö på överkanten och en tunn lyktguldram, som en gammal stugvägg. */
+.adventure--krampus {
+  --panel-border: 1px solid rgba(227, 178, 92, 0.55);
+}
 .adventure--krampus .adventure__step {
+  border: var(--panel-border);
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(227, 178, 92, 0.55);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 10%),
     linear-gradient(180deg, rgba(255, 226, 170, 0.06), transparent 30%),

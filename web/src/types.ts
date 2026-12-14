@@ -142,9 +142,22 @@ export type QuizCommentKind = 'suspense' | 'right' | 'wrong';
 export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
+/** Öppettider: en rad per dag, med en markerad dag och länk till källan. */
+export interface ScheduleConfig {
+  label: string;
+  title: string;
+  text: string;
+  mediaId: string | null;
+  days: { date: string; status: 'open' | 'closed' | 'limited'; hours: string; note: string }[];
+  highlight: string | null;
+  highlightLabel: string;
+  url: string;
+  urlLabel: string;
+  checked: string | null;
+}
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'wheel';
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';
   /** Vyvariant (visuell mall) för stegtypen, se calendar/adventure/variants.ts. Tomt = temats standardvy. */
@@ -316,6 +329,45 @@ export interface AdventureStepView {
   decoys?: { name: string; mediaId: string | null; x: number; y: number; w: number; hint: string; reply: string; sound: string }[];
   glowMediaId?: string | null;
   intro?: string;
+  /** Utforska (explore): platserna (namn, samtal, ljud och ledtråd först när de besökts), om namnen syns och slutfrågan. */
+  spots?: { id: string; name: string; mediaId: string | null; x: number; y: number; text: string; sound: string; clue: string; required: boolean }[];
+  labels?: boolean;
+  finalQ?: { question: string; options: string[]; correct: number | null; wrong: string; right: string } | null;
+  /** Lyckohjul (wheel): fälten, fältet hjulet senast stannade på (null = inte snurrat) och ledtråden (tom tills man snurrat). */
+  segments?: { label: string; prize: string }[];
+  spun?: number | null;
+  clue?: string;
+  figureLines?: { before: string; spinning: string };
+  tickSound?: string;
+  winSound?: string;
+  /** Parpusslet, vyvarianten ride: tända lampor per sak (den visuella ledtråden). */
+  itemLamps?: Record<string, number>;
+  /** Belöning: banner med öppettider. */
+  schedule?: ScheduleConfig | null;
+  /** Belöning, vyvarianten premium: paketet och biljetterna (vouchern är den vanliga). */
+  premium?: {
+    from: string;
+    figureMediaId: string | null;
+    openMediaId: string | null;
+    intro: string;
+    openButton: string;
+    tickets: number;
+    ticketMediaId: string | null;
+    voucherImageId?: string | null;
+    ticketLabel: string;
+    ticketDate: string;
+    openSound: string;
+    winSound: string;
+  } | null;
+  /** Bandet (bins) och kastspelet (toss): saker. På bandet visas bin (lådan) och svar först för sorterade. */
+  things?: { name: string; mediaId: string | null; bin?: number | null; reply?: string; sound?: string }[];
+  bins?: { name: string; mediaId: string | null }[];
+  belt?: number[];
+  wrongLines?: string[];
+  beltSound?: string;
+  /** Melodin (melody): klangen och omgångarna (facit och svar först när de är lösta). */
+  tone?: 'speldosa' | 'orgel' | 'pizzicato';
+  tunes?: { notes: [number, number][]; tempo: number; options: string[]; correct: number | null; reply: string; hint: string }[];
   lights?: { x: number; y: number; c: string; s: number }[];
   finale?: boolean;
   /** Filmsteget med en tv (variant tv): spela-knappens plats på scenen. */

@@ -11,6 +11,7 @@ import { castle } from './castleAudio';
 import { DigitFound } from './Ghosts';
 import { ActionRow } from '../quiz/QuizParts';
 import { Reaction } from '../Reaction';
+import { Ride } from '../ride/Ride';
 
 interface Props {
   step: AdventureStepView;
@@ -18,8 +19,8 @@ interface Props {
   last: boolean;
   act: Act;
   onNext: () => void;
-  /** Vyvariant (variants.ts): doors = dörrar i Greveholms korridor (standard), tree = pynt på en julgran, shelf = paket på en numrerad hylla. */
-  look?: 'doors' | 'tree' | 'shelf';
+  /** Vyvariant (variants.ts): doors = dörrar i Greveholms korridor (standard), tree = pynt på en julgran, shelf = paket på en numrerad hylla, ride = karusell. */
+  look?: 'doors' | 'tree' | 'shelf' | 'ride';
   /** Nyckel för avbockade ledtrådar i webbläsaren (savedKey('puzzle', …)). Utan nyckel minns de bara så länge steget visas. */
   storageKey?: string;
   /** Äventyret: steget löstes nyss under det här besöket (även om pusslet byggts om efteråt, t.ex. Spela igen). */
@@ -34,13 +35,16 @@ interface Props {
  *   Bara layout och animationer ovanpå stegets bakgrund, ingen egenritad gran.
  * - shelf: platserna är numrerade platser på en hylla i en rad (från vänster), t.ex. julklappar i rätt ordning.
  *   Radbryts på smala skärmar men behåller ordningen. Sakerna kan ha riktiga bilder (pairs[].mediaId → itemMedia).
+ * - ride: sakerna åker runt i en karusell (Ride.tsx) framför stegets foto med olika många tända lampor (pairs[].lamps); ett
+ *   klick fångar saken till nästa lediga plats i raden, som i övrigt är hyllan.
  * Bilder på sakerna (valfria, alla vyer) visas på knapparna och på platserna; utan bilder ser vyerna ut som förut.
  */
 export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageKey, solvedNow }: Props) {
   const slots = step.slots ?? [];
   const items = step.items ?? [];
   const tree = look === 'tree';
-  const shelf = look === 'shelf';
+  const ride = look === 'ride';
+  const shelf = look === 'shelf' || ride;
   const media = step.itemMedia ?? {};
   /** Sakens bild (om den finns), samma i knapparna och på platserna. */
   const picture = (x: string | null | undefined, cls: string) => (x && media[x] ? <img className={cls} src={mediaUrl(media[x])} alt="" draggable={false} /> : null);
@@ -81,6 +85,11 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     else if (shelf) playEffect('prassel');
     else castle.effect('dial');
     const here = placed[i];
+    if (ride) {
+      // Saken åker tillbaka till sin gunga.
+      setPlaced(placed.map((x, j) => (j === i ? null : x)));
+      return;
+    }
     if (!picked) {
       // Tryck på en upptagen plats lyfter ut det som står där.
       setPlaced(placed.map((x, j) => (j === i ? null : x)));
@@ -90,6 +99,15 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     setPlaced(placed.map((x, j) => (j === i ? picked : x === picked ? null : x)));
     setHung(picked);
     setPicked(here);
+  }
+
+  /** Karusellen: den fångade saken ställs på nästa lediga plats. */
+  function grab(item: string) {
+    const i = placed.findIndex((x) => !x);
+    if (i < 0 || placed.includes(item)) return;
+    playEffect('kj-klick');
+    setPlaced(placed.map((x, j) => (j === i ? item : x)));
+    setHung(item);
   }
 
   /** Börja om: alla saker tillbaka bland valen (bara lokalt; avbockade ledtrådar och framsteg på servern rörs inte). */
@@ -134,7 +152,7 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
             {shown[i] ? '' : '?'}
           </span>
         )}
-        <span className="shelf-slot__who">{shown[i] ?? 'Tom plats'}</span>
+        <span className="shelf-slot__who">{shown[i] ?? (ride ? 'Ledig' : 'Tom plats')}</span>
         <span className="shelf-slot__name">{s}</span>
       </button>
     ) : tree ? (
@@ -205,15 +223,17 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     </ol>
   );
 
+  const carousel = ride ? <Ride photo={step.mediaId} items={items} media={media} lamps={step.itemLamps ?? {}} taken={step.done ? [] : placed.flatMap((x) => (x ? [x] : []))} done={!!step.done} disabled={busy} onPick={grab} /> : null;
   /** Hyllan i split-layouten: över båda kolumnerna (ledtrådar och val under), så att hela hyllan ryms i en rad. */
   const wide = split && shelf;
   const play = step.done ? (
     <>
+      {carousel}
       {!wide && board}
       {okLine ? (
         <Reaction step={step} line={okLine} mood="ok" speak={solvedHere} onDone={() => setReacted(true)} />
       ) : (
-        <p className="feedback ok">{tree ? 'Granen är klar – och den är vacker! 🎄' : shelf ? 'Alla paket står i rätt ordning!' : 'Alldeles riktigt! 🎉'}</p>
+        <p className="feedback ok">{tree ? 'Granen är klar – och den är vacker! 🎄' : ride ? 'Slänggungan snurrar igen!' : shelf ? 'Alla paket står i rätt ordning!' : 'Alldeles riktigt! 🎉'}</p>
       )}
       <DigitFound digit={step.digit} />
       {!last && (!okLine || !solvedHere || reacted) && (
@@ -224,9 +244,14 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     </>
   ) : (
     <>
+      {carousel}
       {!wide && board}
       <p className="gh-help">
-        {shelf
+        {ride
+          ? left.length
+            ? 'Fånga gungorna i rätt ordning. Ångrar du dig: tryck på platsen i raden.'
+            : 'Alla fyra är fångade. Stämmer ordningen?'
+          : shelf
           ? picked
             ? `Tryck på platsen där ${picked} ska stå.`
             : left.length
@@ -244,17 +269,17 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
               ? 'Välj någon och tryck sedan på en dörr.'
               : 'Alla står på plats. Stämmer det?'}
       </p>
-      <div className={tree ? 'gh-chips tree-chips' : shelf ? 'gh-chips shelf-chips' : 'gh-chips'}>
+      {!ride && <div className={tree ? 'gh-chips tree-chips' : shelf ? 'gh-chips shelf-chips' : 'gh-chips'}>
         {left.map((x) => (
           <button key={x} type="button" className={`gh-chip ${media[x] ? 'has-img' : ''}`} aria-pressed={picked === x} onClick={() => setPicked(picked === x ? null : x)}>
             {picture(x, 'gh-chip__img')}
             {x}
           </button>
         ))}
-      </div>
+      </div>}
       <ActionRow className="puzzle-actions">
         <button className="btn btn--primary btn--big" disabled={busy || left.length > 0} onClick={() => void check()}>
-          {tree ? 'Tänd granen' : shelf ? 'Pröva ordningen' : 'Pröva placeringen'}
+          {tree ? 'Tänd granen' : ride ? 'Starta gungan' : shelf ? 'Pröva ordningen' : 'Pröva placeringen'}
         </button>
         <button type="button" className="btn btn--ghost btn--big" disabled={busy || (!picked && placed.every((x) => !x))} onClick={restart}>
           Börja om
@@ -263,7 +288,7 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
       {wrong > 0 && failLines.length > 0 && <Reaction key={`fel-${wrong}`} step={step} line={failLines[(wrong - 1) % failLines.length]} mood="fail" speak />}
       {wrong > 0 && failLines.length === 0 && (
         <p key={`fel-${wrong}`} className="feedback no" role="status">
-          {tree ? 'Granen gungar betänkligt. Något hänger på fel ställe – läs ledtrådarna igen!' : shelf ? 'Hyllan knakar. Något paket står på fel plats – läs ledtrådarna en gång till!' : 'Någonstans i korridoren fnissar det. Läs ledtrådarna en gång till!'}
+          {tree ? 'Granen gungar betänkligt. Något hänger på fel ställe – läs ledtrådarna igen!' : ride ? 'Gungan hostar till och stannar. Räkna lamporna en gång till!' : shelf ? 'Hyllan knakar. Något paket står på fel plats – läs ledtrådarna en gång till!' : 'Någonstans i korridoren fnissar det. Läs ledtrådarna en gång till!'}
         </p>
       )}
     </>

@@ -67,10 +67,13 @@
 }
 
 /* Rutan: nattblå med en tunn ljusgul ram och ett varmt sken i underkanten, som ljus i ett fönster. */
+.adventure--lucia {
+  --panel-border: 1px solid rgba(255, 210, 122, 0.5);
+}
 .adventure--lucia .adventure__step {
+  border: var(--panel-border);
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(255, 210, 122, 0.5);
   background:
     radial-gradient(ellipse at 50% 120%, rgba(255, 196, 110, 0.16), transparent 55%),
     linear-gradient(rgba(22, 36, 72, 0.9), rgba(7, 13, 31, 0.95));

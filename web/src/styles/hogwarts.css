@@ -214,8 +214,11 @@
 }
 
 /* ---------- Rutan: mörkt pergament med guldkant ---------- */
+.adventure--hogwarts {
+  --panel-border: 2px solid var(--hw-gold);
+}
 .adventure--hogwarts .adventure__step {
-  border: 2px solid var(--hw-gold);
+  border: var(--panel-border);
   background:
     radial-gradient(ellipse at 50% 0, rgba(240, 200, 96, 0.12), transparent 60%),
     linear-gradient(rgba(28, 20, 34, 0.9), rgba(14, 10, 22, 0.93)),

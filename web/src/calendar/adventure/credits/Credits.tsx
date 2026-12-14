@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AdventureMusic, AdventureScene, AdventureStepView, AdventureTheme } from '../../../types';
+import { IMAGE_CREDITS } from './imageCredits';
 
 /**
  * Upphov till bild, musik och film i flerstegsluckor (återanvändbart). Visas i en diskret informationsruta i popupens
@@ -147,6 +148,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'krampus') out.push(...krampusCredits(step));
   if (theme === 'lucia') out.push(...luciaCredits(step));
   if (theme === 'kattjul') out.push(...kattjulCredits(step));
+  if (theme === 'liseberg') out.push(...libraryCredits(step));
   if (theme === 'hogwarts') out.push(...hp10Credits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
@@ -474,6 +476,20 @@ const KJ_MEDIA: Record<string, Credit[]> = {
   Kj14PyntFlinga: [KJ_HALM('Straw_Yule_ornament_-_snowflake_-_9905_1.jpg', 'Halmflinga')],
   ...Object.fromEntries(['Pelle', 'Maja', 'Trion', 'PPelle', 'PMaja', 'PMans', 'PBillBull'].map((k) => [`Kj14${k}`, [KJ_BAKSIDA]])),
 };
+/**
+ * Upphovet till biblioteksbilderna i steget (IMAGE_CREDITS, ur docs/IMAGE-CREDITS.md). Id:n söks i hela steget (bakgrund,
+ * figurer, föremål, scen och bilder i texten). Figurer med alias nämns inte, så att namnet inte avslöjas i förväg.
+ */
+function libraryCredits(step: AdventureStepView): Credit[] {
+  const data = JSON.stringify({ ...step, cast: (step.cast ?? []).filter((c) => !c.alias) });
+  const out = new Map<string, Credit>();
+  for (const id of data.match(/[A-Za-z0-9_]+/g) ?? []) {
+    if (!Object.hasOwn(IMAGE_CREDITS, id)) continue;
+    const [title, author, license, source] = IMAGE_CREDITS[id];
+    out.set(`${title}|${author}`, { kind: 'Bild', title, author, license, source });
+  }
+  return [...out.values()];
+}
 function kattjulCredits(step: AdventureStepView): Credit[] {
   const ids = [step.mediaId, step.backdropMediaId, step.giftMediaId, ...(step.stage?.effects ?? []).map((e) => e.mediaId), ...(step.stage?.actors ?? []).map((a) => a.mediaId), ...(step.people ?? []).map((p) => p.mediaId), step.kind === 'quiz' ? 'Kj14PMaja' : null];
   return [...new Set(ids.flatMap((id) => (id && KJ_MEDIA[id]) || []))].concat(LU_FONT);

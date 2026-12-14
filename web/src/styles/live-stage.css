@@ -23,27 +23,13 @@
   }
 }
 
-/* Bildram överst i ett samtal (story.stage): hel bild i 16:9, krymper efter höjden. */
+/* Bildram överst i ett samtal (story.stage): hel bild i 16:9, krymper efter höjden.
+   Bredd, ram och hörn delas med kortet under: "Bild och kort" i design-system.css. */
 .live-stage--banner {
   z-index: 1;
-  width: min(880px, 100%, calc(46dvh * 16 / 9));
   aspect-ratio: 16 / 9;
-  margin: 0 auto;
-  border-radius: 22px 22px 0 0;
-  border: 2px solid rgba(255, 214, 120, 0.55);
-  border-bottom: 0;
   background: #14213a;
   animation: adv-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.live-stage--banner + .adventure__step.has-banner {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  border-top: 0;
-}
-@media (max-width: 560px) {
-  .live-stage--banner {
-    border-radius: 16px 16px 0 0;
-  }
 }
 /* Ovanpå en bild som redan visas (julkortet och popupen): samma yta som bilden. */
 .live-stage--overlay {

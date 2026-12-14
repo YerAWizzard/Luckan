@@ -49,6 +49,9 @@
 .adventure__step p {
   margin-block: 0 calc(var(--step-gap) * 0.8);
 }
+.adventure__step .ds-list + p {
+  margin-top: calc(var(--step-gap) * 0.8);
+}
 .adventure__step p:last-child {
   margin-bottom: 0;
 }
@@ -84,6 +87,10 @@
 }
 .adventure .adventure__step--reward {
   padding-block: 0;
+}
+/* Belöning med ett paket före vouchern: paketvyn är ett vanligt steg och har samma marginal som alla steg. */
+.adventure .adventure__step--reward:has(> .pv-stage) {
+  padding: clamp(16px, 3dvh, var(--step-pad)) var(--step-pad) calc(var(--step-pad) + 8px);
 }
 /* Kompakt videostart (återanvändbar, Video med fit): rutan är bara en startyta – filmen spelas i en egen popup – så
    den behöver inte vara 16:9. Höjden följer den lediga skärmhöjden: 220–300 px på desktop, 140–180 px på mobil,
@@ -122,3 +129,7 @@
 
 /* Fristående introduktioner (Uggleposten m.fl.) fyller scenen; knappar och text i dem ligger minst --step-pad
    från kanterna, och huvudobjekten (uggla, brev) får aldrig krympas för att ge plats åt annat innehåll. */
+/* Många stegprickar radbryts i stället för att hamna utanför skärmen. */
+.adventure.adventure--liseberg .adventure__nav {
+  flex-wrap: wrap;
+}

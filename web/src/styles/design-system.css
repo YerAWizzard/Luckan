@@ -73,6 +73,41 @@
   font-size: var(--ds-step-font);
 }
 
+/* ---------- Bild och kort (alla luckor) ----------
+ * Bilden överst (.live-stage--banner, .adv-banner) och kortet under är ett enda kort: samma bredd, ram och hörn.
+ * De delar tre tokens och får aldrig egna värden. Temat sätter --panel-border och --panel-radius på .adventure--<tema>
+ * och använder dem på .adventure__step; aldrig egna värden eller width på kortet eller bilden.
+ */
+:where(.adventure) {
+  --panel-border: 2px solid rgba(255, 214, 120, 0.55);
+  --panel-radius: 22px;
+  --frame-w: min(880px, 100%, max(480px, 46dvh * 16 / 9));
+}
+@media (max-width: 560px) {
+  :where(.adventure) {
+    --panel-radius: 16px;
+  }
+}
+.adventure__stage:has(> .adv-banner) {
+  --frame-w: min(820px, 100%);
+}
+.adventure__stage:has(> .adv-banner--large) {
+  --frame-w: min(1100px, 100%);
+}
+.adventure .adventure__stage > :is(.live-stage--banner, .adv-banner) {
+  width: var(--frame-w);
+  margin: 0 auto;
+  border: var(--panel-border);
+  border-bottom: 0;
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+}
+.adventure .adventure__stage > :is(.live-stage--banner, .adv-banner) + .adventure__step.has-banner {
+  width: var(--frame-w);
+  margin: 0 auto;
+  border-top: 0;
+  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+}
+
 /* ---------- Knapprad ---------- */
 .ds-actions {
   display: flex;
@@ -229,6 +264,10 @@
   justify-content: center;
   text-align: center;
   text-wrap: balance;
+}
+/* Figurens namn bryts aldrig. */
+.ds-dialog__speaker {
+  white-space: nowrap;
 }
 
 /* ---------- Yta utan layoutförskjutningar ---------- */
