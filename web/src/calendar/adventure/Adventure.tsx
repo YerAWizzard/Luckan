@@ -735,7 +735,8 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
             )}
             {gift.label && <span className="voucher__gift-label">{gift.label}</span>}
             {gift.title && <p className="voucher__gift-title">{gift.title}</p>}
-            {gift.text && <p className="voucher__gift-text">{gift.text}</p>}
+            {/* Webbadresser i texten blir länkar i ny flik; visas med värdnamnet så att de inte spränger kortet. */}
+            {gift.text && <p className="voucher__gift-text">{gift.text.split(/(https:\/\/\S+)/).map((part, i) => (i % 2 ? <a key={i} className="ds-link" href={part} target="_blank" rel="noreferrer">{new URL(part).hostname.replace(/^www\./, '')}</a> : part))}</p>}
           </section>
         )}
         {step.quote?.text && (

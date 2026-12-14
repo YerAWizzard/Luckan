@@ -554,3 +554,57 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 | Porträtt Gustav, Lena, Lina, Max (friställda) | alla | saknas, tomt porträtt |
 | Svenskt 90-talsvardagsrum, kök med kassar, svensk hall, hus i genomskärning | 1-6, 11, 12 | ersatta med allmänna foton |
 | Sakbilder steg 2, stallföremål steg 9 (höbal, vattenhink) | 2, 9 | saknas |
+
+
+## Lucka 22: bilder (Openverse, hämtade 2026-12-14)
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| El22Nordpol | [Whole Christmas Village at Night](https://www.flickr.com/photos/7573128@N06/5243396604) | TinyApartmentCrafts | BY 2.0 | beskuren 16:9 |
+| El22Karta | [map North Pole all territories](https://www.rawpixel.com/image/8906411/image-vintage-public-domain-notes) | Okänd (se källsidan) | CC0 1.0 | nedskalad |
+| El22Verkstad | [Workshop](https://www.flickr.com/photos/30624156@N00/4107852705) | Loozrboy | BY-SA 2.0 | beskuren 16:9 |
+| El22Leksaker | [Choo Choo, Oak Glen, CA 11-8-14](https://www.flickr.com/photos/23155134@N06/15744154336) | inkknife_2000 (11.5 million views) | BY-SA 2.0 | beskuren 16:9 |
+| El22Kontor | [Christmas by the fire (Explored)](https://www.flickr.com/photos/92082510@N04/15907980828) | *rboed* | BY 2.0 | beskuren 16:9 |
+| El22MatareLag | [gauges](https://www.flickr.com/photos/52854336@N03/7789567644) | Jeanne Masar | BY 2.0 | beskuren, mjuk oval kant |
+| El22MatareHog | [gauges](https://www.flickr.com/photos/52854336@N03/7789567644) | Jeanne Masar | BY 2.0 | beskuren, mjuk oval kant |
+| El22Slade | [Traffic #papainoel #santaclaus #santa #sleigh #reindeer #saopaulo #natal #christmas](https://www.flickr.com/photos/56087830@N00/11533895045) | markhillary | BY 2.0 | beskuren 16:9 |
+| El22Lyft | [Let It Snow! Only 20 More Shopping Days Till Christmas](https://www.flickr.com/photos/79874304@N00/70676193) | Sister72 | BY 2.0 | beskuren 16:9 |
+| El22Kok | [Retro Kitchen](https://www.flickr.com/photos/89165847@N00/28027968477) | mikecogh | BY-SA 2.0 | beskuren 16:9 |
+| El22Pepparkaksby | [gingerbread village](https://www.flickr.com/photos/43717618@N00/2118358301) | saeru | BY-SA 2.0 | beskuren 16:9 |
+| El22Matsal | [Christmas Placesettings on Dinner Table](https://www.flickr.com/photos/15923063@N00/3191752970) | CarbonNYC [in SF!] | BY 2.0 | beskuren 16:9 |
+| El22Godisbord | [Candy Buffet](https://www.flickr.com/photos/11121785@N00/133891500) | Tracy Hunter | BY 2.0 | beskuren 16:9 |
+| El22Stang | [candy cane cookies](https://www.flickr.com/photos/52473526@N00/4185070526) | hlkljgk | BY-SA 2.0 | beskuren, mjuk oval kant |
+| El22Godispaket | [Bagged 1980s sweets and chocolate - Drumsticks, Curly Wurly, Wham and Hubba Bubba](https://www.flickr.com/photos/60179301@N00/6850222152) | Ben Sutherland | BY 2.0 | beskuren, mjuk oval kant |
+| El22Godispasar | [Bags of sweets](https://www.flickr.com/photos/48366875@N05/18268737044) | dygn | BY-SA 2.0 | beskuren, mjuk oval kant |
+| El22Popcorn | [Popcorn](https://www.flickr.com/photos/26611834@N05/5437024123) | Paco Photo | BY 2.0 | beskuren, mjuk oval kant |
+
+### Saknade bilder (lucka 22)
+
+| Bild | Steg | Status |
+|---|---|---|
+| Porträtt Buddy, Jovie, Papa Elf, Santa, Walter, Michael | alla | saknas, tomt porträtt |
+| Illustrerad karta NY–Nordpolen, verkstadens oklädda gran, matsal i trä, buffé framför filmduk | 2, 5, 11, 12 | ersatta med allmänna foton |
+
+## Lucka 23: The Holiday (Openverse, hämtade 2026-12-14)
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| Ho23Delad | Posh Guest House Palm Springs California / English country cottage in the snow (https://www.flickr.com/photos/8327374@N02/6045933787, https://www.flickr.com/photos/21283177@N00/5288010073) | Tips For Travellers / mrdannynavarro | BY 2.0 / BY-SA 2.0 | delad bild |
+| Ho23Stuga | English country cottage in the snow (https://www.flickr.com/photos/21283177@N00/5288010073) | mrdannynavarro | BY-SA 2.0 | beskuren 16:9 |
+| Ho23Vaskor | Vintage Suitcases (https://www.flickr.com/photos/96979649@N07/13515152514) | free batjko | BY 2.0 | beskuren 16:9 |
+| Ho23Kok | Black Country Living Museum - Jerushah the Tilted Cottage - cast iron cooker (https://www.flickr.com/photos/39415781@N06/6057016377) | ell brown | BY 2.0 | beskuren 16:9 |
+| Ho23Dorr | front porch 3 christmas (https://www.flickr.com/photos/25636851@N03/3108880468) | ShebleyCL | BY 2.0 | beskuren 16:9 |
+| Ho23By | Felice, 6 Friar Street, Anja Potze, 4 Friar Street, and The Eagle Vaults, 2 Friar Street - (https://www.flickr.com/photos/39415781@N06/3920694622) | ell brown | BY 2.0 | beskuren 16:9 |
+| Ho23Vrum | Living Room III (https://www.flickr.com/photos/92082510@N04/16542898987) | *rboed* | BY 2.0 | beskuren 16:9 |
+| Ho23Kvall | Christmas Tree and Fireplace_0948c (https://www.flickr.com/photos/62126383@N00/3154886216) | hoyasmeg | BY 2.0 | beskuren 16:9 |
+| Ho23Grind | Charlevoix - Mushroom House (https://www.flickr.com/photos/79865753@N00/1332872112) | Kathleen Tyler Conklin | BY 2.0 | beskuren 16:9 |
+| Ho23Tand | Matchbox & Matches - 'Redheads', Australia, 1971-1975 (https://collections.museumsvictoria.com.au/items/2591758) | Photographer: William Barlow | BY 4.0 | beskuren, mjuk oval kant |
+| Ho23Ljus | White Candle (https://www.flickr.com/photos/76891183@N00/90678919) | IainBuchanan | BY 2.0 | beskuren, mjuk oval kant |
+| Ho23Ved | Firewood stacked up to dry showing annual rings (https://www.flickr.com/photos/10361931@N06/4273110809) | Horia Varlan | BY 2.0 | beskuren, mjuk oval kant |
+| Ho23Kokare | Kettle (https://www.flickr.com/photos/45034206@N06/4140317175) | ☺ Lee J Haywood | BY-SA 2.0 | beskuren, mjuk oval kant |
+| Ho23Filt | Wool blanket (https://www.flickr.com/photos/66992990@N00/6715403921) | Joanna Bourne | BY 2.0 | beskuren, mjuk oval kant |
+| Ho23Propp | Fuse box (https://www.flickr.com/photos/64401168@N00/4723843707) | Average Jane | BY 2.0 | beskuren, mjuk oval kant |
+| Ho23Paraply | Red Umbrella (https://www.flickr.com/photos/131260238@N08/16722739971) | dlg_images | BY 2.0 | beskuren, mjuk oval kant |
+| Ho23Stovlar | Badly designed wellington boots (https://www.flickr.com/photos/93857097@N02/14440005179) | ColaLife | BY-SA 2.0 | beskuren, mjuk oval kant |
+
+Saknas: porträtt Amanda, Iris och Graham (tomma), autentiska foton av Grindstugan ute och inne (tjoloholm.se, ej godkänt att ladda ner; Ho23Grind och Ho23Vrum är platshållare), filmens Rosehill Cottage, Zimmer-musiken (protected/holiday/) och ljudet tekokare (struket).

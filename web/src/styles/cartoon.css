@@ -198,6 +198,13 @@
 .adventure--cartoon .guess-person {
   color: var(--ct-ink);
 }
+/* Många figurer i samma samtal: avatarerna krymper efter bredden i stället för att trycka ut dialogen (som i burrow). */
+.adventure--cartoon .ds-conversation__cast:has(> :nth-child(3)) {
+  gap: var(--ds-space-2);
+}
+.adventure--cartoon .ds-conversation__cast:has(> :nth-child(3)) .ds-avatar > :not(figcaption) {
+  width: clamp(52px, 17vw, 110px);
+}
 @media (max-width: 560px) {
   .adventure--cartoon {
     --ct-radius: 22px;
