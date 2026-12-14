@@ -3305,3 +3305,11 @@
     transition: none;
   }
 }
+
+/* 320 px: hattens namn under citatet bryts aldrig mitt i ordet. */
+@media (max-width: 360px) {
+  .adventure--hogwarts .hw-card__hat figcaption {
+    overflow-wrap: normal;
+    font-size: 3.9vw;
+  }
+}

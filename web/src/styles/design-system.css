@@ -983,3 +983,45 @@
     animation: none;
   }
 }
+
+/* ---------- Layout-QA 2026-12-14: gemensamma rättningar för alla luckor ---------- */
+/* Klarad utmaning: tre knappar ryms inte i bredd på mobil utan att texten radbryts, så de staplas lika breda. */
+@media (max-width: 480px) {
+  .adventure .adventure__step .revisit__actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  .adventure .adventure__step .revisit__actions > .btn {
+    flex: 0 0 auto;
+    width: min(100%, 17em);
+  }
+}
+/* Samtalets figurrad: namn bryts aldrig mitt i ord; bilderna krymper i stället när figurerna är många. */
+.adventure .ds-conversation {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adventure .ds-conversation__cast > .ds-avatar {
+  flex: 0 1 auto;
+}
+.adventure .ds-conversation__cast .ds-avatar figcaption {
+  overflow-wrap: normal;
+  text-align: center;
+}
+.adventure .ds-conversation__cast:has(> :nth-child(3)) {
+  gap: var(--ds-space-2);
+}
+.adventure .ds-conversation__cast:has(> :nth-child(3)) .ds-avatar > :not(figcaption) {
+  width: clamp(52px, 17vw, 110px);
+}
+@media (max-width: 480px) {
+  .adventure .ds-conversation__cast:has(> :nth-child(3)) .ds-avatar figcaption {
+    font-size: min(var(--ds-fs-link), 3.6vw);
+  }
+}
+
+/* 320 px: knappar i rad staplas, så att långa ord (Slänggungan) inte bryts. */
+@media (max-width: 360px) {
+  .adventure .adventure__step .ds-actions > .btn {
+    flex: 1 1 100%;
+  }
+}

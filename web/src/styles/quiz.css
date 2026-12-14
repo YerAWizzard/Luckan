@@ -221,8 +221,10 @@
   cursor: default;
 }
 .ah-option__letter {
+  flex: none;
   color: var(--ah-gold);
   font-weight: 800;
+  white-space: nowrap;
 }
 .ah-option.is-locked {
   background: linear-gradient(180deg, #f6a623, #b86a07);
@@ -533,5 +535,21 @@
   }
   .ah-question {
     padding: 0.9rem 1.1rem;
+  }
+}
+
+/* Smal mobil: tre livlinor delar raden lika, och långa namn (programledaren) bryts inte mitt i ord. */
+@media (max-width: 420px) {
+  .ah-lifelines {
+    gap: 0.4rem;
+  }
+  .ah-lifelines > .ah-lifeline {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.2rem;
+  }
+  .ah-lifeline .ah-lifeline__label {
+    font-size: min(0.82rem, 3.1vw);
+    overflow-wrap: normal;
   }
 }

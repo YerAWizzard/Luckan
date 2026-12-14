@@ -729,7 +729,7 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
       <article className={`voucher ${art ? 'voucher--art' : ''} ${redeemed ? 'is-redeemed' : ''}`}>
         {art}
         {step.giftMediaId && !gift && !step.greeting ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
-        {step.kicker && <span className="voucher__kicker">{step.kicker}</span>}
+        {step.kicker && <span className="voucher__kicker">{step.kicker.replace(/(lucka) /i, '$1\u00a0')}</span>}
         <StepTitle text={step.title} />
         {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
         {step.value && <p className="voucher__value">{step.value}</p>}

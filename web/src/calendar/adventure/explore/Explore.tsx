@@ -100,7 +100,7 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
               key={o.id}
               type="button"
               className={`explore-pin ${seenIt ? 'is-seen' : ''} ${active?.i === i ? 'is-open' : ''} ${testMark(mark === i)}`}
-              style={{ left: `${o.x}%`, top: `${o.y}%` } as CSSProperties}
+              style={{ left: `${o.x}%`, top: `${o.y}%`, '--pin-x': `${o.x}%`, '--pin-y': `${o.y}%` } as CSSProperties}
               aria-label={seenIt ? `${label} (besökt)` : label}
               aria-pressed={active?.i === i}
               onClick={() => void open(i)}

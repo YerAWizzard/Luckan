@@ -50,6 +50,11 @@
   font-family: var(--gr-title);
 }
 
+/* Julkortet har ljus botten: mörkröd rubrik i stället för guld. */
+.adventure--grinch .adventure__step .voucher h3 {
+  color: #a4161a;
+}
+
 .adventure--grinch .btn--primary {
   border-color: var(--gr-gold);
   background: linear-gradient(var(--gr-green), var(--gr-green-dark));

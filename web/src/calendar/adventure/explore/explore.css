@@ -39,7 +39,8 @@
   color: var(--explore-fg, #fff6e1);
   font: inherit;
   cursor: pointer;
-  translate: -50% -50%;
+  /* Förskjutningen följer läget: en plats nära kanten håller namnet inne i bilden (50 % = centrerad). */
+  translate: calc(-1 * var(--pin-x, 50%)) calc(-1 * var(--pin-y, 50%));
 }
 .explore-pin__mark {
   display: grid;
@@ -69,7 +70,7 @@
   border-radius: 8px;
   background: var(--explore-paper, #0b1626);
   color: var(--explore-fg, #fff6e1);
-  font-size: var(--ds-fs-label, 0.875rem);
+  font-size: clamp(0.7rem, 3.4cqw, var(--ds-fs-label, 0.875rem));
   line-height: 1.2;
   text-align: center;
   overflow-wrap: normal;
