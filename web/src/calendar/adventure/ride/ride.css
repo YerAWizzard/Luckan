@@ -1,0 +1,113 @@
+/* Karusellen (parpusslets vyvariant ride, Ride.tsx): fotot fyller scenen, gungorna cirklar framför. Temat byter färger via --ride-*. */
+.ride {
+  position: relative;
+  width: min(100%, max(290px, calc((100dvh - 27rem) * 1.6)));
+  aspect-ratio: 1.15;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 2px solid var(--ride-line, #f4c95d);
+  border-radius: var(--ds-radius-md, 14px);
+  background: #0b0b16;
+  container-type: size;
+  user-select: none;
+}
+@media (min-width: 720px) {
+  .ride {
+    aspect-ratio: 1.6;
+  }
+}
+.ride-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 40%;
+}
+.ride-chains {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+.ride-chains line {
+  stroke: rgba(255, 226, 150, 0.75);
+  stroke-width: 2;
+}
+.ride-swing {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: clamp(72px, 23cqw, 118px);
+  padding: 8px 8px 9px;
+  border: 2px solid var(--ride-line, #f4c95d);
+  border-radius: 14px;
+  background: linear-gradient(rgba(20, 12, 8, 0.86), rgba(60, 12, 18, 0.9));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 200, 90, 0.35);
+  cursor: pointer;
+  translate: -50% -20%;
+  transform: scale(var(--depth, 1)) rotate(var(--lean, 0deg));
+  transform-origin: 50% -60%;
+  transition: opacity 0.4s;
+}
+.ride-swing:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.ride-swing.is-empty {
+  opacity: 0.32;
+  cursor: default;
+}
+.ride-swing.is-empty .ride-seat img {
+  opacity: 0;
+}
+.ride-lamps {
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+  width: 100%;
+}
+.ride-lamps i {
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #3a2c24;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.ride-lamps i.is-on {
+  background: radial-gradient(circle at 40% 35%, #fff, #ffd35a 55%, #ff9d2e);
+  box-shadow: 0 0 8px #ffc94d, 0 0 14px rgba(255, 180, 60, 0.8);
+}
+.ride-seat {
+  display: grid;
+  place-items: center;
+  width: 66%;
+  aspect-ratio: 1;
+}
+.ride-seat img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.ride.is-done .ride-lamps i {
+  background: radial-gradient(circle at 40% 35%, #fff, #ffd35a 55%, #ff9d2e);
+  box-shadow: 0 0 8px #ffc94d;
+  animation: ride-chase 0.9s linear calc(var(--i) * 0.12s) infinite;
+}
+@keyframes ride-chase {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* Platserna i raden: kompakta, så att karusellen och raden ryms samtidigt. */
+.ride-row .shelf-puzzle {
+  --shelf-n: 4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ride.is-done .ride-lamps i {
+    animation: none;
+  }
+}

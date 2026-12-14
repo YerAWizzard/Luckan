@@ -9,6 +9,7 @@ import { LUCKA11_ASNAN, LUCKA11_PEPPARKAKSGUBBEN, LUCKA11_SHREK, LUCKA11_SPELARE
 import { LUCKA7_DORABELLA, LUCKA7_KLEVA, LUCKA7_SPELAREN, LUCKA7_VATTEN } from './lucka7.js';
 import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
 import { LUCKA12_KRAMPUS, LUCKA12_NIKOLAUS } from './lucka12.js';
+import { LUCKA15_BASKERN, LUCKA15_FLYGAREN, LUCKA15_HATTEN, LUCKA15_KANINEN, LUCKA15_KOCKEN } from './lucka15.js';
 import { LUCKA13_LUCIA, LUCKA13_NISSE } from './lucka13.js';
 import { LUCKA9_BUZZ, LUCKA9_HARRY, LUCKA9_KEVIN, LUCKA9_MARV } from './lucka9.js';
 
@@ -416,5 +417,60 @@ export const CHARACTERS: Record<string, Character> = {
     sample: '',
     variants: [],
   },
-
+  // Lucka 15 (Jul på Liseberg): förinställda röster, svenska via language sv.
+  'li-kaninen': {
+    name: 'Kaninen (lucka 15)',
+    // Jessica: ljus och lekfull.
+    voiceId: 'cgSgspJ2msm6clMCkdW9',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA15_KANINEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA15_KANINEN),
+    sample: '',
+    variants: [],
+  },
+  'li-hatten': {
+    name: 'Hatten (lucka 15)',
+    // Ola Paulakoski: svensk, torr humor.
+    voiceId: '7UMEOkIJdI4hjmR2SWNq',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA15_HATTEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA15_HATTEN),
+    sample: '',
+    variants: [],
+  },
+  'li-flygaren': {
+    name: 'Flygaren (lucka 15)',
+    // Liam: energisk.
+    voiceId: 'TX3LPaxmHKxFdv7VOQHJ',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA15_FLYGAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA15_FLYGAREN),
+    sample: '',
+    variants: [],
+  },
+  'li-kocken': {
+    name: 'Kocken (lucka 15)',
+    // Callum: hes och busig.
+    voiceId: 'N2lVS1w4EtoT3dr4eOWO',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA15_KOCKEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA15_KOCKEN),
+    sample: '',
+    variants: [],
+  },
+  'li-baskern': {
+    name: 'Baskern (lucka 15)',
+    // Lily: mjuk och vänlig.
+    voiceId: 'pFZP5JQG7iQjIQuC4Bku',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA15_BASKERN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA15_BASKERN),
+    sample: '',
+    variants: [],
+  },
 };

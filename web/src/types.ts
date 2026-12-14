@@ -203,9 +203,22 @@ export type QuizCommentKind = 'suspense' | 'right' | 'wrong';
 export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
+/** Öppettider: en rad per dag, med en markerad dag och länk till källan. */
+export interface ScheduleConfig {
+  label: string;
+  title: string;
+  text: string;
+  mediaId: string | null;
+  days: { date: string; status: 'open' | 'closed' | 'limited'; hours: string; note: string }[];
+  highlight: string | null;
+  highlightLabel: string;
+  url: string;
+  urlLabel: string;
+  checked: string | null;
+}
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody' | 'recap';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody' | 'recap' | 'wheel';
   /** Årsåterblicken: rutorna och standardtiden per bild. */
   slides?: RecapSlide[];
   tracks?: AdventureMusic[];
@@ -397,6 +410,32 @@ export interface AdventureStepView {
   unit?: string;
   range?: number;
   speed?: number;
+  /** Lyckohjul (wheel): fälten, fältet hjulet senast stannade på (null = inte snurrat) och ledtråden (tom tills man snurrat). */
+  segments?: { label: string; prize: string }[];
+  spun?: number | null;
+  clue?: string;
+  figureLines?: { before: string; spinning: string };
+  tickSound?: string;
+  winSound?: string;
+  /** Parpusslet, vyvarianten ride: tända lampor per sak (den visuella ledtråden). */
+  itemLamps?: Record<string, number>;
+  /** Belöning: banner med öppettider. */
+  schedule?: ScheduleConfig | null;
+  /** Belöning, vyvarianten premium: paketet, biljetterna och julkortet. */
+  premium?: {
+    from: string;
+    figureMediaId: string | null;
+    openMediaId: string | null;
+    intro: string;
+    openButton: string;
+    tickets: number;
+    ticketMediaId: string | null;
+    ticketLabel: string;
+    ticketDate: string;
+    openSound: string;
+    winSound: string;
+    card: { mediaId: string | null; title: string; text: string; from: string; button: string } | null;
+  } | null;
   /** Bandet (bins) och kastspelet (toss): saker. På bandet visas bin (lådan) och svar först för sorterade. */
   things?: { name: string; mediaId: string | null; bin?: number | null; reply?: string; sound?: string }[];
   bins?: { name: string; mediaId: string | null }[];

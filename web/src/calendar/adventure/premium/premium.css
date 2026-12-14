@@ -1,0 +1,671 @@
+/* Premiumbelöning: paketet, biljetterna, vouchern, öppettiderna och julkortet. Färger via --lb-* med fasta reserver. */
+.pv-stage,
+.pv-popup,
+.pv-banner,
+.pv-unfold {
+  --pv-red: var(--lb-red, #c8102e);
+  --pv-green: var(--lb-green, #0f5132);
+  --pv-deep: var(--lb-deep, #08301e);
+  --pv-gold: var(--lb-gold, #f4c95d);
+  --pv-cream: var(--lb-cream, #fff7e6);
+  --pv-gold-grad: linear-gradient(120deg, #b8862b, #f4c95d 30%, #fff1b8 50%, #f4c95d 70%, #b8862b);
+}
+
+/* ---------- Scen ---------- */
+.pv-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--step-gap, var(--ds-space-4, 16px));
+  min-height: min(560px, 78dvh);
+  width: 100%;
+}
+.pv-figure {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--pv-gold);
+  box-shadow: 0 0 18px rgba(244, 201, 93, 0.5);
+}
+.pv-scene {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  height: clamp(260px, 46dvh, 400px);
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+}
+.pv-glow {
+  position: absolute;
+  inset: 8% 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 201, 93, 0.75), rgba(244, 201, 93, 0) 68%);
+  animation: pv-pulse 3.2s ease-in-out infinite;
+}
+.pv-rays {
+  position: absolute;
+  inset: -20%;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 241, 184, 0.65) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 5%, transparent 62%);
+  mask: radial-gradient(circle, #000 5%, transparent 62%);
+  pointer-events: none;
+}
+.pv-stage--burst .pv-rays,
+.pv-stage--tickets .pv-rays {
+  animation: pv-rays 1.4s ease-out forwards;
+}
+.pv-sparks span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--pv-gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: pv-spark 3s ease-in-out infinite;
+  opacity: 0;
+}
+.pv-pack {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(78%, 340px);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: pv-sway 3.6s ease-in-out infinite;
+}
+.pv-pack:disabled {
+  cursor: default;
+}
+.pv-pack img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.4));
+}
+.pv-pack:focus-visible {
+  outline: 3px solid var(--pv-gold);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.pv-stage--shake .pv-pack {
+  animation: pv-shake 0.5s linear;
+}
+.pv-stage--burst .pv-pack {
+  animation: pv-hop 0.7s ease-out;
+}
+.pv-stage--tickets .pv-pack,
+.pv-stage--win .pv-pack,
+.pv-stage--title .pv-pack {
+  animation: none;
+  align-self: end;
+  height: 56%;
+}
+.pv-stage--tickets .pv-glow,
+.pv-stage--win .pv-glow,
+.pv-stage--title .pv-glow {
+  animation: none;
+  opacity: 0.9;
+}
+
+/* ---------- Biljetter ---------- */
+.pv-tickets {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.pv-ticket {
+  --w: min(74%, 300px);
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 26%;
+  width: var(--w);
+  aspect-ratio: 2.3 / 1;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--pv-gold-grad);
+  color: var(--pv-cream);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  /* Perforeringen: halvcirkelhack i kanten där avrivningsdelen börjar. */
+  --cut: 74%;
+  -webkit-mask: radial-gradient(circle 8px at var(--cut) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at var(--cut) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 8px at var(--cut) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at var(--cut) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  transform: translate(calc((var(--i) - (var(--n) - 1) / 2) * 16%), calc((var(--i) - (var(--n) - 1) / 2) * 22%)) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 7deg));
+  animation: pv-rise 1.5s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  animation-delay: calc(var(--i) * 350ms);
+}
+.pv-ticket__main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--ds-space-2, 8px) var(--ds-space-3, 12px);
+  border-radius: 9px 0 0 9px;
+  overflow: hidden;
+  background: var(--pv-deep);
+}
+.pv-ticket__main img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pv-ticket__main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 48, 30, 0.95), rgba(8, 48, 30, 0.1) 70%);
+}
+.pv-ticket__label,
+.pv-ticket__date {
+  position: relative;
+  z-index: 1;
+  font-size: var(--ds-fs-label, 0.875rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+}
+.pv-ticket__date {
+  color: var(--pv-gold);
+  font-weight: 600;
+}
+.pv-ticket__stub {
+  display: grid;
+  place-items: center;
+  padding: var(--ds-space-1, 4px);
+  border-left: 2px dashed rgba(244, 201, 93, 0.8);
+  border-radius: 0 9px 9px 0;
+  background: var(--pv-red);
+  text-align: center;
+  font-size: var(--ds-fs-label, 0.875rem);
+  font-weight: 700;
+}
+.pv-ticket__foil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  background-size: 250% 100%;
+  mix-blend-mode: overlay;
+  animation: pv-foil 3s ease-in-out 2.2s infinite;
+}
+
+/* ---------- Avslöjad text ---------- */
+.pv-reveal {
+  margin: 0;
+  text-align: center;
+  font-family: var(--lb-font-head, var(--font-display, Georgia, serif));
+  font-size: var(--ds-fs-subtitle, 1.5rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  max-width: 100%;
+  background: var(--pv-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+.pv-reveal__word {
+  display: inline-block;
+  white-space: nowrap;
+  margin: 0 0.3em;
+}
+.pv-reveal__ch {
+  display: inline-block;
+  animation: pv-letter 0.7s ease-out backwards;
+}
+
+/* ---------- Vouchern ---------- */
+.pv-unfold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--step-gap, var(--ds-space-4, 16px));
+  width: 100%;
+  animation: pv-unfold 0.9s ease-out backwards;
+  transform-origin: top center;
+}
+.voucher--premium {
+  width: 100%;
+  border: 2px solid var(--pv-gold);
+  box-shadow: 0 0 0 4px rgba(244, 201, 93, 0.25), 0 14px 30px rgba(0, 0, 0, 0.3);
+}
+.voucher--premium .pv-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: var(--step-gap, 16px);
+}
+.voucher--premium .pv-terms {
+  display: block;
+  margin-top: var(--ds-space-3, 12px);
+  font-size: var(--ds-fs-label, 0.875rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.voucher--premium ul {
+  padding-left: 1.2em;
+}
+
+/* ---------- Banner med öppettider ---------- */
+.pv-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3, 12px);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px) var(--ds-space-2, 8px) var(--ds-space-2, 8px);
+  border: 2px solid var(--pv-gold);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--pv-deep), var(--pv-green));
+  color: var(--pv-cream);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.pv-banner:hover {
+  filter: brightness(1.1);
+}
+.pv-banner:focus-visible {
+  outline: 3px solid var(--pv-gold);
+  outline-offset: 3px;
+}
+.pv-banner__leaf {
+  flex: none;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: 48px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--pv-cream);
+  color: var(--pv-deep);
+  text-align: center;
+  line-height: 1.1;
+}
+.pv-banner__month {
+  background: var(--pv-red);
+  color: #fff;
+  font-size: var(--ds-fs-label, 0.75rem);
+  text-transform: uppercase;
+  padding: 2px 0;
+}
+.pv-banner__day {
+  font-size: 1.25rem;
+  font-weight: 800;
+  padding: 2px 0 4px;
+}
+.pv-banner__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.pv-banner__label {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pv-banner__sub {
+  font-size: var(--ds-fs-label, 0.875rem);
+  color: var(--pv-gold);
+}
+.pv-banner__go {
+  font-size: 1.8rem;
+  color: var(--pv-gold);
+}
+
+/* ---------- Popup ---------- */
+.pv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: var(--ds-space-3, 12px);
+  background: rgba(4, 22, 14, 0.78);
+  animation: pv-fade 0.25s ease-out;
+}
+.pv-popup {
+  position: relative;
+  width: min(100%, 520px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 2px solid var(--pv-gold);
+  border-radius: 16px;
+  background: var(--pv-cream);
+  color: var(--pv-deep);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  outline: none;
+}
+.pv-close {
+  position: absolute;
+  top: var(--ds-space-2, 8px);
+  right: var(--ds-space-2, 8px);
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--pv-gold);
+  border-radius: 50%;
+  background: var(--pv-deep);
+  color: var(--pv-cream);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.pv-close:focus-visible {
+  outline: 3px solid var(--pv-red);
+  outline-offset: 2px;
+}
+.pv-sched__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.pv-sched__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3, 12px);
+  padding: var(--ds-space-5, 24px) var(--ds-space-4, 16px);
+}
+.pv-sched__title {
+  margin: 0;
+  padding-right: 48px;
+  font-family: var(--lb-font-head, var(--font-display, Georgia, serif));
+  color: var(--pv-red);
+  font-size: var(--ds-fs-subtitle, 1.5rem);
+  line-height: 1.2;
+}
+.pv-sched__text p {
+  margin: 0 0 var(--ds-space-2, 8px);
+  font-size: var(--ds-fs-body, 1rem);
+  line-height: 1.45;
+}
+.pv-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pv-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
+  padding: var(--ds-space-3, 12px);
+  border: 1px solid rgba(8, 48, 30, 0.25);
+  border-radius: 10px;
+  background: #fff;
+  font-size: var(--ds-fs-body, 1rem);
+}
+.pv-day__name {
+  font-weight: 700;
+  overflow-wrap: normal;
+}
+.pv-day__hours {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pv-day__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1, 4px);
+  flex-basis: 100%;
+}
+.pv-tag {
+  padding: 2px 10px;
+  border: 1.5px solid var(--pv-deep);
+  border-radius: 999px;
+  font-size: var(--ds-fs-label, 0.875rem);
+  font-weight: 700;
+}
+.pv-tag--hl {
+  border-color: #8a5d00;
+  background: var(--pv-gold);
+}
+.pv-day__note {
+  flex-basis: 100%;
+  font-size: var(--ds-fs-label, 0.875rem);
+  line-height: 1.35;
+  color: #3d4a43;
+}
+/* Stängd dag: dämpad, randig och med texten "Stängt" (inte bara färg). */
+.pv-day--closed {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, #ece4d0 0 8px, #f4eddc 8px 16px);
+  color: #4a5a52;
+}
+.pv-day--closed .pv-day__name {
+  font-weight: 500;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.pv-day--closed .pv-day__hours {
+  padding: 1px 10px;
+  border: 1.5px solid #4a5a52;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.pv-day.is-highlight {
+  border: 3px solid var(--pv-gold);
+  box-shadow: 0 0 0 2px #8a5d00, 0 0 14px rgba(244, 201, 93, 0.7);
+}
+.pv-day__star {
+  color: #8a5d00;
+  margin-right: 6px;
+}
+.pv-sched__link {
+  align-self: stretch;
+  text-align: center;
+  text-decoration: none;
+}
+.pv-sched__checked {
+  margin: 0;
+  text-align: center;
+  font-size: var(--ds-fs-label, 0.875rem);
+  color: #3d4a43;
+}
+
+/* ---------- Julkort ---------- */
+.pv-popup--card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-4, 16px);
+  padding: var(--ds-space-6, 32px) var(--ds-space-4, 16px) var(--ds-space-4, 16px);
+  background: radial-gradient(circle at 50% 0, var(--pv-green), var(--pv-deep));
+  color: var(--pv-cream);
+}
+.pv-cardstage {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  padding: var(--ds-space-3, 12px) 0;
+}
+.pv-card {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+}
+.pv-card__inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ds-space-2, 8px);
+  padding: var(--ds-space-5, 24px) var(--ds-space-4, 16px);
+  border-radius: 6px;
+  background: var(--pv-cream);
+  color: var(--pv-deep);
+  border: 2px solid var(--pv-gold);
+  font-size: var(--ds-fs-body, 1rem);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.pv-card__inside p {
+  margin: 0;
+}
+.pv-card__from {
+  text-align: right;
+  font-style: italic;
+  font-weight: 700;
+}
+.pv-card__front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 2px solid var(--pv-gold);
+  background: var(--pv-deep);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: pv-cardopen 1.3s cubic-bezier(0.5, 0, 0.2, 1) 0.5s forwards;
+}
+.pv-card__front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pv-card__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--ds-space-4, 16px) var(--ds-space-3, 12px) var(--ds-space-3, 12px);
+  background: linear-gradient(to top, rgba(8, 48, 30, 0.95), transparent);
+  color: var(--pv-cream);
+  text-align: center;
+  font-family: var(--lb-font-head, var(--font-display, Georgia, serif));
+  font-size: var(--ds-fs-subtitle, 1.5rem);
+  line-height: 1.2;
+}
+.pv-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pv-stars span {
+  position: absolute;
+  top: -10%;
+  color: var(--pv-gold);
+  animation: pv-fall 5s linear infinite;
+  opacity: 0;
+}
+
+/* ---------- Animationer ---------- */
+@keyframes pv-pulse {
+  50% { transform: scale(1.08); opacity: 0.8; }
+}
+@keyframes pv-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg) translateY(-4px); }
+}
+@keyframes pv-spark {
+  0%, 100% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1.2) translateY(-10px); }
+}
+@keyframes pv-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  15% { transform: translateX(-8px) rotate(-4deg); }
+  35% { transform: translateX(8px) rotate(4deg); }
+  55% { transform: translateX(-6px) rotate(-3deg); }
+  75% { transform: translateX(6px) rotate(3deg); }
+}
+@keyframes pv-hop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-26px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes pv-rays {
+  0% { opacity: 0; transform: scale(0.4) rotate(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0.35; transform: scale(1.1) rotate(40deg); }
+}
+@keyframes pv-rise {
+  0% { opacity: 0; transform: translate(0, 90%) rotateY(0) scale(0.4); }
+  50% { opacity: 1; transform: translate(0, -45%) rotateY(360deg) scale(1); }
+  100% { opacity: 1; }
+}
+@keyframes pv-foil {
+  0% { background-position: 150% 0; }
+  60%, 100% { background-position: -50% 0; }
+}
+@keyframes pv-letter {
+  0% { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes pv-unfold {
+  0% { opacity: 0; transform: perspective(900px) rotateX(-40deg) scaleY(0.6); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes pv-fade {
+  0% { opacity: 0; }
+}
+@keyframes pv-cardopen {
+  0% { transform: rotateY(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: rotateY(-125deg); opacity: 0; visibility: hidden; }
+}
+@keyframes pv-fall {
+  0% { opacity: 0; transform: translateY(0) rotate(0); }
+  10%, 80% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(520px) rotate(200deg); }
+}
+
+@media (min-width: 768px) {
+  .pv-sched__body {
+    padding: var(--ds-space-6, 32px);
+  }
+  .pv-popup--card {
+    padding: var(--ds-space-6, 32px);
+  }
+}
+
+/* Mindre rörelse: allt tonas bara in. */
+@media (prefers-reduced-motion: reduce) {
+  .pv-glow,
+  .pv-pack,
+  .pv-sparks span,
+  .pv-stars span,
+  .pv-rays,
+  .pv-ticket__foil {
+    animation: none !important;
+  }
+  .pv-stars,
+  .pv-sparks,
+  .pv-rays {
+    display: none;
+  }
+  .pv-ticket,
+  .pv-reveal__ch,
+  .pv-unfold,
+  .pv-backdrop {
+    animation: pv-fade 0.4s ease-out backwards !important;
+  }
+  .pv-card__front {
+    animation: pv-fade 0.4s ease-out reverse forwards !important;
+  }
+}

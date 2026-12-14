@@ -92,6 +92,27 @@ const stageSchema = z.object({
 });
 export type StageConfig = z.infer<typeof stageSchema>;
 export const stageMedia = (st: StageConfig | null | undefined) => [...(st?.actors ?? []).flatMap((a) => [a.mediaId, ...a.frames, ...a.acts.flatMap((x) => x.frames)]), ...(st?.effects ?? []).flatMap((e) => (e.mediaId ? [e.mediaId] : []))];
+/**
+ * Öppettider (valfritt, generellt): en banner som öppnar en popup med en rad per dag. Tiderna skrivs in efter kontroll
+ * mot källan (url); checked är datumet då de kontrollerades. highlight = dagen som markeras (t.ex. det bokade besöket).
+ */
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const scheduleSchema = z
+  .object({
+    label: str(80),
+    title: str(120),
+    text: str(400),
+    mediaId: media,
+    days: z.array(z.object({ date: isoDate, status: z.enum(['open', 'closed', 'limited']), hours: str(40), note: str(120) })).min(1).max(62),
+    highlight: isoDate.nullable().default(null),
+    highlightLabel: str(60),
+    url: z.string().trim().max(300).refine((v) => v === '' || /^https:\/\//.test(v), 'Länken ska börja med https://').default(''),
+    urlLabel: str(80),
+    checked: isoDate.nullable().default(null),
+  })
+  .nullable()
+  .default(null);
+export type ScheduleConfig = z.infer<typeof scheduleSchema>;
 const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default(''), cue: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('') })).max(5).default([]);
 const base = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
@@ -269,7 +290,7 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Rätt placering. Mottagaren får platserna i ordning och sakerna blandade. */
     pairs: z
       /** mediaId (valfri): en bild på saken ur biblioteket, visas på saken och på platsen. Saknas = bara namnet. */
-      .array(z.object({ slot: z.string().trim().min(1).max(80), item: z.string().trim().min(1).max(80), mediaId: media }))
+      .array(z.object({ slot: z.string().trim().min(1).max(80), item: z.string().trim().min(1).max(80), mediaId: media, /** Tända lampor på saken i vyvarianten ride (den visuella ledtråden). 0 = inga. */ lamps: z.number().int().min(0).max(9).default(0) }))
       .min(2, 'pusslet behöver minst två platser')
       .max(8)
       .refine((p) => new Set(p.map((x) => x.item)).size === p.length, 'Två saker i pusslet heter likadant'),
@@ -662,9 +683,49 @@ const stepSchema = z.discriminatedUnion('kind', [
     tracks: z.array(z.enum(MUSIC)).max(8).default([]),
     button: str(60),
   }),
+  /**
+   * Lyckohjul (generellt): ett hjul med numrerade fält som bromsas in av en visare. Varje fält har ett virtuellt pris,
+   * så alla snurr vinner. Fältet som hjulet stannar på sparas; ledtråden (clue) skickas först när man har snurrat.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('wheel'),
+    speaker: str(80),
+    figureLines: z.object({ before: str(300), spinning: str(300) }).default({ before: '', spinning: '' }),
+    segments: z.array(z.object({ label: z.string().trim().min(1).max(4), prize: z.string().trim().min(1).max(160) })).min(6).max(20),
+    /** Ljud: klicket när en pinne passerar visaren och signalen när hjulet har stannat (EFFECTS, '' = inget). */
+    tickSound: stepSound,
+    winSound: stepSound,
+    clue: str(600),
+    button: str(60),
+  }),
   z.object({
     ...base,
     kind: z.literal('reward'),
+    /** Banner med öppettider under belöningen (scheduleSchema). null = ingen (som förut). */
+    schedule: scheduleSchema,
+    /**
+     * Vyvarianten premium: en julklapp (giftMediaId) från en figur öppnas med ett klick, biljetter med fotot ticketMediaId
+     * kommer fram och underrubriken avslöjas. Sist ett julkort från figuren. null = variantens standardvärden.
+     */
+    premium: z
+      .object({
+        from: str(60),
+        figureMediaId: media,
+        /** Bilden när paketet är öppnat (samma skala som giftMediaId). Tom = det stängda paketet tonar bort. */
+        openMediaId: media,
+        intro: str(300),
+        openButton: str(60),
+        tickets: z.number().int().min(1).max(4).default(2),
+        ticketMediaId: media,
+        ticketLabel: str(60),
+        ticketDate: str(60),
+        openSound: stepSound,
+        winSound: stepSound,
+        card: z.object({ mediaId: media, title: str(80), text: str(400), from: str(80), button: str(60) }).nullable().default(null),
+      })
+      .nullable()
+      .default(null),
     kicker: str(80),
     /** Underrubrik direkt under rubriken (valfri). */
     subtitle: str(120),
@@ -1147,6 +1208,11 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
       if (Number.isInteger(i) && old.alternatives[i]) p.parts[old.id] = [i];
       return { progress: p, correct: null };
     }
+    // Lyckohjulet får snurras igen i efterhand; steget är fortfarande klart.
+    if (old && p.done.includes(old.id) && old.kind === 'wheel' && action.type === 'part') {
+      if (old.segments[action.index]) p.parts[old.id] = [action.index];
+      return { progress: p, correct: null };
+    }
     // Sorteringshattens svar sparas (även i efterhand), så att senare luckor kan använda elevhemmet (houseOf).
     if (old && p.done.includes(old.id) && old.kind === 'sorting' && action.type === 'answer') {
       const a = sortingAnswers(old, action.answer);
@@ -1244,6 +1310,12 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (action.type === 'next' && Array.from({ length: total }, (_, i) => i).every((i) => (p.parts[step.id] ?? []).includes(i)) && index < data.steps.length - 1) complete();
     return { progress: p, correct };
   }
+  if (step.kind === 'wheel') {
+    // Fältet som hjulet stannade på sparas; senaste snurret gäller.
+    if (action.type === 'part' && step.segments[action.index]) p.parts[step.id] = [action.index];
+    if (action.type === 'next' && (p.parts[step.id] ?? []).length && index < data.steps.length - 1) complete();
+    return { progress: p, correct: null };
+  }
   if (step.kind === 'sorting' && action.type === 'answer') {
     const a = sortingAnswers(step, action.answer);
     if (a) p.parts[step.id] = a;
@@ -1313,7 +1385,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
 // ---- Testverktyg (behörighet per kalender och användare, se calendar_test_users) ----
 
 /** Steg som testverktygen kan fylla i och skicka in (utmaningar och frågor med rätt svar). */
-export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz' || s.kind === 'memory' || isPartGame(s);
+export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz' || s.kind === 'memory' || s.kind === 'wheel' || isPartGame(s);
 /** Steg som kan nollställas: de ifyllbara och quizresultatet (då börjar quizet om, som Försök igen). */
 export const testResettable = (s: Step) => testFillable(s) || s.kind === 'score';
 
@@ -1353,6 +1425,8 @@ export function testSolution(data: AdventureData, step: Step): Record<string, un
       return { places: step.places.map((_, i) => i), final: step.final ? step.final.correct : null };
     case 'toss':
       return { throws: Array.from({ length: tossGoal(step) }, () => Math.round((step.zone.from + step.zone.to) / 2)) };
+    case 'wheel':
+      return { segment: 0 };
     case 'bins':
       return { bins: step.items.map((o) => o.bin) };
     case 'melody':
@@ -1506,6 +1580,7 @@ function solvingActions(data: AdventureData, step: Step, progress: Progress): Ad
   if (step.kind === 'find') return [...step.items.map((_, index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), { type: 'next' as const, stepId: id }];
   if (step.kind === 'explore') return [...step.places.map((_, index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), ...(step.final ? [{ type: 'part' as const, stepId: id, index: EXPLORE_FINAL, answer: String(step.final.correct) }] : []), { type: 'next' as const, stepId: id }];
   if (step.kind === 'toss') return [...(s!.throws as number[]).map((power, index) => ({ type: 'part' as const, stepId: id, index, answer: String(power) })), { type: 'next' as const, stepId: id }];
+  if (step.kind === 'wheel') return [...((progress.parts[id] ?? []).length ? [] : [{ type: 'part' as const, stepId: id, index: 0, answer: '' }]), { type: 'next' as const, stepId: id }];
   if (step.kind === 'bins') return [...step.items.map((o, index) => ({ type: 'part' as const, stepId: id, index, answer: String(o.bin) })), { type: 'next' as const, stepId: id }];
   if (step.kind === 'melody') return [...step.rounds.map((r, index) => ({ type: 'part' as const, stepId: id, index, answer: String(r.correct) })), { type: 'next' as const, stepId: id }];
   // Ett val som inte är gjort blir det första alternativet, så att {val} i belöningen får ett värde.
@@ -1588,6 +1663,12 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
     // I vyn heter bilderna things och replikerna quips (items och lines används av andra stegtyper).
     const { items, lines, ...rest } = step;
     return { ...rest, done, got: done ? Array.from({ length: tossGoal(step) }, (_, i) => i) : (progress.parts[step.id] ?? []), goal: tossGoal(step), things: items, quips: lines };
+  }
+  if (step.kind === 'wheel') {
+    const i = progress.parts[step.id]?.[0];
+    const spun = typeof i === 'number' && step.segments[i] ? i : null;
+    // Ledtråden skickas först när hjulet har snurrats.
+    return { ...step, done, spun, clue: spun === null ? '' : step.clue };
   }
   if (step.kind === 'bins') {
     const { items, ...rest } = step;
@@ -1715,6 +1796,8 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
       // Bokstavsordning avslöjar ingenting om placeringen.
       items: pairs.map((x) => x.item).sort((a, b) => a.localeCompare(b, 'sv')),
       // Bilderna per sak (namn → bild). Avslöjar inte placeringen.
+      // Lamporna per sak: vyvarianten rides visuella ledtråd. Saknas när inget är satt.
+      itemLamps: pairs.some((x) => x.lamps) ? Object.fromEntries(pairs.map((x) => [x.item, x.lamps])) : undefined,
       itemMedia: Object.fromEntries(pairs.flatMap((x) => (x.mediaId ? [[x.item, x.mediaId]] : []))),
       order: done ? pairs.map((x) => x.item) : null,
     };
@@ -1790,6 +1873,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'find') for (const o of [...s.items, ...s.decoys]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'find' && s.glowMediaId) out.push({ id: s.glowMediaId, kind: 'image' });
     if (s.kind === 'explore') for (const o of s.places) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
+    if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.card?.mediaId]) if (m) out.push({ id: m, kind: 'image' });
     if (s.kind === 'toss') for (const id of [s.itemMediaId, ...s.items.map((o) => o.mediaId)]) if (id) out.push({ id, kind: 'image' });
     if (s.kind === 'bins') for (const o of [...s.bins, ...s.items]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });

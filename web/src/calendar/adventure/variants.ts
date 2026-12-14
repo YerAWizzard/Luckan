@@ -9,11 +9,11 @@ export const VARIANTS = {
   video: { popup: 'Filmruta med popup', hogwarts: 'Hogwarts: höjdanpassad med pergamentfråga', tv: 'Gammal tv som slås på (levande scen, stage)' },
   quiz: { standard: 'Standard', albert: 'Tv-studio med Albert och Herbert' },
   story: { standard: 'Standard', materialize: 'Figuren materialiseras (blinkar, skakar till, texten kommer efter)', conversation: 'Samtal: figurer till vänster och höger, repliker en i taget', dematerialize: 'Figuren dematerialiseras (tonar bort med blinkande sken, texten kommer efter)' },
-  puzzle: { doors: 'Dörrar i en korridor (Greveholm)', tree: 'Julgran: pynt på grenarna', shelf: 'Hylla: paket i en numrerad rad (med bilder)', house: 'Hus: våningar i ett högt hus, första paret överst (figuren bredvid)' },
+  puzzle: { doors: 'Dörrar i en korridor (Greveholm)', tree: 'Julgran: pynt på grenarna', shelf: 'Hylla: paket i en numrerad rad (med bilder)', house: 'Hus: våningar i ett högt hus, första paret överst (figuren bredvid)', ride: 'Karusell: sakerna åker runt med olika många tända lampor' },
   logic: { grid: 'Rutnät med ✓ och ✗ och lösningstabell', floorplan: 'Planritning: placera saker i rum (anteckningsrutnätet finns kvar)' },
   map: { standard: 'Hitta gömstället (peka ut en plats)', route: 'Följ fotspåren: gå rätt väg genom slottet, plats för plats' },
   choice: { standard: 'Standard', ticket: 'Biobiljetter' },
-  reward: { standard: 'Kort (temats standard)', 'hogwarts-card': 'Hogwarts: ljusen tänds, guldglitter, julkort i kuvert med sigill och dagens present' },
+  reward: { standard: 'Kort (temats standard)', 'hogwarts-card': 'Hogwarts: ljusen tänds, guldglitter, julkort i kuvert med sigill och dagens present', premium: 'Premium: ett paket öppnas, biljetter och julkort från en figur' },
 } as const;
 
 type Variants = typeof VARIANTS;

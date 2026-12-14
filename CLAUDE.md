@@ -270,6 +270,15 @@ Gäller alla nuvarande och framtida luckor. Användaren ska aldrig behöva be om
 - **QA stödjer produktionen av luckor, den dominerar den inte.** Riktad omkontroll av det rättade, inga upprepade testloopar. Kvarvarande problem och blockerare dokumenteras, och arbetet fortsätter med annat.
 - **Kommandon:** rimlig tidsgräns på alla skalkommandon och QA-verktyg. Sök bara i relevanta projektmappar, aldrig i hela filsystemet. Avbryts en uppgift avslutas även dess underliggande processer (kontrollera att de är borta; bara egna processer). Ett misslyckat kommando upprepas inte förrän orsaken är känd.
 
+### Effektiv research (permanent regel, 2026-12-14)
+Gäller huvudagenten och alla subagenter, i alla luckor. Skicka med reglerna i agentuppdrag som innehåller research.
+- **Befintligt först:** kontrollera alltid befintliga bilder, ljud och tidigare research innan något söks.
+- **Högst två sökrundor och 3 minuter** per enskild bild, ljudeffekt eller annan resurs. Är resursen tillräckligt bra avslutas sökningen.
+- **Timeout på alla externa kommandon**, normalt 30–60 sekunder. Svarar en tjänst långsamt: avbryt och använd en alternativ källa.
+- **Upprepa inte** misslyckade sökningar eller research som redan är gjord.
+- **Saknas en mindre viktig resurs:** använd en tydligt markerad platshållare, notera den och fortsätt produktionen. (Egna ritade ersättningar är fortfarande inte tillåtna.)
+- Lägg inte oproportionerligt mycket tid på dekorativa detaljer. Särskilt viktiga bilder får motivera mer research, men bara som ett medvetet och uttalat beslut.
+
 ### Efterstädning (permanent regel, obligatorisk)
 Efterstädning är en del av varje avslutad utvecklingsuppgift, merge och release. Den görs utan att användaren påminner om den och redovisas i slutrapporten (vad som togs bort, vad som behölls och varför). En uppgift är inte klar förrän den är gjord.
 - **Verifiera före borttagning:** sök efter filnamnet och namnet utan ändelse i koden, i `data/*.json`, i TEST- och PROD-databasens innehåll och i pågående worktrees (nya luckor). Effekter och musik refereras ofta via register (`EFFECTS`, `TRACKS`) eller mallsträngar (`/julljud/${namn}.mp3`, `gh-${namn}`), så ett namn utan träff kan ändå användas.

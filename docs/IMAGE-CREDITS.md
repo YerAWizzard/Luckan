@@ -739,3 +739,34 @@ Saknas (laddas upp i admin): Spraks porträtt, årsfilmens bilder, bilden från 
 | Ju25Strumpa | [Christmas Stockings](https://www.flickr.com/photos/7365168@N03/3097416766) | Hammer51012 | by-sa 2.0 | skalad |
 
 Porträtten är lucka 19:s (To19Tomten, To19NisseSju). Bilderna ligger bara i mediabiblioteket (kräver inloggning).
+
+## Lucka 15: Jul på Liseberg (äventyret, 2026-12-14)
+Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, endast privat bruk. Struten är ett fotocollage. Framställning: `data/lucka15/bilder.py`.
+
+| Id | Innehåll | Upphov | Licens | Källa |
+|---|---|---|---|---|
+| Li15BgTorget | Liseberg: Storgatan i julskrud | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15BgHjulet | Liseberg: familj vid lyckohjulen | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15BgGungan | Liseberg: Slänggungan i julbelysning | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15BgMarknad | Liseberg: bodarna på julmarknaden | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15BgTyrolen | Liseberg: Tyrolermarknaden | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15BgLuma | Liseberg: Luma Celestia (konceptbild) | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15BgVinter | Liseberg: vintermarknaden | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15Kaniner | Kaninerna på Jul på Liseberg | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15PBasker | Porträtt: kaninen med basker | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15PHatt | Porträtt: kaninen med hög hatt | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15PFlygar | Porträtt: kaninen med flygarglasögon | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15PKock | Porträtt: kocken | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15PKanin | Porträtt: kaninen i röd mössa | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15Flygaren | Dansande kanin (friställd) | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15Kaninen | Kaninen i röd mössa (friställd) | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15Lykta | Tänd lykta (friställd) | ~Jetta Girl~ | BY-NC-ND | https://www.flickr.com/photos/43795250@N00/2058188149 |
+| Li15Stjarna | Guldstjärna (friställd) | Infomastern | BY-SA | https://www.flickr.com/photos/55856449@N04/15888028252 |
+| Li15Mandlar | Brända mandlar (friställda) | wallyg | BY-NC-ND | https://www.flickr.com/photos/70323761@N00/4928308130 |
+| Li15StandMandlar | Mandlar som bränns i kopparkittel | Gertrud K. | BY-NC-SA | https://www.flickr.com/photos/11946969@N00/15948883026 |
+| Li15StandGodis | Godisstånd på julmarknad | marroyo12 | BY | https://www.flickr.com/photos/132366134@N04/31318418256 |
+| Li15StandGrill | Grillen på julmarknaden | Stuart Madeley | BY-NC-SA | https://www.flickr.com/photos/40043162@N07/5306697246 |
+| Li15StandHjartan | Pepparkakshjärtan | Groman123 | BY-SA | https://www.flickr.com/photos/85203634@N05/15343281399 |
+| Li15StandChoklad | Varm choklad på Liseberg | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15StandPynt | Julgranspynt på Liseberg | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
+| Li15Strut | Strut med brända mandlar (fotocollage) | wallyg / LBOI | BY-NC-ND / BY-NC-ND | https://www.flickr.com/photos/70323761@N00/4928308130 |

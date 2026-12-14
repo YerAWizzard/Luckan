@@ -54,6 +54,9 @@ Tabellen gäller båda faserna. I version 2 börjar arbetet vid `bygg`.
 ## Bilder, porträtt och ljud (användarens beslut 2026-12-14, alla kommande luckor)
 Följ "Stående godkännande för material" i `CLAUDE.md`: privat, lösenordsskyddat och icke-kommersiellt projekt, så CC0 eller kommersiell licens krävs inte. Lagliga källor (officiella pressbilder, karaktärsporträtt, tillåtet filmmaterial), korrekt porträtt före irrelevant fri bild, källan på en rad, ingen upprepad licensresearch, inga stopp för nedladdningsfrågor. Ofritt material läggs i `protected/` eller mediabiblioteket, aldrig i `web/public`.
 
+## Effektiv research (permanent, 2026-12-14)
+Huvudagenten och alla subagenter: befintligt material först, högst två sökrundor och 3 minuter per resurs, timeout 30–60 s på externa kommandon, byt källa när en tjänst är långsam, sluta när något är tillräckligt bra och upprepa aldrig misslyckade sökningar. Saknas en mindre viktig resurs används en tydligt markerad platshållare och produktionen fortsätter. Mer tid bara som ett medvetet beslut för särskilt viktiga bilder. Fullständiga regler: `CLAUDE.md`, "Effektiv research".
+
 ## Dialoger och röster
 - **Opus skriver dialogerna.** De för berättelsen framåt och beskriver inte bara det som redan syns. Språk, humor och ton anpassas efter figuren. Alla scener behöver inte dialog.
 - **Färdiga röstfiler behålls alltid.** Piper används bara till nya repliker som saknar ljudfil. Befintliga inspelningar raderas eller ersätts aldrig av tillfälliga röster.

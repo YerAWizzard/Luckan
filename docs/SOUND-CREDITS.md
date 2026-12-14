@@ -633,3 +633,16 @@ Exakta Commons-filnamn för musiken är inte kontrollerade (söklänkar anges).
 
 ## Tillfälliga Piper-röster (lucka 16–23, 2026-12-14)
 Lokalt genererade, endast privat bruk, byts mot ElevenLabs i version 2. Modeller från huggingface.co/rhasspy/piper-voices: en_GB jenny_dioco (se datasetets licens), alan (ej kommersiellt), northern_english_male (CC BY-SA 4.0), alba (CC BY 4.0), samt den svenska modellen enligt docs/VOICES.md.
+
+## Lucka 15: Jul på Liseberg (2026-12-14)
+BBC Sound Effects (RemArc, endast privat bruk), `protected/bbc/`, byggda med `data/lucka15/ljud/bygg.py`.
+
+| Fil | Används | Källa |
+|---|---|---|
+| li-klick.mp3 | Lyckohjulets pinnar mot visaren | 07010170, ratchet screwdriver |
+| li-klocka.mp3 | Vinst på hjulet och biljetterna | 07012087, desk bell |
+| li-tivoli-loop.mp3 | Nöjesfält på håll | 07022448, general fairground atmosphere |
+| li-karusell-loop.mp3 | Slänggungan | 07007141, steam roundabouts |
+| li-sorl-loop.mp3 | Julmarknaden | 07035148, murmuring crowd |
+
+Röster: ElevenLabs, förinställda röster (`server/src/voice/lucka15.ts`).
