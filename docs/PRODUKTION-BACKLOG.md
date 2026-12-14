@@ -24,10 +24,10 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 Lucka 24 är tänkt som en större avslutning. Animationen med öppna spisen och fåtöljen (`spis`) är bevarad till lucka 25; lucka 23 använder en egen anpassad variant och originalet ändras inte.
 
 ## Kompletteringar 2026-12-14 (nästa arbete, i denna ordning)
-- [ ] 16 (porträtt och Kråkboet klara och importerade; Piper-röster återstår): karaktärsporträtt (fria foton av skådespelarna på Wikimedia Commons), Kråkboet-bilden i steg 5, Piper-röster för alla repliker utan inspelning
-- [ ] 17–18: porträtt, Piper-röster
+- [x] 16: porträtt, Kråkboet, engelska Piper-röster (2026-12-14). Tidigare beskrivning: karaktärsporträtt (fria foton av skådespelarna på Wikimedia Commons), Kråkboet-bilden i steg 5, Piper-röster för alla repliker utan inspelning
+- [ ] 17–18: porträtt; 18 svenska Piper-röster (17 engelska klara)
 - [ ] 19–21: porträtt, Piper-röster (19 har redan några), svaga bilder i 20 (Zero)
-- [ ] 22–23: porträtt, Piper-röster, Grindstugans foton i 23 (tillåtet att hämta; ej web/public)
+- [ ] 22–23: porträtt (22 engelska röster klara), Grindstugans foton i 23 (tillåtet att hämta; ej web/public)
 - [ ] Användaren spelar och godkänner 16 (öppnar 16/12) före PROD
 - [ ] 24, 25, 31: manus saknas; 24 kräver ny funktion (hemlig bonuslucka)
 
