@@ -1511,6 +1511,13 @@
   }
 }
 
+/* Spisen står still: den är en del av rummet, inte något som flyger över det. */
+.adv-banner--large.adv-banner--actor-spis .adv-banner__flight {
+  right: 0;
+  left: 0;
+  animation: none;
+}
+
 /* ===== Staden vaknar (story.awaken, Scene.tsx Awakening): kall och mörk bakgrund som värms upp från en punkt,
    fönster som tänds ett efter ett, julbelysning och figurer som reser sig ur snön. Gemensam för alla teman. ===== */
 @property --wake-r {

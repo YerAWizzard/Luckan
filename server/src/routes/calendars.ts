@@ -13,6 +13,8 @@ import { buildCalendarView } from '../services/view.js';
 import { todayIn } from '../lib/dates.js';
 import { parseJson } from '../services/rows.js';
 import { listVouchers } from '../services/vouchers.js';
+import { pendingSurprise, saveSecretState, secretLines, secretState } from '../services/secretDoor.js';
+import { loadMediaRefs } from '../services/rows.js';
 
 /** Mottagarens API. Alla kontroller av datum och tilldelning görs här på servern. */
 export function calendarRoutes(ctx: Ctx): Router {
@@ -34,12 +36,15 @@ export function calendarRoutes(ctx: Ctx): Router {
              (SELECT COUNT(*) FROM door_openings o JOIN doors d ON d.id = o.door_id
                 WHERE o.calendar_id = ? AND o.user_id = ? AND (? = 1 OR d.open_date <= ?
                   OR EXISTS (SELECT 1 FROM door_unlocks u WHERE u.user_id = o.user_id AND u.door_id = d.id))) AS opened
-           FROM doors WHERE calendar_id = ?`,
+           FROM doors WHERE calendar_id = ?
+             AND (json_extract(style, '$.secret') IS NULL OR EXISTS (SELECT 1 FROM app_settings s
+               WHERE s.key = 'secret:' || doors.id || ':' || ? AND json_extract(s.value, '$.seen') IS NOT NULL))`,
           c.id,
           a.user.id,
           a.isAdmin ? 1 : 0,
           todayIn(ctx.now(), c.timezone),
           c.id,
+          a.user.id,
         )!;
         return { id: c.id, name: c.name, description: c.description, year: c.year, doorCount: counts.total, openedCount: counts.opened };
       }),
@@ -51,6 +56,30 @@ export function calendarRoutes(ctx: Ctx): Router {
     const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
     const now = ctx.now();
     res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, a.user.id, now, a.isAdmin), now));
+  });
+
+  /** Hemlig bonuslucka: överraskningen som ska spelas nu, annars null (avslöjar inte att någon lucka finns). */
+  r.get('/:calendarId/surprise', (req, res) => {
+    const a = auth(req);
+    const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
+    const pending = pendingSurprise(ctx.db, cal, a.user.id);
+    if (!pending) {
+      res.json({ surprise: null });
+      return;
+    }
+    const { flyerMediaId, lines, ...rest } = pending.secret.surprise;
+    const flyer = flyerMediaId ? (loadMediaRefs(ctx.db, [flyerMediaId]).get(flyerMediaId)?.url ?? null) : null;
+    res.json({ surprise: { ...rest, doorId: pending.door.id, flyer, lines: secretLines(ctx.db, lines) } });
+  });
+
+  /** Överraskningen är spelad: luckan finns från och med nu för användaren. */
+  r.post('/:calendarId/surprise/:doorId/seen', (req, res) => {
+    const a = auth(req);
+    const cal = getAccessibleCalendar(ctx.db, a, param(req, 'calendarId'));
+    const pending = pendingSurprise(ctx.db, cal, a.user.id);
+    if (!pending || pending.door.id !== req.params.doorId) throw notFound('Innehållet hittades inte');
+    saveSecretState(ctx.db, pending.door.id, a.user.id, { ...secretState(ctx.db, pending.door.id, a.user.id), seen: new Date().toISOString() });
+    res.json({ ok: true });
   });
 
   function openableDoor(req: Request, mode: 'open' | 'read') {
@@ -144,6 +173,8 @@ export function calendarRoutes(ctx: Ctx): Router {
     const adventure = readAdventure(data);
     const { progress, correct } = applyAction(adventure, loadProgress(ctx.db, a.user.id, block.id), action);
     saveProgress(ctx.db, a.user.id, block.id, progress);
+    // Fördröjningen före en hemlig luckas överraskning räknas från slutförandet.
+    pendingSurprise(ctx.db, getAccessibleCalendar(ctx.db, a, param(req, 'calendarId')), a.user.id);
     const redeemed = !!one(ctx.db, 'SELECT 1 FROM redemptions WHERE user_id = ? AND block_id = ?', a.user.id, block.id);
     res.json({ correct, adventure: adventureView(adventure, progress, redeemed, houseFor(ctx.db, String(req.params.calendarId), a.user.id, adventure), a.user) });
   });

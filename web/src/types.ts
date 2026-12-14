@@ -32,6 +32,26 @@ export interface DoorStyle {
   color?: string;
   labelColor?: string;
   labelSize?: 's' | 'm' | 'l';
+  /** Hemlig bonuslucka (bara i admin; servern skickar den aldrig till mottagaren). Se docs/MODULES.md. */
+  secret?: SecretConfig | null;
+}
+
+export interface SecretConfigLine {
+  speaker?: string;
+  text: string;
+  mediaId?: string | null;
+  side?: 'left' | 'right';
+  voice?: string;
+  sound?: string;
+}
+
+export interface SecretConfig {
+  afterDoor: string;
+  delay?: number;
+  notBefore?: string;
+  minHoursAfterOpen?: number;
+  surprise?: { flyerMediaId?: string | null; sound?: string; arriveSound?: string; button?: string; lines?: SecretConfigLine[] };
+  countdown?: { title?: string; lines?: SecretConfigLine[] };
 }
 
 export type ParadeActId = 'train' | 'sleigh';
@@ -49,6 +69,41 @@ export interface Theme {
 
 export type DoorState = 'opened' | 'openable' | 'locked';
 
+export interface SecretLine {
+  speaker: string;
+  text: string;
+  side: 'left' | 'right';
+  voice: string;
+  sound: string;
+  seconds?: number;
+  image: string | null;
+}
+
+/** Överraskningen som avslöjar en hemlig bonuslucka. */
+export interface Surprise {
+  doorId: string;
+  flyer: string | null;
+  sound: string;
+  arriveSound: string;
+  button: string;
+  lines: SecretLine[];
+}
+
+/** En ruta i årsåterblicken (stegtypen recap). */
+export interface RecapSlide {
+  mediaId: string | null;
+  video: string;
+  videoSound: boolean;
+  date: string;
+  title: string;
+  caption: string;
+  group: string;
+  seconds: number;
+  fit: 'contain' | 'cover';
+  focusX: number;
+  focusY: number;
+}
+
 export interface ViewDoor {
   id: string;
   seq: number;
@@ -60,7 +115,9 @@ export interface ViewDoor {
   back: MediaRef | null;
   positions: { desktop: Rect | null; mobile: Rect | null };
   state: DoorState;
-  lockReason: 'date' | null;
+  lockReason: 'date' | 'time' | null;
+  /** Bara på en avslöjad hemlig lucka: nedräkningen vid för tidigt klick. */
+  secret?: { waitSeconds: number; title: string; lines: SecretLine[] };
   openedAt: string | null;
 }
 
@@ -82,7 +139,7 @@ export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall' | 'hw-night' | 'hw-stairs' | 'requirement' | 'greathall-lit';
 export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kj-vakt' | 'kj-soldat' | 'kj-fluff' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'lu-tipp-tapp' | 'hp-xmas' | 'hp-expecto' | 'lu-sankta-lucia' | 'lu-sankta-lucia-mjuk' | 'sv-jul-igen' | 'sv-juldagsmorgon';
-export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone' | 'krampus' | 'lucia' | 'kattjul' | 'burrow' | 'dickens' | 'cartoon' | 'nightmare';
+export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone' | 'krampus' | 'lucia' | 'kattjul' | 'burrow' | 'dickens' | 'cartoon' | 'nightmare' | 'grinch';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
 export interface AdventureSymbol {
@@ -144,7 +201,10 @@ export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 export interface AdventureStepView {
   id: string;
-  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody';
+  kind: 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'reward' | 'quiz' | 'score' | 'gift' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody' | 'recap';
+  /** Årsåterblicken: rutorna och standardtiden per bild. */
+  slides?: RecapSlide[];
+  seconds?: number;
   /** Rutans utseende: vanlig ruta, brev med kuvert eller pergament. */
   look?: 'box' | 'letter' | 'parchment';
   /** Vyvariant (visuell mall) för stegtypen, se calendar/adventure/variants.ts. Tomt = temats standardvy. */

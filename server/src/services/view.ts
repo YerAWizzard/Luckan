@@ -3,6 +3,7 @@ import { todayIn } from '../lib/dates.js';
 import type { DoorWithState } from './access.js';
 import type { CalendarRow } from './rows.js';
 import { loadMediaRefs, parseJson, positionsByDoor, rect } from './rows.js';
+import { secretLines, secretOf } from './secretDoor.js';
 
 /**
  * Kalendervy för mottagare (och förhandsgranskning). Innehåller ALDRIG innehållsblock.
@@ -34,13 +35,17 @@ export function buildCalendarView(db: DB, cal: CalendarRow, states: DoorWithStat
     today: todayIn(now, cal.timezone),
     doors: states.map((s) => {
       const p = positions.get(s.door.id);
+      // Den hemliga konfigurationen lämnar aldrig servern; bara nedräkningen för en redan avslöjad lucka.
+      const { secret: _, ...style } = parseJson<Record<string, unknown>>(s.door.style, {});
+      const secret = secretOf(s.door);
       return {
         id: s.door.id,
         seq: s.door.seq,
         label: s.door.label,
         openDate: s.door.open_date,
         isBonus: !!s.door.is_bonus,
-        style: parseJson(s.door.style, {}),
+        style,
+        ...(secret ? { secret: { waitSeconds: s.waitSeconds ?? 0, title: secret.countdown.title, lines: secretLines(db, secret.countdown.lines) } } : {}),
         front: ref(s.door.front_media_id ?? cal.default_front_media_id),
         back: ref(backIdFor(s)),
         positions: { desktop: rect(p?.desktop), mobile: rect(p?.mobile) },

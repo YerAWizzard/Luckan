@@ -25,6 +25,18 @@ export function todayIn(now: Date, timeZone: string): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+/** Tidpunkten för ett klockslag (HH:MM) ett visst datum i tidszonen. */
+export function zonedTime(date: string, time: string, timeZone: string): Date {
+  const wall = Date.parse(`${date}T${time}:00Z`);
+  const format = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const offset = (at: number) => {
+    const get = Object.fromEntries(format.formatToParts(new Date(at)).map((p) => [p.type, Number(p.value)]));
+    return Date.UTC(get.year, get.month - 1, get.day, get.hour, get.minute) - at;
+  };
+  // Två varv, så att även dygnet för sommartidsbytet blir rätt.
+  return new Date(wall - offset(wall - offset(wall)));
+}
+
 function toUtc(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d));

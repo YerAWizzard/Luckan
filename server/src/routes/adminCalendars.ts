@@ -28,6 +28,7 @@ import type { BlockRow, CalendarRow, DoorRow } from '../services/rows.js';
 import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, readAdventure } from '../services/adventure.js';
 import { loadMediaRefs, parseJson, positionsByDoor, rect } from '../services/rows.js';
 import { buildCalendarView } from '../services/view.js';
+import { resetSecretState, saveSecretState, secretMediaIds, secretSchema, secretState } from '../services/secretDoor.js';
 
 const dateStr = z.string().refine(isDateStr, 'Ogiltigt datum (ÅÅÅÅ-MM-DD)');
 const tz = z.string().refine(isValidTimezone, 'Okänd tidszon');
@@ -71,7 +72,7 @@ const doorInputSchema = z.object({
   isBonus: z.boolean().optional(),
   frontMediaId: mediaId.optional(),
   backMediaId: mediaId.optional(),
-  style: doorStyleSchema.optional(),
+  style: doorStyleSchema.extend({ secret: secretSchema.nullable().optional() }).optional(),
 });
 
 const coord = z.number().min(-0.5).max(1.5);
@@ -252,6 +253,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const b = parseBody(doorInputSchema, req);
     assertUsableMedia(ctx.db, a.user.ownerId, b.frontMediaId, 'image');
     assertUsableMedia(ctx.db, a.user.ownerId, b.backMediaId, 'image');
+    if (b.style?.secret) for (const id of secretMediaIds(b.style.secret)) assertUsableMedia(ctx.db, a.user.ownerId, id, 'image');
     const count = one<{ n: number }>(ctx.db, 'SELECT COUNT(*) AS n FROM doors WHERE calendar_id = ?', cal.id)!.n;
     if (count >= MAX_DOORS) throw badRequest(`Högst ${MAX_DOORS} luckor per kalender`);
     const id = newId();
@@ -284,6 +286,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const b = parseBody(doorInputSchema.partial(), req);
     assertUsableMedia(ctx.db, a.user.ownerId, b.frontMediaId, 'image');
     assertUsableMedia(ctx.db, a.user.ownerId, b.backMediaId, 'image');
+    if (b.style?.secret) for (const id of secretMediaIds(b.style.secret)) assertUsableMedia(ctx.db, a.user.ownerId, id, 'image');
     run(
       ctx.db,
       `UPDATE doors SET label = ?, open_date = ?, is_bonus = ?, front_media_id = ?, back_media_id = ?, style = ?, updated_at = ? WHERE id = ?`,
@@ -309,6 +312,32 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
       applyOrder(ctx.db, cal.id, all<{ id: string }>(ctx.db, 'SELECT id FROM doors WHERE calendar_id = ? ORDER BY seq', cal.id).map((d) => d.id));
       touch(cal.id);
     });
+    res.json({ ok: true });
+  });
+
+  // ---- Hemlig bonuslucka: status per användare, återställ överraskningen och kringgå väntetiden ----
+
+  r.get('/:id/doors/:doorId/secret', (req, res) => {
+    const a = auth(req);
+    const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
+    const door = getOwnedDoor(ctx.db, cal.id, param(req, 'doorId'));
+    const users = all<{ id: string; display_name: string }>(ctx.db, 'SELECT id, display_name FROM users WHERE owner_id = ? AND active = 1 ORDER BY display_name COLLATE NOCASE', a.user.ownerId);
+    res.json({ users: users.map((u) => ({ id: u.id, name: u.display_name, ...secretState(ctx.db, door.id, u.id) })) });
+  });
+
+  r.post('/:id/doors/:doorId/secret', (req, res) => {
+    const a = auth(req);
+    const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
+    const door = getOwnedDoor(ctx.db, cal.id, param(req, 'doorId'));
+    const b = parseBody(z.object({ userId: z.string().max(64), action: z.enum(['reset', 'bypass']) }), req);
+    if (!one(ctx.db, 'SELECT 1 FROM users WHERE id = ? AND owner_id = ?', b.userId, a.user.ownerId)) throw notFound('Användaren hittades inte');
+    if (b.action === 'bypass') saveSecretState(ctx.db, door.id, b.userId, { ...secretState(ctx.db, door.id, b.userId), bypass: true });
+    else {
+      tx(ctx.db, () => {
+        resetSecretState(ctx.db, door.id, b.userId);
+        run(ctx.db, 'DELETE FROM door_openings WHERE user_id = ? AND door_id = ?', b.userId, door.id);
+      });
+    }
     res.json({ ok: true });
   });
 
@@ -402,7 +431,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const asUser = typeof req.query.asUser === 'string' ? req.query.asUser : null;
     if (asUser && !one(ctx.db, 'SELECT 1 FROM users WHERE id = ? AND owner_id = ?', asUser, a.user.ownerId)) throw notFound('Användaren hittades inte');
     const now = ctx.now();
-    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, asUser, now), now, { revealAllBacks: true }));
+    res.json(buildCalendarView(ctx.db, cal, computeDoorStates(ctx.db, cal, asUser, now, false, true), now, { revealAllBacks: true }));
   });
 
   r.get('/:id/preview/doors/:doorId', (req, res) => {

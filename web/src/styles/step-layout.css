@@ -122,3 +122,36 @@
 
 /* Fristående introduktioner (Uggleposten m.fl.) fyller scenen; knappar och text i dem ligger minst --step-pad
    från kanterna, och huvudobjekten (uggla, brev) får aldrig krympas för att ge plats åt annat innehåll. */
+
+/* 7. Nya luckor (16–25, 31 och 24½; temaklasserna nedan). Godkända luckor påverkas inte. */
+/* Många stegprickar radbryts i stället för att hamna utanför skärmen. */
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .adventure__nav {
+  flex-wrap: wrap;
+}
+/* Ord delas aldrig i knappar och namn (steget har overflow-wrap: anywhere). */
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .adventure__step :is(button, .btn, figcaption) {
+  overflow-wrap: normal;
+}
+/* Figurraden i samtalet får aldrig göra rutan bredare: figurerna krymper i stället. */
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .ds-conversation {
+  grid-template-columns: minmax(0, 1fr);
+}
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .ds-conversation__cast > .ds-avatar {
+  min-width: 0;
+}
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .ds-conversation__cast :is(img, .ds-avatar__placeholder) {
+  max-width: 100%;
+}
+/* Klarad utmaning: textens egen färg, som syns mot både ljusa och mörka rutor. */
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .adventure__step .revisit__done {
+  color: inherit;
+}
+/* Smala knappar och reglage: mindre sidomarginal, så att t.ex. Föregående och Plåtrutschen får plats. */
+.adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .adventure__step--recap .ds-actions .btn {
+  padding-inline: 4px;
+}
+@media (max-width: 560px) {
+  .adventure:is(.adventure--burrow, .adventure--dickens, .adventure--cartoon, .adventure--nightmare, .adventure--grinch, .adventure--standard) .seq-pads:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

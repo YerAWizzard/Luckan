@@ -1,0 +1,58 @@
+/* Tema "grinch" (lucka 24): skarpt grönt, krokig julpastell och guld på mörkt granskogsgrönt. Bara färger, typsnitt,
+   ramar och ljus; mått kommer från designsystemet. Reserv för typsnitten är Georgia. */
+.adventure--grinch {
+  --gr-deep: #0b2116;
+  --gr-panel: #12341f;
+  --gr-lime: #b7dd3c;
+  --gr-green: #3f7a26;
+  --gr-green-dark: #27511a;
+  --gr-rose: #f4b6c2;
+  --gr-gold: #f2cf6b;
+  --gr-text: #f3f8ea;
+  --gr-ink: #10240f;
+  --gr-title: var(--theme-title-font, 'Mountains of Christmas', Georgia, serif);
+  --gr-body: var(--theme-body-font, Georgia, 'Times New Roman', serif);
+  --ah-gold: var(--gr-gold);
+  --ds-voucher-footer-bg: rgba(11, 33, 22, 0.94);
+  --msg-ok-fg: #f1ffe0;
+  --msg-ok-bg: var(--gr-green-dark);
+  --msg-ok-line: var(--gr-lime);
+  --msg-error-fg: #ffe9ec;
+  --msg-error-bg: #5c1420;
+  --msg-error-line: var(--gr-rose);
+  --msg-hint-fg: var(--gr-ink);
+  --msg-hint-bg: #f8e2e7;
+  --msg-hint-line: var(--gr-rose);
+  --msg-warning-fg: var(--gr-ink);
+  --msg-warning-bg: var(--gr-gold);
+  --msg-warning-line: #9d7d24;
+  --msg-font: var(--gr-body);
+  --bins-accent: var(--gr-lime);
+  --explore-accent: var(--gr-lime);
+  --find-accent: var(--gr-lime);
+}
+
+.adventure--grinch .adventure__step {
+  border: 2px solid var(--gr-lime);
+  border-radius: var(--ds-radius-lg, 18px);
+  background: linear-gradient(170deg, rgba(18, 52, 31, 0.97), rgba(11, 33, 22, 0.97));
+  color: var(--gr-text);
+  font-family: var(--gr-body);
+  box-shadow: 0 0 24px rgba(183, 221, 60, 0.22);
+}
+
+.adventure--grinch .adventure__step h3 {
+  color: var(--gr-gold);
+  font-family: var(--gr-title);
+}
+
+.adventure--grinch .btn--primary {
+  border-color: var(--gr-gold);
+  background: linear-gradient(var(--gr-green), var(--gr-green-dark));
+  color: #fff;
+}
+
+.adventure--grinch .btn--ghost {
+  border-color: var(--gr-rose);
+  color: var(--gr-text);
+}

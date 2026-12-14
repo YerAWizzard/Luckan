@@ -106,23 +106,26 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
       <StepTitle text={step.title} />
       {!all && <Paragraphs text={step.text} />}
       {!all && <QuestionIndicator current={Math.min(got.length + 1, total)} total={total} label="Sak" />}
-      <div className={`bins-belt ${all ? 'is-idle' : ''}`} aria-live="polite">
-        <div className="bins-belt__band" aria-hidden="true" />
-        {thing && !all && (
-          <div
-            key={`${onBelt}-${bounce}`}
-            className={`bins-item ${leaving ? 'is-in' : ''} ${bounce ? 'is-bounce' : ''} ${testMark(marked)}`}
-            style={{ '--bin-x': leaving ? `${((leaving.bin + 0.5) / bins.length) * 100 - 50}%` : '0%' } as CSSProperties}
-            draggable={!busy && !leaving}
-            onDragStart={(e) => e.dataTransfer.setData('text/plain', String(onBelt))}
-            aria-label={`På bandet: ${thing.name}`}
-            role="img"
-          >
-            {thing.mediaId && <img src={mediaUrl(thing.mediaId)} alt="" draggable={false} />}
-            <span>{thing.name}</span>
-          </div>
-        )}
-      </div>
+      {/* När allt är sorterat finns inget på bandet: då tas rutan bort i stället för att stå tom. */}
+      {!all && (
+        <div className="bins-belt" aria-live="polite">
+          <div className="bins-belt__band" aria-hidden="true" />
+          {thing && (
+            <div
+              key={`${onBelt}-${bounce}`}
+              className={`bins-item ${leaving ? 'is-in' : ''} ${bounce ? 'is-bounce' : ''} ${testMark(marked)}`}
+              style={{ '--bin-x': leaving ? `${((leaving.bin + 0.5) / bins.length) * 100 - 50}%` : '0%' } as CSSProperties}
+              draggable={!busy && !leaving}
+              onDragStart={(e) => e.dataTransfer.setData('text/plain', String(onBelt))}
+              aria-label={`På bandet: ${thing.name}`}
+              role="img"
+            >
+              {thing.mediaId && <img src={mediaUrl(thing.mediaId)} alt="" draggable={false} />}
+              <span>{thing.name}</span>
+            </div>
+          )}
+        </div>
+      )}
       <div className="bins-boxes" role="group" aria-label="Lådor">
         {bins.map((b, i) => (
           <button

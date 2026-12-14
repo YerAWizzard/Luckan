@@ -4,6 +4,7 @@ import { all, one } from '../db/index.js';
 import { notFound } from '../lib/http.js';
 import { todayIn } from '../lib/dates.js';
 import type { CalendarRow, DoorRow, MediaRow } from './rows.js';
+import { secretMediaIds, secretOf, secretState, secretWait } from './secretDoor.js';
 
 /**
  * All behörighetskontroll för mottagare samlas här. Grundregel: en mottagare ser endast
@@ -46,10 +47,12 @@ export type DoorState = 'opened' | 'openable' | 'locked';
 export interface DoorWithState {
   door: DoorRow;
   state: DoorState;
-  lockReason: 'date' | null;
+  lockReason: 'date' | 'time' | null;
   openedAt: string | null;
   /** Framtida lucka som administratören låst upp i förväg för användaren. */
   unlocked: boolean;
+  /** Hemlig lucka som ännu inte får öppnas: sekunder kvar. */
+  waitSeconds?: number;
 }
 
 /** Luckor som låsts upp i förväg för användaren (oavsett datum). */
@@ -63,8 +66,10 @@ export function unlockedDoorIds(db: DB, calendarId: string, userId: string | nul
  * En lucka får öppnas när dess datum har inträffat i kalenderns tidszon, i valfri ordning.
  * Redan öppnade luckor kan öppnas igen, men en lucka med framtida datum är låst – om inte administratören
  * låst upp just den luckan för användaren (door_unlocks). Med allowFuture (administratörens egen vy) gäller ingen datumspärr.
+ * Hemliga luckor (style.secret) tas inte med förrän överraskningen visats för användaren (se secretDoor.ts);
+ * revealSecret är bara för administratörens förhandsgranskning.
  */
-export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string | null, now: Date, allowFuture = false): DoorWithState[] {
+export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string | null, now: Date, allowFuture = false, revealSecret = false): DoorWithState[] {
   const doors = all<DoorRow>(db, 'SELECT * FROM doors WHERE calendar_id = ? ORDER BY seq, open_date, id', calendar.id);
   const opened = new Map<string, string>();
   if (userId) {
@@ -79,7 +84,18 @@ export function computeDoorStates(db: DB, calendar: CalendarRow, userId: string 
   }
   const unlocks = unlockedDoorIds(db, calendar.id, userId);
   const today = todayIn(now, calendar.timezone);
-  return doors.map((door) => {
+  return doors.flatMap((door): DoorWithState[] | DoorWithState => {
+    const secret = secretOf(door);
+    if (secret && userId) {
+      const state = secretState(db, door.id, userId);
+      if (!state.seen && !revealSecret) return [];
+      // Den hemliga luckan har egna tidsregler (klockslag och timmar); administratörens datumfrihet gäller inte den.
+      const openedAt = opened.get(door.id) ?? null;
+      if (openedAt) return { door, state: 'opened', lockReason: null, openedAt, unlocked: false };
+      const waitSeconds = state.bypass || unlocks.has(door.id) ? 0 : secretWait(db, calendar, door, secret, userId, now);
+      return { door, state: waitSeconds ? 'locked' : 'openable', lockReason: waitSeconds ? 'time' : null, openedAt: null, unlocked: false, waitSeconds };
+    }
+    if (secret && !revealSecret) return [];
     const openedAt = opened.get(door.id) ?? null;
     const unlocked = door.open_date > today && unlocks.has(door.id);
     if (!allowFuture && !unlocked && door.open_date > today) return { door, state: 'locked', lockReason: 'date', openedAt: null, unlocked };
@@ -105,7 +121,7 @@ export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): bo
     ctx.db,
     `SELECT NULL AS openDate, NULL AS tz, NULL AS doorId FROM calendars WHERE id IN (${cals}) AND ? IN (bg_desktop_media_id, bg_mobile_media_id, default_front_media_id)
      UNION ALL
-     SELECT NULL, NULL, NULL FROM doors WHERE calendar_id IN (${cals}) AND front_media_id = ?
+     SELECT NULL, NULL, NULL FROM doors WHERE calendar_id IN (${cals}) AND front_media_id = ? AND json_extract(style, '$.secret') IS NULL
      UNION ALL
      SELECT d.open_date, c.timezone, d.id FROM doors d JOIN calendars c ON c.id = d.calendar_id
        JOIN door_openings o ON o.door_id = d.id AND o.user_id = ?
@@ -126,7 +142,14 @@ export function canAccessMedia(ctx: Ctx, auth: AuthContext, media: MediaRow): bo
     u.id, ...p, media.id,
   );
   const unlocked = (doorId: string) => !!one(ctx.db, 'SELECT 1 FROM door_unlocks WHERE user_id = ? AND door_id = ?', u.id, doorId);
-  return hits.some((h) => !h.openDate || h.openDate <= todayIn(ctx.now(), h.tz!) || unlocked(h.doorId!));
+  if (hits.some((h) => !h.openDate || h.openDate <= todayIn(ctx.now(), h.tz!) || unlocked(h.doorId!))) return true;
+  // Hemliga luckor: överraskningens bilder när villkoret är uppfyllt, framsidan när överraskningen visats.
+  const secrets = all<DoorRow>(ctx.db, `SELECT * FROM doors WHERE calendar_id IN (${cals}) AND json_extract(style, '$.secret') IS NOT NULL`, ...p);
+  return secrets.some((door) => {
+    const state = secretState(ctx.db, door.id, u.id);
+    if (state.seen && door.front_media_id === media.id) return true;
+    return !!state.completedAt && secretMediaIds(secretOf(door)!).includes(media.id);
+  });
 }
 
 /** Hämtar en kalender som tillhör administratörens ägare (annars 404 – avslöja inte att den finns). */

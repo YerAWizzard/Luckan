@@ -19,6 +19,8 @@ interface Props {
   denied?: boolean;
   locked?: boolean;
   badge?: string;
+  /** Hemlig bonuslucka som just visat sig: blinkar tills den öppnas. */
+  arrived?: boolean;
   ariaLabel: string;
   onClick?: (el: HTMLButtonElement) => void;
 }
@@ -37,7 +39,7 @@ export function doorClasses(style: DoorStyle, defaults: DoorStyle = {}) {
 }
 
 /** En fysisk lucka: framsidan fälls utåt kring sitt gångjärn och avslöjar bilden bakom. */
-export function Door({ door, rect, defaults, open, lifted, denied, locked, badge, ariaLabel, onClick }: Props) {
+export function Door({ door, rect, defaults, open, lifted, denied, locked, badge, arrived, ariaLabel, onClick }: Props) {
   const style: CSSProperties = {
     left: `${rect.x * 100}%`,
     top: `${rect.y * 100}%`,
@@ -50,7 +52,7 @@ export function Door({ door, rect, defaults, open, lifted, denied, locked, badge
   return (
     <button
       type="button"
-      className={`door ${doorClasses(door.style, defaults)} ${open ? 'is-open' : ''} ${lifted ? 'is-lifted' : ''} ${denied ? 'is-denied' : ''} ${locked ? 'is-locked' : ''} hinge-${hingeFor(rect)}`}
+      className={`door ${doorClasses(door.style, defaults)} ${open ? 'is-open' : ''} ${lifted ? 'is-lifted' : ''} ${denied ? 'is-denied' : ''} ${locked ? 'is-locked' : ''} ${arrived && !open ? 'is-arrived' : ''} hinge-${hingeFor(rect)}`}
       style={style}
       onClick={(e) => onClick?.(e.currentTarget)}
       aria-label={ariaLabel}

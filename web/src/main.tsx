@@ -27,6 +27,7 @@ import './styles/burrow.css';
 import './styles/dickens.css';
 import './styles/cartoon.css';
 import './styles/nightmare.css';
+import './styles/grinch.css';
 import './styles/festive.css';
 import './styles/train.css';
 import './styles/sleigh.css';

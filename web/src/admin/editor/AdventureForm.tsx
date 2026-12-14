@@ -1,5 +1,6 @@
+import { RecapFields } from './RecapFields';
 import { useState } from 'react';
-import type { AdventureMusic, AdventureScene, AdventureStepView, AdventureSymbol, Block, RebusGlyph, StageEffect } from '../../types';
+import type { AdventureMusic, AdventureScene, AdventureStepView, AdventureSymbol, Block, RebusGlyph, RecapSlide, StageEffect } from '../../types';
 import { MediaField } from '../common';
 import { hasVariants, VARIANTS } from '../../calendar/adventure/variants';
 import { AnswerSoundField, EffectField } from '../SoundsAdmin';
@@ -7,7 +8,7 @@ import { AMBIENCES } from '../../calendar/sound';
 import { SymbolIcon, symbolLabel } from '../../calendar/adventure/symbols/Symbols';
 import { Redeemable, Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody' | 'recap';
 interface Category {
   name: string;
   items: string[];
@@ -38,6 +39,9 @@ interface Part {
 }
 interface Step {
   id: string;
+  /** Årsåterblicken (RecapFields). */
+  slides?: RecapSlide[];
+  seconds?: number;
   kind: Kind;
   title: string;
   text: string;
@@ -193,7 +197,7 @@ interface Step {
   flipSound?: string;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube, Dailymotion eller SVT Play)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', choice: '☑️ Val (t.ex. datum, utan rätt eller fel)', reward: '🎁 Belöning' , memory: '🃏 Minnespussel (vänd brickor i par)', guess: '🕵️ Vem är det? (ledtrådar och porträtt)', find: '🕯️ Hitta prydnaderna (ljus i mörkret, bakgrundsbild = Egen bakgrundsbild)', explore: '🧭 Utforska (platser på bilden, samtal och ledtrådar)', toss: '🎯 Kastspel (kraftmätare, kast i båge)', bins: '🧺 Sortera på band (saker i rätt låda)', melody: '🎵 Känn igen melodin (spelas i webbläsaren)' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube, Dailymotion eller SVT Play)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', choice: '☑️ Val (t.ex. datum, utan rätt eller fel)', reward: '🎁 Belöning' , memory: '🃏 Minnespussel (vänd brickor i par)', guess: '🕵️ Vem är det? (ledtrådar och porträtt)', find: '🕯️ Hitta prydnaderna (ljus i mörkret, bakgrundsbild = Egen bakgrundsbild)', explore: '🧭 Utforska (platser på bilden, samtal och ledtrådar)', toss: '🎯 Kastspel (kraftmätare, kast i båge)', bins: '🧺 Sortera på band (saker i rätt låda)', melody: '🎵 Känn igen melodin (spelas i webbläsaren)', recap: '🎞️ Årsåterblick (bildspel med video och rubriker)' };
 const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården', palace: 'Slottet i snö (kunglig)', moonlight: 'Vintermånsken med släde (kunglig)', santashop: 'Tomtens verkstad (kunglig)', ballroom: 'Julpyntad pelarhall (kunglig)', salon: 'Julpyntad salong (kunglig)', treasury: 'Skattkammaren (kunglig)', bedchamber: 'Kungliga sängkammaren (kunglig)', hogwarts: 'Slottet i snö (Hogwarts)', greathall: 'Stora salen med flytande ljus (Hogwarts)', potions: 'Trolldryckskällaren (Hogwarts)', library: 'Biblioteket (Hogwarts)', 'corridor-hw': 'Korsgången (Hogwarts)', christmastree: 'Julgranen i slottet (Hogwarts)', sortinghall: 'Stora salen, filmkulissen (Hogwarts, sorteringen)' , 'hw-night': 'Slottet en vinternatt (Hogwarts)', 'hw-stairs': 'De rörliga trapporna (Hogwarts)', requirement: 'Vid behov-rummet (Hogwarts)', 'greathall-lit': 'Stora salen i levande ljus (Hogwarts)' };
 const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)', midnight: 'Magisk vals: Midnight Tale', dreams: 'Storslagen: Dreams Become Real', journey: 'Äventyr: Enchanted Journey', frost: 'Julvals: Frost Waltz', 'hp-hedwig': "Harry Potter: Hedwig's Theme (egen fil krävs)", 'hp-sorting': 'Harry Potter: Entry into the Great Hall and the Banquet (egen fil krävs)', 'hp-potions': "Harry Potter: Fluffy's Harp, trolldryckslektionen (egen fil krävs)", 'hp-wondrous': "Harry Potter: Harry's Wondrous World (egen fil krävs)", 'hp-christmas': 'Harry Potter: Christmas at Hogwarts (egen fil krävs)', 'shrek-fairytale': 'Shrek: Fairytale (egen fil krävs)', 'shrek-donkey': 'Shrek: Donkey Meets Shrek (egen fil krävs)', 'shrek-guests': 'Shrek: Uninvited Guests (egen fil krävs)', 'shrek-starry': 'Shrek: Starry Night (egen fil krävs)', 'shrek-end': 'Shrek: Transformation / The End (egen fil krävs)', 'shrek-eating-alone': 'Shrek: Eating Alone, mysigt (egen fil krävs)', 'shrek-wrapping': 'Shrek the Halls: Christmas Wrapping, The Waitresses (egen fil krävs)', 'holiday-weasel': 'Busig: Holiday Weasel', 'sugarplum-dark': 'Mörk: Sugar Plum Dark Mix', frankincense: 'Varm: Frankincense and Myrrh', 'merry-christmas': 'Glad: We Wish You a Merry Christmas (orkester)', 'haga-jul': 'Gammaldags: Nu är det jul igen (salongsorkester, 78-varvare)', 'ha-memory': 'Ensam hemma: Somewhere in My Memory (egen fil krävs)', 'ha-scammed': 'Ensam hemma: Scammed by a Kindergartener (egen fil krävs)', 'ha-trap': 'Ensam hemma: Setting the Trap (egen fil krävs)', 'ha-attack': 'Ensam hemma: The Attack on the House (egen fil krävs)', 'ha-carol': 'Ensam hemma: Carol of the Bells (egen fil krävs)', 'ha-finale': 'Ensam hemma: Mom Returns and Finale (egen fil krävs)' , 'hp-cloak': 'Harry Potter: osynlighetsmanteln (egen fil krävs)', 'kr-bergakungen': 'Krampus: I Bergakungens sal (Kevin MacLeod)', 'kj-vakt': 'Kattjul: vakten', 'kj-soldat': 'Kattjul: soldaten', 'kj-fluff': 'Kattjul: Fluffing a Duck', 'kr-deck': 'Krampus: Deck the Halls (Kevin MacLeod)', 'kr-stilla-natt': 'Krampus: Stilla natt (Kevin MacLeod)', 'kr-jodler': 'Krampus: Andachtsjodler (alpin jul)', 'lu-midnatt': 'Lucia: It Came Upon a Midnight Clear (Kevin MacLeod, stilla)', 'lu-tipp-tapp': 'Midnatt råder (Tipp tapp), speldosa', 'lu-helga-natt': 'Lucia: O helga natt (Kevin MacLeod)', 'hp-xmas': 'Harry Potter: Christmas at Hogwarts, egen fil xmas-song (egen fil krävs)', 'hp-expecto': 'Harry Potter: Expecto Patronum, Goblins From Mars Trap Remix (egen fil krävs)', 'lu-sankta-lucia': 'Lucia: Sankta Lucia (piano, tonas in efter 22 s tystnad)', 'lu-sankta-lucia-mjuk': 'Lucia: Sankta Lucia (piano, mjuk intoning direkt)', 'sv-jul-igen': 'Svensk jul: Nu är det jul igen och Anders Perssons stuga (Farbror Sven Olof, 78-varvare)', 'sv-juldagsmorgon': 'Svensk jul: När juldagsmorgon glimmar (Polyphon-kvartetten, 78-varvare)' };
 const ICONS = ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake', 'tree', 'key', 'candle', 'heart'];
@@ -294,6 +298,7 @@ function newStep(kind: Kind): Step {
   if (kind === 'toss') return { ...base, scene: 'night', music: 'magic', itemMediaId: null, items: [], throws: 5, goal: 0, zone: { from: 55, to: 75 }, lines: { short: [], hit: [], long: [] }, sounds: { throw: '', hit: '', miss: '' }, unit: 'meter', range: 50, speed: 2, found: '', button: '' };
   if (kind === 'bins') return { ...base, scene: 'night', music: 'magic', bins: [{ name: 'Låda 1', mediaId: null }, { name: 'Låda 2', mediaId: null }], items: [0, 1, 0, 1].map((bin, i) => ({ name: `Sak ${i + 1}`, mediaId: null, bin, reply: '', sound: '' })), wrongLines: [], beltSound: '', found: '', button: '' };
   if (kind === 'melody') return { ...base, scene: 'night', music: 'none', tone: 'speldosa', rounds: [{ notes: [[60, 1], [62, 1], [64, 1], [60, 1]], tempo: 100, options: ['Melodi A', 'Melodi B'], correct: 0, reply: '', hint: '' }], wrongLines: [], found: '', button: '' };
+  if (kind === 'recap') return { ...base, scene: 'night', music: 'magic', slides: [], seconds: 6, button: '' };
   if (kind === 'gift') return { ...base, scene: 'haga', music: 'accordion', button: '' };
   if (kind === 'choice') return { ...base, scene: 'night', music: 'frost', question: '', alternatives: [{ label: '', reply: '' }, { label: '', reply: '' }], button: '' };
   return { ...base, scene: 'celebration', music: 'triumph', kicker: '', subtitle: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null, redeemable: true, voucherTitle: '', voucherText: '' };
@@ -339,6 +344,7 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
           <option value="dickens">Dickens: viktorianskt tryck (sot, pergament, gaslampsguld och järneksgrönt)</option>
           <option value="cartoon">Tecknad 30-talsfilm (gräddvitt, sepia, dämpat rött och turkos, filmkorn)</option>
           <option value="nightmare">Nightmare: nattsvart (månsken, spöklila, kall grön; steg-id ct-… = Christmas Town i varma färger)</option>
+          <option value="grinch">Julberget: grönt, pastell och guld (lucka 24)</option>
         </select>
       </label>
       <label className="field">
@@ -594,6 +600,7 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
         </>
       )}
+      {step.kind === 'recap' && <RecapFields step={step} set={set} />}
       {step.kind === 'sorting' && <Text label="Knappen efter resultatet" value={step.button ?? ''} onChange={(v) => set({ button: v })} />}
       {(step.kind === 'sorting' || step.kind === 'potion' || step.kind === 'spells' || step.kind === 'map') && <MagicFields step={step} set={set} />}
       {step.kind === 'rebus' && <RebusFields step={step} set={set} />}

@@ -51,6 +51,9 @@ Tabellen gäller båda faserna. I version 2 börjar arbetet vid `bygg`.
 - `grund` görs gärna för flera luckor på en gång, när deras manus är klara. Upptäcker en byggagent att en gemensam fil måste ändras skriver den det i rapporten i stället för att ändra.
 - Nya fält får säkra standardvärden och ska kunna ändras i admin. Ny modul bara om ingen befintlig modul eller vyvariant räcker.
 
+## Bilder, porträtt och ljud (användarens beslut 2026-12-14, alla kommande luckor)
+Följ "Stående godkännande för material" i `CLAUDE.md`: privat, lösenordsskyddat och icke-kommersiellt projekt, så CC0 eller kommersiell licens krävs inte. Lagliga källor (officiella pressbilder, karaktärsporträtt, tillåtet filmmaterial), korrekt porträtt före irrelevant fri bild, källan på en rad, ingen upprepad licensresearch, inga stopp för nedladdningsfrågor. Ofritt material läggs i `protected/` eller mediabiblioteket, aldrig i `web/public`.
+
 ## Dialoger och röster
 - **Opus skriver dialogerna.** De för berättelsen framåt och beskriver inte bara det som redan syns. Språk, humor och ton anpassas efter figuren. Alla scener behöver inte dialog.
 - **Färdiga röstfiler behålls alltid.** Piper används bara till nya repliker som saknar ljudfil. Befintliga inspelningar raderas eller ersätts aldrig av tillfälliga röster.

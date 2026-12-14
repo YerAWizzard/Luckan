@@ -5,6 +5,7 @@ import type { AdminCalendar, AdminDoor, DoorStyle } from '../../types';
 import { Feedback, MediaField, useAction } from '../common';
 import { BlockEditor } from './BlockEditor';
 import { DoorStyleFields } from './DoorStyleFields';
+import { SecretFields, SecretStatus } from './SecretFields';
 
 export function DoorsTab({ data, reload }: { data: AdminCalendar; reload: () => Promise<void> }) {
   const [selectedId, setSelectedId] = useState<string | null>(data.doors[0]?.id ?? null);
@@ -184,9 +185,10 @@ function DoorDetail({
           />
           <div className="span-all">
             <span className="media-field__label">Utseende (endast denna lucka)</span>
-            <DoorStyleFields value={form.style} onChange={(style) => setForm({ ...form, style })} inherit />
+            <DoorStyleFields value={form.style} onChange={(style) => setForm({ ...form, style: { ...style, secret: form.style.secret } })} inherit />
             {defaults && Object.keys(defaults).length > 0 && <small className="muted">Tomma fält ärver kalenderns standardutseende.</small>}
           </div>
+          <SecretFields value={form.style.secret ?? null} onChange={(secret) => setForm({ ...form, style: { ...form.style, secret } })} />
         </div>
         <div className="row">
           <button className="btn btn--primary" disabled={action.busy}>
@@ -195,6 +197,7 @@ function DoorDetail({
           <Feedback error={action.error} notice={action.notice} />
         </div>
       </form>
+      {door.style.secret && <SecretStatus calId={calId} doorId={door.id} />}
       <BlockEditor key={door.id} calId={calId} door={door} reload={reload} />
     </>
   );

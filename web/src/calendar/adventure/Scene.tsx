@@ -137,7 +137,7 @@ export function Scene({ scene, mediaId, awaken = null, frost = null, cues = [] }
 export function Banner({ scene, mediaId, name, large = false }: { scene: AdventureScene; mediaId: string | null; name: string; large?: boolean }) {
   const image = mediaId ? mediaUrl(mediaId) : (royalImage(scene) ?? hogwartsImage(scene));
   return (
-    <div className={`adv-banner adv-banner--${scene} ${large ? 'adv-banner--large' : ''}`} aria-hidden="true">
+    <div className={`adv-banner adv-banner--${scene} ${large ? 'adv-banner--large' : ''} adv-banner--actor-${name}`} aria-hidden="true">
       <div className="adv-banner__photo" style={image ? { backgroundImage: `url(${image})` } : undefined} />
       <div className="adv-banner__glow" />
       {flakes.slice(0, 14).map((s, i) => (

@@ -88,8 +88,10 @@ export function mediaUsage(db: DB, ownerId: string, mediaId: string): MediaUsage
      UNION ALL SELECT c.id, c.name, 'Framsida på lucka ' || d.label FROM doors d JOIN calendars c ON c.id = d.calendar_id WHERE c.owner_id = ? AND d.front_media_id = ?
      UNION ALL SELECT c.id, c.name, 'Bild bakom lucka ' || d.label FROM doors d JOIN calendars c ON c.id = d.calendar_id WHERE c.owner_id = ? AND d.back_media_id = ?
      UNION ALL SELECT c.id, c.name, 'Innehåll i lucka ' || d.label FROM block_media bm JOIN content_blocks b ON b.id = bm.block_id
-       JOIN doors d ON d.id = b.door_id JOIN calendars c ON c.id = d.calendar_id WHERE c.owner_id = ? AND bm.media_id = ?`,
-    ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId,
+       JOIN doors d ON d.id = b.door_id JOIN calendars c ON c.id = d.calendar_id WHERE c.owner_id = ? AND bm.media_id = ?
+     UNION ALL SELECT c.id, c.name, 'Hemlig lucka ' || d.label FROM doors d JOIN calendars c ON c.id = d.calendar_id
+       WHERE c.owner_id = ? AND json_extract(d.style, '$.secret') IS NOT NULL AND instr(d.style, '"' || ? || '"') > 0`,
+    ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId, ownerId, mediaId,
   );
 }
 

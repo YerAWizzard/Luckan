@@ -1,0 +1,137 @@
+/* Årsåterblick (stegtypen recap). Temat kan byta --recap-bg och --recap-ink. */
+.recap {
+  width: 100%;
+  margin: 0 auto;
+}
+.recap__screen {
+  position: relative;
+  height: clamp(260px, 52dvh, 560px);
+  overflow: hidden;
+  border-radius: var(--ds-radius-m, 14px);
+  background: var(--recap-bg, #0b0f14);
+  color: var(--recap-ink, #fff7e6);
+}
+.recap__frame {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  background: var(--recap-bg, #0b0f14);
+  animation: recap-fade 0.9s ease both;
+}
+.recap__frame img,
+.recap__frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: var(--fx) var(--fy);
+}
+/* contain: hela bilden syns (inget ansikte skärs bort), suddig kopia fyller kanterna. */
+.recap__frame video,
+.recap__frame--contain .recap__image {
+  object-fit: contain;
+}
+.recap__frame--cover .recap__image,
+.recap__frame .recap__blur {
+  object-fit: cover;
+}
+.recap__frame .recap__blur {
+  filter: blur(22px) brightness(0.55);
+  transform: scale(1.1);
+}
+.recap__image {
+  transform-origin: var(--fx) var(--fy);
+  animation: recap-zoom calc(var(--recap-s) + 1s) linear both;
+}
+.recap__frame.is-alt .recap__image {
+  animation-name: recap-zoom-out;
+}
+.recap.is-paused .recap__image {
+  animation-play-state: paused;
+}
+.recap__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 36px 20px 16px;
+  text-align: center;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.82));
+  color: #fff;
+}
+.recap__date {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+.recap__card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  padding: 24px;
+  text-align: center;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+}
+.recap__days {
+  font-size: 2.6em;
+  line-height: 1;
+}
+.recap__sub,
+.recap__card .recap__date {
+  font-size: 0.6em;
+  line-height: 1.4;
+}
+.recap__missing {
+  position: absolute;
+  inset: 20px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  text-align: center;
+  border: 2px dashed currentcolor;
+  border-radius: var(--ds-radius-m, 14px);
+  opacity: 0.6;
+}
+.recap__progress {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: rgb(128 128 128 / 0.3);
+  overflow: hidden;
+}
+.recap__progress i {
+  display: block;
+  height: 100%;
+  background: currentcolor;
+  transition: width 0.4s;
+}
+@keyframes recap-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes recap-zoom {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes recap-zoom-out {
+  from {
+    transform: scale(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap__image {
+    animation: none !important;
+  }
+  .recap__frame {
+    animation-duration: 0.01s;
+  }
+}

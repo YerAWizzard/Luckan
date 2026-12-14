@@ -519,6 +519,7 @@ Wikimedia Commons, hämtade 2026-12-14.
 | Nm20JackFynd | [NYCC 2023 - Sally and Jack Skellington Cosplayer.jpg](https://commons.wikimedia.org/wiki/File:NYCC_2023_-_Sally_and_Jack_Skellington_Cosplayer.jpg) | Bob B. Brown | Public domain | beskuren, mjuk oval kant |
 | Nm20Angel | [Stone angel at Corbridge Cemetery Northumberland geograph-6668984-by-Andrew-Tryon.jpg](https://commons.wikimedia.org/wiki/File:Stone_angel_at_Corbridge_Cemetery_Northumberland_geograph-6668984-by-Andrew-Tryon.jpg) | Andrew Tryon | CC BY-SA 2.0 | beskuren, mjuk oval kant |
 | Nm20Pumpa | [Cucurbita pepo Halloween pumpkin - Jack o' lantern graveyard.jpg](https://commons.wikimedia.org/wiki/File:Cucurbita_pepo_Halloween_pumpkin_-_Jack_o%27_lantern_graveyard.jpg) | Carly Lesser &amp;  Art Drauglis from Washington, DC | CC BY-SA 2.0 | beskuren, mjuk oval kant |
+| Nm20BorgmastarPortratt | [Mayor of Halloween Town, filmbild (Disney Wiki)](https://disney.fandom.com/wiki/Mayor_of_Halloween_Town) | Disney / Touchstone | Skyddad, endast privat bruk | beskuren |
 
 Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör Disney): endast privat bruk.
 
@@ -527,7 +528,6 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 | Bild | Steg | Beskrivning | Format | Placeholder | Status |
 |---|---|---|---|---|---|
 | Kyrkogård i dimma med stenängel | 9 | Foggy gothic graveyard at night, crooked tombstones, a stone angel statue with open arms, moonlight through mist, stop-motion miniature look, no text | 16:9, minst 1600 px bred | foto av dimmig kyrkogård, ängeln som separat sak | saknas |
-| Borgmästaren, porträtt | 3 | Halloween Town-borgmästaren | kvadrat | foto av en cylinderhatt | saknas |
 | Ankan med tänder, strumpan med ben | 4 | de läskiga sakerna så som manus beskriver dem | friställd | vanlig badanka och julstrumpor | saknas |
 
 ## Lucka 21: bilder (Openverse, hämtade 2026-12-14)
@@ -546,14 +546,22 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 | Sv21Golf | [Rocking the Snow White Apple Watch with my Luke Skywalker golf glove (which I picked up at a course in Pakistan btw!) and @xtianbovine's Dad's 7-iron. I'm not any good at golf -- shot a 132-- but today was the first day I'd say I'm able to competently pl](https://www.flickr.com/photos/77725780@N00/17078708890) | dpstyles™ | BY 2.0 | beskuren, mjuk oval kant |
 | Sv21Klocka | [russian wristwatch](https://www.flickr.com/photos/28847016@N08/21838850705) | Kurt:S | BY 2.0 | beskuren, mjuk oval kant |
 | Sv21Grep | [Pitchfork Forgotten](https://www.flickr.com/photos/20581458@N00/9047908673) | GollyGforce - Living My Worst Nightmare | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21PGustavS, Sv21PLena, Sv21PLina, Sv21PMax | [Svensson, Svensson, seriebild](https://www.svtplay.se/svensson-svensson) | SVT | Skyddad, endast privat bruk | beskurna porträtt |
+| Sv21Skinka | [Christmas ham](https://commons.wikimedia.org/w/index.php?curid=54420367) | Santeri Viinamäki | BY-SA 4.0 | beskuren, mjuk kant |
+| Sv21Sill | [Pickled herring!](https://www.flickr.com/photos/44093058@N06/31269598302) | blondinrikard | BY 2.0 | beskuren, mjuk kant |
+| Sv21Glogg | [Mulled Wine](https://www.flickr.com/photos/7213502@N03/4257407179) | Ian Hayhurst | BY-NC-ND 2.0 | beskuren, mjuk kant |
+| Sv21Deg | [Organic Soft Gingerbread Dough](https://www.flickr.com/photos/9174828@N04/6821074047) | Growing a Green Family | BY-SA 2.0 | beskuren, mjuk kant |
+| Sv21Senap | [Colmans mustard jar](https://commons.wikimedia.org/w/index.php?curid=2940740) | Davidmpye at English Wikipedia | BY-SA 3.0 | beskuren, mjuk kant |
+| Sv21Rodkal | [-2021-10-17 A Jar of pickled red cabbage, Trimingham, Norfol](https://commons.wikimedia.org/w/index.php?curid=111136978) | Kolforn  | BY-SA 4.0 | beskuren, mjuk kant |
+| Sv21Luva | [CreativeTools.se - PackshotCreator - 3D printed - ZPrinter -](https://www.flickr.com/photos/33907867@N02/5299976444) | Creative Tools | BY 2.0 | beskuren, mjuk kant |
+| Sv21Hallare | [Iron Trivet (c. 1939) William](https://www.rawpixel.com/image/10083820/iron-trivet-c-1939-william-fletcher) | Okänd | CC0 1.0 | beskuren, mjuk kant |
 
 ## Saknade bilder
 
 | Bild | Steg | Status |
 |---|---|---|
-| Porträtt Gustav, Lena, Lina, Max (friställda) | alla | saknas, tomt porträtt |
 | Svenskt 90-talsvardagsrum, kök med kassar, svensk hall, hus i genomskärning | 1-6, 11, 12 | ersatta med allmänna foton |
-| Sakbilder steg 2, stallföremål steg 9 (höbal, vattenhink) | 2, 9 | saknas |
+| Stallföremål steg 9 (höbal, vattenhink) | 9 | saknas |
 
 
 ## Lucka 22: bilder (Openverse, hämtade 2026-12-14)
@@ -577,12 +585,12 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 | El22Godispaket | [Bagged 1980s sweets and chocolate - Drumsticks, Curly Wurly, Wham and Hubba Bubba](https://www.flickr.com/photos/60179301@N00/6850222152) | Ben Sutherland | BY 2.0 | beskuren, mjuk oval kant |
 | El22Godispasar | [Bags of sweets](https://www.flickr.com/photos/48366875@N05/18268737044) | dygn | BY-SA 2.0 | beskuren, mjuk oval kant |
 | El22Popcorn | [Popcorn](https://www.flickr.com/photos/26611834@N05/5437024123) | Paco Photo | BY 2.0 | beskuren, mjuk oval kant |
+| Ef22PMichael | [Michael Hobbs, filmbild (Elf Wiki)](https://elf.fandom.com/wiki/Michael_Hobbs) | New Line Cinema, 2003 | Skyddad, endast privat bruk | beskuren |
 
 ### Saknade bilder (lucka 22)
 
 | Bild | Steg | Status |
 |---|---|---|
-| Porträtt Buddy, Jovie, Papa Elf, Santa, Walter, Michael | alla | saknas, tomt porträtt |
 | Illustrerad karta NY–Nordpolen, verkstadens oklädda gran, matsal i trä, buffé framför filmduk | 2, 5, 11, 12 | ersatta med allmänna foton |
 
 ## Lucka 23: The Holiday (Openverse, hämtade 2026-12-14)
@@ -608,3 +616,106 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 | Ho23Stovlar | Badly designed wellington boots (https://www.flickr.com/photos/93857097@N02/14440005179) | ColaLife | BY-SA 2.0 | beskuren, mjuk oval kant |
 
 Saknas: porträtt Amanda, Iris och Graham (tomma), autentiska foton av Grindstugan ute och inne (tjoloholm.se, ej godkänt att ladda ner; Ho23Grind och Ho23Vrum är platshållare), filmens Rosehill Cottage, Zimmer-musiken (protected/holiday/) och ljudet tekokare (struket).
+## Lucka 31: New Year's Eve (Openverse/Flickr, hämtade 2026-12-14)
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| Ny31Rum | [Dinner view from rooftop](https://www.flickr.com/photos/65573804@N03/23831077985) | Hatoriz | CC BY-NC 2.0 | beskuren 16:9 |
+| Ny31Bord | [New Year's Eve Table setting MillefloreImages](https://www.flickr.com/photos/62558987@N07/50720835596) | kurmanstaff | CC BY 2.0 | beskuren 16:9 |
+| Ny31Stad | [winter roof top](https://www.flickr.com/photos/25258981@N00/3457340860) | Cool breeze pics | CC BY-NC-ND 2.0 | beskuren 16:9 |
+| Ny31Fyr | [fyrverkeri over Røros](https://www.flickr.com/photos/38839434@N00/2162737084) | aslakr | CC BY 2.0 | beskuren 16:9 |
+| Ny31Glas | [iridescent champagne flutes](https://www.flickr.com/photos/80522246@N00/331582232) | 1lenore | CC BY 2.0 | skalad, mjuk oval kant |
+| Ny31Serp | [why does the first morning of the new year](https://www.flickr.com/photos/44124391226@N01/342556317) | Anna Toss | CC BY-NC-SA 2.0 | skalad, mjuk oval kant |
+| Ny31Kort | [wedding, place card, stationary, calligraphy, watercolor](https://www.flickr.com/photos/49494891@N07/4581850591) | Special invite | CC BY-NC-ND 2.0 | skalad, mjuk oval kant |
+| Ny31Blos | [Sparkler](https://www.flickr.com/photos/14993459@N08/3147179038) | HatM | CC BY-NC-SA 2.0 | skalad, mjuk oval kant |
+| Ny31Rak | [Epic Fireworks Rockets - China Trip 2008 - Product Testing Rockets](https://www.flickr.com/photos/30048753@N05/2817870294) | EpicFireworks | CC BY 2.0 | skalad, mjuk oval kant |
+| Ny31Filt | [Wool blanket](https://www.flickr.com/photos/66992990@N00/6715403921) | Joanna Bourne | CC BY 2.0 | skalad, mjuk oval kant |
+| Ny31Skinka | [Christmas Ham](https://www.flickr.com/photos/26072061@N06/5288511739) | BenGrantham | CC BY 2.0 | skalad, mjuk oval kant |
+| Ny31Luva | [CreativeTools.se - PackshotCreator - 3D printed - ZPrinter - Santa's hat - Julto](https://www.flickr.com/photos/33907867@N02/5299976444) | Creative Tools | CC BY 2.0 | skalad, mjuk oval kant |
+
+Tomtens porträtt återanvänds från lucka 19 (To19Tomten). Bilder med NC/ND-villkor (Ny31Rum, Ny31Stad, Ny31Serp, Ny31Kort, Ny31Blos): Endast privat bruk, byts före en eventuell offentlig användning.
+Saknas (laddas upp i admin): Spraks porträtt, årsfilmens bilder, bilden från resmålet, Robins porträtt och hälsning.
+
+## Julaftonens extra lucka (Kv24, hämtade 2026-12-14)
+
+| Id | Original | Upphov | Licens | Källa |
+|---|---|---|---|---|
+| Kv24Ben | Jiminy Cricket, karaktärsbild (videons omslag) (https://www.youtube.com/watch?v=Lqq8UxbHego) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Mic | Mickey's Magical Christmas (https://www.youtube.com/watch?v=UlxH3aJOZvs) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Goo | Mickey's Once Upon a Christmas (https://www.youtube.com/watch?v=2rFVoXLBIvw) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Don | Toy Tinkers (1949) (https://www.youtube.com/watch?v=l49a9z8xBL0) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Plu | Pluto's Christmas Tree (1952) (https://www.youtube.com/watch?v=1D08gFbHj9M) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Piff | Toy Tinkers (1949) (https://www.youtube.com/watch?v=iT-cj3U5gtM) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Puff | Toy Tinkers (1949) (https://www.youtube.com/watch?v=iT-cj3U5gtM) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PBen | Jiminy Cricket, karaktärsbild (videons omslag) (https://www.youtube.com/watch?v=Lqq8UxbHego) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PMic | Mickey's Magical Christmas (https://www.youtube.com/watch?v=UlxH3aJOZvs) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PGoo | Mickey's Once Upon a Christmas (https://www.youtube.com/watch?v=2rFVoXLBIvw) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PDon | Toy Tinkers (1949) (https://www.youtube.com/watch?v=l49a9z8xBL0) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PPlu | Pluto's Christmas Tree (1952) (https://www.youtube.com/watch?v=1D08gFbHj9M) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PPiff | Toy Tinkers (1949) (https://www.youtube.com/watch?v=iT-cj3U5gtM) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24PPuff | Toy Tinkers (1949) (https://www.youtube.com/watch?v=iT-cj3U5gtM) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Skog | Pluto's Christmas Tree (1952) (https://www.youtube.com/watch?v=AfsAj-spDIQ) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Klipp | Pluto's Christmas Tree (1952) (https://www.youtube.com/watch?v=3JLvVZzJAsI) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Paket | Toy Tinkers (1949) (https://www.youtube.com/watch?v=iT-cj3U5gtM) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Musse | Pluto's Christmas Tree (1952) (https://www.youtube.com/watch?v=Ckf9dBUxA7I) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Sang | Mickey's Once Upon a Christmas (https://www.youtube.com/watch?v=ZKhOP-0DceQ) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Lhatt | Hög hatt (https://www.flickr.com/photos/24469639@N00/6649802661) | whatsthatpicture | PDM 1.0 | Flickr via Openverse |
+| Kv24Bhatt | Jiminy Cricket, karaktärsbild (videons omslag) (https://www.youtube.com/watch?v=Lqq8UxbHego) | Disney | Stillbild ur film (endast privat bruk) | YouTube-miniatyr |
+| Kv24Ljus | Julgransljus (https://www.flickr.com/photos/78509034@N00/362426272) | christoph_w | BY-NC-ND 2.0 | Flickr via Openverse |
+| Kv24Strumpor | Julstrumpor (https://www.flickr.com/photos/7365168@N03/3097416766) | Hammer51012 | BY-SA 2.0 | Flickr via Openverse |
+| Kv24Form | Pepparkaksform (https://www.flickr.com/photos/21649179@N00/12707257445) | fdecomite | BY 2.0 | Flickr via Openverse |
+| Kv24Boll | Röd boll (https://www.flickr.com/photos/49503157467@N01/17869051) | Chris Pirillo | BY-NC-ND 2.0 | Flickr via Openverse |
+| Kv24Korv | En korv (https://www.flickr.com/photos/9538418@N05/3286713672) | jgiacomoni | BY-NC-ND 2.0 | Flickr via Openverse |
+| Kv24Sno | Snöboll (https://www.flickr.com/photos/72429088@N04/31930760531) | Geert Weggen | BY-NC-ND 2.0 | Flickr via Openverse |
+
+Återanvända ur biblioteket: Ho23Vrum, Ho23Kvall, Sv21Rum, Kj14Paket, Ha9PaketBuzz, Dw18DoktornPortratt, LOjZYi5o_B4BImKo (TARDIS), _5tnA9e48dEx2Tto (Grinchen). Filmstillbilderna ligger bara i mediabiblioteket (inloggning krävs).
+
+## Lucka 24: porträtt (2026-12-14)
+
+| Id | Källa | Upphov | Licens |
+|---|---|---|---|
+| Gr24PCindy, Gr24PMayor | [TMDB, How the Grinch Stole Christmas (2000)](https://www.themoviedb.org/movie/8871/images/backdrops), beskurna filmbilder | Universal Pictures | Skyddad, endast privat bruk |
+| _5tnA9e48dEx2Tto (Grinchen) | Användarens egen uppladdning (återanvänd) | okänt | Endast privat bruk |
+
+## Lucka 24 (tema grinch): generiska foton via Openverse, hämtade 2026-12-14
+
+| Id | Original | Upphov | Licens |
+|---|---|---|---|
+| Gr24Torg | Christmas in Tartu (https://www.flickr.com/photos/78660462@N05/30311164232) | VisitEstonia | CC BY-NC-SA 2.0 |
+| Gr24Berg | Mont Blanc under the Stars (https://www.flickr.com/photos/92082510@N04/16811075866) | *rboed* | CC BY 2.0 |
+| Gr24Mynning | Temporary Fox Den - Alaska (https://www.flickr.com/photos/50830796@N04/32695733000) | JLS Photography - Alaska | CC BY-NC-ND 2.0 |
+| Gr24Grotta | Breakdown (Giant's Coffin, Main Cave, Mammoth Cave, Kentucky, USA) 16 (https://www.flickr.com/photos/47445767@N05/39486664215) | James St. John | CC BY 2.0 |
+| Gr24Slade | Reindeer sleigh ride Kuusamo Lapland (https://www.flickr.com/photos/48706019@N08/5725564408) | RukaKuusamo.com | CC BY 2.0 |
+| Gr24Hundkort | Santa reindeer (https://www.flickr.com/photos/79865753@N00/4201864038) | Kathleen Tyler Conklin | CC BY 2.0 |
+| Gr24Apparat | Cordless electric razor / shaver (Foil head razor) (https://www.flickr.com/photos/42931449@N07/5506706668) | photosteve101 | CC BY 2.0 |
+| Gr24Hund | Santa reindeer (https://www.flickr.com/photos/79865753@N00/4201864038) | Kathleen Tyler Conklin | CC BY 2.0 |
+| Gr24Vev | Roman crank handle, Augusta Raurica, Switzerland. Pic 01 (https://commons.wikimedia.org/w/index.php?curid=8798869) | Beat Rütti, Susanne Schenker | CC BY-SA 3.0 |
+| Gr24Fluga | Red bow tie (https://www.flickr.com/photos/25188624@N02/3137457893) | Chris Spiegl | CC BY-NC 2.0 |
+| Gr24Drakt | santa hat red (https://www.flickr.com/photos/30893319@N02/10112107995) | Pegs Clay Ground and PegsSewCrafty | CC BY-NC 2.0 |
+| Gr24Borste | Toothbrush (https://www.flickr.com/photos/35283821@N06/8309027313) | nishantcm | CC BY-SA 2.0 |
+| Gr24Brev | sealed (https://www.flickr.com/photos/72794895@N00/2048577203) | zappowbang | CC BY 2.0 |
+| Gr24Pudding | CHRISTMAS CLAPSADDLE SPECIAL SLED DELIVERY OF PLUM PUDDING with HOLLY DECORATION (https://www.flickr.com/photos/72988954@N00/46129414462) | UpNorth Memories - Don Harrison | CC BY-NC-ND 2.0 |
+| Gr24Ben | Bone for Turbo (https://www.flickr.com/photos/56294293@N00/77870663) | RaGardner4 | CC BY-NC-ND 2.0 |
+| Gr24Horn | 12.20.13 (https://www.flickr.com/photos/33901022@N00/11471358734) | colemama | CC BY-NC-SA 2.0 |
+| Gr24Bjallra | Some of the pictures I have taken for Bonsoni.com Hill Interiors (https://www.flickr.com/photos/142598950@N02/41539871301) | freddevau | CC BY-NC-SA 2.0 |
+| Gr24Skor | Patent leather shoes (https://www.flickr.com/photos/79454790@N00/5144388805) | Carmyarmyofme | CC BY-NC-ND 2.0 |
+| Gr24Slips | Christmas tie (https://www.flickr.com/photos/20198157@N00/2166302824) | MarkWallace | CC BY 2.0 |
+| Gr24Gele | Murray's Super Light (https://www.flickr.com/photos/12116962@N00/3362048384) | mysteryship | CC BY-NC-SA 2.0 |
+
+## Lucka 25: Christmas Day (Wikimedia Commons och Openverse, hämtade 2026-12-14)
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| Ju25Rum | [Merry Christmas!](https://www.flickr.com/photos/83052216@N00/8305104431) | pkingDesign | by-nc-nd 2.0 | beskuren och skalad |
+| Ju25Nu | [Carl Larsson. Nu är det jul igen – olja 1907.jpg](https://commons.wikimedia.org/wiki/File:Carl_Larsson._Nu_%C3%A4r_det_jul_igen_%E2%80%93_olja_1907.jpg) | Carl Larsson | Public domain | beskuren och skalad |
+| Ju25Julafton | [Julaftonen by Carl Larsson 1904 edit.jpg](https://commons.wikimedia.org/wiki/File:Julaftonen_by_Carl_Larsson_1904_edit.jpg) | Carl Larsson | Public domain | beskuren och skalad |
+| Ju25Dosa | [Antique music box](https://www.flickr.com/photos/91994044@N00/29331021064) | quinet | by 2.0 | beskuren och skalad |
+| Ju25Kort | [Nystrom God-Jul 01.jpg](https://commons.wikimedia.org/wiki/File:Nystrom_God-Jul_01.jpg) | Jenny Nyström | Public domain | skalad |
+| Ju25Kula | [Tardis Ornament](https://www.flickr.com/photos/45416094@N02/8309621982) | limecools | by-nc-sa 2.0 | skalad |
+| Ju25Brev | [sealed](https://www.flickr.com/photos/72794895@N00/2048577203) | zappowbang | by 2.0 | skalad |
+| Ju25Troja | [Finished!](https://www.flickr.com/photos/45609637@N00/76252848) | Brian Sawyer | by-sa 2.0 | skalad |
+| Ju25Burk | [Hot and Sweet Pepper Jelly](https://www.flickr.com/photos/8350055@N07/5014474537) | Campobello Island | by-nc-sa 2.0 | beskuren och skalad |
+| Ju25Klocka | [CENCERROS - COWBELLS](https://www.flickr.com/photos/128099735@N08/49487308107) | Miquel Fabré | by-nc-nd 2.0 | skalad |
+| Ju25Strumpa | [Christmas Stockings](https://www.flickr.com/photos/7365168@N03/3097416766) | Hammer51012 | by-sa 2.0 | skalad |
+
+Porträtten är lucka 19:s (To19Tomten, To19NisseSju). Bilderna ligger bara i mediabiblioteket (kräver inloggning).

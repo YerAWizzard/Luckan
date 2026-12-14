@@ -96,7 +96,7 @@ export function baseline(fresh = []) {
 const KINDS = [
   [/quiz\/|styles\/quiz\.css|adventure\/Reaction/, ['quiz', 'sorting', 'score']],
   [/adventure\/guess\//, ['guess']], [/adventure\/logic\//, ['logic']], [/adventure\/memory\//, ['memory']],
-  [/adventure\/sequence\//, ['sequence']], [/adventure\/find\//, ['find']], [/adventure\/explore\//, ['explore']], [/adventure\/toss\//, ['toss']], [/adventure\/bins\//, ['bins']], [/adventure\/melody\//, ['melody']], [/greveholm\/Puzzle/, ['puzzle']], [/greveholm\/Chest/, ['chest']],
+  [/adventure\/sequence\//, ['sequence']], [/adventure\/find\//, ['find']], [/adventure\/explore\//, ['explore']], [/adventure\/toss\//, ['toss']], [/adventure\/bins\//, ['bins']], [/adventure\/melody\//, ['melody']], [/adventure\/recap\//, ['recap']], [/greveholm\/Puzzle/, ['puzzle']], [/greveholm\/Chest/, ['chest']],
   [/greveholm\/Video/, ['video']], [/hogwarts\/Potion|hogwarts\/Ingredients/, ['potion']], [/hogwarts\/Spells/, ['spells']],
   [/hogwarts\/MagicMap/, ['map']], [/hogwarts\/SortingHat/, ['sorting']], [/RebusGlyphs/, ['rebus']],
   [/adventure\/greeting\/|VoucherCard/, ['reward']], [/albert\/Show/, ['gift', 'score', 'story']],

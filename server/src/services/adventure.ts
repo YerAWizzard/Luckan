@@ -12,7 +12,7 @@ import { stepSound } from '../routes/settings.js';
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
 export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kj-vakt', 'kj-soldat', 'kj-fluff', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'lu-tipp-tapp', 'hp-xmas', 'hp-expecto', 'lu-sankta-lucia', 'lu-sankta-lucia-mjuk', 'sv-jul-igen', 'sv-juldagsmorgon'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia', 'kattjul', 'burrow', 'dickens', 'cartoon', 'nightmare'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia', 'kattjul', 'burrow', 'dickens', 'cartoon', 'nightmare', 'grinch'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
@@ -624,6 +624,40 @@ const stepSchema = z.discriminatedUnion('kind', [
       .max(6),
     wrongLines: z.array(z.string().trim().min(1).max(200)).max(8).default([]),
     found: str(400),
+    button: str(60),
+  }),
+  /**
+   * Årsåterblick: bilder och videoklipp visas efter varandra med övertoning och långsam inzoomning. Inget facit; Fortsätt
+   * går vidare. seconds 0 = stegets standardtid, focusX/focusY = fokuspunkt i procent (styr beskärning och zoom),
+   * tom mediaId = tydlig platshållare. group ger ett rubrikkort när gruppen byts.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('recap'),
+    slides: z
+      .array(
+        z.object({
+          /** image = bild eller video (standard), title = titelkort utan bild, countdown = dagar kvar till target. */
+          type: z.enum(['image', 'title', 'countdown']).default('image'),
+          /** countdown: datum ÅÅÅÅ-MM-DD (annan text visas som den är, t.ex. en platshållare) och text när datumet nåtts. */
+          target: str(80),
+          after: str(120),
+          mediaId: media,
+          video: z.string().trim().max(500).regex(/^(\/.*)?$/, 'Videons adress ska börja med /').default(''),
+          videoSound: z.boolean().default(true),
+          date: str(40),
+          title: str(120),
+          caption: str(300),
+          group: str(60),
+          seconds: z.number().min(0).max(60).default(0),
+          fit: z.enum(['contain', 'cover']).default('contain'),
+          focusX: z.number().min(0).max(100).default(50),
+          focusY: z.number().min(0).max(100).default(50),
+        }),
+      )
+      .max(150)
+      .default([]),
+    seconds: z.number().min(2).max(30).default(6),
     button: str(60),
   }),
   z.object({
@@ -1499,7 +1533,9 @@ function chosenLabel(data: AdventureData, progress: Progress) {
     const i = progress.parts[s.id]?.[0];
     if (s.kind === 'choice' && typeof i === 'number' && s.alternatives[i]) return s.alternatives[i].value || s.alternatives[i].label;
   }
-  return '';
+  // Reserv när inget val finns sparat (t.ex. efter Slutför): första alternativet, så att {val} aldrig syns.
+  const a = data.steps.flatMap((s) => (s.kind === 'choice' ? s.alternatives : []))[0];
+  return a ? a.value || a.label : '';
 }
 
 /** Vem som tittar: inloggad mottagare, admins förhandsgranskning eller okänd (t.ex. vouchers). */
@@ -1520,7 +1556,7 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
   if (step.kind === 'reward') {
     const val = chosenLabel(data, progress);
     const fill = (s: string) => (val ? s.replaceAll('{val}', val) : s);
-    return { ...step, text: fill(step.text), value: fill(step.value), subtitle: fill(step.subtitle), voucherText: fill(step.voucherText), voucherSubtitle: fill(step.voucherSubtitle), done, redeemed: redeemed && step.redeemable !== false, special: specialFor(step.special, viewer) };
+    return { ...step, text: fill(step.text), value: fill(step.value), subtitle: fill(step.subtitle), closing: fill(step.closing), voucherText: fill(step.voucherText), voucherSubtitle: fill(step.voucherSubtitle), done, redeemed: redeemed && step.redeemable !== false, special: specialFor(step.special, viewer) };
   }
   if (step.kind === 'choice') {
     const i = progress.parts[step.id]?.[0];
@@ -1568,7 +1604,7 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
     // I vyn heter prydnaderna ornaments (items används av andra stegtyper). Svar och ljud skickas först för hittade.
     return { ...rest, done, got: done ? items.map((_, i) => i) : got, ornaments: items.map((o, i) => (done || got.includes(i) ? o : { ...o, reply: '', sound: '' })) };
   }
-  if (step.kind === 'story' || step.kind === 'gift' || step.kind === 'sequence') return { ...step, done };
+  if (step.kind === 'story' || step.kind === 'gift' || step.kind === 'sequence' || step.kind === 'recap') return { ...step, done };
   // Minnespusslet: brickornas ordning är inte hemlig (den syns när man vänder), men klart blir det först på servern.
   if (step.kind === 'memory') return { ...step, done, deck: memoryDeck(step) };
   if (step.kind === 'video') {
@@ -1755,6 +1791,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'toss') for (const id of [s.itemMediaId, ...s.items.map((o) => o.mediaId)]) if (id) out.push({ id, kind: 'image' });
     if (s.kind === 'bins') for (const o of [...s.bins, ...s.items]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
+    if (s.kind === 'recap') for (const o of s.slides) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'video') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
     if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle' || s.kind === 'explore') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });

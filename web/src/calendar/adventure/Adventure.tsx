@@ -53,6 +53,7 @@ import { Explore } from './explore/Explore';
 import { Toss } from './toss/Toss';
 import { Bins } from './bins/Bins';
 import { Melody } from './melody/Melody';
+import { Recap } from './recap/Recap';
 import { asUnsolved, replayable, RevisitBar, RevisitMenu, savedKey, useSaved, writeSaved, type RevisitMode } from './progress/Saved';
 import { TestHandleProvider, TestPanel, testPanelFor, useTestHandle, useTestToolsAllowed, type TestHandle } from './testing/TestTools';
 
@@ -132,8 +133,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const krampus = view?.theme === 'krampus';
   const lucia = view?.theme === 'lucia';
   const kattjul = view?.theme === 'kattjul';
-  /** Temana burrow, dickens, cartoon och nightmare (lucka 16–20) har bara en klass och en CSS-fil. */
-  const newTheme = view?.theme === 'burrow' || view?.theme === 'dickens' || view?.theme === 'cartoon' || view?.theme === 'nightmare';
+  /** Temana burrow, dickens, cartoon och nightmare (lucka 16–20) har bara en klass och en CSS-fil. standard får klassen för
+      layouträttningarna för de nya luckorna (step-layout.css, punkt 7). */
+  const newTheme = view?.theme === 'burrow' || view?.theme === 'dickens' || view?.theme === 'cartoon' || view?.theme === 'nightmare' || view?.theme === 'grinch' || view?.theme === 'standard';
   useEffect(() => {
     if (showtime) albert.warmUp();
   }, [showtime]);
@@ -323,6 +325,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'toss' && <Toss step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'bins' && <Bins step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'melody' && <Melody step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
+              {step.kind === 'recap' && <Recap key={step.id} step={step} busy={busy} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={() => act({ type: 'next', stepId: step.id })} />}
               {step.kind === 'story' && step.house && view.house !== undefined && <HouseBadge house={view.house} />}
               {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}

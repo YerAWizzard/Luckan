@@ -4,6 +4,7 @@ import type { CalendarView, DoorContent, ViewDoor } from '../types';
 import { Parade } from '../components/parade/Parade';
 import { Door } from './Door';
 import { DoorSheet } from './DoorSheet';
+import { SecretCountdown, SurpriseOverlay, useSurprise } from './SecretDoor';
 import { preloadFigure } from './Festive';
 import { captureScene, DoorOpening, FADE_MS, type OpeningScene, preloadImage, REVEAL_MS } from './opening';
 import { CALENDAR_MUSIC, doorTrack, sound } from './sound';
@@ -40,6 +41,10 @@ export function CalendarExperience({ view, mode, open, read, toolbar, closeMode 
   const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
   const lastFocus = useRef<HTMLElement | null>(null);
+  /** Hemlig bonuslucka: överraskningen, den nyss avslöjade luckan och nedräkningen. */
+  const { surprise, finish } = useSurprise(view.calendar.id, mode === 'live' && !closeMode && !sheet && !scene && !busy);
+  const [arrived, setArrived] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<ViewDoor | null>(null);
 
   useEffect(() => setDoors(view.doors), [view]);
   useEffect(() => {
@@ -78,6 +83,17 @@ export function CalendarExperience({ view, mode, open, read, toolbar, closeMode 
     return `Lucka ${d.label} öppnas ${formatDate(d.openDate)}`;
   }
 
+  async function showSecretDoor() {
+    try {
+      const r = await finish();
+      if (!r) return;
+      setDoors(r.doors);
+      setArrived(r.doorId);
+    } catch (err) {
+      setToast(errorText(err));
+    }
+  }
+
   async function onDoor(d: ViewDoor, el: HTMLElement | null) {
     if (busy) return;
     if (closeMode) {
@@ -86,6 +102,10 @@ export function CalendarExperience({ view, mode, open, read, toolbar, closeMode 
     }
     lastFocus.current = el;
     const canOpen = mode === 'preview' || d.state !== 'locked';
+    if (!canOpen && d.lockReason === 'time' && d.secret) {
+      setWaiting(d);
+      return;
+    }
     if (!canOpen) {
       setDenied(d.id);
       setTimeout(() => setDenied(null), 500);
@@ -176,6 +196,7 @@ export function CalendarExperience({ view, mode, open, read, toolbar, closeMode 
                     lifted={scene?.doorId === d.id && !leaving}
                     denied={denied === d.id}
                     locked={d.state === 'locked'}
+                    arrived={arrived === d.id || (!!d.secret && d.state !== 'opened')}
                     badge={mode === 'preview' && d.state === 'locked' ? '🔒' : d.isBonus && !isOpen ? '★' : undefined}
                     ariaLabel={label}
                     onClick={(el) => onDoor(d, el)}
@@ -192,6 +213,17 @@ export function CalendarExperience({ view, mode, open, read, toolbar, closeMode 
         <div className="toast" role="status">
           {toast}
         </div>
+      )}
+      {surprise && !sheet && !scene && <SurpriseOverlay surprise={surprise} onDone={showSecretDoor} />}
+      {waiting && (
+        <SecretCountdown
+          door={waiting}
+          onClose={() => setWaiting(null)}
+          onReady={() => {
+            setDoors((list) => list.map((x) => (x.id === waiting.id ? { ...x, state: 'openable', lockReason: null } : x)));
+            setWaiting(null);
+          }}
+        />
       )}
       {scene && <DoorOpening scene={scene} leaving={leaving} onSkip={() => skip.current?.()} />}
       {sheet && (
