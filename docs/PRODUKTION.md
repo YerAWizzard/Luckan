@@ -1,0 +1,80 @@
+# Produktion av luckor (gäller från lucka 16)
+
+Så här tas en lista med idéer till färdiga luckor i TEST, utan godkännande mellan luckorna. Design-, berättelse-, modul-, media- och QA-regler står i `CLAUDE.md` och upprepas inte här.
+Status: [PRODUKTION-BACKLOG.md](PRODUKTION-BACKLOG.md). Kort per lucka: `docs/produktion/lucka-N.md` (mall: `docs/produktion/MALL.md`).
+
+## Start
+När användaren lämnar idéer för en eller flera luckor är det startsignalen. Huvudagenten (Opus):
+1. Läser backloggen och statusraderna, aldrig alla luckkort på en gång.
+2. Skapar ett kort per lucka ur mallen och fyller i tema, user story och acceptanskriterier.
+3. Kontrollerar listan **Redan använt** i backloggen, så att två luckor i rad inte får samma upplägg.
+4. Startar flödet nedan. Arbetet går i öppningsordning. Saknas idéer för en lucka hoppas den över och visas som `väntar på idé`; hitta inte på temat.
+
+## Lärdomar av lucka 14 (användarens omdöme 2026-12-14, gäller alla kommande luckor)
+Lucka 14 publicerades för att den var dagens lucka. Den är **inte** en kvalitetsreferens, utan ett exempel på vad vi inte ska upprepa.
+
+| Vad som var fel | Regel framåt |
+|---|---|
+| Svag eller obefintlig röd tråd, osammanhängande berättelse | Skriv berättelsen i högst fem meningar först: vem vill vad, vad hindrar, hur löser spelaren det, hur slutar det. Användaren godkänner den **före** bild, ljud och kod. Varje scen ska följa av den förra; annars stryks den. |
+| För mycket berättartext, för lite engagerande innehåll | Figurerna driver scenen med egna repliker och handlingar. Berättaren får högst en till två korta repliker per scen. Spelaren gör något minst varannan sida, och uppgiften för berättelsen framåt. Hellre färre steg. |
+| Dåliga ljudeffekter | Få ljud, och bara sådana som användaren har hört och godkänt. Ett ljud som är tekniskt korrekt men låter fel används inte. Nivåmätning ersätter aldrig lyssning: ge användaren en kort provlista tidigt. |
+| Oproportionerligt mycket tid och tokens på teknik och QA | Större delen av arbetet går till berättelse och dialog. En spelbar version visas tidigt. Därefter en riktad kontroll av det som ändrats, inga upprepade rundor, och inga nya verktyg eller moduler under pågående lucka. |
+
+## Två faser (användarens beslut 2026-12-13, gäller alla kommande luckor)
+1. **Version 1, Playable Draft:** en komplett, spelbar lucka i TEST med sammanhängande berättelse och dialoger, bilder, musik, animationer, ljudeffekter, spelmoment, belöning, fungerande admin, typecheck och avgränsad QA. Tillfälliga röster görs med Piper (lokalt, 0 credits). Att få alla luckor spelbara går före detaljputs på en enskild lucka. Status: `utkast klart`.
+2. **Version 2, Final:** startar när användaren har godkänt berättelsen. Tillfälliga röster ersätts med ElevenLabs, animationer och ljuddesign förfinas, och riktad visual-qa, audio-qa och funktionskontroll körs. Status: `klar`.
+
+Huvudagenten ansvarar för all teknisk testning. Användaren gör bara den kreativa slutgranskningen (upplevelse, berättelse, design) och ska aldrig få en lucka med otestad teknik. Det som inte går att verifiera, till exempel hur ett ljud låter, redovisas öppet. Inga gigantiska tester, upprepade regressioner eller nya ramverk.
+
+## Flöde per lucka
+Tabellen gäller båda faserna. I version 2 börjar arbetet vid `bygg`.
+| Status | Vem | Klart när |
+|---|---|---|
+| `research` | `rutin` (Haiku), parallellt för kommande luckor | fakta, filmklipp, bilder, musik och ljudeffekter finns i kortet med länk, upphov, licens och "går att bädda in: ja/nej/ej kontrollerat" |
+| `manus` | huvudagenten (Opus) | berättelse, scener, dialoger, moment, belöning och avslutning står i kortet, utan luckor att gissa; den röda tråden står i en mening, och varje ljud har en angiven källa i scenen |
+| `grund` | en `implementator` i taget | gemensamma register och eventuell ny modul är införda (se Filägarskap) |
+| `bygg` | `implementator` (Sonnet), högst två samtidigt | JSON, tema-CSS, media och röster klara, typecheck grön, importerad i TEST |
+| `qa` | `visual-qa` och `audio-qa` parallellt | fynden är samlade i en lista: layout i start, mitt och färdigt läge, varje ljud motiverat, röd tråd, testverktyg i nya moduler, helhetsbedömning |
+| `rättning` | samma `implementator` | högst tre rundor, omkontroll bara av det rättade |
+| `utkast klart` | huvudagenten | version 1 är komplett och testad i TEST; väntar på att användaren godkänner berättelsen |
+| `klar` | huvudagenten | acceptanskriterierna är avbockade, rester dokumenterade, statusraden uppdaterad |
+| `blockerad` | huvudagenten | orsaken står i statusraden; fortsätt direkt med nästa lucka |
+
+**Överlappning:** medan lucka N är i `bygg` eller `qa` skrivs manus för N+1, och research görs för N+2 och N+3. Högst fyra agenter samtidigt.
+
+**Var det byggs:** i `main`-katalogen (TEST, 5274), inte i worktrees. Arbetskopian har ocommittad gemensam kod (lucka 14, modulen `find`, QA-verktygen) som en ny worktree från `main` skulle sakna. När den är committad kan worktrees användas igen enligt `PARALLELL-UTVECKLING.md`.
+
+## Filägarskap
+- **Luckans egna filer** (en `implementator` per lucka): `data/luckaN-<tema>.json`, `data/luckaN/`, `web/src/styles/<tema>.css`, `server/src/voice/luckaN.ts` och luckans mediafiler.
+- **Gemensamma filer** (bara den agent som har `grund`, aldrig två samtidigt): `server/src/services/adventure.ts`, `web/src/types.ts`, `web/src/main.tsx`, `quiz/themes.tsx`, `variants.ts`, `calendar/sound.ts`, `credits/Credits.tsx`, `server/src/voice/characters.ts`, `AdventureForm.tsx`, `live-stage.css`, `StageEffects.tsx`, `scripts/qa/files.mjs`.
+- **Huvudagenten:** `PRODUKTION-BACKLOG.md`, luckkorten och dokumentationen i `docs/`.
+- `grund` görs gärna för flera luckor på en gång, när deras manus är klara. Upptäcker en byggagent att en gemensam fil måste ändras skriver den det i rapporten i stället för att ändra.
+- Nya fält får säkra standardvärden och ska kunna ändras i admin. Ny modul bara om ingen befintlig modul eller vyvariant räcker.
+
+## Dialoger och röster
+- **Opus skriver dialogerna.** De för berättelsen framåt och beskriver inte bara det som redan syns. Språk, humor och ton anpassas efter figuren. Alla scener behöver inte dialog.
+- **Färdiga röstfiler behålls alltid.** Piper används bara till nya repliker som saknar ljudfil. Befintliga inspelningar raderas eller ersätts aldrig av tillfälliga röster.
+- **Version 1:** Piper, samma tillfälliga röst per figur genom hela luckan. Skriv i kortet vilken röst varje figur har. Passar ingen röst figurens språk visas bara text.
+- **Version 2:** ElevenLabs, utan särskilt godkännande när berättelsen är godkänd.
+- **Dynamiskt:** replik, porträtt, ljudfil och timing ligger i luckans data och kan ändras i admin. Dialogmotorn följer ljudfilens verkliga längd, så att byte av röst inte kräver ny timing. Filnamnet är en hash av repliken, så en ändrad replik ger bara en ny fil.
+- **Budget:** 500 credits per lucka är ett riktmärke, inte ett tak. Kontrollera faktisk kostnad och kvarvarande credits före varje generering (användaren angav 124 000 credits 2026-12-13). Generera en provreplik först, undvik omtagningar och långa dialoger. Skripten (`voice:character`, `voice:design`, `sfx`) kräver `--lucka N` och bokför i `data/credits.jsonl`. Läget: `npx tsx server/src/scripts/creditBudget.ts`.
+- Ljudeffekter hämtas i första hand som äkta inspelningar, inte genererade. Miljöljud ska ha en synlig eller omnämnd källa och höras, annars tas de bort.
+
+## QA-omfattning (användarens beslut 2026-12-13)
+- Riktmärken: första visual-qa 5 minuter, första audio-qa 5 minuter, riktad omkontroll 1–2 minuter. Det är riktmärken: det som inte hunnit kontrolleras redovisas som ej granskat och godkänns aldrig på tid.
+- Kontrollera bara det som faktiskt ändrats. En full granskning per lucka och fas, sedan bara riktade omkontroller av betydande fel.
+- Mindre visuella anmärkningar dokumenteras i luckkortet och startar ingen ny runda.
+- Pausade luckor blockerar inte avslut av den aktiva luckan. Påminner stop-hooken om dem räcker en rad i rapporten.
+- Subjektiv ljudkvalitet och uttal som inte går att verifiera rapporteras en gång och ger inga upprepade tester.
+- Huvudagenten fortsätter med annat godkänt arbete medan QA pågår, till exempel manus till nästa startade lucka eller dokumentation.
+
+## Agentuppdrag
+Varje uppdrag anger bara: luckkortets sökväg, vilka filer som får ändras, vad som är klart och tidsgräns. Rapport högst 12 rader: gjort, filer, resultat, problem. Modellen kontrolleras i `data/local/qa/models.jsonl` efter första körningen av varje agenttyp.
+
+Byggagenten kontrollerar själv före QA: typecheck, import till TEST (med databaskopia första gången per dag), varje utmaning går att lösa med testverktygen och varje mediafil svarar 200.
+
+## Egna beslut och stopp
+Huvudagenten bestämmer själv om berättelse, moment, media, ordning och rättningar. Följande görs aldrig utan användarens OK: commit, push, PROD, ElevenLabs-röster före godkänd berättelse, belöningar som innebär en verklig kostnad eller ett löfte (föreslå dem i kortet, använd ett julkort tills vidare) och ändringar i godkända luckor.
+
+## Om sessionen tar slut
+Statusraden och kortet uppdateras vid varje statusbyte, inte i slutet. Nästa session läser `PRODUKTION-BACKLOG.md`, öppnar kortet för den lucka som inte är `klar` och fortsätter från raden **Nästa steg**.

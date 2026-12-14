@@ -28,6 +28,11 @@
     "voice:character": "tsx --env-file-if-exists=.env server/src/scripts/voiceCharacter.ts",
     "voice:design": "tsx --env-file-if-exists=.env server/src/scripts/voiceDesign.ts",
     "sfx": "tsx --env-file-if-exists=.env server/src/scripts/soundEffect.ts",
+    "qa:user": "tsx --env-file-if-exists=.env server/src/scripts/qaUser.ts",
+    "qa:shots": "node scripts/qa/shots.mjs",
+    "qa:status": "node scripts/qa/status.mjs",
+    "qa:changes": "node scripts/qa/changes.mjs",
+    "qa:audio": "node scripts/qa/audio.mjs",
     "voice:lines": "tsx --env-file-if-exists=.env server/src/scripts/voiceLines.ts"
   },
   "dependencies": {
@@ -48,6 +53,7 @@
     "@types/supertest": "^7.2.1",
     "@vitejs/plugin-react": "^6.2.1",
     "concurrently": "^10.0.6",
+    "playwright-core": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",

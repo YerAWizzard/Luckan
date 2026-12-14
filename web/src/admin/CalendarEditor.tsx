@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { post } from '../api';
 import { STATUS_LABEL, type AdminCalendar } from '../types';
 import { Feedback, StatusBadge, useAction, useLoad } from './common';
@@ -9,19 +8,31 @@ import { DoorsTab } from './editor/DoorsTab';
 import { AssignTab } from './editor/AssignTab';
 import { ProgressTab } from './editor/ProgressTab';
 
+/** Flikarna. slug står i adressen (?flik=…), så att en omladdning eller ett bokmärke visar samma flik. */
 const TABS = [
-  { id: 'settings', label: 'Inställningar & bilder' },
-  { id: 'layout', label: 'Placera luckor' },
-  { id: 'doors', label: 'Luckor & innehåll' },
-  { id: 'assign', label: 'Mottagare' },
-  { id: 'progress', label: 'Öppningsstatus' },
+  { id: 'settings', slug: 'installningar', label: 'Inställningar & bilder' },
+  { id: 'layout', slug: 'placera', label: 'Placera luckor' },
+  { id: 'doors', slug: 'luckor', label: 'Luckor & innehåll' },
+  { id: 'assign', slug: 'mottagare', label: 'Mottagare' },
+  { id: 'progress', slug: 'oppningsstatus', label: 'Öppningsstatus' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
 export function CalendarEditor() {
   const { id } = useParams();
   const { data, error, reload } = useLoad<AdminCalendar>(`/api/admin/calendars/${id}`);
-  const [tab, setTab] = useState<Tab>('settings');
+  const [params, setParams] = useSearchParams();
+  // Okänd eller saknad flik i adressen ger den första fliken, som tidigare.
+  const tab: Tab = TABS.find((t) => t.slug === params.get('flik'))?.id ?? 'settings';
+  const setTab = (next: Tab) =>
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams(prev);
+        p.set('flik', TABS.find((t) => t.id === next)!.slug);
+        return p;
+      },
+      { replace: true },
+    );
   const action = useAction();
 
   if (error) return <p className="form-error">{error}</p>;

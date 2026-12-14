@@ -1,0 +1,73 @@
+/* Ljudreglage i modulen sequence (toneStyle ljud, Sequence.tsx): stora reglage med bild eller etikett som studsar vid anslag.
+   Färger via --seq-c-<n> (temat); layouten är gemensam. */
+.seq-pads {
+  display: grid;
+  grid-template-columns: repeat(min(var(--seq-n, 3), 3), minmax(0, 1fr));
+  gap: var(--ds-gap, 16px);
+  width: min(100%, 34rem);
+}
+.seq-pad {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: max(44px, 7rem);
+  padding: 10px;
+  border: 3px solid var(--seq-c);
+  border-radius: var(--ds-radius-md, 14px);
+  background: color-mix(in srgb, var(--seq-c) 22%, #101020);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  filter: brightness(0.75);
+  transition: filter 0.12s ease, box-shadow 0.12s ease;
+}
+.seq-pad:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.seq-pad img {
+  width: 100%;
+  max-width: 5rem;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.seq-pad span {
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.seq-pad.is-lit {
+  filter: brightness(1.25);
+  box-shadow: 0 0 26px 6px var(--seq-c);
+}
+.seq-pad.is-lit img,
+.seq-pad.is-lit span {
+  animation: seq-pad-bounce 0.45s ease-out;
+}
+.seq-pad:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@keyframes seq-pad-bounce {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-10px) scale(1.12);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seq-pad,
+  .seq-pad.is-lit img,
+  .seq-pad.is-lit span {
+    animation: none;
+    transition: none;
+  }
+}

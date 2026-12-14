@@ -1,0 +1,203 @@
+/* Typsnitt (SIL Open Font License, i web/public/fonts, källor i docs/IMAGE-CREDITS.md): IM Fell English är en omskärning av
+   1600-talsstilar som användes i viktorianska tryck; EB Garamond för löpande text. Båda har Å, Ä och Ö. */
+@font-face {
+  font-family: 'DI Fell';
+  src: url('/fonts/IMFeENrm28P.ttf') format('truetype');
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DI Fell';
+  src: url('/fonts/IMFeENit28P.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DI Garamond';
+  src: url('/fonts/EBGaramond-Variable.ttf') format('truetype');
+  font-weight: 400 800;
+  font-display: swap;
+}
+/* Tema "dickens" (lucka 17): viktorianskt tryck. Sot, pergament, gaslampsguld och järneksgrönt; dubbla tryckramar och
+   en ljus pergamentruta mot sotsvart bakgrund. Skiljer sig från hogwarts (mörk ruta) genom att rutan är ljus med mörkt
+   bläck. Typsnitt väljs senare: sätt --theme-title-font och --theme-body-font (fallback Georgia). Bara färger, typsnitt,
+   ramar och ljus; mått kommer från designsystemet. */
+.adventure--dickens {
+  --theme-title-font: 'DI Fell', Georgia, 'Times New Roman', serif;
+  --theme-body-font: 'DI Garamond', Georgia, 'Times New Roman', serif;
+  --di-soot: #17140f;
+  --di-soot-soft: #26211a;
+  --di-parchment: #efe3c4;
+  --di-parchment-deep: #e0d0a8;
+  --di-ink: #1f1a13;
+  --di-gas: #f1c14b;
+  --di-gas-dark: #9b6e12;
+  --di-green: #1f4a3a;
+  --di-oxblood: #7a1f17;
+  --di-title: var(--theme-title-font, Georgia, 'Times New Roman', serif);
+  --di-body: var(--theme-body-font, Georgia, 'Times New Roman', serif);
+  --ah-gold: var(--di-gas);
+  --ds-voucher-footer-bg: rgba(23, 20, 15, 0.94);
+  /* Meddelanden på pergament: ljus text på mörka fält, mörkt bläck på ljusa (alla över 4.5:1). */
+  --msg-ok-fg: #fdf5de;
+  --msg-ok-bg: var(--di-green);
+  --msg-ok-line: var(--di-gas);
+  --msg-error-fg: #fff2ea;
+  --msg-error-bg: var(--di-oxblood);
+  --msg-error-line: #e0b0a0;
+  --msg-hint-fg: var(--di-ink);
+  --msg-hint-bg: #f8eed2;
+  --msg-hint-line: var(--di-gas-dark);
+  --msg-warning-fg: var(--di-ink);
+  --msg-warning-bg: #f1d27a;
+  --msg-warning-line: var(--di-gas-dark);
+  --msg-font: var(--di-body);
+  --lifeline-count-bg: var(--di-gas);
+  --lifeline-count-fg: var(--di-soot);
+  --guess-accent: var(--di-gas-dark);
+  --guess-fg: var(--di-ink);
+  --guess-paper: #fbf4de;
+  --guess-ink: var(--di-ink);
+  --guess-title-font: var(--di-title);
+  --find-accent: var(--di-gas);
+  --find-glow: #ffe08a;
+  --find-fg: #fdf5de;
+  --find-paper: var(--di-soot);
+  --find-title-font: var(--di-title);
+  --explore-accent: var(--di-gas-dark);
+  --explore-fg: #fdf5de;
+  --explore-paper: var(--di-soot);
+  --explore-paper-light: #fbf4de;
+  --explore-ink: var(--di-ink);
+  --explore-title-font: var(--di-title);
+  --toss-accent: var(--di-gas-dark);
+  --toss-fg: #fdf5de;
+  --toss-ink: var(--di-ink);
+  --toss-paper: var(--di-soot);
+  --toss-title-font: var(--di-title);
+  --bins-accent: var(--di-gas-dark);
+  --bins-fg: #fdf5de;
+  --bins-ink: var(--di-ink);
+  --bins-paper: var(--di-soot);
+  --bins-belt: #4a4032;
+  --bins-title-font: var(--di-title);
+  --melody-accent: var(--di-gas);
+  --melody-fg: #fdf5de;
+  --melody-paper: var(--di-soot);
+  --melody-title-font: var(--di-title);
+  --shelf-bg: rgba(23, 20, 15, 0.12);
+  --shelf-plank: #6a4b24;
+  --shelf-line: rgba(31, 26, 19, 0.6);
+  --shelf-slot-bg: rgba(255, 255, 255, 0.35);
+  --shelf-fg: var(--di-ink);
+  --shelf-glow: var(--di-gas-dark);
+  --shelf-filled-bg: var(--di-soot);
+  --shelf-filled-fg: #fdf5de;
+  --shelf-no-bg: var(--di-green);
+  --shelf-no-fg: #fff;
+  --seq-c-0: #f1c14b;
+  --seq-c-1: #5c9a7e;
+  --seq-c-2: #c4553f;
+  --seq-c-3: #f3e7c8;
+  --seq-c-4: #9a86c4;
+  --seq-c-5: #c99352;
+  background: var(--di-soot);
+  font-family: var(--di-body);
+}
+.adventure--dickens .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(241, 193, 75, 0.22), transparent 55%),
+    linear-gradient(rgba(23, 20, 15, 0.55), rgba(15, 13, 10, 0.82));
+}
+.adventure--dickens > .snow {
+  z-index: 0;
+}
+/* Rutan: pergament med dubbel tryckram i bläck, som en titelsida. */
+.adventure--dickens .adventure__step {
+  border: 4px double var(--di-ink);
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, 0.45), transparent 60%),
+    linear-gradient(var(--di-parchment), var(--di-parchment-deep));
+  color: var(--di-ink);
+  box-shadow: 0 0 0 3px var(--di-soot), 0 0 0 5px var(--di-gas), 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+.adventure--dickens .adventure__step :is(h2, h3, h4) {
+  font-family: var(--di-title);
+  font-weight: 700;
+  color: var(--di-green);
+  letter-spacing: 0.03em;
+  text-transform: none;
+  /* IM Fell har låg x-höjd: kompensera den visuella storleken. */
+  --ds-font-scale: 1.1;
+}
+.adventure--dickens .adventure__step h3 {
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid var(--di-ink);
+}
+.adventure--dickens .btn--primary {
+  background: linear-gradient(#2b251c, var(--di-soot));
+  border: 2px solid var(--di-gas);
+  border-radius: 3px;
+  color: var(--di-gas);
+}
+.adventure--dickens .btn--primary:not(:disabled):hover {
+  background: var(--di-gas);
+  color: var(--di-soot);
+}
+.adventure--dickens .btn--ghost {
+  background: transparent;
+  border: 2px solid var(--di-ink);
+  border-radius: 3px;
+  color: var(--di-ink);
+}
+.adventure--dickens .adventure__nav button.is-active::before {
+  background: var(--di-gas);
+  box-shadow: 0 0 0 2px var(--di-soot), 0 0 10px var(--di-gas);
+}
+.adventure--dickens .ds-dialog {
+  border-color: var(--di-ink);
+  border-radius: 4px;
+  background: #f8eed2;
+  color: var(--di-ink);
+}
+.adventure--dickens .ds-dialog__speaker {
+  color: var(--di-green);
+}
+/* Svarsalternativ: tryckta rutor i sot, rätt = järneksgrönt, fel = oxblod. */
+.adventure--dickens .ah-option {
+  clip-path: none;
+  border: 2px solid var(--di-ink);
+  border-radius: 3px;
+  background: linear-gradient(#2b251c, var(--di-soot));
+  color: #fdf5de;
+  font-family: var(--di-body);
+}
+.adventure--dickens .ah-option.is-locked {
+  background: linear-gradient(#f4cf6c, #c9981f);
+  color: var(--di-ink);
+}
+.adventure--dickens .ah-option.is-right {
+  background: linear-gradient(#2c6b53, var(--di-green));
+  color: #fff;
+}
+.adventure--dickens .ah-option.is-wrong {
+  background: linear-gradient(#9a2c20, var(--di-oxblood));
+  color: #fff;
+}
+.adventure--dickens .ah-option__letter {
+  color: var(--di-gas);
+}
+.adventure--dickens .ah-score {
+  border-color: var(--di-ink);
+  background: #f8eed2;
+  color: var(--di-ink);
+}
+.adventure--dickens .find-count,
+.adventure--dickens .explore-count,
+.adventure--dickens .toss-result {
+  color: var(--di-green);
+}
+.adventure--dickens .guess-person {
+  color: var(--di-ink);
+}

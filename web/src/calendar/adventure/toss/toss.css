@@ -1,0 +1,154 @@
+/* Kastspel (stegtypen toss, Toss.tsx): kraftmätare och en sak som flyger i en båge över bilden. Temat byter färger via
+   --toss-accent, --toss-fg, --toss-paper och --toss-title-font. */
+.adventure .adventure__step.adventure__step--toss {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+.toss-scene {
+  position: relative;
+  width: min(100%, max(280px, calc((100dvh - 32rem) * 1.7778)));
+  aspect-ratio: 16 / 9;
+  margin: var(--step-gap, 20px) auto 0;
+  overflow: hidden;
+  container-type: size;
+  border: 2px solid var(--toss-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--toss-paper, #0b1626);
+}
+.toss-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+/* En lodrät markering mitt i fullträffszonen (en linje, ingen figur). */
+.toss-zone-flag {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 22%;
+  background: var(--toss-accent, #f0b84e);
+  opacity: 0.8;
+  translate: -50% 0;
+}
+.toss-item {
+  position: absolute;
+  left: 10%;
+  bottom: 12%;
+  width: clamp(48px, 14cqw, 110px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+.toss-item__arc,
+.toss-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.toss-item img {
+  object-fit: contain;
+  pointer-events: none;
+}
+.toss-item__name {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--toss-fg, #fff6e1);
+  color: var(--toss-ink, #2a2119);
+  font-size: var(--ds-fs-label, 0.875rem);
+  text-align: center;
+  line-height: 1.1;
+}
+/* Kastet: vågrätt (wrapper) och i en båge (arc), saken snurrar. Slutläget ligger kvar vid landningen. */
+.toss-item.is-flying,
+.toss-item.is-landed,
+.toss-item.is-instant {
+  left: var(--tx);
+}
+.toss-item.is-flying {
+  animation: toss-x var(--fly, 1.2s) linear;
+}
+.toss-item.is-flying .toss-item__arc {
+  animation: toss-y var(--fly, 1.2s) ease-out;
+}
+.toss-item.is-flying :is(img, .toss-item__name) {
+  animation: toss-spin var(--fly, 1.2s) linear;
+}
+@keyframes toss-x {
+  from {
+    left: 10%;
+  }
+}
+@keyframes toss-y {
+  0% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    translate: 0 -62cqh;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes toss-spin {
+  to {
+    rotate: 720deg;
+  }
+}
+.toss-meter {
+  position: relative;
+  width: min(100%, 34rem);
+  height: 28px;
+  margin: var(--step-gap, 20px) auto 0;
+  border: 2px solid var(--toss-accent, #f0b84e);
+  border-radius: 999px;
+  background: var(--toss-paper, #0b1626);
+  overflow: hidden;
+}
+.toss-meter__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--toss-accent, #f0b84e);
+  opacity: 0.55;
+}
+.toss-meter__mark {
+  --p: 0%;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--p);
+  width: 6px;
+  background: var(--toss-fg, #fff6e1);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+  translate: -50% 0;
+}
+.toss-msg {
+  display: grid;
+  align-content: start;
+  min-height: 7rem;
+  margin-top: var(--step-gap, 20px);
+}
+.toss-msg > * {
+  margin-block: 0;
+}
+.adventure__step .toss-result {
+  margin-top: 12px;
+  color: var(--toss-fg, inherit);
+  font-family: var(--toss-title-font, inherit);
+  font-size: var(--ds-fs-indicator, 1.25rem);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toss-item.is-flying,
+  .toss-item.is-flying .toss-item__arc,
+  .toss-item.is-flying :is(img, .toss-item__name) {
+    animation: none;
+  }
+}

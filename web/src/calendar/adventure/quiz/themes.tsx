@@ -182,8 +182,13 @@ const luciaTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines,
 const GrandHint = portraitHint('Viskning i gränden', 'Kj14PMaja', 'kj-hint');
 const kattjulTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, phone: { icon: '📞', label: 'Ring Sprak' }, albert: { icon: '🐾', label: 'Fråga Åsgränd' } }, Hint: GrandHint, prize: 'julkortet' };
 
+/** Lucka 16–20 (burrow, dickens, cartoon, nightmare): standardquiz med temats färger och typsnitt (grundposter; luckans byggare fyller på hjälparen och figurerna). */
+const burrowTheme: QuizTheme = { ...standard, prize: 'julkortet' };
+const dickensTheme: QuizTheme = { ...standard, prize: 'julkortet' };
+const cartoonTheme: QuizTheme = { ...standard, prize: 'julkortet' };
+const nightmareTheme: QuizTheme = { ...standard, prize: 'julkortet' };
 
-const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme, kattjul: kattjulTheme };
+const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme, kattjul: kattjulTheme, burrow: burrowTheme, dickens: dickensTheme, cartoon: cartoonTheme, nightmare: nightmareTheme };
 
 /** Quiztemat för en lucka. Teman utan eget quiz får standardtemat. */
 export const quizTheme = (theme: AdventureTheme) => QUIZ_THEMES[theme] ?? standard;

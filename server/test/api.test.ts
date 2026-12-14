@@ -406,6 +406,71 @@ describe('Adventskalendern API', () => {
     await act('explode', [fridaInfo.id], [3]).expect(400);
   });
 
+  it('Öppna och slutför: äventyret förs till belöningen, framsteg behålls och ingen inlösen registreras', async () => {
+    const url = `/api/admin/calendars/${calId}/progress`;
+    const steps = [
+      { id: 'intro', kind: 'story', title: 'Start' },
+      { id: 'gata', kind: 'rebus', title: 'Gåta', parts: [{ picture: '🦉', answer: 'Uggla', pick: 1 }], answers: ['SVAR'], hints: ['Ledtråd'] },
+      { id: 'val', kind: 'choice', title: 'Välj', alternatives: [{ label: 'Pizza' }, { label: 'Tacos' }] },
+      { id: 'pris', kind: 'reward', title: 'Middag', text: 'Det blir {val}', code: 'KOD-123' },
+    ];
+    const door = doors[3];
+    await admin.put(`/api/admin/calendars/${calId}/doors/${door.id}/blocks`).set(H).send({ blocks: [{ type: 'adventure', data: { title: 'Äventyr', steps } }] }).expect(200);
+    const status = async (userId: string) => {
+      const body = (await admin.get(url)).body;
+      const r = body.recipients.find((x: { id: string }) => x.id === userId);
+      return { hasAdventure: body.adventureDoors.includes(door.id), completed: r.completedDoors.includes(door.id), opened: r.openings.some((o: { doorId: string }) => o.doorId === door.id), redemptions: r.redemptions.length };
+    };
+    // Frida har börjat själv: intro klar och en ledtråd tagen.
+    await admin.post(url).set(H).send({ action: 'open', userIds: [fridaInfo.id], doorIds: [door.id] }).expect(200);
+    const block = (await frida.get(`/api/calendars/${calId}/doors/${door.id}`)).body.blocks[0];
+    const act = (action: object) => frida.post(`/api/calendars/${calId}/blocks/${block.id}/adventure`).set(H).send(action);
+    await act({ type: 'next', stepId: 'intro' });
+    await act({ type: 'hint', stepId: 'gata' });
+    expect(await status(fridaInfo.id)).toMatchObject({ hasAdventure: true, opened: true, completed: false });
+    const redeemedBefore = (await status(fridaInfo.id)).redemptions;
+
+    // Bara öppna (Olle) slutför ingenting; Öppna och slutför (båda) gör det.
+    await admin.post(url).set(H).send({ action: 'open', userIds: [olleInfo.id], doorIds: [door.id] }).expect(200);
+    expect(await status(olleInfo.id)).toMatchObject({ opened: true, completed: false });
+    await admin.post(url).set(H).send({ action: 'complete', userIds: [fridaInfo.id, olleInfo.id], doorIds: [door.id] }).expect(200);
+    expect(await status(fridaInfo.id)).toMatchObject({ opened: true, completed: true, redemptions: redeemedBefore });
+    expect(await status(olleInfo.id)).toMatchObject({ opened: true, completed: true });
+
+    // Administratören syns utan tilldelning (först, markerad) och kan också få luckor öppnade och slutförda.
+    const listed = (await admin.get(url)).body.recipients as { id: string; displayName: string; admin: boolean }[];
+    const me = listed.find((x) => x.admin);
+    expect(me).toBeTruthy();
+    expect(listed[0].admin).toBe(true);
+    expect(listed.filter((x) => !x.admin).every((x) => x.admin === false)).toBe(true);
+    await admin.post(url).set(H).send({ action: 'complete', userIds: [me!.id], doorIds: [door.id] }).expect(200);
+    expect(await status(me!.id)).toMatchObject({ opened: true, completed: true });
+    await admin.post(url).set(H).send({ action: 'unopen', userIds: [me!.id], doorIds: [door.id], reset: true }).expect(200);
+
+    // Mottagaren ser belöningen, ledtråden finns kvar och framstegen är inte markerade som test.
+    const view = (await frida.get(`/api/calendars/${calId}/doors/${door.id}`)).body.blocks[0].data;
+    expect(view.current).toBe(3);
+    expect(JSON.stringify(view)).toContain('KOD-123');
+    expect(JSON.stringify(view)).toContain('Det blir Pizza');
+    expect(view.steps[1].hints).toEqual(['Ledtråd']);
+    expect(JSON.stringify(view)).not.toMatch(/"test":true/);
+    // Belöningen kan sedan lösas in av mottagaren som en riktig vinst.
+    expect((await frida.put(`/api/calendars/${calId}/blocks/${block.id}/redeemed`).set(H).send({ redeemed: true })).body).toEqual({ redeemed: true });
+    expect((await status(fridaInfo.id)).redemptions).toBe(redeemedBefore + 1);
+
+    // Att slutföra igen ändrar ingenting; börja om nollställer slutförandet.
+    await admin.post(url).set(H).send({ action: 'complete', userIds: [fridaInfo.id], doorIds: [door.id] }).expect(200);
+    expect((await status(fridaInfo.id)).redemptions).toBe(redeemedBefore + 1);
+    // Markera som ej öppnad behåller framstegen, och det syns i statusen; börja om tar bort dem.
+    const started = async (userId: string) => ((await admin.get(url)).body.recipients.find((x: { id: string }) => x.id === userId).startedDoors as string[]).includes(door.id);
+    await admin.post(url).set(H).send({ action: 'unopen', userIds: [fridaInfo.id], doorIds: [door.id] }).expect(200);
+    expect(await status(fridaInfo.id)).toMatchObject({ opened: false, completed: true });
+    expect(await started(fridaInfo.id)).toBe(true);
+    await admin.post(url).set(H).send({ action: 'unopen', userIds: [fridaInfo.id, olleInfo.id], doorIds: [door.id], reset: true }).expect(200);
+    expect(await status(fridaInfo.id)).toMatchObject({ opened: false, completed: false, redemptions: redeemedBefore });
+    expect(await started(fridaInfo.id)).toBe(false);
+  });
+
   it('Val: svar och värde är tomma före valet, rätt efter, och {val} blir värdet', async () => {
     const url = `/api/admin/calendars/${calId}/progress`;
     const door = doors[3];

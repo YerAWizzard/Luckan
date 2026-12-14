@@ -1,0 +1,210 @@
+/* Tema "cartoon" (lucka 19): 1930-talsfilm. Gräddvitt, sepia, dämpat rött och turkos; runda hörn, tjock brun kontur med hård
+   skugga och ett svagt filmkorn. Skiljer sig från övriga teman genom den ljusa gräddvita rutan med tjock kontur. Typsnitt väljs
+   senare: sätt --theme-title-font och --theme-body-font (fallback Trebuchet MS). Bara färger, typsnitt, ramar och korn;
+   mått kommer från designsystemet. */
+.adventure--cartoon {
+  --ct-cream: #fbf3df;
+  --ct-cream-deep: #efe0bd;
+  --ct-sepia: #6b4a2f;
+  --ct-sepia-dark: #3f2a18;
+  --ct-ink: #2a1c12;
+  --ct-red: #a63a2a;
+  --ct-teal: #1d6b68;
+  --ct-teal-dark: #134947;
+  --ct-title: var(--theme-title-font, 'Trebuchet MS', 'Segoe UI', sans-serif);
+  --ct-body: var(--theme-body-font, 'Trebuchet MS', 'Segoe UI', sans-serif);
+  --ct-line: 5px solid var(--ct-ink);
+  --ct-radius: 30px;
+  --ct-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.16 0 0 0 0 0.08 0 0 0 0.9 -0.3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ah-gold: var(--ct-red);
+  --ds-voucher-footer-bg: rgba(63, 42, 24, 0.94);
+  /* Meddelanden: mörkt bläck på gräddvitt, ljus text på turkos och rödbrunt (alla över 4.5:1). */
+  --msg-ok-fg: #fffaf0;
+  --msg-ok-bg: var(--ct-teal);
+  --msg-ok-line: var(--ct-ink);
+  --msg-error-fg: #fffaf0;
+  --msg-error-bg: #8d2f21;
+  --msg-error-line: var(--ct-ink);
+  --msg-hint-fg: var(--ct-ink);
+  --msg-hint-bg: #fff8e6;
+  --msg-hint-line: var(--ct-ink);
+  --msg-warning-fg: var(--ct-ink);
+  --msg-warning-bg: #f4d58a;
+  --msg-warning-line: var(--ct-ink);
+  --msg-font: var(--ct-body);
+  --msg-weight: 600;
+  --lifeline-count-bg: var(--ct-red);
+  --lifeline-count-fg: #fffaf0;
+  --guess-accent: var(--ct-ink);
+  --guess-fg: var(--ct-ink);
+  --guess-paper: #fff8e6;
+  --guess-ink: var(--ct-ink);
+  --guess-title-font: var(--ct-title);
+  --find-accent: var(--ct-ink);
+  --find-glow: #ffe3a1;
+  --find-fg: #fffaf0;
+  --find-paper: var(--ct-sepia-dark);
+  --find-title-font: var(--ct-title);
+  --explore-accent: var(--ct-ink);
+  --explore-fg: #fffaf0;
+  --explore-paper: var(--ct-sepia-dark);
+  --explore-paper-light: #fff8e6;
+  --explore-ink: var(--ct-ink);
+  --explore-title-font: var(--ct-title);
+  --toss-accent: var(--ct-ink);
+  --toss-fg: #fffaf0;
+  --toss-ink: var(--ct-ink);
+  --toss-paper: var(--ct-sepia-dark);
+  --toss-title-font: var(--ct-title);
+  --bins-accent: var(--ct-ink);
+  --bins-fg: #fffaf0;
+  --bins-ink: var(--ct-ink);
+  --bins-paper: var(--ct-sepia-dark);
+  --bins-belt: #7d5a38;
+  --bins-title-font: var(--ct-title);
+  --melody-accent: #f1c76b;
+  --melody-fg: #fffaf0;
+  --melody-paper: var(--ct-sepia-dark);
+  --melody-title-font: var(--ct-title);
+  --shelf-bg: rgba(63, 42, 24, 0.14);
+  --shelf-plank: var(--ct-sepia);
+  --shelf-line: var(--ct-ink);
+  --shelf-slot-bg: rgba(255, 255, 255, 0.45);
+  --shelf-fg: var(--ct-ink);
+  --shelf-glow: var(--ct-red);
+  --shelf-filled-bg: var(--ct-teal);
+  --shelf-filled-fg: #fffaf0;
+  --shelf-no-bg: var(--ct-red);
+  --shelf-no-fg: #fffaf0;
+  --seq-c-0: #e5b34e;
+  --seq-c-1: #3fa39d;
+  --seq-c-2: #c8523f;
+  --seq-c-3: #fbf3df;
+  --seq-c-4: #9a7bb5;
+  --seq-c-5: #d98b4a;
+  background: var(--ct-sepia-dark);
+  font-family: var(--ct-body);
+}
+.adventure--cartoon .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(251, 243, 223, 0.18), transparent 65%),
+    linear-gradient(rgba(63, 42, 24, 0.6), rgba(42, 28, 18, 0.78));
+}
+.adventure--cartoon > .snow {
+  z-index: 0;
+}
+/* Rutan: gräddvit med tjock kontur och hård skugga (som en tecknad ruta), filmkorn som ett svagt lager överst. */
+.adventure--cartoon .adventure__step {
+  position: relative;
+  border: var(--ct-line);
+  border-radius: var(--ct-radius);
+  background: linear-gradient(var(--ct-cream), var(--ct-cream-deep));
+  color: var(--ct-ink);
+  box-shadow: 8px 8px 0 var(--ct-ink);
+}
+.adventure--cartoon .adventure__step::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ct-grain);
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.adventure--cartoon .adventure__step :is(h2, h3, h4) {
+  font-family: var(--ct-title);
+  font-weight: 800;
+  color: var(--ct-red);
+}
+.adventure--cartoon .btn--primary {
+  background: var(--ct-teal);
+  border: 4px solid var(--ct-ink);
+  border-radius: 999px;
+  color: #fffaf0;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--ct-ink);
+}
+.adventure--cartoon .btn--primary:not(:disabled):hover {
+  background: var(--ct-teal-dark);
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--ct-ink);
+}
+.adventure--cartoon .btn--ghost {
+  background: #fff8e6;
+  border: 4px solid var(--ct-ink);
+  border-radius: 999px;
+  color: var(--ct-ink);
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--ct-ink);
+}
+.adventure--cartoon .adventure__nav button.is-active::before {
+  background: var(--ct-red);
+  box-shadow: 0 0 0 2px var(--ct-ink);
+}
+.adventure--cartoon .ds-dialog {
+  border: 4px solid var(--ct-ink);
+  border-radius: 24px;
+  background: #fff8e6;
+  color: var(--ct-ink);
+}
+.adventure--cartoon .ds-dialog__speaker {
+  color: var(--ct-red);
+}
+/* Svarsalternativ: runda "klistermärken" med kontur, rätt = turkos, fel = rödbrunt. */
+.adventure--cartoon .ah-option {
+  clip-path: none;
+  border: 4px solid var(--ct-ink);
+  border-radius: 22px;
+  background: #fff8e6;
+  color: var(--ct-ink);
+  font-family: var(--ct-body);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--ct-ink);
+}
+.adventure--cartoon .ah-option.is-locked {
+  background: #f4d58a;
+  color: var(--ct-ink);
+}
+.adventure--cartoon .ah-option.is-right {
+  background: var(--ct-teal);
+  color: #fffaf0;
+}
+.adventure--cartoon .ah-option.is-wrong {
+  background: #8d2f21;
+  color: #fffaf0;
+}
+.adventure--cartoon .ah-option__letter {
+  color: var(--ct-red);
+}
+.adventure--cartoon .ah-option.is-right .ah-option__letter,
+.adventure--cartoon .ah-option.is-wrong .ah-option__letter {
+  color: #fffaf0;
+}
+.adventure--cartoon .ah-score {
+  border: 4px solid var(--ct-ink);
+  background: #fff8e6;
+  color: var(--ct-ink);
+}
+.adventure--cartoon .find-count,
+.adventure--cartoon .explore-count,
+.adventure--cartoon .toss-result {
+  color: var(--ct-red);
+}
+.adventure--cartoon .guess-person {
+  color: var(--ct-ink);
+}
+@media (max-width: 560px) {
+  .adventure--cartoon {
+    --ct-radius: 22px;
+    --ct-line: 4px solid var(--ct-ink);
+  }
+  .adventure--cartoon .adventure__step {
+    box-shadow: 5px 5px 0 var(--ct-ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--cartoon .btn--primary:not(:disabled):hover {
+    translate: none;
+  }
+}

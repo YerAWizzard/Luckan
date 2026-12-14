@@ -7,7 +7,7 @@ import { AMBIENCES } from '../../calendar/sound';
 import { SymbolIcon, symbolLabel } from '../../calendar/adventure/symbols/Symbols';
 import { Redeemable, Text } from './fields';
 
-type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward' | 'choice' | 'memory' | 'guess' | 'find';
+type Kind = 'story' | 'rebus' | 'puzzle' | 'logic' | 'video' | 'chest' | 'quiz' | 'score' | 'sorting' | 'potion' | 'spells' | 'map' | 'sequence' | 'gift' | 'reward' | 'choice' | 'memory' | 'guess' | 'find' | 'explore' | 'toss' | 'bins' | 'melody';
 interface Category {
   name: string;
   items: string[];
@@ -141,14 +141,35 @@ interface Step {
   /** Tonsekvensen och staden som vaknar. Redigeras som JSON. */
   sequences?: number[][];
   tones?: number;
-  lines?: { intro: string; rounds: string[]; wrong: string; done: string };
+  /** Tonsekvensens repliker, eller kastspelets korta repliker (toss: short, hit, long). */
+  lines?: { intro: string; rounds: string[]; wrong: string; done: string } | { short: string[]; hit: string[]; long: string[] };
   doneAudioId?: string | null;
-  toneStyle?: 'sonic' | 'klocka';
+  toneStyle?: 'sonic' | 'klocka' | 'ljud';
+  /** Tonsekvens med toneStyle ljud: reglagen (etikett, bild, effekt). Redigeras som JSON. */
+  pads?: unknown;
   /** Hitta prydnaderna: läge (tomt eller drift), avledare, bilden som följer ljuset och inledning före start. */
   mode?: '' | 'drift';
   decoys?: unknown;
   glowMediaId?: string | null;
   intro?: string;
+  /** Utforska: namnen syns, slutfrågan (null = ingen). */
+  labels?: boolean;
+  final?: unknown;
+  /** Kastspelet. */
+  itemMediaId?: string | null;
+  throws?: number;
+  goal?: number;
+  zone?: { from: number; to: number };
+  sounds?: { throw: string; hit: string; miss: string };
+  unit?: string;
+  range?: number;
+  speed?: number;
+  /** Sortera på band: lådorna, replikerna vid fel och bandets ljud. */
+  bins?: unknown;
+  wrongLines?: string[];
+  beltSound?: string;
+  /** Känn igen melodin: klangen (omgångarna ligger i rounds). */
+  tone?: 'speldosa' | 'orgel' | 'pizzicato';
   wrongText?: string;
   wrongSound?: string;
   roundSound?: string;
@@ -172,7 +193,7 @@ interface Step {
   flipSound?: string;
 }
 
-const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube, Dailymotion eller SVT Play)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', choice: '☑️ Val (t.ex. datum, utan rätt eller fel)', reward: '🎁 Belöning' , memory: '🃏 Minnespussel (vänd brickor i par)', guess: '🕵️ Vem är det? (ledtrådar och porträtt)', find: '🕯️ Hitta prydnaderna (ljus i mörkret, bakgrundsbild = Egen bakgrundsbild)' };
+const KINDS: Record<Kind, string> = { story: '📖 Berättelse (introduktion/mellansekvens)', rebus: '🧩 Rebus eller gåta', puzzle: '🚪 Logikpussel', logic: '🔲 Logikrutnät (markera ✓ och ✗)', video: '🎬 Film (YouTube, Dailymotion eller SVT Play)', chest: '🔒 Skattkista med kodlås', quiz: '❓ Quizrunda', score: '🏆 Quizresultat', sorting: '🎩 Sorteringshatt (frågor utan rätt svar)', potion: '🧪 Trolldryck (ingredienser i rätt ordning)', spells: '🪄 Trollformler (rätt formel per situation)', map: '🗺️ Magisk karta (hitta gömstället)', sequence: '🎵 Tonsekvens (upprepa toner på lysande reglage)', gift: '📦 Julklapp att öppna', choice: '☑️ Val (t.ex. datum, utan rätt eller fel)', reward: '🎁 Belöning' , memory: '🃏 Minnespussel (vänd brickor i par)', guess: '🕵️ Vem är det? (ledtrådar och porträtt)', find: '🕯️ Hitta prydnaderna (ljus i mörkret, bakgrundsbild = Egen bakgrundsbild)', explore: '🧭 Utforska (platser på bilden, samtal och ledtrådar)', toss: '🎯 Kastspel (kraftmätare, kast i båge)', bins: '🧺 Sortera på band (saker i rätt låda)', melody: '🎵 Känn igen melodin (spelas i webbläsaren)' };
 const SCENES: Record<AdventureScene, string> = { workshop: 'Julspisen', night: 'Snögloben', cave: 'Tjuven i buskarna', celebration: 'Tomten med klapp och konfetti', castle: 'Slottet i månsken', corridor: 'Slottskorridoren', cellar: 'Slottskällaren', haga: 'Albert & Herberts gård i Haga', studio: 'Frågesportstudion på skrotgården', palace: 'Slottet i snö (kunglig)', moonlight: 'Vintermånsken med släde (kunglig)', santashop: 'Tomtens verkstad (kunglig)', ballroom: 'Julpyntad pelarhall (kunglig)', salon: 'Julpyntad salong (kunglig)', treasury: 'Skattkammaren (kunglig)', bedchamber: 'Kungliga sängkammaren (kunglig)', hogwarts: 'Slottet i snö (Hogwarts)', greathall: 'Stora salen med flytande ljus (Hogwarts)', potions: 'Trolldryckskällaren (Hogwarts)', library: 'Biblioteket (Hogwarts)', 'corridor-hw': 'Korsgången (Hogwarts)', christmastree: 'Julgranen i slottet (Hogwarts)', sortinghall: 'Stora salen, filmkulissen (Hogwarts, sorteringen)' , 'hw-night': 'Slottet en vinternatt (Hogwarts)', 'hw-stairs': 'De rörliga trapporna (Hogwarts)', requirement: 'Vid behov-rummet (Hogwarts)', 'greathall-lit': 'Stora salen i levande ljus (Hogwarts)' };
 const MUSIC: Record<AdventureMusic, string> = { none: 'Ingen musik', magic: 'Magisk: Sockerféns dans', sneaky: 'Smygande: Sneaky Snitch', triumph: 'Jublande: Deck the Halls', circus: 'Cirkus: Circus Tent (låg volym)', castle: 'Slottet: spökmenuett med vind och läten', accordion: 'Bjällerklang (Jingle Bells, instrumental)', tension: 'Frågesport: O Tannenbaum (blåsorkester)', waltz: 'Slottet: Blomstervalsen (U.S. Army Band)', oratorio: 'Pampig: Jauchzet, frohlocket! (mässingsensemble)', wizard: 'Hogwarts: Wizardtorium (celesta, mystiskt)', bells: 'Hogwarts: Carol of the Bells (orkester)', valley: 'Hogwarts: Enchanted Valley (drömskt)', weasel: 'Hogwarts: Scheming Weasel (busigt smygande)', midnight: 'Magisk vals: Midnight Tale', dreams: 'Storslagen: Dreams Become Real', journey: 'Äventyr: Enchanted Journey', frost: 'Julvals: Frost Waltz', 'hp-hedwig': "Harry Potter: Hedwig's Theme (egen fil krävs)", 'hp-sorting': 'Harry Potter: Entry into the Great Hall and the Banquet (egen fil krävs)', 'hp-potions': "Harry Potter: Fluffy's Harp, trolldryckslektionen (egen fil krävs)", 'hp-wondrous': "Harry Potter: Harry's Wondrous World (egen fil krävs)", 'hp-christmas': 'Harry Potter: Christmas at Hogwarts (egen fil krävs)', 'shrek-fairytale': 'Shrek: Fairytale (egen fil krävs)', 'shrek-donkey': 'Shrek: Donkey Meets Shrek (egen fil krävs)', 'shrek-guests': 'Shrek: Uninvited Guests (egen fil krävs)', 'shrek-starry': 'Shrek: Starry Night (egen fil krävs)', 'shrek-end': 'Shrek: Transformation / The End (egen fil krävs)', 'shrek-eating-alone': 'Shrek: Eating Alone, mysigt (egen fil krävs)', 'shrek-wrapping': 'Shrek the Halls: Christmas Wrapping, The Waitresses (egen fil krävs)', 'holiday-weasel': 'Busig: Holiday Weasel', 'sugarplum-dark': 'Mörk: Sugar Plum Dark Mix', frankincense: 'Varm: Frankincense and Myrrh', 'merry-christmas': 'Glad: We Wish You a Merry Christmas (orkester)', 'haga-jul': 'Gammaldags: Nu är det jul igen (salongsorkester, 78-varvare)', 'ha-memory': 'Ensam hemma: Somewhere in My Memory (egen fil krävs)', 'ha-scammed': 'Ensam hemma: Scammed by a Kindergartener (egen fil krävs)', 'ha-trap': 'Ensam hemma: Setting the Trap (egen fil krävs)', 'ha-attack': 'Ensam hemma: The Attack on the House (egen fil krävs)', 'ha-carol': 'Ensam hemma: Carol of the Bells (egen fil krävs)', 'ha-finale': 'Ensam hemma: Mom Returns and Finale (egen fil krävs)' , 'hp-cloak': 'Harry Potter: osynlighetsmanteln (egen fil krävs)', 'kr-bergakungen': 'Krampus: I Bergakungens sal (Kevin MacLeod)', 'kj-vakt': 'Kattjul: vakten', 'kj-soldat': 'Kattjul: soldaten', 'kj-fluff': 'Kattjul: Fluffing a Duck', 'kr-deck': 'Krampus: Deck the Halls (Kevin MacLeod)', 'kr-stilla-natt': 'Krampus: Stilla natt (Kevin MacLeod)', 'kr-jodler': 'Krampus: Andachtsjodler (alpin jul)', 'lu-midnatt': 'Lucia: It Came Upon a Midnight Clear (Kevin MacLeod, stilla)', 'lu-tipp-tapp': 'Midnatt råder (Tipp tapp), speldosa', 'lu-helga-natt': 'Lucia: O helga natt (Kevin MacLeod)', 'hp-xmas': 'Harry Potter: Christmas at Hogwarts, egen fil xmas-song (egen fil krävs)', 'hp-expecto': 'Harry Potter: Expecto Patronum, Goblins From Mars Trap Remix (egen fil krävs)', 'lu-sankta-lucia': 'Lucia: Sankta Lucia (piano, tonas in efter 22 s tystnad)', 'lu-sankta-lucia-mjuk': 'Lucia: Sankta Lucia (piano, mjuk intoning direkt)', 'sv-jul-igen': 'Svensk jul: Nu är det jul igen och Anders Perssons stuga (Farbror Sven Olof, 78-varvare)', 'sv-juldagsmorgon': 'Svensk jul: När juldagsmorgon glimmar (Polyphon-kvartetten, 78-varvare)' };
 const ICONS = ['angel', 'crown', 'tiara', 'star', 'bell', 'snowflake', 'tree', 'key', 'candle', 'heart'];
@@ -269,6 +290,10 @@ function newStep(kind: Kind): Step {
     };
   if (kind === 'find') return { ...base, scene: 'night', music: 'magic', items: [{ name: 'Prydnad 1', mediaId: null, x: 30, y: 50, w: 8, hint: '', reply: '', sound: '' }, { name: 'Prydnad 2', mediaId: null, x: 70, y: 50, w: 8, hint: '', reply: '', sound: '' }], lights: [], finale: false, found: '', button: '' };
   if (kind === 'guess') return { ...base, scene: 'night', music: 'sneaky', people: [{ name: 'Figur 1', mediaId: null, wrong: '' }, { name: 'Figur 2', mediaId: null, wrong: '' }], cases: [{ clues: ['En ledtråd'], correct: 0, reply: '', mediaId: null, sound: '', motion: 'hop' }], found: '', button: '' };
+  if (kind === 'explore') return { ...base, scene: 'night', music: 'magic', cast: [], places: [{ id: 'a', name: 'Plats 1', mediaId: null, x: 30, y: 50, text: '', sound: '', clue: 'En ledtråd', required: true }, { id: 'b', name: 'Plats 2', mediaId: null, x: 70, y: 50, text: '', sound: '', clue: '', required: true }], labels: false, final: null, found: '', button: '' };
+  if (kind === 'toss') return { ...base, scene: 'night', music: 'magic', itemMediaId: null, items: [], throws: 5, goal: 0, zone: { from: 55, to: 75 }, lines: { short: [], hit: [], long: [] }, sounds: { throw: '', hit: '', miss: '' }, unit: 'meter', range: 50, speed: 2, found: '', button: '' };
+  if (kind === 'bins') return { ...base, scene: 'night', music: 'magic', bins: [{ name: 'Låda 1', mediaId: null }, { name: 'Låda 2', mediaId: null }], items: [0, 1, 0, 1].map((bin, i) => ({ name: `Sak ${i + 1}`, mediaId: null, bin, reply: '', sound: '' })), wrongLines: [], beltSound: '', found: '', button: '' };
+  if (kind === 'melody') return { ...base, scene: 'night', music: 'none', tone: 'speldosa', rounds: [{ notes: [[60, 1], [62, 1], [64, 1], [60, 1]], tempo: 100, options: ['Melodi A', 'Melodi B'], correct: 0, reply: '', hint: '' }], wrongLines: [], found: '', button: '' };
   if (kind === 'gift') return { ...base, scene: 'haga', music: 'accordion', button: '' };
   if (kind === 'choice') return { ...base, scene: 'night', music: 'frost', question: '', alternatives: [{ label: '', reply: '' }, { label: '', reply: '' }], button: '' };
   return { ...base, scene: 'celebration', music: 'triumph', kicker: '', subtitle: '', value: '', code: '', footer: '', validUntil: null, giftMediaId: null, redeemable: true, voucherTitle: '', voucherText: '' };
@@ -310,6 +335,10 @@ export function AdventureForm({ data, onChange }: { data: Block['data']; onChang
           <option value="krampus">Krampus: alpin jul (granmörkt, lyktguld, julrött och snö)</option>
           <option value="lucia">Lucia: luciamorgon (mörkblått, levande ljus, vitt och lingonrött)</option>
           <option value="kattjul">Kattjul i Uppsala (skymningsblått, granngrönt och ockragult fönsterljus)</option>
+          <option value="burrow">Burrow: ombonat och stickat (plommonrött, senapsgult, mossgrönt och trä)</option>
+          <option value="dickens">Dickens: viktorianskt tryck (sot, pergament, gaslampsguld och järneksgrönt)</option>
+          <option value="cartoon">Tecknad 30-talsfilm (gräddvitt, sepia, dämpat rött och turkos, filmkorn)</option>
+          <option value="nightmare">Nightmare: nattsvart (månsken, spöklila, kall grön; steg-id ct-… = Christmas Town i varma färger)</option>
         </select>
       </label>
       <label className="field">
@@ -579,11 +608,13 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
           <Text label="Musik när allt är löst (ljud-id i biblioteket, valfritt)" value={step.doneAudioId ?? ''} onChange={(v) => set({ doneAudioId: v.trim() || null })} />
           <label className="field">
             <span>Klang</span>
-            <select value={step.toneStyle ?? 'sonic'} onChange={(e) => set({ toneStyle: e.target.value as 'sonic' | 'klocka' })}>
+            <select value={step.toneStyle ?? 'sonic'} onChange={(e) => set({ toneStyle: e.target.value as 'sonic' | 'klocka' | 'ljud' })}>
               <option value="sonic">Mjuk synton (standard)</option>
               <option value="klocka">Klockspel</option>
+              <option value="ljud">Ljudreglage: varje reglage spelar en effekt (långsam, jämn takt)</option>
             </select>
           </label>
+          {step.toneStyle === 'ljud' && <Json label='Ljudreglage (3–6, antalet ersätter Antal reglage): [{ "label": text, "mediaId": bild som studsar, "sound": effekt ur biblioteket }]' value={step.pads ?? []} onChange={(pads) => set({ pads: pads ?? [] })} />}
           <Text label="Meddelande vid fel ton" value={step.wrongText ?? ''} onChange={(v) => set({ wrongText: v })} placeholder="Frekvensen slog fel – försök igen!" />
           <EffectField label="Ljud vid fel ton" empty="Standard (trött pip)" value={step.wrongSound ?? ''} onChange={(v) => set({ wrongSound: v })} />
           <EffectField label="Ljud efter klarad omgång" empty="Standard (TARDIS-spakar)" value={step.roundSound ?? ''} onChange={(v) => set({ roundSound: v })} />
@@ -640,6 +671,63 @@ function StepForm({ step, steps, onChange }: { step: Step; steps: Step[]; onChan
             <span>Den sista prydnaden går att hitta först när alla andra är hittade</span>
           </label>
           <Text label="Text när allt är hittat" value={step.found ?? ''} onChange={(v) => set({ found: v })} />
+          <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+        </>
+      )}
+      {step.kind === 'explore' && (
+        <>
+          <Json label='Platser (2–10): [{ "id": "a", "name", "mediaId": bild eller null, "x", "y": mitten i % av bilden, "text": samtalet som "Namn: replik" per stycke ([undertext: …] och [ljud: namn] går bra), "sound": effekt, "clue": ledtråd som samlas i listan, "required": true }]' value={step.places ?? []} onChange={(places) => set({ places: places ?? [] })} />
+          <Json label='Samtalets figurer (valfritt): [{ "name": "Pelle", "mediaId": "bild-id", "side": "left" }]' value={step.cast ?? []} onChange={(cast) => set({ cast: (cast ?? []) as Step['cast'] })} />
+          <label className="check">
+            <input type="checkbox" checked={!!step.labels} onChange={(e) => set({ labels: e.target.checked })} />
+            <span>Visa platsernas namn (annars "?" tills platsen besökts)</span>
+          </label>
+          <Json label='Slutfråga när alla obligatoriska platser är besökta (valfri, null = ingen): { "question", "options": [2–5], "correct": 0, "wrong": text vid fel, "right": text vid rätt }' value={step.final ?? null} onChange={(final) => set({ final: final ?? null })} />
+          <Text label="Text när allt är utforskat" value={step.found ?? ''} onChange={(v) => set({ found: v })} />
+          <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+        </>
+      )}
+      {step.kind === 'toss' && (
+        <>
+          <MediaField label="Saken som kastas (bild, används när Växlande saker är tomma)" value={step.itemMediaId ?? null} onChange={(v) => set({ itemMediaId: v })} defaultCategory="figurer" />
+          <Json label='Växlande saker mellan kasten (0–6): [{ "name", "mediaId" }]' value={step.items ?? []} onChange={(items) => set({ items: items ?? [] })} />
+          <Text label="Antal kast (3–8)" type="number" value={String(step.throws ?? 5)} onChange={(v) => set({ throws: Math.min(8, Math.max(3, Number(v) || 5)) })} />
+          <Text label="Lyckade kast som krävs (0 = alla kast)" type="number" value={String(step.goal ?? 0)} onChange={(v) => set({ goal: Math.min(8, Math.max(0, Number(v) || 0)) })} />
+          <Json label='Fullträffszon på mätaren (0–100): { "from": 55, "to": 75 }. Under from = för kort (ny chans), över to = för långt (räknas)' value={step.zone ?? { from: 55, to: 75 }} onChange={(zone) => set({ zone: zone as Step['zone'] })} />
+          <Json label='Korta repliker: { "short": [], "hit": [], "long": [] }' value={step.lines ?? { short: [], hit: [], long: [] }} onChange={(lines) => set({ lines: lines as Step['lines'] })} />
+          <EffectField label="Ljud vid kast" empty="Inget" value={step.sounds?.throw ?? ''} onChange={(v) => set({ sounds: { ...NO_SOUNDS, ...step.sounds, throw: v } })} />
+          <EffectField label="Ljud vid fullträff" empty="Inget" value={step.sounds?.hit ?? ''} onChange={(v) => set({ sounds: { ...NO_SOUNDS, ...step.sounds, hit: v } })} />
+          <EffectField label="Ljud vid för kort eller för långt" empty="Inget" value={step.sounds?.miss ?? ''} onChange={(v) => set({ sounds: { ...NO_SOUNDS, ...step.sounds, miss: v } })} />
+          <Text label="Enhet för längden (t.ex. meter)" value={step.unit ?? 'meter'} onChange={(v) => set({ unit: v })} />
+          <Text label="Längd vid full kraft (visas som resultat)" type="number" value={String(step.range ?? 50)} onChange={(v) => set({ range: Math.max(1, Number(v) || 50) })} />
+          <Text label="Mätarens fart (1–3)" type="number" value={String(step.speed ?? 2)} onChange={(v) => set({ speed: Math.min(3, Math.max(1, Math.round(Number(v)) || 2)) })} />
+          <Text label="Text när målet är nått" value={step.found ?? ''} onChange={(v) => set({ found: v })} />
+          <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+        </>
+      )}
+      {step.kind === 'bins' && (
+        <>
+          <Json label='Lådor (2–4): [{ "name", "mediaId": bild eller null }]' value={step.bins ?? []} onChange={(bins) => set({ bins: bins ?? [] })} />
+          <Json label='Saker på bandet (4–12): [{ "name", "mediaId": bild eller null, "bin": lådans nummer (0 = första), "reply": text när den lagts rätt, "sound": effekt }]' value={step.items ?? []} onChange={(items) => set({ items: items ?? [] })} />
+          <Lines label="Repliker vid fel låda (en per rad)" value={step.wrongLines ?? []} onChange={(wrongLines) => set({ wrongLines })} />
+          <EffectField label="Bandets ljud när en ny sak kommer" empty="Inget" value={step.beltSound ?? ''} onChange={(v) => set({ beltSound: v })} />
+          <Text label="Text när allt är sorterat" value={step.found ?? ''} onChange={(v) => set({ found: v })} />
+          <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
+        </>
+      )}
+      {step.kind === 'melody' && (
+        <>
+          <label className="field">
+            <span>Klang</span>
+            <select value={step.tone ?? 'speldosa'} onChange={(e) => set({ tone: e.target.value as 'speldosa' | 'orgel' | 'pizzicato' })}>
+              <option value="speldosa">Speldosa</option>
+              <option value="orgel">Orgel</option>
+              <option value="pizzicato">Pizzicato</option>
+            </select>
+          </label>
+          <Json label='Omgångar (1–6): [{ "notes": [[midinot, slag], …] (t.ex. [60, 1] = C i ett slag), "tempo": slag per minut, "options": [2–4 titlar], "correct": 0, "reply": text vid rätt, "hint": ledtråd }]' value={step.rounds ?? []} onChange={(rounds) => set({ rounds: rounds ?? [] })} />
+          <Lines label="Repliker vid fel svar (en per rad)" value={step.wrongLines ?? []} onChange={(wrongLines) => set({ wrongLines })} />
+          <Text label="Text när alla melodier är klara" value={step.found ?? ''} onChange={(v) => set({ found: v })} />
           <Text label="Knappens text" value={step.button ?? ''} onChange={(v) => set({ button: v })} placeholder="Fortsätt" />
         </>
       )}
@@ -837,6 +925,7 @@ const EFFECT_KINDS: Record<StageEffect['kind'], string> = {
   portal: 'Portal (virvel av ljus)',
   grain: 'Filmkorn och repor',
 };
+const NO_SOUNDS = { throw: '', hit: '', miss: '' };
 const newEffect = (): StageEffect => ({ kind: 'glow', x: 40, y: 40, w: 20, h: 20, mediaId: null, show: '', hide: '', z: 1, skew: 0, crt: false });
 function StageEffectsFields({ stage, onChange }: { stage: Step['stage']; onChange: (s: Step['stage']) => void }) {
   if (!stage) return null;
@@ -1307,6 +1396,7 @@ export const cleanAdventure = (data: Block['data']): Block['data'] => ({
       ...s,
       ...(s.answers && { answers: s.answers.filter((x) => x.trim()) }),
       ...(s.hints && { hints: s.hints.filter((x) => x.trim()) }),
+      ...(s.wrongLines && { wrongLines: s.wrongLines.filter((x) => x.trim()) }),
       ...(s.clues && { clues: s.clues.filter((x) => x.trim()) }),
       ...(s.glyphs && { glyphs: s.glyphs.filter((g) => g.pic || g.text) }),
       ...(s.lock && { lock: { ...s.lock, options: s.lock.options.filter(Boolean) } }),

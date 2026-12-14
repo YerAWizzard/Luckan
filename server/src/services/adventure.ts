@@ -12,7 +12,7 @@ import { stepSound } from '../routes/settings.js';
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
 export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kj-vakt', 'kj-soldat', 'kj-fluff', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'lu-tipp-tapp', 'hp-xmas', 'hp-expecto', 'lu-sankta-lucia', 'lu-sankta-lucia-mjuk', 'sv-jul-igen', 'sv-juldagsmorgon'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
-export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia', 'kattjul'] as const;
+export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia', 'kattjul', 'burrow', 'dickens', 'cartoon', 'nightmare'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
 /** Kodlåset på kistan har tre hjul. */
 export const CHEST_DIGITS = 3;
@@ -132,6 +132,7 @@ const lettersOf = (answer: string) => [...answer].filter((c) => /[\p{L}\p{N}]/u.
 /** Siffra till kistans kod. Skickas först när utmaningen är löst. */
 const digit = z.number().int().min(0).max(9).nullable().optional().transform((v) => v ?? null);
 const hints = z.array(z.string().trim().min(1).max(300)).max(10).default([]);
+const pct = z.number().min(0).max(100);
 /** En sak att hitta i find (items och decoys). */
 const findItem = z.object({
   name: z.string().trim().min(1).max(40),
@@ -143,6 +144,7 @@ const findItem = z.object({
   reply: str(400),
   sound: stepSound,
 });
+const options4 = z.array(z.string().trim().min(1).max(120)).min(2).max(4);
 
 /** En symbol (ikonnamn eller emoji) som en utmaning ger till kistans symbollås. Skickas först när utmaningen är löst. */
 const symbolKey = z.string().trim().min(1).max(40);
@@ -451,7 +453,9 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Figurens namn i replikrutan ('' = inget namn, som i lucka 6). */
     speaker: str(80),
     /** Klang: sonic = mjuk synton (standard, TARDIS), klocka = klockspel med anslag och efterklang. */
-    toneStyle: z.enum(['sonic', 'klocka']).default('sonic'),
+    toneStyle: z.enum(['sonic', 'klocka', 'ljud']).default('sonic'),
+    /** Reglagen när toneStyle är ljud (3–6): etikett, bild som studsar vid anslag och effekt ur EFFECTS. Annars tom. */
+    pads: z.array(z.object({ label: str(30), mediaId: media, sound: stepSound })).max(6).default([]),
     /** Meddelande vid fel ton ('' = standard "Frekvensen slog fel – försök igen!"). */
     wrongText: str(120),
     /** Effekter vid fel ton och efter en klarad omgång ('' = standard trott-pip/tardis-spakar, 'off' = inget). */
@@ -537,6 +541,88 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Granens ljus m.m. som tänds efter hand (som stage.lights): x/y i procent av bilden, c färg, s storlek. */
     lights: z.array(z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), c: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffd98a'), s: z.number().min(0.3).max(4).default(1) })).max(40).default([]),
     finale: z.boolean().default(false),
+    found: str(400),
+    button: str(60),
+  }),
+  /**
+   * Utforska (generellt): stegets bild med 2–10 platser (x/y = mitten i procent). Ett klick öppnar platsens samtal (text, samma
+   * format som conversation, med cast), spelar dess ljud och lägger ledtråden i listan. labels = namnen syns, annars "?" tills
+   * platsen besökts. När alla required är besökta kommer slutfrågan final (om den finns); utan fråga är steget klart då.
+   * Besökta platser sparas som delar (index), slutfrågan som del 10. Facit och platsernas innehåll skickas först när de besökts.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('explore'),
+    cast: castSchema,
+    places: z.array(z.object({ id, name: z.string().trim().min(1).max(40), mediaId: media, x: pct, y: pct, text: str(2000), sound: stepSound, clue: str(240), required: z.boolean().default(true) })).min(2).max(10),
+    labels: z.boolean().default(false),
+    final: z.object({ question: z.string().trim().min(1).max(300), options: choiceList, correct: z.number().int().min(0).max(4), wrong: str(300), right: str(300) }).nullable().default(null),
+    found: str(400),
+    button: str(60),
+  }),
+  /**
+   * Kastspel (generellt): en pendlande kraftmätare; klick eller mellanslag kastar. Kraften (0–100) skickas som part (index =
+   * nästa lyckade kast, svar = kraften). zone = fullträff, under from för kort (ny chans, ingenting förloras), över to för långt
+   * (räknas). Klart efter goal lyckade kast (0 = alla throws). items växlar bild mellan kasten (tom = itemMediaId).
+   */
+  z.object({
+    ...base,
+    kind: z.literal('toss'),
+    itemMediaId: media,
+    items: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media })).max(6).default([]),
+    throws: z.number().int().min(3).max(8).default(5),
+    goal: z.number().int().min(0).max(8).default(0),
+    zone: z.object({ from: z.number().min(1).max(99), to: z.number().min(2).max(100) }).default({ from: 55, to: 75 }),
+    lines: z
+      .object({ short: z.array(z.string().trim().min(1).max(200)).max(8).default([]), hit: z.array(z.string().trim().min(1).max(200)).max(8).default([]), long: z.array(z.string().trim().min(1).max(200)).max(8).default([]) })
+      .default({ short: [], hit: [], long: [] }),
+    sounds: z.object({ throw: stepSound, hit: stepSound, miss: stepSound }).default({ throw: '', hit: '', miss: '' }),
+    /** Längdenhet och längd vid full kraft (visas som resultat). */
+    unit: z.string().trim().max(20).default('meter'),
+    range: z.number().min(1).max(1000).default(50),
+    /** Mätarens fart 1–3. */
+    speed: z.number().int().min(1).max(3).default(2),
+    found: str(400),
+    button: str(60),
+  }),
+  /**
+   * Sortera på band (generellt): saker kommer en i taget på ett band (fast blandad ordning) och läggs i rätt låda (bins, 2–4).
+   * Klick (eller drag) på en låda skickas som part (index = sakens index, svar = lådans index). Fel: saken studsar tillbaka,
+   * ny chans (wrongLines). Facit (bin), reply och sound skickas först för sorterade saker. Klart när alla är sorterade.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('bins'),
+    bins: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media })).min(2).max(4),
+    items: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, bin: z.number().int().min(0).max(3), reply: str(300), sound: stepSound })).min(4).max(12),
+    wrongLines: z.array(z.string().trim().min(1).max(200)).max(8).default([]),
+    beltSound: stepSound,
+    found: str(400),
+    button: str(60),
+  }),
+  /**
+   * Känn igen melodin (generellt): omgångar där melodin (notes: [midi, slag][]) spelas i webbläsaren i klangen tone. Spelaren
+   * väljer rätt titel (part: index = omgång, svar = alternativ). Fel: ny chans (wrongLines, hint). Facit och reply skickas först
+   * när omgången är löst.
+   */
+  z.object({
+    ...base,
+    kind: z.literal('melody'),
+    tone: z.enum(['speldosa', 'orgel', 'pizzicato']).default('speldosa'),
+    rounds: z
+      .array(
+        z.object({
+          notes: z.array(z.tuple([z.number().int().min(24).max(108), z.number().min(0.25).max(8)])).min(2).max(32),
+          tempo: z.number().int().min(40).max(220).default(100),
+          options: options4,
+          correct: z.number().int().min(0).max(3),
+          reply: str(300),
+          hint: str(240),
+        }),
+      )
+      .min(1)
+      .max(6),
+    wrongLines: z.array(z.string().trim().min(1).max(200)).max(8).default([]),
     found: str(400),
     button: str(60),
   }),
@@ -735,6 +821,13 @@ export const adventureSchema = z.object({
     if (s.kind === 'potion' && s.answer.some((a) => !s.ingredients.some((i) => i.id === a))) issue('Trolldryckens recept använder en ingrediens som saknas');
     if (s.kind === 'spells' && s.rounds.some((r) => r.correct >= r.options.length)) issue('En trollformel har inget rätt svar');
     if (s.kind === 'guess' && s.cases.some((r) => r.correct >= s.people.length)) issue('En omgång i Vem är det? har inget rätt svar');
+    if (s.kind === 'explore' && (new Set(s.places.map((p) => p.id)).size !== s.places.length || !s.places.some((p) => p.required))) issue('Utforska behöver platser med olika id och minst en obligatorisk plats');
+    if (s.kind === 'explore' && s.final && s.final.correct >= s.final.options.length) issue('Slutfrågan i Utforska har inget rätt svar');
+    if (s.kind === 'toss' && s.zone.to <= s.zone.from) issue('Kastspelets fullträffszon måste sluta efter att den börjar');
+    if (s.kind === 'toss' && s.goal > s.throws) issue('Kastspelets mål är större än antalet kast');
+    if (s.kind === 'bins' && s.items.some((o) => o.bin >= s.bins.length)) issue('En sak på bandet har en låda som saknas');
+    if (s.kind === 'melody' && s.rounds.some((r) => r.correct >= r.options.length)) issue('En melodiomgång har inget rätt svar');
+    if (s.kind === 'sequence' && s.toneStyle === 'ljud' && (s.pads.length < 3 || s.sequences.some((q) => q.some((n) => n >= s.pads.length)))) issue('Tonsekvens med ljudreglage behöver 3–6 reglage som följderna rymmer');
     if (s.kind === 'map' && !s.places.some((p) => p.id === s.answer)) issue('Kartans gömställe finns inte bland platserna');
     if (s.kind === 'map' && s.unlock && s.unlock.correct >= s.unlock.options.length) issue('Kartans lösenord har inget rätt svar');
     if (s.kind === 'sorting' && s.prompts.some((q) => q.options.some((o) => !s.results.some((r) => r.id === o.result)))) issue('Ett svar hos sorteringshatten pekar på ett resultat som saknas');
@@ -828,6 +921,20 @@ function judge(data: AdventureData, step: Step, action: AdventureAction): boolea
   if (step.kind === 'memory') return action.type === 'answer' ? memorySolved(step, action.answer) : null;
   if (step.kind === 'guess') return action.type === 'part' && step.cases[action.index] ? action.answer === String(step.cases[action.index].correct) : null;
   if (step.kind === 'find') return action.type === 'part' && !!step.items[action.index] && action.answer === String(action.index) ? true : null;
+  if (step.kind === 'explore') {
+    if (action.type !== 'part') return null;
+    if (action.index === EXPLORE_FINAL) return step.final ? action.answer === String(step.final.correct) : null;
+    return !!step.places[action.index] && action.answer === String(action.index) ? true : null;
+  }
+  if (step.kind === 'toss') {
+    const power = Number(action.type === 'part' ? action.answer : NaN);
+    return action.type === 'part' && action.index < tossGoal(step) && Number.isFinite(power) && power >= 0 && power <= 100 ? power >= step.zone.from : null;
+  }
+  if (step.kind === 'bins') {
+    const bin = Number(action.type === 'part' ? action.answer : NaN);
+    return action.type === 'part' && !!step.items[action.index] && Number.isInteger(bin) && bin >= 0 && bin < step.bins.length ? step.items[action.index].bin === bin : null;
+  }
+  if (step.kind === 'melody') return action.type === 'part' && step.rounds[action.index] ? action.answer === String(step.rounds[action.index].correct) : null;
   if (step.kind === 'video') return asksQuestion(step) && action.type === 'answer' ? action.answer === String(step.correct) : null;
   if (!isChallenge(step)) return null;
   if (step.kind === 'potion') return action.type === 'arrange' ? action.order.length === step.answer.length && potionHits(step.answer, action.order) === step.answer.length : null;
@@ -848,8 +955,17 @@ function judge(data: AdventureData, step: Step, action: AdventureAction): boolea
   return step.answers.some((a) => sameAnswer(action.answer, a));
 }
 
+/** Utforskas slutfråga sparas som del 10 bland de besökta platserna (0–9). */
+const EXPLORE_FINAL = 10;
+/** Antal lyckade kast som krävs i kastspelet (0 = alla kast). */
+export const tossGoal = (s: { throws: number; goal: number }) => (s.goal > 0 ? Math.min(s.goal, s.throws) : s.throws);
 /** Spelsteg som klaras med Fortsätt när alla delar är lösta (del = index i parts). */
-const isPartGame = (s: Step) => s.kind === 'guess' || s.kind === 'find';
+const isPartGame = (s: Step) => s.kind === 'guess' || s.kind === 'find' || s.kind === 'explore' || s.kind === 'toss' || s.kind === 'bins' || s.kind === 'melody';
+type ExploreStep = Extract<Step, { kind: 'explore' }>;
+/** Alla obligatoriska platser besökta. */
+const exploreVisited = (s: ExploreStep, got: number[]) => s.places.every((o, i) => !o.required || got.includes(i));
+/** Utforska är klart: obligatoriska platser besökta och slutfrågan (om den finns) löst. */
+const exploreDone = (s: ExploreStep, got: number[]) => exploreVisited(s, got) && (!s.final || got.includes(EXPLORE_FINAL));
 
 type MemoryStep = Extract<Step, { kind: 'memory' }>;
 /** Minnespusslets brickor: position → brickans index i cards (varje bricka två gånger), i en fast blandad ordning. */
@@ -1063,6 +1179,35 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
     if (action.type === 'next' && step.items.every((_, i) => (p.parts[step.id] ?? []).includes(i)) && index < data.steps.length - 1) complete();
     return { progress: p, correct };
   }
+  if (step.kind === 'explore') {
+    // Besökta platser sparas som delar, slutfrågan som del 10 (först när alla obligatoriska platser är besökta).
+    const got = p.parts[step.id] ?? [];
+    let correct = judge(data, step, action);
+    if (correct !== null && action.type === 'part') {
+      if (action.index === EXPLORE_FINAL && !exploreVisited(step, got)) correct = null;
+      else if (!got.includes(action.index) && (action.index !== EXPLORE_FINAL || correct)) p.parts[step.id] = [...got, action.index];
+    }
+    if (action.type === 'next' && exploreDone(step, p.parts[step.id] ?? []) && index < data.steps.length - 1) complete();
+    return { progress: p, correct };
+  }
+  if (step.kind === 'toss') {
+    // Lyckade kast (fullträff eller för långt) sparas som delar i ordning; ett för kort kast ger bara en ny chans.
+    const got = p.parts[step.id] ?? [];
+    let correct = judge(data, step, action);
+    if (action.type === 'part' && correct !== null && action.index !== got.length) correct = null;
+    if (correct && action.type === 'part') p.parts[step.id] = [...got, action.index];
+    if (action.type === 'next' && (p.parts[step.id] ?? []).length >= tossGoal(step) && index < data.steps.length - 1) complete();
+    return { progress: p, correct };
+  }
+  if (step.kind === 'bins' || step.kind === 'melody') {
+    // Sorterade saker respektive lösta melodier sparas som delar. Steget klaras med Fortsätt.
+    const got = p.parts[step.id] ?? [];
+    const correct = judge(data, step, action);
+    if (correct && action.type === 'part' && !got.includes(action.index)) p.parts[step.id] = [...got, action.index];
+    const total = step.kind === 'bins' ? step.items.length : step.rounds.length;
+    if (action.type === 'next' && Array.from({ length: total }, (_, i) => i).every((i) => (p.parts[step.id] ?? []).includes(i)) && index < data.steps.length - 1) complete();
+    return { progress: p, correct };
+  }
   if (step.kind === 'sorting' && action.type === 'answer') {
     const a = sortingAnswers(step, action.answer);
     if (a) p.parts[step.id] = a;
@@ -1168,6 +1313,14 @@ export function testSolution(data: AdventureData, step: Step): Record<string, un
       return { cases: step.cases.map((r) => r.correct) };
     case 'find':
       return { items: step.items.map((_, i) => i) };
+    case 'explore':
+      return { places: step.places.map((_, i) => i), final: step.final ? step.final.correct : null };
+    case 'toss':
+      return { throws: Array.from({ length: tossGoal(step) }, () => Math.round((step.zone.from + step.zone.to) / 2)) };
+    case 'bins':
+      return { bins: step.items.map((o) => o.bin) };
+    case 'melody':
+      return { rounds: step.rounds.map((r) => r.correct) };
     case 'sequence':
       return { answer: sequenceAnswer(step) };
     case 'video':
@@ -1267,6 +1420,79 @@ export function resetStep(data: AdventureData, progress: Progress, stepId: strin
   return p;
 }
 
+// ---- Öppningsstatus i admin: slutförd lucka och Öppna och slutför ----
+
+/**
+ * Om äventyret är slutfört: belöningssteget är nått, eller (utan belöningssteg) sista steget är aktuellt, dvs. alla
+ * steg före det är klara. Samma gräns som avgör om belöningen syns och kan markeras som använd (rewardReached).
+ */
+export function adventureCompleted(data: AdventureData, progress: Progress) {
+  if (!data.steps.length) return true;
+  if (data.steps.some((s) => s.kind === 'reward')) return rewardReached(data, progress);
+  return data.steps.slice(0, -1).every((s) => progress.done.includes(s.id));
+}
+
+/** Handlingarna som löser ett steg med dess rätta lösning, samma som stegets vy skickar (och testverktygens Slutför). */
+function solvingActions(data: AdventureData, step: Step, progress: Progress): AdventureAction[] {
+  const id = step.id;
+  const s = testFillable(step) ? testSolution(data, step) : null;
+  if (s) {
+    switch (step.kind) {
+      case 'rebus':
+      case 'sequence':
+        return [{ type: 'answer', stepId: id, answer: String(s.answer) }];
+      case 'puzzle':
+      case 'potion':
+        return [{ type: 'arrange', stepId: id, order: s.order as string[] }];
+      case 'logic':
+        return [{ type: 'logic', stepId: id, rows: s.rows as string[][] }];
+      case 'chest': {
+        const code = s.code as number[];
+        return [{ type: 'answer', stepId: id, answer: step.lock ? code.map((i) => step.lock!.options[i]).join(LOCK_SEPARATOR) : code.join('') }];
+      }
+      case 'spells':
+        return (s.rounds as number[]).map((c, index) => ({ type: 'part', stepId: id, index, answer: String(c) }));
+      case 'map':
+        return [
+          ...(s.unlock === null ? [] : [{ type: 'part' as const, stepId: id, index: -1, answer: String(s.unlock) }]),
+          step.route.length ? { type: 'arrange' as const, stepId: id, order: step.route } : { type: 'choose' as const, stepId: id, place: step.answer },
+        ];
+      case 'memory':
+        return [{ type: 'answer', stepId: id, answer: (s.pairs as number[][]).map((p) => p.join('-')).join(',') }];
+      case 'video':
+        return [{ type: 'answer', stepId: id, answer: String(s.correct) }];
+      case 'quiz':
+        // Bara obesvarade frågor: redan givna svar (även fel) ligger kvar.
+        return step.questions.filter((q) => progress.quiz.answers[q.id] === undefined).map((q) => ({ type: 'pick', stepId: id, questionId: q.id, option: q.correct }));
+    }
+  }
+  if (step.kind === 'guess') return [...step.cases.map((r, index) => ({ type: 'part' as const, stepId: id, index, answer: String(r.correct) })), { type: 'next' as const, stepId: id }];
+  if (step.kind === 'find') return [...step.items.map((_, index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), { type: 'next' as const, stepId: id }];
+  if (step.kind === 'explore') return [...step.places.map((_, index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), ...(step.final ? [{ type: 'part' as const, stepId: id, index: EXPLORE_FINAL, answer: String(step.final.correct) }] : []), { type: 'next' as const, stepId: id }];
+  if (step.kind === 'toss') return [...(s!.throws as number[]).map((power, index) => ({ type: 'part' as const, stepId: id, index, answer: String(power) })), { type: 'next' as const, stepId: id }];
+  if (step.kind === 'bins') return [...step.items.map((o, index) => ({ type: 'part' as const, stepId: id, index, answer: String(o.bin) })), { type: 'next' as const, stepId: id }];
+  if (step.kind === 'melody') return [...step.rounds.map((r, index) => ({ type: 'part' as const, stepId: id, index, answer: String(r.correct) })), { type: 'next' as const, stepId: id }];
+  // Ett val som inte är gjort blir det första alternativet, så att {val} i belöningen får ett värde.
+  if (step.kind === 'choice' && !(progress.parts[id] ?? []).length) return [{ type: 'answer', stepId: id, answer: '0' }, { type: 'next', stepId: id }];
+  return [{ type: 'next', stepId: id }];
+}
+
+/**
+ * Admins Öppna och slutför: äventyret förs fram till belöningssteget (utan belöningssteg till sista steget) som om
+ * mottagaren hade löst varje återstående steg med rätt lösning, genom samma applyAction som vanliga svar. Befintliga
+ * framsteg behålls: klarade steg, svar, val, ledtrådar och testmarkeringen ändras inte. Inlösen registreras aldrig här.
+ * Ett steg som ändå inte går vidare (t.ex. ett quizresultat under gränsen efter tidigare fel svar) räknas som klart.
+ */
+export function completeAdventure(data: AdventureData, progress: Progress): Progress {
+  let p = structuredClone(progress);
+  for (let guard = 0; guard < data.steps.length * 2 + 4 && !adventureCompleted(data, p); guard++) {
+    const step = data.steps[currentIndex(data, p)];
+    for (const action of solvingActions(data, step, p)) p = applyAction(data, p, action, () => 0).progress;
+    if (!p.done.includes(step.id)) p.done.push(step.id);
+  }
+  return p;
+}
+
 /** Det senast gjorda valet i luckan (valsteget), för {val} i belöningen. */
 function chosenLabel(data: AdventureData, progress: Progress) {
   for (const s of [...data.steps].reverse()) {
@@ -1306,6 +1532,35 @@ function stepView(data: AdventureData, step: Step, progress: Progress, redeemed:
     const solved = progress.parts[step.id] ?? [];
     // Facit, avslöjandets text, bild och ljud skickas först när omgången är löst.
     return { ...step, done, cases: step.cases.map((r, i) => (done || solved.includes(i) ? r : { clues: r.clues, correct: null, reply: '', mediaId: null, sound: '', motion: r.motion })) };
+  }
+  if (step.kind === 'explore') {
+    const { places, final, ...rest } = step;
+    const got = done ? [...places.keys(), ...(final ? [EXPLORE_FINAL] : [])] : (progress.parts[step.id] ?? []);
+    const solved = got.includes(EXPLORE_FINAL);
+    // Platsernas namn (utan labels), samtal, ljud och ledtrådar skickas först för besökta platser; frågan först när platserna är besökta.
+    return {
+      ...rest,
+      done,
+      got: got.filter((i) => i !== EXPLORE_FINAL),
+      spots: places.map((o, i) => (got.includes(i) ? o : { ...o, name: step.labels ? o.name : '', text: '', sound: '', clue: '' })),
+      finalQ: final && (done || exploreVisited(step, got)) ? { question: final.question, options: final.options, correct: solved ? final.correct : null, wrong: final.wrong, right: solved ? final.right : '' } : null,
+    };
+  }
+  if (step.kind === 'toss') {
+    // I vyn heter bilderna things och replikerna quips (items och lines används av andra stegtyper).
+    const { items, lines, ...rest } = step;
+    return { ...rest, done, got: done ? Array.from({ length: tossGoal(step) }, (_, i) => i) : (progress.parts[step.id] ?? []), goal: tossGoal(step), things: items, quips: lines };
+  }
+  if (step.kind === 'bins') {
+    const { items, ...rest } = step;
+    const got = done ? items.map((_, i) => i) : (progress.parts[step.id] ?? []);
+    // Banans ordning är fast och blandad; vilken låda en sak hör till skickas först när den är sorterad.
+    return { ...rest, done, got, belt: displayOrder(items.length, `${step.id}:bins`), things: items.map((o, i) => (got.includes(i) ? o : { ...o, bin: null, reply: '', sound: '' })) };
+  }
+  if (step.kind === 'melody') {
+    const { rounds, ...rest } = step;
+    const got = done ? rounds.map((_, i) => i) : (progress.parts[step.id] ?? []);
+    return { ...rest, done, got, tunes: rounds.map((r, i) => (got.includes(i) ? r : { ...r, correct: null, reply: '' })) };
   }
   if (step.kind === 'find') {
     const { items, ...rest } = step;
@@ -1496,8 +1751,12 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'guess') for (const o of [...s.people, ...s.cases]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'find') for (const o of [...s.items, ...s.decoys]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'find' && s.glowMediaId) out.push({ id: s.glowMediaId, kind: 'image' });
+    if (s.kind === 'explore') for (const o of s.places) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
+    if (s.kind === 'toss') for (const id of [s.itemMediaId, ...s.items.map((o) => o.mediaId)]) if (id) out.push({ id, kind: 'image' });
+    if (s.kind === 'bins') for (const o of [...s.bins, ...s.items]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
+    if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'video') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
-    if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
+    if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle' || s.kind === 'explore') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
     if (s.kind === 'story') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
     if (s.kind === 'reward') for (const id of stageMedia(s.greeting?.stage)) out.push({ id, kind: 'image' });

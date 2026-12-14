@@ -992,3 +992,116 @@
     animation: none;
   }
 }
+
+/* Parpusslets vyvariant house: platserna är våningar i ett högt hus, första paret överst. Figuren (figureMediaId) står
+   bredvid huset på desktop och ovanför på mobil. Bara layout; färger via --house-* (faller tillbaka på --shelf-*). */
+.house-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: start;
+  gap: var(--step-gap, 20px);
+  width: 100%;
+}
+.house-layout__figure {
+  width: auto;
+  max-width: min(100%, 14rem);
+  max-height: 22dvh;
+  object-fit: contain;
+}
+.house-puzzle {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 26rem);
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--house-bg, var(--shelf-bg, rgba(40, 22, 12, 0.5)));
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3);
+}
+.house-puzzle > li {
+  min-width: 0;
+}
+.house-slot {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  grid-template-areas: 'img name' 'img who';
+  align-items: center;
+  column-gap: 0.8rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 2px dashed var(--house-line, var(--shelf-line, rgba(255, 240, 210, 0.6)));
+  border-radius: var(--ds-radius-sm, 10px);
+  background: var(--house-slot-bg, var(--shelf-slot-bg, rgba(20, 10, 4, 0.35)));
+  color: var(--house-fg, var(--shelf-fg, #fff6e4));
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+}
+.house-slot:disabled {
+  cursor: default;
+}
+.house-slot.is-target {
+  border-color: var(--house-glow, var(--shelf-glow, #ffcf6b));
+  animation: shelf-beckon 1.4s ease-in-out infinite alternate;
+}
+.house-slot.is-filled {
+  border-style: solid;
+  border-color: var(--house-glow, var(--shelf-glow, #ffcf6b));
+  background: var(--house-filled-bg, var(--shelf-filled-bg, rgba(255, 246, 225, 0.94)));
+  color: var(--house-filled-fg, var(--shelf-filled-fg, #2a1608));
+}
+.house-slot__img {
+  grid-area: img;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.house-slot__img--empty {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--house-line, var(--shelf-line, rgba(255, 240, 210, 0.6)));
+  font-weight: 700;
+  opacity: 0.8;
+}
+.house-slot__name {
+  grid-area: name;
+  font-size: var(--ds-fs-label, 0.875rem);
+  opacity: 0.85;
+}
+.house-slot__who {
+  grid-area: who;
+  min-width: 0;
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: normal;
+}
+.house-slot:not(.is-filled) .house-slot__who {
+  font-weight: 400;
+  font-style: italic;
+}
+@media (min-width: 768px) {
+  .house-layout {
+    grid-template-columns: auto minmax(0, 26rem);
+    justify-content: center;
+    align-items: center;
+    column-gap: var(--ds-space-5, 24px);
+  }
+  .house-layout__figure {
+    max-width: 16rem;
+    max-height: 36dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-slot,
+  .house-slot.is-target {
+    animation: none;
+    transition: none;
+  }
+}

@@ -21,6 +21,8 @@ import {
   sortDoorsByDate,
   themeSchema,
   houseFor,
+  completeDoorAdventures,
+  completionStatus,
 } from '../services/calendars.js';
 import type { BlockRow, CalendarRow, DoorRow } from '../services/rows.js';
 import { actionSchema, adventureView, applyAction, emptyProgress, progressSchema, readAdventure } from '../services/adventure.js';
@@ -430,9 +432,9 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
   const isRecipient = (calendarId: string, ownerId: string, userId: string) =>
     !!one(
       ctx.db,
-      `SELECT 1 FROM users u WHERE u.id = ? AND u.owner_id = ? AND u.id IN (
+      `SELECT 1 FROM users u WHERE u.id = ? AND u.owner_id = ? AND (u.role = 'admin' OR u.id IN (
          SELECT user_id FROM calendar_assignments WHERE calendar_id = ? AND user_id IS NOT NULL
-         UNION SELECT gm.user_id FROM calendar_assignments x JOIN group_members gm ON gm.group_id = x.group_id WHERE x.calendar_id = ?)`,
+         UNION SELECT gm.user_id FROM calendar_assignments x JOIN group_members gm ON gm.group_id = x.group_id WHERE x.calendar_id = ?))`,
       userId, ownerId, calendarId, calendarId,
     );
 
@@ -440,7 +442,9 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
    * Ändrar öppningsstatus för flera mottagare och luckor samtidigt.
    * - unlock: låser upp framtida luckor i förväg (luckor vars datum passerat är redan öppningsbara).
    * - lock:   tar bort förtida upplåsning. Framtida luckor markeras då också som ej öppnade.
-   * - open:   markerar som öppnad. Framtida luckor låses då upp, eftersom innehållet blir läsbart.
+   * - open:   markerar som öppnad (Bara öppna). Framtida luckor låses då upp, eftersom innehållet blir läsbart.
+   * - complete: som open, och luckans äventyr slutförs så att belöningen syns (Öppna och slutför). Befintliga framsteg
+   *           behålls; ingen inlösen registreras och testmarkeringen ändras inte.
    * - unopen: markerar som ej öppnad; med reset tas även äventyrsframsteg och "Använt" bort.
    */
   r.post('/:id/progress', (req, res) => {
@@ -448,7 +452,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
     const b = parseBody(
       z.object({
-        action: z.enum(['unlock', 'lock', 'open', 'unopen']),
+        action: z.enum(['unlock', 'lock', 'open', 'complete', 'unopen']),
         userIds: z.array(z.string().max(64)).min(1).max(200),
         doorIds: z.array(z.string().max(64)).min(1).max(200),
         reset: z.boolean().default(false),
@@ -484,6 +488,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
               if (future) unopen(userId, door.id, false);
               break;
             case 'open':
+            case 'complete':
               if (future) unlock(userId, door.id);
               run(
                 ctx.db,
@@ -491,6 +496,7 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
                  VALUES (?, ?, ?, ?, ?, 1)`,
                 userId, door.id, cal.id, at, at,
               );
+              if (b.action === 'complete') completeDoorAdventures(ctx.db, cal.id, userId, door.id);
               break;
             case 'unopen':
               unopen(userId, door.id, b.reset);
@@ -505,12 +511,13 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
   r.get('/:id/progress', (req, res) => {
     const a = auth(req);
     const cal = getOwnedCalendar(ctx.db, a, param(req, 'id'));
-    const recipients = all<{ id: string; display_name: string; active: number }>(
+    // Mottagarna och ägarens administratörer: administratörer ser och öppnar kalendern utan att vara tilldelade.
+    const recipients = all<{ id: string; display_name: string; active: number; role: string }>(
       ctx.db,
-      `SELECT DISTINCT u.id, u.display_name, u.active FROM users u WHERE u.owner_id = ? AND u.id IN (
+      `SELECT DISTINCT u.id, u.display_name, u.active, u.role FROM users u WHERE u.owner_id = ? AND (u.role = 'admin' OR u.id IN (
          SELECT user_id FROM calendar_assignments WHERE calendar_id = ? AND user_id IS NOT NULL
          UNION SELECT gm.user_id FROM calendar_assignments x JOIN group_members gm ON gm.group_id = x.group_id WHERE x.calendar_id = ?
-       ) ORDER BY u.display_name COLLATE NOCASE`,
+       )) ORDER BY u.role <> 'admin', u.display_name COLLATE NOCASE`,
       a.user.ownerId, cal.id, cal.id,
     );
     const openings = all<{ user_id: string; door_id: string; first_opened_at: string; open_count: number }>(
@@ -533,9 +540,17 @@ export function adminCalendarRoutes(ctx: Ctx): Router {
        WHERE d.calendar_id = ? AND json_valid(p.progress) AND json_extract(p.progress, '$.test') = 1`,
       cal.id,
     );
+    // Slutförda luckor: äventyret är slutfört. Luckor utan äventyr (inte i adventureDoors) räknas som slutförda när de är öppnade.
+    const completion = completionStatus(ctx.db, cal.id, recipients.map((u) => u.id));
     res.json({
       today: todayIn(ctx.now(), cal.timezone),
+      adventureDoors: completion.adventureDoors,
       recipients: recipients.map((u) => ({
+        completedDoors: completion.completed.get(u.id) ?? [],
+        /** Luckor med sparade äventyrsframsteg (finns kvar efter Markera som ej öppnad, tas bort av börja om). */
+        startedDoors: completion.started.get(u.id) ?? [],
+        /** Administratör: ingen datumspärr (alla luckor kan öppnas), visas först. */
+        admin: u.role === 'admin',
         testTools: testers.has(u.id),
         testedDoors: tested.filter((x) => x.user_id === u.id).map((x) => x.door_id),
         id: u.id,

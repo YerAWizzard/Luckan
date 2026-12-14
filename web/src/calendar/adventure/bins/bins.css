@@ -1,0 +1,164 @@
+/* Sortera på band (stegtypen bins, Bins.tsx): ett rörligt band (mönster som glider, ingen figur) och lådor att klicka på.
+   Temat byter färger via --bins-accent, --bins-fg, --bins-paper, --bins-ink, --bins-belt och --bins-title-font. */
+.adventure .adventure__step.adventure__step--bins {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+.bins-belt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(120px, 22dvh, 180px);
+  margin: var(--step-gap, 20px) auto 0;
+  width: min(100%, 44rem);
+  overflow: hidden;
+  border: 2px solid var(--bins-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--bins-paper, #0b1626);
+}
+/* Bandet: ränder som glider åt höger. */
+.bins-belt__band {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 26%;
+  background: repeating-linear-gradient(90deg, var(--bins-belt, #4a3b2a) 0 28px, color-mix(in srgb, var(--bins-belt, #4a3b2a) 70%, #000) 28px 56px);
+  background-size: 56px 100%;
+  animation: bins-belt 1.6s linear infinite;
+}
+.bins-belt.is-idle .bins-belt__band {
+  animation: none;
+}
+@keyframes bins-belt {
+  to {
+    background-position-x: 56px;
+  }
+}
+.bins-item {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 11rem;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--bins-fg, #fff6e1);
+  color: var(--bins-ink, #2a2119);
+  font-size: var(--ds-fs-label, 0.875rem);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  cursor: grab;
+  animation: bins-arrive 0.9s ease-out backwards;
+}
+.bins-item img {
+  width: clamp(48px, 10dvh, 80px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.bins-item.is-bounce {
+  animation: bins-bounce 0.6s ease-out;
+}
+.bins-item.is-in {
+  animation: bins-in 0.7s ease-in forwards;
+}
+.bins-item.is-test-answer {
+  outline: 3px solid var(--bins-accent, #f0b84e);
+}
+@keyframes bins-arrive {
+  from {
+    translate: -60vw 0;
+    opacity: 0.4;
+  }
+}
+@keyframes bins-bounce {
+  25% {
+    translate: 0 40px;
+  }
+  50% {
+    translate: 0 -10px;
+    rotate: -6deg;
+  }
+  75% {
+    translate: 0 4px;
+    rotate: 4deg;
+  }
+}
+@keyframes bins-in {
+  to {
+    translate: var(--bin-x, 0) 140px;
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.bins-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--ds-gap, 16px);
+  width: min(100%, 44rem);
+  margin: var(--step-gap, 20px) auto 0;
+}
+.bins-box {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: max(44px, 6.5rem);
+  padding: 10px;
+  border: 3px solid var(--bins-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--bins-paper, #0b1626);
+  color: var(--bins-fg, #fff6e1);
+  font: inherit;
+  font-family: var(--bins-title-font, inherit);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.bins-box:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.bins-box:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--bins-accent, #f0b84e) 28%, var(--bins-paper, #0b1626));
+  transform: translateY(-3px);
+}
+.bins-box:focus-visible {
+  outline: 3px solid var(--bins-fg, #fff6e1);
+  outline-offset: 2px;
+}
+.bins-box img {
+  width: clamp(48px, 9dvh, 76px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.bins-box span {
+  font-size: var(--ds-fs-link, 1rem);
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.bins-msg {
+  display: grid;
+  align-content: start;
+  min-height: 5.5rem;
+  margin-top: var(--step-gap, 20px);
+}
+.bins-msg > * {
+  margin-block: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bins-belt__band,
+  .bins-item,
+  .bins-item.is-bounce,
+  .bins-item.is-in {
+    animation: none;
+  }
+  .bins-item.is-in {
+    opacity: 0;
+  }
+  .bins-box {
+    transition: none;
+  }
+}

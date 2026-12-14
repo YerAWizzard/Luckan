@@ -4,7 +4,7 @@ import { all, one, run, tx } from '../db/index.js';
 import { newId } from '../lib/crypto.js';
 import { addDays, addYears, daysBetween } from '../lib/dates.js';
 import { blockForAdmin, blockForRecipient, blockMediaIds, type ParsedBlock } from './blocks.js';
-import { adventureView, emptyProgress, houseOf, progressSchema, readAdventure, usesHouse, type AdventureData, type House, type Progress } from './adventure.js';
+import { adventureCompleted, adventureView, completeAdventure, emptyProgress, houseOf, progressSchema, readAdventure, usesHouse, type AdventureData, type House, type Progress } from './adventure.js';
 import { DEFAULT_ASPECT, defaultPositions } from './layout.js';
 import type { BlockRow, CalendarRow, DoorRow } from './rows.js';
 import { loadMediaRefs, parseJson } from './rows.js';
@@ -161,6 +161,46 @@ export function loadProgress(db: DB, userId: string, blockId: string): Progress 
   const row = one<{ progress: string }>(db, 'SELECT progress FROM adventure_progress WHERE user_id = ? AND block_id = ?', userId, blockId);
   const parsed = progressSchema.safeParse(row ? parseJson(row.progress, {}) : {});
   return parsed.success ? parsed.data : emptyProgress();
+}
+
+/** Kalenderns äventyrsblock (luckans id och data), för Öppningsstatus i admin. */
+function adventureBlocks(db: DB, calendarId: string, doorId?: string) {
+  return all<{ id: string; door_id: string; data: string }>(
+    db,
+    `SELECT b.id, b.door_id, b.data FROM content_blocks b JOIN doors d ON d.id = b.door_id
+     WHERE d.calendar_id = ? AND b.type = 'adventure' ${doorId ? 'AND d.id = ?' : ''}`,
+    ...(doorId ? [calendarId, doorId] : [calendarId]),
+  );
+}
+
+/**
+ * Slutförda luckor per mottagare: luckor med äventyr där alla äventyr är slutförda (adventureCompleted), oavsett om
+ * luckan räknas som öppnad. started: luckor där mottagaren har sparade framsteg i något äventyr. adventureDoors är luckorna som har äventyr; övriga luckor räknas som slutförda när de är
+ * öppnade (det avgör klienten).
+ */
+export function completionStatus(db: DB, calendarId: string, userIds: string[]) {
+  const blocks = adventureBlocks(db, calendarId).map((b) => ({ ...b, adventure: readAdventure(parseJson(b.data, {})) }));
+  const adventureDoors = [...new Set(blocks.map((b) => b.door_id))];
+  const completed = new Map<string, string[]>();
+  const started = new Map<string, string[]>();
+  for (const userId of userIds) {
+    const progress = blocks.map((b) => ({ door: b.door_id, adventure: b.adventure, p: loadProgress(db, userId, b.id) }));
+    const open = new Set(progress.filter((x) => !adventureCompleted(x.adventure, x.p)).map((x) => x.door));
+    completed.set(userId, adventureDoors.filter((d) => !open.has(d)));
+    // Sparade framsteg (klarade steg, svar eller lösta delar) finns kvar även när luckan markeras som ej öppnad.
+    const has = (p: Progress) => p.done.length > 0 || Object.keys(p.quiz.answers).length > 0 || Object.keys(p.parts).length > 0;
+    started.set(userId, [...new Set(progress.filter((x) => has(x.p)).map((x) => x.door))]);
+  }
+  return { adventureDoors, completed, started };
+}
+
+/** Admins Öppna och slutför: luckans alla äventyr slutförs för mottagaren (completeAdventure). Inlösen rörs inte. */
+export function completeDoorAdventures(db: DB, calendarId: string, userId: string, doorId: string) {
+  for (const b of adventureBlocks(db, calendarId, doorId)) {
+    const adventure = readAdventure(parseJson(b.data, {}));
+    const before = loadProgress(db, userId, b.id);
+    if (!adventureCompleted(adventure, before)) saveProgress(db, userId, b.id, completeAdventure(adventure, before));
+  }
 }
 
 export function saveProgress(db: DB, userId: string, blockId: string, progress: Progress) {

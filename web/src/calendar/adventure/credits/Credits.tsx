@@ -147,6 +147,11 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'krampus') out.push(...krampusCredits(step));
   if (theme === 'lucia') out.push(...luciaCredits(step));
   if (theme === 'kattjul') out.push(...kattjulCredits(step));
+  // Lucka 16–20: tomma poster tills luckans byggare lägger in upphovet (typsnitt väljs senare).
+  if (theme === 'burrow') out.push(...burrowCredits(step));
+  if (theme === 'dickens') out.push(...dickensCredits(step));
+  if (theme === 'cartoon') out.push(...cartoonCredits(step));
+  if (theme === 'nightmare') out.push(...nightmareCredits(step));
   if (theme === 'hogwarts') out.push(...hp10Credits(step));
   if (step.kind === 'video' && step.videoId) {
     const svt = step.provider === 'svtplay';
@@ -474,6 +479,11 @@ const KJ_MEDIA: Record<string, Credit[]> = {
   Kj14PyntFlinga: [KJ_HALM('Straw_Yule_ornament_-_snowflake_-_9905_1.jpg', 'Halmflinga')],
   ...Object.fromEntries(['Pelle', 'Maja', 'Trion', 'PPelle', 'PMaja', 'PMans', 'PBillBull'].map((k) => [`Kj14${k}`, [KJ_BAKSIDA]])),
 };
+/** Burrow (lucka 16), Dickens (17), Cartoon (19) och Nightmare (20): upphovet till bilder, ljud och typsnitt läggs in av luckans byggare. */
+const burrowCredits = (_step: AdventureStepView): Credit[] => [];
+const dickensCredits = (_step: AdventureStepView): Credit[] => [];
+const cartoonCredits = (_step: AdventureStepView): Credit[] => [];
+const nightmareCredits = (_step: AdventureStepView): Credit[] => [];
 function kattjulCredits(step: AdventureStepView): Credit[] {
   const ids = [step.mediaId, step.backdropMediaId, step.giftMediaId, ...(step.stage?.effects ?? []).map((e) => e.mediaId), ...(step.stage?.actors ?? []).map((a) => a.mediaId), ...(step.people ?? []).map((p) => p.mediaId), step.kind === 'quiz' ? 'Kj14PMaja' : null];
   return [...new Set(ids.flatMap((id) => (id && KJ_MEDIA[id]) || []))].concat(LU_FONT);

@@ -437,6 +437,7 @@ tr.is-inactive,
 .progress {
   border-collapse: collapse;
   font-size: 0.85rem;
+  user-select: none; /* dragmarkering av rutor */
 }
 .progress th,
 .progress td {
@@ -448,10 +449,89 @@ tr.is-inactive,
 .progress th[scope='row'] {
   text-align: left;
 }
-.progress td.is-opened {
-  background: #dff3e6;
-  color: var(--ok);
+/* Öppningsstatus: slutförd (grön), pågår (grön kontur), öppnad och ej slutförd (amber varning). */
+.progress td.is-completed,
+.progress__swatch.is-completed {
+  background: #2f7a4b;
+  color: #fff;
   font-weight: 700;
+}
+.progress td.is-started,
+.progress__swatch.is-started {
+  background: #e3f4e9;
+  color: #1f5c37;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #9fd5b3;
+}
+/* Markerad ruta: mörk text på den ljusröda markeringen, även i mörkgröna rutor. */
+.progress td .progress__cell.is-selected {
+  color: var(--ink);
+}
+.progress td.is-unfinished,
+.progress__swatch.is-unfinished {
+  background: var(--msg-warning-bg, #f6d77a);
+  color: var(--msg-warning-fg, #2a1d05);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--msg-warning-line, #b98a2c);
+}
+.progress__warn {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--msg-warning-line, #b98a2c);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  vertical-align: 1px;
+}
+.progress__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.progress__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.progress__swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+/* Administratörens rad: ljusblå bakgrund där rutan inte har en statusfärg. */
+.progress tr.is-admin > :is(th, td:not([class]), td.is-openable),
+.progress__swatch.is-admin {
+  background: #eaf1fb;
+}
+/* Oöppnad lucka med sparade framsteg (Markera som ej öppnad behåller dem): streckad kontur och grå symbol. */
+.progress td.has-kept .progress__cell,
+.progress__swatch.has-kept {
+  outline: 2px dashed #8fa3b8;
+  outline-offset: -5px;
+}
+.progress__kept {
+  color: #5b6b7c;
+  font-weight: 700;
+}
+/* Testarmärket under namnet, på egen rad i namncellen (låg tidigare över räknaren i kolumnen Öppnade). */
+.progress__test {
+  display: block;
+  padding: 0 0.35rem 0.2rem;
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 .progress td:has(.progress__cell) {

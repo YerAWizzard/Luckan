@@ -1,0 +1,217 @@
+/* Tema "nightmare" (lucka 20): nattsvart, månskensgult, spöklila och kall grön. Rutan är djupt svart med en tunn lila glödkant.
+   Steg vars id börjar med ct- (Christmas Town) byter palett till varma färger: rött, grönt, guld och glödande orange, så att
+   övergången från mardröm till jul syns i samma tema. Typsnitt väljs senare: sätt --theme-title-font och --theme-body-font
+   (fallback Georgia). Bara färger, typsnitt, ramar och ljus; mått kommer från designsystemet. */
+.adventure--nightmare {
+  --nm-night: #07060d;
+  --nm-panel: #14102a;
+  --nm-panel-deep: #0b0919;
+  --nm-moon: #f1e18a;
+  --nm-ghost: #9b82d4;
+  --nm-ghost-line: rgba(155, 130, 212, 0.7);
+  --nm-green: #2f8f7a;
+  --nm-green-dark: #1c5a4c;
+  --nm-text: #ebe8f7;
+  --nm-ink: #151226;
+  --nm-glow: rgba(155, 130, 212, 0.28);
+  --nm-title: var(--theme-title-font, Georgia, 'Times New Roman', serif);
+  --nm-body: var(--theme-body-font, Georgia, 'Times New Roman', serif);
+  --nm-btn-bg: linear-gradient(var(--nm-green), var(--nm-green-dark));
+  --nm-btn-border: var(--nm-moon);
+  --nm-btn-fg: #fff;
+  --ah-gold: var(--nm-moon);
+  --ds-voucher-footer-bg: rgba(11, 9, 25, 0.94);
+  /* Meddelanden: ljus text på mörka fält (över 7:1), mörkt bläck på ljusa (över 10:1). */
+  --msg-ok-fg: #e9fff6;
+  --msg-ok-bg: var(--nm-green-dark);
+  --msg-ok-line: #7fd6bd;
+  --msg-error-fg: #ffe8ea;
+  --msg-error-bg: #5a1230;
+  --msg-error-line: #e08aa5;
+  --msg-hint-fg: var(--nm-ink);
+  --msg-hint-bg: #e8e0ff;
+  --msg-hint-line: var(--nm-ghost);
+  --msg-warning-fg: var(--nm-ink);
+  --msg-warning-bg: var(--nm-moon);
+  --msg-warning-line: #a8941f;
+  --msg-font: var(--nm-body);
+  --lifeline-count-bg: var(--nm-moon);
+  --lifeline-count-fg: var(--nm-night);
+  --guess-accent: var(--nm-moon);
+  --guess-fg: var(--nm-text);
+  --guess-paper: #e8e0ff;
+  --guess-ink: var(--nm-ink);
+  --guess-title-font: var(--nm-title);
+  --find-accent: var(--nm-ghost);
+  --find-glow: #cfc0ff;
+  --find-fg: var(--nm-text);
+  --find-paper: var(--nm-night);
+  --find-title-font: var(--nm-title);
+  --explore-accent: var(--nm-ghost);
+  --explore-fg: var(--nm-text);
+  --explore-paper: var(--nm-night);
+  --explore-paper-light: #e8e0ff;
+  --explore-ink: var(--nm-ink);
+  --explore-title-font: var(--nm-title);
+  --toss-accent: var(--nm-ghost);
+  --toss-fg: var(--nm-text);
+  --toss-ink: var(--nm-ink);
+  --toss-paper: var(--nm-night);
+  --toss-title-font: var(--nm-title);
+  --bins-accent: var(--nm-ghost);
+  --bins-fg: var(--nm-text);
+  --bins-ink: var(--nm-ink);
+  --bins-paper: var(--nm-night);
+  --bins-belt: #3a3358;
+  --bins-title-font: var(--nm-title);
+  --melody-accent: var(--nm-moon);
+  --melody-fg: var(--nm-text);
+  --melody-paper: var(--nm-night);
+  --melody-title-font: var(--nm-title);
+  --shelf-bg: rgba(7, 6, 13, 0.6);
+  --shelf-plank: #3a3358;
+  --shelf-line: rgba(155, 130, 212, 0.7);
+  --shelf-slot-bg: rgba(20, 16, 42, 0.7);
+  --shelf-fg: var(--nm-text);
+  --shelf-glow: var(--nm-moon);
+  --shelf-filled-bg: #e8e0ff;
+  --shelf-filled-fg: var(--nm-ink);
+  --shelf-no-bg: var(--nm-green-dark);
+  --shelf-no-fg: #fff;
+  --seq-c-0: #f1e18a;
+  --seq-c-1: #5fd0b3;
+  --seq-c-2: #e07a9e;
+  --seq-c-3: #e8e0ff;
+  --seq-c-4: #9b82d4;
+  --seq-c-5: #e8a04f;
+  background: var(--nm-night);
+  font-family: var(--nm-body);
+}
+/* Christmas Town: samma tema, varm palett (steg-id som börjar med ct-). */
+.adventure--nightmare[data-step^='ct-'] {
+  --nm-night: #2a0d10;
+  --nm-panel: #6a1a1e;
+  --nm-panel-deep: #4a1014;
+  --nm-moon: #ffd36a;
+  --nm-ghost: #f0a64a;
+  --nm-ghost-line: rgba(240, 166, 74, 0.8);
+  --nm-green: #2f7a45;
+  --nm-green-dark: #1d5230;
+  --nm-text: #fff3e0;
+  --nm-ink: #3a1608;
+  --nm-glow: rgba(255, 190, 90, 0.34);
+  --msg-ok-fg: #f0fff2;
+  --msg-ok-bg: var(--nm-green-dark);
+  --msg-ok-line: #ffd36a;
+  --msg-error-fg: #fff3e0;
+  --msg-error-bg: #7a1620;
+  --msg-error-line: #ffd36a;
+  --msg-hint-fg: var(--nm-ink);
+  --msg-hint-bg: #fff0d2;
+  --msg-hint-line: var(--nm-ghost);
+  --guess-paper: #fff0d2;
+  --explore-paper-light: #fff0d2;
+  --shelf-filled-bg: #fff0d2;
+  --seq-c-0: #ffd36a;
+  --seq-c-2: #e8504f;
+  --seq-c-3: #fff0d2;
+  --seq-c-4: #f0a64a;
+}
+.adventure--nightmare .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% -5%, rgba(241, 225, 138, 0.16), transparent 50%),
+    linear-gradient(rgba(7, 6, 13, 0.6), rgba(4, 3, 9, 0.85));
+}
+.adventure--nightmare[data-step^='ct-'] .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(255, 170, 70, 0.34), transparent 62%),
+    linear-gradient(rgba(42, 13, 16, 0.35), rgba(30, 8, 10, 0.62));
+}
+.adventure--nightmare > .snow {
+  z-index: 0;
+}
+/* Rutan: djup natt med lila glödkant (varm och rödbrun i Christmas Town). */
+.adventure--nightmare .adventure__step {
+  border: 1px solid var(--nm-ghost-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% -20%, var(--nm-glow), transparent 60%),
+    linear-gradient(var(--nm-panel), var(--nm-panel-deep));
+  color: var(--nm-text);
+  box-shadow: 0 0 0 1px var(--nm-night), 0 0 34px var(--nm-glow), 0 16px 44px rgba(0, 0, 0, 0.65);
+  transition: background 1.2s ease, box-shadow 1.2s ease;
+}
+.adventure--nightmare .adventure__step :is(h2, h3, h4) {
+  font-family: var(--nm-title);
+  font-weight: 700;
+  color: var(--nm-moon);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 16px var(--nm-glow);
+}
+.adventure--nightmare .adventure__step .voucher h3 {
+  color: var(--nm-green-dark);
+  text-shadow: none;
+}
+.adventure--nightmare .btn--primary {
+  background: var(--nm-btn-bg);
+  border: 2px solid var(--nm-btn-border);
+  border-radius: 8px;
+  color: var(--nm-btn-fg);
+}
+.adventure--nightmare .btn--primary:not(:disabled):hover {
+  filter: brightness(1.2);
+}
+.adventure--nightmare .btn--ghost {
+  border: 2px solid var(--nm-ghost);
+  border-radius: 8px;
+  color: var(--nm-text);
+}
+.adventure--nightmare .adventure__nav button.is-active::before {
+  background: var(--nm-moon);
+  box-shadow: 0 0 0 2px var(--nm-night), 0 0 12px var(--nm-moon);
+}
+.adventure--nightmare .ds-dialog {
+  border-color: var(--nm-ghost);
+  border-radius: 10px;
+  background: var(--nm-night);
+  color: var(--nm-text);
+}
+.adventure--nightmare .ds-dialog__speaker {
+  color: var(--nm-moon);
+}
+/* Svarsalternativ: mörka rutor med lila kant, rätt = kall grön, fel = djuplila rött. */
+.adventure--nightmare .ah-option {
+  clip-path: none;
+  border: 2px solid var(--nm-ghost);
+  border-radius: 8px;
+  background: linear-gradient(var(--nm-panel), var(--nm-night));
+  color: var(--nm-text);
+  font-family: var(--nm-body);
+}
+.adventure--nightmare .ah-option.is-locked {
+  background: linear-gradient(#f4e89c, #c9b43a);
+  color: var(--nm-ink);
+}
+.adventure--nightmare .ah-option.is-right {
+  background: linear-gradient(var(--nm-green), var(--nm-green-dark));
+  color: #fff;
+}
+.adventure--nightmare .ah-option.is-wrong {
+  background: linear-gradient(#7a1d44, #4a1030);
+  color: #fff;
+}
+.adventure--nightmare .ah-option__letter {
+  color: var(--nm-moon);
+}
+.adventure--nightmare .ah-score {
+  border-color: var(--nm-ghost);
+  background: var(--nm-night);
+}
+.adventure--nightmare .explore-clues li {
+  border-left: 6px solid var(--nm-ghost);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--nightmare .adventure__step {
+    transition: none;
+  }
+}

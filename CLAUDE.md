@@ -150,7 +150,7 @@ Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara mod
 - **Bevara befintligt innehåll och användarnas sparade framsteg** (`adventure_progress`, block-id, `localStorage`-nycklar). Säkerhetskopiera databasen före import eller migrering.
 - **Resurser (bild, ljud, typsnitt):** Hämta och använd tillåtna resurser självständigt, utan att fråga om varje nedladdning. Prioritera autentiska resurser framför generiska AI-ersättningar. Dokumentera källa och licensstatus i respektive credits-fil (`docs/IMAGE-CREDITS.md`, `docs/SOUND-CREDITS.md`, typsnitt i `docs/IMAGE-CREDITS.md` under respektive tema). Upprepa inte licensdiskussionen i rapporterna; vid faktiska rättighetshinder, rapportera kort och fortsätt med övrigt arbete. Onsdagsluckan är ett privat, icke-kommersiellt hobbyprojekt bakom inloggning: märk resurser som bara får användas privat (t.ex. upphovsrättsskyddade ljud ur tv-serier) med "Endast privat bruk" i credits-filen, så att de kan bytas ut inför en eventuell offentlig eller kommersiell användning.
 - **Berättelsen avslöjar ingenting i förväg:** Rubriker, knappar, avatarer, figurnamn och dialog får aldrig avslöja information innan den framkommer i berättelsen. Kontrollera vid varje dialogändring stegets rubrik, knapptext och figurer, och även nästa stegs rubrik. Använd `appear` för figurer som ska dyka upp senare och `alias` för figurer vars namn inte är känt ännu (se `docs/MODULES.md`).
-- **Nya eller ändrade repliker får alltid nya voice lines:** Varje ny eller ändrad replik ska få en ny inspelning med karaktärens befintliga röst i samma arbetsmoment, utan att användaren behöver be om det. Uppdatera replikerna i `server/src/voice/` (t.ex. `lucka6.ts`, `characters.ts`), kör `npm run voice:character -- --character <id>` per berörd karaktär (bara saknade filer genereras) och kontrollera sedan att samtliga repliker i de ändrade scenerna, inklusive alternativa grenar, har en fil i `web/public/julljud/rost/index.json`. Karaktärer utan godkänd röst rapporteras i stället. Nya scenanvisningar som beskriver ljud får samtidigt en ljudtagg.
+- **Nya eller ändrade repliker får alltid nya voice lines** (luckor i version 1 enligt `docs/PRODUKTION.md`: Piper i stället för ElevenLabs)**:** Varje ny eller ändrad replik ska få en ny inspelning med karaktärens befintliga röst i samma arbetsmoment, utan att användaren behöver be om det. Uppdatera replikerna i `server/src/voice/` (t.ex. `lucka6.ts`, `characters.ts`), kör `npm run voice:character -- --character <id>` per berörd karaktär (bara saknade filer genereras) och kontrollera sedan att samtliga repliker i de ändrade scenerna, inklusive alternativa grenar, har en fil i `web/public/julljud/rost/index.json`. Karaktärer utan godkänd röst rapporteras i stället. Nya scenanvisningar som beskriver ljud får samtidigt en ljudtagg.
 - **Säkerhetskopiera alltid databasen innan en databasmigrering aktiveras, även i TEST.** Dev-servern (`tsx watch`) kör nya migreringar så fort `migrations.ts` sparas, så ta kopian (t.ex. `VACUUM INTO 'data/local/backup-fore-<namn>/adventskalendern.sqlite'`) *innan* migreringen skrivs in i filen. I PROD tar `deploy-prod.sh` en kopia före start.
 - **Verifiera varje databasmigrering mot en kopia av aktuell PROD-data före deployment**, inte bara mot TEST-databasen eller en tom testdatabas. Hämta en färsk kopia från PROD (endast läsning, t.ex. `VACUUM INTO` i containern och `scp` hem), kör migreringen på kopian med PROD:s Node/SQLite-version (i `onsdagsluckan`-imagen) och kontrollera resultatet: `json_type` på ändrade JSON-fält, att innehållet i övrigt är oförändrat och att framstegen finns kvar. Bakgrund: se incidenten 2026-12-05 i `CHANGELOG.md`.
 - Inga duplicerade komponenter eller CSS-lösningar. Frikoppla temabundna moduler successivt, när de faktiskt återanvänds, inte genom omfattande refaktorering.
@@ -227,6 +227,47 @@ Gäller alla vouchers, belöningar, presentkort och kuponger i översikten Mina 
 - Arbeta lokalt. Inga commits, push eller publicering utan användarens godkännande i chatten.
 - Kör inte tester, typecheck eller webbläsarkontroller när användaren har sagt att hen testar själv.
 - Rör inte andra branches eller worktrees (t.ex. Däriflane) utan att användaren ber om det.
+
+### Produktion av lucka 16–24 (från 2026-12-13)
+Lämnar användaren idéer till en eller flera luckor är det startsignalen: följ `docs/PRODUKTION.md` genom hela listan utan godkännande mellan luckorna, med status i `docs/PRODUKTION-BACKLOG.md`. Luckorna byggs i två faser: först en spelbar version 1 med tillfälliga Piper-röster, sedan version 2 med ElevenLabs när användaren godkänt berättelsen (500 credits per lucka är riktmärke, inte tak). Bygge sker direkt i TEST-katalogen i stället för i worktrees.
+
+### Modellstyrt arbetssätt och obligatorisk QA (permanent regel, 2026-12-13)
+Gäller alla nuvarande och framtida luckor. Användaren ska aldrig behöva be om visuell granskning, ljudgranskning eller modellval. Detta är användarens stående begäran om delegering till subagenter.
+
+| Roll | Modell | Uppgift |
+|---|---|---|
+| Huvudagenten | Opus | leder: planering, arkitektur, delegering, svåra avvägningar, slutliga beslut |
+| `implementator` | Sonnet | kodändringar, felsökning, QA-rättningar |
+| `visual-qa` | Sonnet | oberoende visuell granskning i webbläsaren, ändrar aldrig kod |
+| `audio-qa` | Sonnet | oberoende ljudgranskning i webbläsaren, ändrar aldrig kod |
+| `rutin` | Haiku | filinventering, sökning, logganalys, enkel research, rutinkontroller |
+
+- **Delegera aktivt till den billigaste modell som klarar uppgiften.** Opus skriver själv bara små ändringar och sådant som kräver helheten. Agenter utanför tabellen startas alltid med uttrycklig `model`; de ärver annars Opus.
+- **Begränsa sammanhanget:** ge agenten filer, luckor, steg och vad som är klart, inte bakgrundshistorien. Fortsätt med samma agent (`SendMessage`) vid omgranskning.
+- **En skribent per fil.** Två agenter eller sessioner ändrar aldrig samma fil samtidigt.
+- Agentfilerna ligger i `C:\Codex\Luckan\.claude\agents\` och läses in när sessionen startar. Saknas de i en session: starta `general-purpose` med rätt `model` och be agenten följa agentfilen.
+
+**Arbetsflöde efter varje ändring som syns eller hörs i en lucka:**
+1. Implementera.
+2. Typecheck och import till lokal TEST.
+3. `npm run qa:changes` visar ändrade luckor och steg och vilka äldre luckor som ska regressionstestas.
+4. Starta `visual-qa` och `audio-qa` **parallellt**, i samma meddelande. De har egna testanvändare och webbläsare men samma TEST-server. En agent vars lista är tom startas inte.
+5. Invänta båda. Samla felen (sida, viewport eller ljud, bild eller mätvärde, rekommendation) och rätta allt tillsammans, via `implementator`.
+6. Låt samma agenter kontrollera bara det rättade, parallellt.
+7. Upprepa tills inga blockerande eller betydande fel kvarstår, **högst tre rundor**, där rundorna efter den första bara är riktade omkontroller (omfattning och tidsriktmärken: `docs/PRODUKTION.md`, QA-omfattning). Därefter rapporteras det som återstår till användaren.
+
+- **Obligatoriska kontroller:** design och kontrast, marginaler och symmetri, mobil 390×844, liten 320, tablet 768 och desktop 1440×900, animationer och övergångar, navigation och dialoger; ljudens laddning, nivåer, överlapp, ljudknapp och stegbyten. Fullständiga listor finns i agentfilerna.
+- **Lucka 14 är inte en kvalitetsreferens** (användaren 2026-12-14): svag röd tråd, för mycket berättartext, dåliga ljudeffekter och för mycket QA. Reglerna som följer av det står i `docs/PRODUKTION.md`, "Lärdomar av lucka 14".
+- **Innehåll före mätvärden (gäller alla luckor, även 16–24):** QA bedömer det besökaren upplever. Varje ljud motiveras av något som syns eller händer, annars tas det bort. Berättelsen har en röd tråd där varje scen leder till nästa, och bild, text, animation och ljud säger samma sak. Berättelsesidor granskas i start, mitt och färdigt läge. Nya interaktiva moduler stöder Autofyll, Slutför, Slutför alla (flera delar, `PARTS` i `TestTools.tsx`) och Nollställ. Känns luckan inte genomarbetad är den FAIL.
+- **Huvudagentens helhetsgranskning (före överlämning, alla luckor):** läs hela luckan från början till slut och jämför med en godkänd lucka. Någon ska tala med någon, inte bara bli beskriven. Den som talar hörs alltid: blanda inte uppläst och stum text med samma berättare. Stumma rader är korta scenanvisningar. Uppenbara brister i berättelse, dialog, övergångar, bild och ljud rättas samlat utan att användaren behöver påpeka dem, och utan redesign. Det går före små CSS-detaljer och upprepade tekniska tester.
+- **Huvudagenten läser själv** berättelsen och ljudlistan i ordning och tittar på en översiktsbild av alla steg innan luckan lämnas till användaren. Gröna tester och PASS från agenterna räcker inte.
+- **Aldrig PASS utan granskning:** har sidan inte öppnats och bilden setts, eller ljudet inte spelats, är resultatet BLOCKED eller EJ GRANSKAT. Agenterna kan inte lyssna: klang och känsla rapporteras som "kräver lyssning".
+- **Tokenhushållning:** ändrade sidor först, äldre luckor bara när något gemensamt har ändrats, inga upprepade identiska skärmbilder eller mätningar, korta rapporter.
+- **Verktyg** (`scripts/qa/`, underlag i `data/local/qa/`, bara lokal TEST): `qa:changes`, `qa:user` (testanvändare), `qa:shots` (skärmbilder och mått), `qa:audio` (ljudlogg, LUFS, överlapp, ljudknapp), `qa:status` (kvitto per område och lucka; vägrar PASS utan färskt underlag). Lucka 0 = kalendersidan. Lägg aldrig in luckspecifika undantag i verktygen. Får en ny modul egna filer: lägg till raden i `KINDS` i `scripts/qa/files.mjs`, annars räknas den som gemensam och alla luckor testas.
+- **Hookar** (`C:\Codex\Luckan\.claude\settings.json` → `scripts/qa/gate.mjs`): påminner vid start, nekar agenter utan modellval, loggar vilken modell varje agent faktiskt kördes med (`data/local/qa/models.jsonl`) och skickar tillbaka arbetet en gång om ändringar saknar PASS.
+- Har användaren sagt att hen testar själv gäller det. Skriv då att QA inte är gjord.
+- **QA stödjer produktionen av luckor, den dominerar den inte.** Riktad omkontroll av det rättade, inga upprepade testloopar. Kvarvarande problem och blockerare dokumenteras, och arbetet fortsätter med annat.
+- **Kommandon:** rimlig tidsgräns på alla skalkommandon och QA-verktyg. Sök bara i relevanta projektmappar, aldrig i hela filsystemet. Avbryts en uppgift avslutas även dess underliggande processer (kontrollera att de är borta; bara egna processer). Ett misslyckat kommando upprepas inte förrän orsaken är känd.
 
 ### Efterstädning (permanent regel, obligatorisk)
 Efterstädning är en del av varje avslutad utvecklingsuppgift, merge och release. Den görs utan att användaren påminner om den och redovisas i slutrapporten (vad som togs bort, vad som behölls och varför). En uppgift är inte klar förrän den är gjord.

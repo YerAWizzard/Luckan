@@ -1,0 +1,298 @@
+/* Tema "burrow" (lucka 16): ett ombonat, stickat hem. Plommonrött, senapsgult, mossgrönt och trä; stygn och garn som mönster
+   (streckade ramar, tjocka mjuka hörn), inga figurer eller föremål. Skiljer sig från hogwarts (marinblått och guld) genom varma,
+   jordnära färger och rundade, "sydda" ramar. Typsnitt: Caveat (rubriker och brevet, handskrivet) och Patrick Hand (brödtext),
+   båda SIL OFL, se docs/IMAGE-CREDITS.md. Bara färger, typsnitt, ramar och ljus; mått kommer från designsystemet. */
+@font-face {
+  font-family: 'Burrow Hand';
+  src: url('/fonts/Caveat-Variable.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Burrow Body';
+  src: url('/fonts/PatrickHand-Regular.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+.adventure--burrow {
+  --bu-plum: #3c1f31;
+  --bu-plum-deep: #2a1422;
+  --bu-plum-soft: #5a3048;
+  --bu-mustard: #e2a929;
+  --bu-moss: #4d6b2c;
+  --bu-moss-dark: #354c1d;
+  --bu-wood: #8b5a33;
+  --bu-cream: #fbf0dc;
+  --bu-ink: #2f1b12;
+  --bu-title: var(--theme-title-font, 'Burrow Hand', 'Patrick Hand', Georgia, serif);
+  --bu-body: var(--theme-body-font, 'Burrow Body', Georgia, 'Times New Roman', serif);
+  --bu-hand: 'Burrow Hand', 'Patrick Hand', Georgia, cursive;
+  --bu-stitch: 3px dashed rgba(226, 169, 41, 0.75);
+  --bu-radius: 24px;
+  --ah-gold: var(--bu-mustard);
+  --ds-voucher-footer-bg: rgba(42, 20, 34, 0.94);
+  /* Meddelanden: varje par har minst 4.5:1 (kräm på mossa 5.6, bläck på kräm 13, bläck på persika 10). */
+  --msg-ok-fg: #fff6e2;
+  --msg-ok-bg: var(--bu-moss);
+  --msg-ok-line: var(--bu-mustard);
+  --msg-error-fg: var(--bu-ink);
+  --msg-error-bg: #f6cdbd;
+  --msg-error-line: #a2402a;
+  --msg-hint-fg: var(--bu-ink);
+  --msg-hint-bg: var(--bu-cream);
+  --msg-hint-line: var(--bu-mustard);
+  --msg-warning-fg: var(--bu-ink);
+  --msg-warning-bg: #f4d98a;
+  --msg-warning-line: #a8761b;
+  --msg-font: var(--bu-body);
+  --lifeline-count-bg: var(--bu-mustard);
+  --lifeline-count-fg: var(--bu-plum-deep);
+  /* Modulerna (guess, find, explore, toss, bins, melody, hyllan och huset). */
+  --guess-accent: var(--bu-mustard);
+  --guess-fg: var(--bu-cream);
+  --guess-paper: var(--bu-cream);
+  --guess-ink: var(--bu-ink);
+  --guess-title-font: var(--bu-title);
+  --find-accent: var(--bu-mustard);
+  --find-glow: #ffd36a;
+  --find-fg: var(--bu-cream);
+  --find-paper: var(--bu-plum-deep);
+  --find-title-font: var(--bu-title);
+  --explore-accent: var(--bu-mustard);
+  --explore-fg: var(--bu-cream);
+  --explore-paper: var(--bu-plum-deep);
+  --explore-ink: var(--bu-ink);
+  --explore-title-font: var(--bu-title);
+  --toss-accent: var(--bu-mustard);
+  --toss-fg: var(--bu-cream);
+  --toss-ink: var(--bu-ink);
+  --toss-paper: var(--bu-plum-deep);
+  --toss-title-font: var(--bu-title);
+  --bins-accent: var(--bu-mustard);
+  --bins-fg: var(--bu-cream);
+  --bins-ink: var(--bu-ink);
+  --bins-paper: var(--bu-plum-deep);
+  --bins-belt: var(--bu-wood);
+  --bins-title-font: var(--bu-title);
+  --melody-accent: var(--bu-mustard);
+  --melody-fg: var(--bu-cream);
+  --melody-paper: var(--bu-plum-deep);
+  --melody-title-font: var(--bu-title);
+  --shelf-bg: rgba(42, 20, 34, 0.6);
+  --shelf-plank: var(--bu-wood);
+  --shelf-line: rgba(251, 240, 220, 0.6);
+  --shelf-slot-bg: rgba(90, 48, 72, 0.6);
+  --shelf-fg: var(--bu-cream);
+  --shelf-glow: var(--bu-mustard);
+  --shelf-filled-bg: var(--bu-cream);
+  --shelf-filled-fg: var(--bu-ink);
+  --shelf-no-bg: var(--bu-moss);
+  --shelf-no-fg: #fff;
+  --seq-c-0: #e2a929;
+  --seq-c-1: #8fb35a;
+  --seq-c-2: #d4776a;
+  --seq-c-3: #f4e6c8;
+  --seq-c-4: #b78bd0;
+  --seq-c-5: #c98a4f;
+  background: var(--bu-plum-deep);
+  font-family: var(--bu-body);
+}
+.adventure--burrow .scene__shade {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(226, 169, 41, 0.28), transparent 62%),
+    linear-gradient(rgba(42, 20, 34, 0.45), rgba(32, 14, 26, 0.72));
+}
+.adventure--burrow > .snow {
+  z-index: 0;
+}
+/* Rutan: plommon med en "sydd" streckad kant i senap och en mjuk träkant längst ner. */
+.adventure--burrow .adventure__step {
+  position: relative;
+  border: var(--bu-stitch);
+  border-radius: var(--bu-radius);
+  background: linear-gradient(var(--bu-plum-soft), var(--bu-plum));
+  color: var(--bu-cream);
+  --ds-font-scale: 1.06;
+  box-shadow:
+    inset 0 0 0 6px var(--bu-plum),
+    inset 0 -10px 0 -2px var(--bu-wood),
+    0 14px 34px rgba(0, 0, 0, 0.45);
+}
+.adventure--burrow .adventure__step :is(h2, h3, h4) {
+  font-family: var(--bu-title);
+  font-weight: 700;
+  color: #ffd877;
+  /* Caveat är liten för sin kropp: kompensera den visuella storleken. */
+  --ds-font-scale: 1.3;
+}
+.adventure--burrow .adventure__step .voucher h3 {
+  color: var(--bu-moss-dark);
+}
+.adventure--burrow .adventure__step .ds-question {
+  font-family: var(--bu-body);
+}
+.adventure--burrow .btn--primary {
+  background: linear-gradient(var(--bu-moss), var(--bu-moss-dark));
+  border: 2px solid var(--bu-mustard);
+  border-radius: 999px;
+  color: #fff;
+}
+.adventure--burrow .btn--primary:not(:disabled):hover {
+  background: linear-gradient(#5a7b34, var(--bu-moss));
+}
+.adventure--burrow .btn--ghost {
+  border: 2px dashed var(--bu-mustard);
+  border-radius: 999px;
+  color: var(--bu-cream);
+}
+.adventure--burrow .adventure__nav button.is-active::before {
+  background: var(--bu-mustard);
+  box-shadow: 0 0 0 2px var(--bu-plum), 0 0 10px var(--bu-mustard);
+}
+.adventure--burrow .ds-dialog {
+  border-color: var(--bu-mustard);
+  border-radius: var(--bu-radius);
+  background: var(--bu-plum-deep);
+  color: var(--bu-cream);
+}
+.adventure--burrow .ds-dialog__speaker {
+  color: #ffd877;
+}
+/* Svarsalternativ: mjuka kuddar i mossa, rätt = senap med mörkt bläck, fel = rostrött. */
+.adventure--burrow .ah-option {
+  clip-path: none;
+  border: 2px solid var(--bu-mustard);
+  border-radius: 18px;
+  background: linear-gradient(var(--bu-moss), var(--bu-moss-dark));
+  color: #fff;
+  font-family: var(--bu-body);
+}
+.adventure--burrow .ah-option.is-locked {
+  background: linear-gradient(#f2c24f, #c18a14);
+  color: var(--bu-ink);
+}
+.adventure--burrow .ah-option.is-right {
+  background: linear-gradient(#f2c24f, #c18a14);
+  color: var(--bu-ink);
+}
+.adventure--burrow .ah-option.is-wrong {
+  background: linear-gradient(#8e3a2a, #5f2118);
+  color: #fff;
+}
+.adventure--burrow .ah-option__letter {
+  color: #ffd877;
+}
+.adventure--burrow .ah-score {
+  border-color: var(--bu-mustard);
+  background: var(--bu-plum-deep);
+}
+/* Små mjuka detaljer: ledtrådslappar och räknare. */
+.adventure--burrow .explore-clues li {
+  border-left: 6px solid var(--bu-moss);
+}
+.adventure--burrow .find-count,
+.adventure--burrow .explore-count {
+  color: #ffd877;
+}
+
+/* ---------- Lucka 16: det stickade hemmet (Kråkboet) ---------- */
+/* Rutan: ribbstickat mönster (fina lodräta maskor) under plommonet, så att ytan känns som en tjock tröja. */
+.adventure--burrow .adventure__step {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 236, 200, 0.045) 0 2px, transparent 2px 7px),
+    linear-gradient(var(--bu-plum-soft), var(--bu-plum));
+}
+/* Mjuk senapskant överst, som en ribbkant på en mössa. */
+.adventure--burrow .adventure__step::before {
+  content: '';
+  position: absolute;
+  inset: 8px 22px auto;
+  height: 6px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, var(--bu-mustard) 0 10px, var(--bu-moss) 10px 20px, #b4413a 20px 30px);
+  opacity: 0.75;
+  pointer-events: none;
+}
+/* Berättarrader ("Det blir ...") som sydda lappar i stället för frånvarande text. */
+.adventure--burrow .adventure__step .ds-line--narration {
+  padding: 0.35em 0.2em;
+  color: #fff3d9;
+  opacity: 1;
+}
+/* Figurerna utan bild: en stickad ring med initial. */
+.adventure--burrow .ds-avatar__placeholder {
+  border: 4px dashed var(--bu-mustard);
+  background: var(--bu-plum-soft);
+  color: #ffd877;
+  font-family: var(--bu-title);
+}
+.adventure--burrow .ds-avatar figcaption {
+  color: var(--bu-cream);
+}
+/* Undertexten: samma kräm som repliken, med en sydd linje ovanför. */
+.adventure--burrow .adventure__step .ds-line__sub {
+  border-top: 2px dashed rgba(226, 169, 41, 0.55);
+}
+/* Brevet från Molly: kräm och bläck i handstil. Den svenska översättningen (sista raden) står fetstilt under. */
+.adventure--burrow .adventure__step--letter {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(122, 63, 36, 0.14) 31px 32px),
+    linear-gradient(172deg, #fff6e2, #f6e4c0);
+  border: 3px dashed #b4413a;
+  color: var(--bu-ink);
+}
+.adventure--burrow .adventure__step--letter::before {
+  background: repeating-linear-gradient(135deg, #b4413a 0 14px, #fff6e2 14px 22px, var(--bu-moss) 22px 36px, #fff6e2 36px 44px);
+  opacity: 0.9;
+}
+.adventure--burrow .adventure__step--letter :is(h2, h3, h4) {
+  color: #8a2f2a;
+}
+.adventure--burrow .adventure__step--letter .ds-line--narration {
+  color: var(--bu-ink);
+  font-family: var(--bu-hand);
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.3;
+  font-style: normal;
+  text-align: left;
+  justify-self: stretch;
+}
+.adventure--burrow .adventure__step--letter .ds-line--narration:last-child {
+  margin-top: 0.4em;
+  padding-top: 0.7em;
+  border-top: 2px dashed #b4413a;
+  font-family: var(--bu-body);
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 700;
+}
+.adventure--burrow .adventure__step--letter .ds-dialog {
+  background: #fff6e2;
+  color: var(--bu-ink);
+}
+/* Minnespusslet: baksidan som en sydd lapp, brickorna i kräm. */
+.adventure--burrow {
+  --mem-back: var(--bu-moss-dark);
+  --mem-line: var(--bu-mustard);
+  --mem-face: var(--bu-cream);
+  --mem-glow: #ffd877;
+  --house-bg: rgba(42, 20, 34, 0.6);
+  --house-line: rgba(251, 240, 220, 0.6);
+  --house-slot-bg: rgba(90, 48, 72, 0.6);
+  --house-fg: var(--bu-cream);
+  --house-glow: var(--bu-mustard);
+  --house-filled-bg: var(--bu-cream);
+  --house-filled-fg: var(--bu-ink);
+  --explore-paper-light: var(--bu-cream);
+}
+/* Kastspelets mätare och utforskarens ledtrådar: senap och moss i stället för guld på blått. */
+.adventure--burrow .toss-meter,
+.adventure--burrow .explore-clues {
+  border-color: var(--bu-mustard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--burrow .adventure__step::before {
+    animation: none;
+  }
+}

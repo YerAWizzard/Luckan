@@ -9,12 +9,15 @@ import { voiceUrl } from '../../voice';
 import { ActionRow, Dialog, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
+import './pads.css';
 
 /** Reglagens färger (temat kan byta dem via --seq-c-<n> i CSS) och toner: en pentatonisk skala, låter alltid fint ihop. */
 const COLORS = ['#7fe3ff', '#3d7bff', '#f2c25b', '#f4f8ff', '#b48cff', '#5fe0b0'];
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 /** Uppspelningens takt per omgång (ms per ton): snabbare för varje omgång. */
 const TEMPO = [650, 540, 440, 380, 340];
+/** Takt för ljudreglage (toneStyle ljud): långsam och jämn, så att effekterna inte överlappar varandra. */
+const PAD_TEMPO = 1500;
 /** Paus efter var tredje ton i uppspelningen (ms). */
 const GROUP_PAUSE = 550;
 /** Längre följder än så delas i delar om högst PART toner: lyssna och upprepa del för del (svaret är detsamma). */
@@ -105,9 +108,17 @@ const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 export function Sequence({ step, busy, act, onNext, last }: { step: AdventureStepView; busy: boolean; act: Act; onNext: () => void; last: boolean }) {
   const reduced = usePrefersReducedMotion();
   const sequences = step.sequences ?? [];
-  const count = Math.min(step.tones ?? 5, NOTES.length);
-  const lines = step.lines ?? { intro: '', rounds: [], wrong: '', done: '' };
   const style = step.toneStyle ?? 'sonic';
+  /** Ljudreglage (toneStyle ljud): varje reglage spelar en effekt och visar bild eller etikett som studsar vid anslag. */
+  const pads = style === 'ljud' ? (step.pads ?? []) : [];
+  const count = pads.length || Math.min(step.tones ?? 5, NOTES.length);
+  const lines = step.lines ?? { intro: '', rounds: [], wrong: '', done: '' };
+  /** Anslag på reglage i: effekten ur EFFECTS (ljudreglage) eller den syntetiska tonen. */
+  const ping = (i: number, ms: number) => {
+    if (style !== 'ljud') return tone(i, ms, style);
+    const effect = pads[i]?.sound;
+    if (effect && effect !== 'off') playEffect(effect, { duck: true });
+  };
   const [phase, setPhase] = useState<Phase>(step.done ? 'done' : 'intro');
   const [round, setRound] = useState(step.done ? sequences.length : 0);
   const [typed, setTyped] = useState(0);
@@ -150,7 +161,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     setPhase('listen');
     setTyped(0);
     setPart(g);
-    const ms = TEMPO[Math.min(r, TEMPO.length - 1)];
+    const ms = style === 'ljud' ? PAD_TEMPO : TEMPO[Math.min(r, TEMPO.length - 1)];
     await talking.current;
     if (run.current !== id) return;
     await wait(700);
@@ -159,7 +170,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     for (const [n, i] of seq.entries()) {
       if (run.current !== id) return;
       setLit(i);
-      tone(i, ms * 0.8, style);
+      ping(i, ms * 0.8);
       await wait(ms * 0.75);
       setLit(null);
       await wait(ms * 0.3);
@@ -174,7 +185,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     const seq = sequences[round];
     const parts = partsOf(seq.length);
     const [from, to] = parts[part];
-    tone(i, 420, style);
+    ping(i, 420);
     setLit(i);
     window.setTimeout(() => setLit((x) => (x === i ? null : x)), 260);
     setTestKey(null);
@@ -252,6 +263,24 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
             <span key={i} className={i < round ? 'is-done' : i === round && phase !== 'done' ? 'is-now' : ''} />
           ))}
         </div>
+        {style === 'ljud' ? (
+          <div className="seq-pads" role="group" aria-label="Reglage" style={{ '--seq-n': count } as CSSProperties}>
+            {pads.map((p, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`seq-pad ${lit === i ? 'is-lit' : ''} ${testMark(playing && testKey === i)}`}
+                style={{ '--seq-c': `var(--seq-c-${i}, ${COLORS[i]})` } as CSSProperties}
+                disabled={!playing || busy}
+                aria-label={p.label || `Reglage ${i + 1}`}
+                onClick={() => void press(i)}
+              >
+                {p.mediaId && <img src={mediaUrl(p.mediaId)} alt="" draggable={false} />}
+                {p.label && <span>{p.label}</span>}
+              </button>
+            ))}
+          </div>
+        ) : (
         <div className="seq__console" role="group" aria-label="Reglage">
           <span className="seq__core" aria-hidden="true" />
           {Array.from({ length: count }, (_, i) => (
@@ -266,6 +295,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
             />
           ))}
         </div>
+        )}
         <p className="seq__status" role="status">
           {phase === 'intro' ? 'Tryck på Lyssna när du är redo.' : phase === 'listen' ? 'Lyssna och titta …' : phase === 'play' ? `Din tur: ${typed} av ${(partsOf(sequences[round]?.length ?? 0)[part] ?? [0, 0]).reduce((a, b) => b - a)} toner${partsOf(sequences[round]?.length ?? 0).length > 1 ? ` (del ${part + 1} av ${partsOf(sequences[round].length).length})` : ''}` : phase === 'done' ? 'Alla tre bitarna sitter!' : ' '}
         </p>
