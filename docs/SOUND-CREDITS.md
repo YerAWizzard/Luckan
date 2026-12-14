@@ -630,3 +630,6 @@ Exakta Commons-filnamn för musiken är inte kontrollerade (söklänkar anges).
 - **Dörrljud:** `dorr-knarr` på raden "Och in kommer de, alla tre." i granen (befintlig effekt).
 
 - **Berättarrösten, andra omgången (2026-12-14):** 39 nya repliker med samma röst (totalt 48, 1 858 credits). Berättaren gör figurernas repliker. Dörrljudet heter nu `kj-dorr` (alias till `dorr-knarr`, volym 0,2); `dorr-knarr` är oförändrad.
+
+## Tillfälliga Piper-röster (lucka 16–23, 2026-12-14)
+Lokalt genererade, endast privat bruk, byts mot ElevenLabs i version 2. Modeller från huggingface.co/rhasspy/piper-voices: en_GB jenny_dioco (se datasetets licens), alan (ej kommersiellt), northern_english_male (CC BY-SA 4.0), alba (CC BY 4.0), samt den svenska modellen enligt docs/VOICES.md.
