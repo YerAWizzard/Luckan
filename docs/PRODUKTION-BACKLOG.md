@@ -7,14 +7,14 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 
 | Lucka | Öppnar | Tema | Status | Agent | Credits | Nästa steg |
 |---|---|---|---|---|---|---|
-| 16 | ons 16 dec | [Christmas at the Weasleys](produktion/lucka-16.md) | bygg (pausad) | – | 0 / 500 | JSON-utkast 16 steg finns; hämta 25 bilder, importera, titta igenom, QA |
-| 17 | tors 17 dec | [A Christmas Carol](produktion/lucka-17.md) | bygg (pausad) | – | 0 / 500 | JSON-utkast 10 steg finns; hämta 18 bilder, importera, titta igenom, QA |
-| 18 | fre 18 dec | [Doctor Who: The Christmas Hop](produktion/lucka-18.md) | grund klar (pausad) | – | 0 / 500 | manus klart; media påbörjat (råfiler), bygg JSON efter 16 och 17 |
-| 19 | lör 19 dec | [Tomtens verkstad](produktion/lucka-19.md) | grund klar (pausad) | – | 0 / 500 | manus klart; 8 bakgrunder klara, saker, porträtt och klippets tidkod saknas |
-| 20 | sön 20 dec | [The Nightmare Before Christmas](produktion/lucka-20.md) | grund klar (pausad) | – | 0 / 500 | manus klart; råfoton på Jack, Sally och Zero finns, bygg JSON |
-| 21 | mån 21 dec | [Svensson Svensson: Gustavs julkaos](#lucka-21--svensson-svensson-gustavs-julkaos) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
-| 22 | tis 22 dec | [Elf: Return to the North Pole](#lucka-22--elf-return-to-the-north-pole) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
-| 23 | ons 23 dec | [The Holiday](#lucka-23--the-holiday) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
+| 16 | ons 16 dec | [Christmas at the Weasleys](produktion/lucka-16.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 17 | tors 17 dec | [A Christmas Carol](produktion/lucka-17.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 18 | fre 18 dec | [Doctor Who: The Christmas Hop](produktion/manus-18.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 19 | lör 19 dec | [Tomtens verkstad](produktion/manus-19.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 20 | sön 20 dec | [The Nightmare Before Christmas](produktion/manus-20.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 21 | mån 21 dec | [Svensson Svensson](produktion/manus-21.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 22 | tis 22 dec | [Elf](produktion/manus-22.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 23 | ons 23 dec | [The Holiday](produktion/manus-23.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 24 | tors 24 dec | [Grinchen & The Secret Christmas Finale](#lucka-24--grinchen--the-secret-christmas-finale) (med hemlig bonuslucka) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
 | 25 | fre 25 dec | [Christmas Day](#lucka-25--christmas-day) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
 | 31 | tors 31 dec | [New Year's Eve](#lucka-31--new-years-eve) (med ny modul Year in Review) | PLANNED | – | 0 / 500 | idé inlagd; väntar på produktionsstart från användaren |
@@ -22,6 +22,14 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 **Pausat 2026-12-13 på användarens begäran (usage).** Detaljerad överlämning: överst i `C:\Codex\Luckan\HANDOVER.md`.
 
 Lucka 24 är tänkt som en större avslutning. Animationen med öppna spisen och fåtöljen (`spis`) är bevarad till lucka 25; lucka 23 använder en egen anpassad variant och originalet ändras inte.
+
+## Kompletteringar 2026-12-14 (nästa arbete, i denna ordning)
+- [ ] 16: karaktärsporträtt (fria foton av skådespelarna på Wikimedia Commons), Kråkboet-bilden i steg 5, Piper-röster för alla repliker utan inspelning
+- [ ] 17–18: porträtt, Piper-röster
+- [ ] 19–21: porträtt, Piper-röster (19 har redan några), svaga bilder i 20 (Zero)
+- [ ] 22–23: porträtt, Piper-röster, Grindstugans foton i 23 (tillåtet att hämta; ej web/public)
+- [ ] Användaren spelar och godkänner 16 (öppnar 16/12) före PROD
+- [ ] 24, 25, 31: manus saknas; 24 kräver ny funktion (hemlig bonuslucka)
 
 ## Upplägg för finalen och bonusluckorna (**bekräftat** 2026-12-13)
 | Nr | Lucka | Blir synlig | Kan öppnas tidigast |
