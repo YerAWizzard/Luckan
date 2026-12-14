@@ -4,6 +4,14 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-14
+> PROD-release 2026-12-14 på användarens begäran: lucka 15 (Jul på Liseberg) importeras i PROD. Ingen migrering. Koden för utkasten till lucka 16–25 och 31, hemliga luckan, återblicken och adminarbetet med öppningsstatus ingår inte.
+### Tillagt
+- Lucka 15 som äventyr: nya stegtyper `wheel` (lyckohjul) och `explore` (utforska platser), parpusslets vyvariant `ride`, belöningens vyvariant `premium` (paket och biljetter före den vanliga vouchern) och bannern med öppettider (`schedule`).
+- Regel i `CLAUDE.md`: godkända voicelines skrivs aldrig över utan att originalfilen bevaras.
+### Ändrat
+- Bild och dialogkort delar bredd, ram och hörn i alla teman. Figurnamn i dialog bryts inte. Breda julkort centreras.
+
 ## [0.6.0] – 2026-12-14
 > PROD-release 2026-12-14 på användarens begäran: lucka 14 (Jul på Åsgränd, Pelle Svanslös) importeras i PROD. Ingen migrering. Adminarbetet med öppningsstatus, QA-verktygen och modulerna för lucka 16–20 (ocommittade) ingår inte.
 ### Tillagt
