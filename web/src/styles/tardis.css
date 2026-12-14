@@ -314,3 +314,34 @@
   --lifeline-count-bg: var(--tardis-gold);
   --lifeline-count-fg: var(--tardis-deep);
 }
+
+/* Allt nedan gäller bara lucka 18 (steg-id dw18-*), aldrig lucka 6.
+   Lucka 18: i Hoppköping hoppar invånarna även på platsknapparna i Utforska och i kastspelet (live-hop, live-stage.css). */
+.adventure--tardis[data-step^='dw18-'] .explore-pin img,
+.adventure--tardis[data-step^='dw18-'] .toss-item:not(.is-flying) img {
+  transform-origin: 50% 100%;
+  animation: live-hop 0.75s ease-in-out infinite;
+}
+/* Tecknade figurer mot foton: ljus kontur, och tillräckligt stora på mobil. */
+.adventure--tardis[data-step^='dw18-'] .live-actor img,
+.adventure--tardis[data-step^='dw18-'] .explore-pin img,
+.adventure--tardis[data-step^='dw18-'] .toss-item img {
+  filter: brightness(1.08) drop-shadow(0 0 2px #fff6e1) drop-shadow(0 0 3px #fff6e1) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+.adventure--tardis[data-step^='dw18-'] .explore-pin img {
+  width: max(72px, 44cqh);
+  filter: brightness(1.05) drop-shadow(0 0 1px #fff6e1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+.adventure--tardis[data-step^='dw18-'] .toss-item {
+  width: clamp(84px, 26cqw, 180px);
+}
+/* Tomt porträtt (bild saknas) i samma storlek som de övriga på smala skärmar. */
+.adventure--tardis[data-step^='dw18-'] .ds-avatar__placeholder {
+  width: clamp(56px, 18vw, 140px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adventure--tardis[data-step^='dw18-'] .explore-pin img,
+  .adventure--tardis[data-step^='dw18-'] .toss-item img {
+    animation: none;
+  }
+}

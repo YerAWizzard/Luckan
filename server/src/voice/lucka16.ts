@@ -15,12 +15,16 @@ export const LUCKA16_MOLLY: [string, string][] = [
     "[stern] [fond] Arthur."
   ],
   [
-    "You two. Garden. The gnomes have got into the fairy lights again.",
-    "[stern] [exasperated] You two. Garden. The gnomes have got into the fairy lights again."
+    "Dinner is at seven, and nothing is ready. Nothing!",
+    "[flustered] [exasperated] Dinner is at seven, and nothing is ready. Nothing!"
   ],
   [
-    "More potatoes, dear? You've hardly touched your third plate.",
-    "[warmly] [fussing] More potatoes, dear? You've hardly touched your third plate."
+    "You two. Garden. The gnomes have dug up the potatoes again. No potatoes, no dinner.",
+    "[stern] [exasperated] You two. Garden. The gnomes have dug up the potatoes again. No potatoes, no dinner."
+  ],
+  [
+    "More potatoes, dear? You did rescue them, after all.",
+    "[warmly] [fussing] More potatoes, dear? You did rescue them, after all."
   ],
   [
     "We always lay one extra place. You never know who might need it. Tonight it was yours.",
@@ -57,6 +61,10 @@ export const LUCKA16_FRED: [string, string][] = [
     "[mischievous] [cheerful] Come on, then. Can you throw?"
   ],
   [
+    "Crackers, everyone! One, two…",
+    "[excited] [mischievous] Crackers, everyone! One, two…"
+  ],
+  [
     "Only when he's happy.",
     "[amused] [smug] Only when he's happy."
   ]
@@ -68,7 +76,20 @@ export const LUCKA16_GEORGE: [string, string][] = [
     "[sheepish] [amused] It was, but it wasn't supposed to be that loud."
   ],
   [
+    "Three!",
+    "[shouting] [laughs] Three!"
+  ],
+  [
     "Is Percy still chirping?",
     "[mischievous] [laughs] Is Percy still chirping?"
   ]
+];
+
+/** Kapsylöppnaren (Arthurs flyttnyckel, steg 5 resan): låg prioritet, annars bara text. Samma röst som Arthur passar. */
+export const LUCKA16_KAPSYLOPPNAREN: [string, string][] = [
+  ["Bzzz. Departure in three. Two. One.", "[robotic] [cheerful] Bzzz. Departure in three. Two. One."],
+  ["Please keep both hands on the bottle opener at all times.", "[robotic] [polite] Please keep both hands on the bottle opener at all times."],
+  ["Geese on your left. Do wave.", "[robotic] [cheerful] Geese on your left. Do wave."],
+  ["Landing. Bend your knees.", "[robotic] [calm] Landing. Bend your knees."],
+  ["Too late. Welcome to Ottery St Catchpole.", "[robotic] [apologetic] Too late. Welcome to Ottery St Catchpole."]
 ];

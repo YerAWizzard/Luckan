@@ -151,6 +151,10 @@
 .adventure--cartoon .ds-dialog__speaker {
   color: var(--ct-red);
 }
+/* Quizfrågan står på mörkröd botten: gräddvitt i stället för rubrikrött. */
+.adventure--cartoon .adventure__step .ah-question h3 {
+  color: #fffaf0;
+}
 /* Svarsalternativ: runda "klistermärken" med kontur, rätt = turkos, fel = rödbrunt. */
 .adventure--cartoon .ah-option {
   clip-path: none;

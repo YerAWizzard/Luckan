@@ -145,6 +145,11 @@
   border-radius: 999px;
   color: var(--bu-cream);
 }
+/* 16 prickar ryms inte på en rad i mobilen. */
+.adventure--burrow .adventure__nav {
+  flex-wrap: wrap;
+  justify-content: center;
+}
 .adventure--burrow .adventure__nav button.is-active::before {
   background: var(--bu-mustard);
   box-shadow: 0 0 0 2px var(--bu-plum), 0 0 10px var(--bu-mustard);
@@ -229,6 +234,13 @@
 .adventure--burrow .ds-avatar figcaption {
   color: var(--bu-cream);
 }
+/* Familjen är stor: fyra figurer i rad krymper efter bredden i stället för att trycka ut dialogen utanför rutan. */
+.adventure--burrow .ds-conversation__cast {
+  gap: var(--ds-space-2);
+}
+.adventure--burrow .ds-conversation__cast:has(> :nth-child(3)) .ds-avatar > :not(figcaption) {
+  width: clamp(52px, 17vw, 110px);
+}
 /* Undertexten: samma kräm som repliken, med en sydd linje ovanför. */
 .adventure--burrow .adventure__step .ds-line__sub {
   border-top: 2px dashed rgba(226, 169, 41, 0.55);
@@ -269,6 +281,10 @@
 }
 .adventure--burrow .adventure__step--letter .ds-dialog {
   background: #fff6e2;
+  color: var(--bu-ink);
+}
+.adventure--burrow .adventure__step--letter .ds-conversation__replay {
+  border-color: #b4413a;
   color: var(--bu-ink);
 }
 /* Minnespusslet: baksidan som en sydd lapp, brickorna i kräm. */

@@ -185,7 +185,7 @@ const kattjulTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifeline
 /** Lucka 16–20 (burrow, dickens, cartoon, nightmare): standardquiz med temats färger och typsnitt (grundposter; luckans byggare fyller på hjälparen och figurerna). */
 const burrowTheme: QuizTheme = { ...standard, prize: 'julkortet' };
 const dickensTheme: QuizTheme = { ...standard, prize: 'julkortet' };
-const cartoonTheme: QuizTheme = { ...standard, prize: 'julkortet' };
+const cartoonTheme: QuizTheme = { ...standard, lifelines: { ...standard.lifelines, albert: { icon: '🔎', label: 'Ledtråd' } }, prize: 'julkortet' };
 const nightmareTheme: QuizTheme = { ...standard, prize: 'julkortet' };
 
 const QUIZ_THEMES: QuizThemes = { albert: albertTheme, tardis: tardisTheme, liseberg: lisebergTheme, bean: beanTheme, homealone: homealoneTheme, hogwarts: hogwartsTheme, krampus: krampusTheme, lucia: luciaTheme, kattjul: kattjulTheme, burrow: burrowTheme, dickens: dickensTheme, cartoon: cartoonTheme, nightmare: nightmareTheme };

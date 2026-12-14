@@ -1,6 +1,6 @@
 # Lucka 17 – A Christmas Carol
 
-**Status:** bygg (pausad) | **Öppnar:** 2026-12-17 | **Agent:** – | **Nästa steg:** JSON-utkast 10 steg finns; hämta 18 bilder, importera, titta igenom, QA. Se HANDOVER.md.
+**Status:** spelbar version 1 i lokal TEST (2026-12-14), inte QA-godkänd | **Öppnar:** 2026-12-17 | **Agent:** – | **Nästa steg:** användarens genomspelning, röster.
 
 > Produktionsstart given 2026-12-13. Inga ElevenLabs-röster genereras ännu.
 
@@ -94,92 +94,20 @@ Inga som kräver användarens svar före produktionsstart. Om Dorsia eller Hotel
 - [ ] Vouchern visar två ställen, 1 000 kr, t.o.m. 30 juni 2027, och syns i Mina vouchers
 - [ ] Helt annat uttryck än lucka 16
 
-## Steg
-### 1 `london` story/conversation – "London, julafton 1843"
-Bild: snöig kvällsgata i gasljus. Kamera in från himlen. Snö. Ljud `kr-kyrkklocka`, häst `kr-tramp`. Musik `midnight`. Knapp: **Kliv in på kontoret**
-> Dimman ligger så tät att lyktorna ser ut som svaga månar. [visa: 5]
-> Det är julafton, och hela London är på väg hem. [ljud: kr-tramp] [visa: 4]
-> Hela London utom en man. [visa: 3]
-> På hans dörr står det SCROOGE & MARLEY. Marley har varit död i sju år. Scrooge sparade in på målaren. [visa: 5]
+## Röd tråd (draft 2, 2026-12-14)
+Scrooge räknar på allt och vägrar ge något till jul: inte en slant till sångaren, inte ett kol till Bob, ingen middag hos Fred. Marley varnar att människorna, inte pengarna, var hans sak. Tre andar visar det Scrooge aldrig räknat på, och spelaren hjälper honom att hitta ett fynd i varje tid och binda ihop dem. På juldagsmorgonen ger han allt han förut vägrade, och han har räknat ut att det är värt det: Afternoon Tea för två.
 
-### 2 `kontoret` story/conversation – "Ett kol i taget"
-Cast: Scrooge (left), Bob Cratchit (right), Fred, systersonen (right, appear). Bild: Leech, Scrooge och Bob, eller kontor. Musik `midnight` svag, `klocka-tick`. Knapp: **Följ honom hem**
-> Det är så kallt att bläcket fryser. Kontoristen Bob Cratchit värmer händerna på ett stearinljus. [visa: 5]
-> Fred: A merry Christmas, uncle! God save you! [undertext: God jul, morbror! Gud bevare dig!]
-> Scrooge: Bah! Humbug! [undertext: Äh! Strunt!]
-> Fred: Christmas a humbug, uncle? You don't mean that, I am sure. [undertext: Julen, strunt? Det menar du väl inte, morbror.]
-> Scrooge: Every idiot who goes about with "Merry Christmas" on his lips should be boiled with his own pudding. [undertext: Varenda idiot som går omkring och säger "God jul" borde kokas i sin egen pudding.]
-> Fred ler, önskar god jul en gång till och går. Det är nästan det värsta. [ljud: dorr-stangs]
-> Scrooge: You'll want all day tomorrow, I suppose? [undertext: Du vill väl vara ledig hela dagen i morgon?]
-> Bob: If quite convenient, sir. [undertext: Om det passar, sir.]
-> Scrooge: It's not convenient, and it's not fair. Be here all the earlier next morning! [undertext: Det passar inte, och det är inte rättvist. Var här desto tidigare dagen därpå!]
-
-### 3 `marley` story/conversation – "Sju år och några kedjor"
-Cast: Scrooge (left), alias `?` → Jacob Marley (right, appear). Bild: Leech/Rackham Marley's Ghost. Effekt `ghost`, `dark`, quake vid entrén. Ljud `kr-kedjor`, `gh-wooo`. Musik `none`/kuslig. Knapp: **Vänta på klockan**
-> Scrooge låser dörren. Två gånger. Det brukar han inte göra. [ljud: nycklar]
-> Långt nere i källaren börjar något släpa. [ljud: kr-kedjor] [visa: 4]
-> Det släpar uppför trappan. Det släpar rakt igenom dörren. [scen: ande] [visa: 4]
-> Scrooge: Who are you? [undertext: Vem är du?]
-> Marley: Ask me who I was. [undertext: Fråga vem jag var.]
-> Scrooge: There's more of gravy than of grave about you. [undertext: Du är nog mer sås än grav.]
-> Vålnaden skriker till och skakar sina kedjor. Scrooge tar tillbaka det om såsen. [ljud: kr-kedjor] [scen: skak]
-> Marley: I wear the chain I forged in life. I made it link by link. [undertext: Jag bär kedjan som jag smidde i livet. Länk för länk.]
-> Marley: You will be haunted by Three Spirits. Expect the first when the bell tolls One. [undertext: Du ska få besök av tre andar. Vänta den första när klockan slår ett.]
-> Scrooge: Couldn't I take 'em all at once, and have it over? [undertext: Kan jag inte ta alla på en gång och få det överstökat?]
-
-### 4 `film` video – "Historien på två minuter"
-YouTube `Zzc3Y0_vdWc` (Disney UK, *Disney's A Christmas Carol – Ghost Story*, 2:26). Text: *Klockan är fem i ett. Scrooge har dragit täcket över huvudet. Vi hinner se vad som väntar honom.* Knapp: **Klockan slår ett**
-
-### 5 `datid` find (`''`, ljussken) – "Den första anden"
-Bild: Fezziwigs bal (Leech) eller interiör. Musik `waltz`/`kv-blomstervals` svag. Ljud `gh-klocka` vid start. Skenet är varmt gyllene.
-intro: *En ande med ett ljus på hjässan tar Scrooge i handen. "I am the Ghost of Christmas Past." "Long past?" frågar Scrooge. "No. Your past." Låt ljuset falla på det han har glömt.*
-Minnen (4, foton/detaljer utan egna bilder går bra: markera ytan i bilden):
-- **Skolbänken** hint *Någon sitter ensam kvar när de andra har åkt hem.* reply *En pojke läser vid en nästan släckt brasa. Alla andra har åkt hem på jul. "Poor boy", säger Scrooge tyst.*
-- **Systerns hand** hint *Någon kommer springande.* reply *Lilla Fan slår armarna om honom. "Home, dear brother!" Hon blev Freds mamma. Scrooge tänker på hur han svarade Fred i dag.*
-- **Fiolen** hint *Det spelas till dans.* reply *Gamle Fezziwig stänger butiken och bjuder upp hela gatan. Det kostade honom några pund. Det räckte i ett helt liv.* ljud passande
-- **Ringen** hint *Något litet som blänker.* reply *Belle lämnar tillbaka ringen. "Another idol has displaced me", säger hon. "A golden one."*
-`finale: true`. found: *Scrooge håller kvar ringen i blicken. "Spirit, show me no more." Anden släcks som ett ljus, men ett fynd ligger kvar i hans hand: **Belles ring**.* Knapp: **Tänd nästa ljus**
-
-### 6 `nutid` explore – "Den andra anden"
-Bild: Leech, Ghost of Christmas Present (Scrooge's third visitor). Musik `god-jul`/`lu-tipp-tapp`-liknande varm, atmosfär `brasa-stuga`. `labels: true`.
-Text: *Rummet är fullt av järnek, äpplen och skratt. Mitt i alltihop sitter en jätte i grön mantel. "Come in, and know me better, man!" Gå runt i julkvällen med honom.*
-- `gatan` **Gatan** – *Bagarens fönster lyser. Folk bär hem sina gäss och knuffas. Anden stänker lite glans från facklan på dem, och de börjar skratta i stället.* ledtråd: *Värmen kostar ingenting.*
-- `fred` **Freds salong** – *Fred leker gissningsleken. "Det är ett djur. Det morrar. Det bor i London." "Det är farbror Scrooge!" Alla skrattar, och sedan skålar de för honom ändå.* ljud `fniss` ledtråd: *Fred dukar för honom varje år.*
-- `cratchit` **Familjen Cratchits kök** – *Gåsen är liten och familjen stor. Ingen säger det högt. "A merry Christmas to us all, my dears. God bless us!" säger Bob.* ledtråd: *Bob skålar för Scrooge, trots allt.*
-- `tim` **Pallen vid spisen** – *En liten pojke sitter tätt intill sin pappa. Kryckan lutar mot väggen. "God bless us, every one!" säger Tiny Tim. "Spirit", säger Scrooge, "tell me if Tiny Tim will live." Anden svarar inte genast.* ledtråd: *En tom plats vid spisen, om inget ändras.*
-Alla required. Slutfråga: **Vad ser Scrooge som han aldrig har räknat på?** `Att gåsen är för liten` · `Att de är glada ändå, tillsammans` ✔ · `Att kolet är slut` · `Att Fred har ett större hus`. wrong: *Scrooge räknar på det. Det stämmer, men det är inte det som får honom att tystna.* right: *Femton shilling i veckan, och rummet är rikare än hans eget.*
-found: *Facklan brinner ned. På pallen ligger **Tims krycka** kvar.* Knapp: **Vänta på den tredje**
-
-### 7 `framtid` story/conversation – "Den tredje anden"
-Cast: Scrooge (left). Bild: Leech, The Last of the Spirits. Musik `none`, `gh-vind`. Effekt `dark`, `ghost`, långsam kamera mot stenen. Knapp: **Vänd på bladet**
-> Den tredje anden säger ingenting. Den pekar. [visa: 4]
-> En säng utan gardiner. En man som ingen saknar. [visa: 4]
-> En pall vid en spis. Den är tom. Bob Cratchit går långsammare än förr. [visa: 5]
-> Scrooge: Are these the shadows of things that will be, or only of things that may be? [undertext: Är det här skuggor av det som ska bli, eller bara av det som kan bli?]
-> Anden pekar på en sten under snön. [scen: sten] [visa: 4]
-> Scrooge borstar bort snön med bar hand. Där står hans eget namn. [visa: 4]
-> Scrooge: I will honour Christmas in my heart, and try to keep it all the year. [undertext: Jag ska bära julen i hjärtat och försöka behålla den hela året.]
-> Han griper efter andens hand. Den är bara tyg. Den är bara en sängstolpe. Men i näven håller han **en bit av gravstenens snö**, och den smälter. [visa: 5]
-
-### 8 `tiderna` puzzle (`doors` eller `house` i enkel rad, inte `shelf`) – "Tre tider, en natt"
-Text: *Tre andar, tre fynd. Scrooge sitter i mörkret och försöker förstå dem. Vad hör ihop med vad?*
-Par: `Det han förlorade` → `Belles ring` · `Det han inte hade sett` → `Tims krycka` · `Det han fruktade` → `Snön från stenen` · `Det han fortfarande kan ändra` → `I morgon`
-Ledtrådar: *Det första glänser och går inte att köpa tillbaka.* · *Det andra stod lutat mot en vägg i ett varmt kök.* · *Det tredje smälte i hans hand.* · *Det sista har ingen ande visat honom.*
-Tips: *Ringen kom från dåtiden.* · *Kryckan hör till nutiden.* 
-okLine: *Då slår klockan. Inte ett, inte två. Alla klockor i hela London, på en gång.* [ljud: kr-kyrkklocka]
-
-### 9 `morgonen` story/conversation – "Vilken dag är det i dag?"
-Cast Scrooge (left), Pojken (right), Bob (right), Tiny Tim (right, appear). Bild: solig vintermorgon/julgata. Effekt `warm` på [scen: ljus], klockor, musik `sv-juldagsmorgon`/festlig. Knapp: **Vad har han i handen?**
-> Scrooge slår upp fönstret. Ingen dimma. Bara sol, snö och klockor. [scen: ljus] [ljud: kr-kyrkklocka]
-> Scrooge: What's to-day, my fine fellow? [undertext: Vad är det för dag i dag, min gosse?]
-> Pojken: To-day? Why, Christmas Day! [undertext: I dag? Det är ju juldagen!]
-> Scrooge: I haven't missed it! I'm as light as a feather, I'm as merry as a schoolboy! [undertext: Jag har inte missat den! Jag är lätt som en fjäder och glad som en skolpojke!]
-> Han köper den största kalkonen i London. Den får åka droska. [ljud: kr-tramp] [visa: 4]
-> Han går hem till Fred, hatten i handen. "Will you let me in, Fred?" Fred kramar honom så att hatten åker av. [ljud: dorrknack] [visa: 5]
-> Och nästa morgon kommer Bob arton minuter för sent. [visa: 3]
-> Scrooge: I am not going to stand this any longer. And therefore I am about to raise your salary! [undertext: Det här står jag inte ut med längre. Och därför tänker jag höja din lön!]
-> Tiny Tim, som INTE dog, fick en andra farfar den julen. [visa: 4]
-> Tiny Tim: God bless us, every one! [undertext: Gud välsigne oss, allihop!]
+## Steg (exakt text och taggar: `data/lucka17/verifiering/bygg.py`, källan för JSON)
+Bild-id, ljudnamn, stegtyper, knappar och steg-id oförändrade.
+1. `london` – Sångaren (ny figur, `Cc17PSangare`) ber om en slant; Scrooge: "Marley has been dead these seven years. And not a penny." Skylten-skämtet som en kort rad.
+2. `kontoret` – Bob ber om ett kol till; Scrooge hotar med avsked. Fred bjuder på middag ("Come and dine with us tomorrow"), Scrooge: "Good afternoon!" Resten som förut.
+3. `marley` – Scrooge intalar sig att det är ingenting ("Still nothing"), Marley presenterar sig och lägger till "Mankind was my business. Not money."
+4. `film` – oförändrad.
+5. `datid` – oförändrad.
+6. `nutid` – Platserna som repliker: Scrooge frågar vad glansen kostar (ingenting), Freds gissningslek med skål för gubben, Bob skålar för "the founder of the feast". Fred tillagd i stegets cast.
+7. `framtid` – Scrooge talar själv om sängen, den tomma pallen och stenen; slutar med "A bedpost… and my hand is wet… snow, from the stone."
+8. `tiderna` – inledningen knyter till att han räknar på allt.
+9. `morgonen` – Pojken och kalkonen som repliker, Scrooge hos Fred ("He hugged me! My hat flew off"), Bob ursäktar sig, lönen, Tiny Tims läkare, "God bless us, every one!"
 
 ### 10 `kortet` reward – "En riktigt förnäm inbjudan"
 Överrad *Från Ebenezer Scrooge*. Bild: viktorianskt julkort (Cole/Horsley 1843). `greeting` med kortet: snö, guldljus, `burst`, musik festlig.
@@ -193,4 +121,12 @@ Not: Hotel Eggers anger 425 kr per person, lördagar 13–16, inte juni–august
 Prioritet: 1) Scrooge "Bah! Humbug!", 2) Marley "I wear the chain…", 3) Scrooge "I will honour Christmas…", 4) Scrooge "What's to-day…", 5) Tiny Tim. Förbered i `server/src/voice/lucka17.ts`.
 
 ## Saknade bilder
-(byggagenten fyller i)
+Inga: 19 bilder i `data/lucka17/bilder/` (upphov i `data/lucka17/credits.md`).
+
+## Kontroll 2026-12-14 (mobil 390 px, en runda, tillfällig instans på kopia av TEST; ljudet ej lyssnat)
+Alla tio steg visas; steg 5, 6 och 8 går att nollställa och lösa. Typecheck och testtools.test.ts gröna. Kvar:
+- Steg 8 (klarad utmaning): texten "har du redan klarat" har svag kontrast. Steg 10: kryssrutan "Markera som använd" har oläslig text. Ser ut att ligga i tema/gemensam CSS.
+- Steg 1, 2, 3 och 7: bildbannern visar bara mitten av den stående planschen; Marley och Framtid är mörka och små.
+- Steg 6: platsmarkörerna ligger på de suddiga sidofälten, inte på motiv.
+- Porträtten Fred och pojken är mjuka; Tims keps kan klippas i rund avatar. Snöbilden visar en främmande gravstens verser.
+- Ej kontrollerat: desktop, 320 px, animationer, dialogen i realtid, julkortets popup.

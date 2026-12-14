@@ -363,3 +363,194 @@ Allt är hämtat från Wikimedia Commons (2026-12-12 och 2026-12-13); länkarna 
 **Film:** [SVT Play, Julkalendern 60 år, avsnitt 38](https://www.svtplay.se/video/82m46LM/julkalendern-60-ar/38-pelle-svanslos-1997), 1 min 52 s. Bara länk: SVT tillåter inte inbäddning, och klippet kan bara ses i Sverige.
 
 **Faktakällor:** svenska Wikipedia (Pelle Svanslös, julkalendern 1997) och [Uppsala universitet](https://www.uu.se/nyheter/2026/2026-05-08-gosta-knutsson---sagofarbrorn-i-uppsala-universitets-kallare).
+
+## Lucka 17: A Christmas Carol
+
+Från Wikimedia Commons (2026-12-14), importerade i bildbiblioteket (`data/lucka17/verifiering/importera.py`). Beskurna och skalade; stående bilder och kryckan ligger mitt på en suddig, mörkare kopia av sig själva. CC BY-SA (ringen, kryckan): upphovet anges i informationsrutan och bearbetningen delas med samma licens.
+
+| Id | Titel | Upphov | Licens | Källa |
+|---|---|---|---|---|
+| `Cc17BgLondon` | London i dimma och gasljus (Rackham, 1915) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-035.jpg) |
+| `Cc17BgKontor` | Kontoret: Scrooge och Bob Cratchit (Rackham, 1915) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-187.jpg) |
+| `Cc17BgMarley` | Marley's Ghost (Leech, 1843) | John Leech | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Marley%27s_Ghost-John_Leech%2C_1843.jpg) |
+| `Cc17BgDatid` | Mr Fezziwig's Ball (Leech, 1843) | John Leech | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Mr_Fezziwig%27s_Ball_-_A_Christmas_Carol_%281843%29%2C_frontispiece_-_BL.jpg) |
+| `Cc17BgNutid` | Scrooge's Third Visitor (Leech, 1843) | John Leech | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Scrooges_third_visitor-John_Leech%2C1843.jpg) |
+| `Cc17BgFramtid` | The Last of the Spirits (Leech, 1843) | John Leech | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:The_Last_of_the_Spirits-John_Leech%2C_1843.jpg) |
+| `Cc17BgTiderna` | Themsen i månsken (Grimshaw) | John Atkinson Grimshaw | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:John_Atkinson_Grimshaw_%281836-1893%29_-_Thames_Moonlight_-_LEEUA_2009.025_-_Stanley_%5E_Audrey_Burton_Gallery.jpg) |
+| `Cc17BgMorgon` | Fox Hill, Upper Norwood (Pissarro, 1870) | Camille Pissarro | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Camille_Pissarro_-_Fox_Hill%2C_Upper_Norwood_%281870%29.jpg) |
+| `Cc17Julkort` | Det första julkortet (Cole och Horsley, 1843) | John Callcott Horsley (formgivning), Henry Cole (beställare) | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Firstchristmascard.jpg) |
+| `Cc17PScrooge` | Porträtt: Scrooge (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-041.jpg) |
+| `Cc17PBob` | Porträtt: Bob Cratchit (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-187.jpg) |
+| `Cc17PFred` | Porträtt: Fred (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-183.jpg) |
+| `Cc17PMarley` | Porträtt: Marley (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-008.jpg) |
+| `Cc17PPojken` | Porträtt: pojken (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-035.jpg) |
+| `Cc17PSangare` | Porträtt: julsångaren (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-035.jpg) |
+| `Cc17PTim` | Porträtt: Tiny Tim på Bobs axlar (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-117.jpg) |
+| `Cc17Ring` | Belles ring (guldring) | The British Museum, Ian Richardson | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Post-Medieval_gold_posy_ring_%28inscription%29_%28FindID_404273%29.jpg) |
+| `Cc17Krycka` | Tims krycka | Wolfgang Sauber | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Gotland-Bunge_Museum_Hof_19.Jhdt._08.jpg) |
+| `Cc17Sno` | Snön från stenen | Wilfredo Rodríguez (Wilfredor) | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Gravestone_of_Samuel_Casely_%281844%29_in_the_snow%2C_St._Matthew_cemetery%2C_Quebec_City.jpg) |
+
+## Lucka 18: Doctor Who – The Christmas Hop
+
+Bilder från Wikimedia Commons, hämtade 2026-12-14. TARDIS-interiören och Sonic Screwdriver visar BBC-rekvisita: endast privat bruk. TARDIS-figuren och spelarens porträtt återanvänds från lucka 6. Doktorns porträtt saknas.
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| Dw18Hemma | [Christmas room in Sweden.jpg](https://commons.wikimedia.org/wiki/File:Christmas_room_in_Sweden.jpg) | Rose Abrams | CC BY 4.0 | skalad |
+| Dw18Korall | [The Ninth and Tenth Doctors' Tardis Interior (6097829000).jpg](https://commons.wikimedia.org/wiki/File:The_Ninth_and_Tenth_Doctors%27_Tardis_Interior_%286097829000%29.jpg) | Magnus D from London, United Kingdom | CC BY 2.0 | beskuren |
+| Dw18Hopkoping | [Town of Ilulissat Greenland Buiobuione 07.jpg](https://commons.wikimedia.org/wiki/File:Town_of_Ilulissat_Greenland_Buiobuione_07.jpg) | Buiobuione | CC BY-SA 4.0 | skalad |
+| Dw18Byn | [A village of small houses only - panoramio.jpg](https://commons.wikimedia.org/wiki/File:A_village_of_small_houses_only_-_panoramio.jpg) | patano | CC BY-SA 3.0 | beskuren |
+| Dw18Karta | [Aerial photo of snowy fields.jpg](https://commons.wikimedia.org/wiki/File:Aerial_photo_of_snowy_fields.jpg) | Goldmann Jo, U.S. Fish and Wildlife Service | Public domain | skalad |
+| Dw18KartaHog | [Aerial photo of snowy fields.jpg](https://commons.wikimedia.org/wiki/File:Aerial_photo_of_snowy_fields.jpg) | Goldmann Jo, U.S. Fish and Wildlife Service | Public domain | beskuren |
+| Dw18Maskin | [Winkel orchestrion, rear mechanism (Rijksmuseum BK-NM-14353-A).jpg](https://commons.wikimedia.org/wiki/File:Winkel_orchestrion%2C_rear_mechanism_%28Rijksmuseum_BK-NM-14353-A%29.jpg) | Rijksmuseum, Amsterdam (photograph). Dietrich Nikolaus Winkel (instrument maker). | PDM-owner | beskuren |
+| Dw18Torg | [Christmas market square with string lights at night, Salzburg (December 2026).jpg](https://commons.wikimedia.org/wiki/File:Christmas_market_square_with_string_lights_at_night%2C_Salzburg_%28December_2026%29.jpg) | Ludovic Delot | CC BY-SA 4.0 | skalad |
+| Dw18Julby | [Stonybrook Shines 2021, Lancaster, New York - 20211223.jpg](https://commons.wikimedia.org/wiki/File:Stonybrook_Shines_2021%2C_Lancaster%2C_New_York_-_20211223.jpg) | Andre Carrotflower | CC BY-SA 4.0 | skalad |
+| Dw18Sonic | [Doctor Who Experience Cardiff - TOYS! (14418517009).jpg](https://commons.wikimedia.org/wiki/File:Doctor_Who_Experience_Cardiff_-_TOYS%21_%2814418517009%29.jpg) | Nelo Hotsuma from Rockwall | CC BY 2.0 | beskuren |
+| Dw18Klubba | [Rawhide mallet in Tuntorp 1.jpg](https://commons.wikimedia.org/wiki/File:Rawhide_mallet_in_Tuntorp_1.jpg) | W.carter | CC BY 4.0 | friställd |
+| Dw18Ratt | [Fire System Valve Handle.jpg](https://commons.wikimedia.org/wiki/File:Fire_System_Valve_Handle.jpg) | Wesha | Public domain | friställd |
+| Dw18Glasogon | [Reading-Glasses.jpg](https://commons.wikimedia.org/wiki/File:Reading-Glasses.jpg) | Evan-Amos | Public domain | friställd |
+| Dw18Banan | [Banana (white background).jpg](https://commons.wikimedia.org/wiki/File:Banana_%28white_background%29.jpg) | Justus Blümer from Deutschland | CC BY 2.0 | friställd |
+| Dw18Fluga | [Bow tie.jpg](https://commons.wikimedia.org/wiki/File:Bow_tie.jpg) | David Ring | CC0 | friställd |
+| Dw18Bumla | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | friställd vinjettfigur |
+| Dw18Knyt | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | friställd vinjettfigur |
+| Dw18Piff | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | friställd vinjettfigur |
+| Dw18Trogl | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | friställd vinjettfigur |
+| Dw18BumlaPortratt | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | beskuren |
+| Dw18KnytPortratt | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | beskuren |
+| Dw18PiffPortratt | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | beskuren |
+| Dw18TroglPortratt | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | beskuren |
+| Dw18Byfolk | [Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973.jpg](https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg) | Palmer Cox (National Gallery of Art) | CC0 | friställda och satta sida vid sida |
+
+
+## Lucka 19: Tomtens verkstad
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| To19Nalle | [Steiff Teddy Bear.jpg](https://commons.wikimedia.org/wiki/File:Steiff_Teddy_Bear.jpg) | Unknown author Unknown author | Public domain | skalad, utfylld till kvadrat |
+| To19Trumpet | [Yamaha Trumpet YTR-8335LA crop.jpg](https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA_crop.jpg) | Yamaha Corporation | CC BY-SA 4.0 | skalad, utfylld till kvadrat |
+| To19Kalsonger | [Underwear MET 69.108.131c CP1.jpg](https://commons.wikimedia.org/wiki/File:Underwear_MET_69.108.131c_CP1.jpg) | okänd | CC0 | skalad, utfylld till kvadrat |
+| To19Snurra | [Metal spinning top, Museum of Childhood, Edinburgh.JPG](https://commons.wikimedia.org/wiki/File:Metal_spinning_top,_Museum_of_Childhood,_Edinburgh.JPG) | Kim Traynor | CC BY-SA 3.0 | skalad, utfylld till kvadrat |
+| To19Trumma | [Snare drum - Vladimir Morozov.jpg](https://commons.wikimedia.org/wiki/File:Snare_drum_-_Vladimir_Morozov.jpg) | Vladimir Morozov from Russia | CC BY 2.0 | skalad, utfylld till kvadrat |
+| To19Grotfat | [Bowl of porridge with spoon.jpg](https://commons.wikimedia.org/wiki/File:Bowl_of_porridge_with_spoon.jpg) | Keypunch | CC BY-SA 3.0 | skalad, utfylld till kvadrat |
+| To19Tag | [Speelgoedmuseum Deventer, clockwork wind-up tin toy, Locomotive Bing ca 1910.JPG](https://commons.wikimedia.org/wiki/File:Speelgoedmuseum_Deventer,_clockwork_wind-up_tin_toy,_Locomotive_Bing_ca_1910.JPG) | Alf van Beem | CC0 | skalad, utfylld till kvadrat |
+| To19Speldosa | [Boite-a-musique-p1030518.jpg](https://commons.wikimedia.org/wiki/File:Boite-a-musique-p1030518.jpg) | Rama | CC BY-SA 2.0 fr | skalad, utfylld till kvadrat |
+| To19Kam | [Plastic comb, 2015-06-07.jpg](https://commons.wikimedia.org/wiki/File:Plastic_comb,_2015-06-07.jpg) | Crisco 1492 | CC BY-SA 4.0 | skalad, utfylld till kvadrat |
+| To19Tomten | [Christmas postcard with shirt-sleeved Santa Claus in workshop making toys, with "Wishing You a Merry Xmas".jpg](https://commons.wikimedia.org/wiki/File:Christmas_postcard_with_shirt-sleeved_Santa_Claus_in_workshop_making_toys,_with_%22Wishing_You_a_Merry_Xmas%22.jpg) | Unknown author Unknown author | Public domain | beskuren |
+| To19NisseSju | [Julemotiv tegnet av Jenny Nystrøm (24207693358).jpg](https://commons.wikimedia.org/wiki/File:Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_(24207693358).jpg) | Jenny Nyström / Adam Cuerden | Public domain | beskuren |
+| To19NisseTre | [Julemotiv tegnet av Jenny Nystrøm (24207693358).jpg](https://commons.wikimedia.org/wiki/File:Julemotiv_tegnet_av_Jenny_Nystr%C3%B8m_(24207693358).jpg) | Jenny Nyström / Adam Cuerden | Public domain | beskuren |
+| To19Verkstad | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Ajda | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Bandet | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Takten | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Film | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Fragor | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Klart | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+| To19Kortet | [Christmas Comes But Once a Year (1936)](https://archive.org/details/christmas-comes-but-once-a-year-1936_202501) | Fleischer Studios | Public domain i USA, osäker i Sverige: Endast privat bruk | filmruta, beskuren och uppskalad |
+
+Filmstillbilderna (Fleischer Studios) finns bara i mediabiblioteket (kräver inloggning), aldrig i web/public: endast privat bruk.
+Musik: holiday-weasel och god-jul (se docs/SOUND-CREDITS.md). Filmklippet spelas från YouTube (Fleischer Cartoons!).
+
+## Lucka 16 – Christmas at the Weasleys
+
+Alla från Wikimedia Commons, hämtade 2026-12-14. Bearbetning: `data/lucka16/verifiering/bilder.py`. Minnespusslets sex bilder ligger även nedskalade i `web/public/julmotiv/lucka16/`.
+
+| Id | Steg | Fil på Commons | Upphov | Licens | Ändring |
+|---|---|---|---|---|---|
+| Wz16BgFonster | dunsen | [2025.11.23 Cat in Window Minsk Belarus.jpg](https://commons.wikimedia.org/wiki/File:2025.11.23_Cat_in_Window_Minsk_Belarus.jpg) | Dina Panayotis | CC BY-SA 4.0 | beskuren ovanför katten |
+| Wz16BgUggla | balkongen | [Great Gray Owl on snow.jpg](https://commons.wikimedia.org/wiki/File:Great_Gray_Owl_on_snow.jpg) | Drsarahgrace | CC BY-SA 4.0 | nedskalad |
+| Wz16BgKapsyl | kapsylen | [Old Australian Bottle openers.jpg](https://commons.wikimedia.org/wiki/File:Old_Australian_Bottle_openers.jpg) | Kgbo | CC BY-SA 4.0 | nedskalad |
+| Wz16BgHemma | resan (hemma) | [House by a road at night in Tuntorp 2.jpg](https://commons.wikimedia.org/wiki/File:House_by_a_road_at_night_in_Tuntorp_2.jpg) | W.carter | CC BY 4.0 | beskuren |
+| Wz16BgHuset | resan, vaningarna | [Full moon rising over Stångenäs Solar Park in winter 2.jpg](https://commons.wikimedia.org/wiki/File:Full_moon_rising_over_St%C3%A5ngen%C3%A4s_Solar_Park_in_winter_2.jpg) | W.carter | CC BY-SA 4.0 | beskuren |
+| Wz16BgKok | valkommen, bus, koket, film | [The Making of Harry Potter 29-05-2012 (7388832282).jpg](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_(7388832282).jpg) | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | nedskalad |
+| Wz16BgTradgard | tomtarna | [Gnome in snow (2256289051).jpg](https://commons.wikimedia.org/wiki/File:Gnome_in_snow_(2256289051).jpg) | Paul Joseph from vancouver, bc, canada | CC BY 2.0 | nedskalad |
+| Wz16BgTrappa | huset | [Main Stair at Jalandoni Ancestral House in Silay City.jpg](https://commons.wikimedia.org/wiki/File:Main_Stair_at_Jalandoni_Ancestral_House_in_Silay_City.jpg) | FroyR | CC BY-SA 4.0 | nedskalad |
+| Wz16BgSkjul | skjulet | [Vihorlat Museum in Humenné - Ethnographic open-air museum - Farmhouse from Oľšinkov, interior, woodworking and wheelwright workshop, summer (August 2006) 02.jpg](https://commons.wikimedia.org/wiki/File:Vihorlat_Museum_in_Humenn%C3%A9_-_Ethnographic_open-air_museum_-_Farmhouse_from_O%C4%BE%C5%A1inkov,_interior,_woodworking_and_wheelwright_workshop,_summer_(August_2006)_02.jpg) | ZemplinTemplar | CC BY-SA 4.0 | nedskalad |
+| Wz16BgBord | middagen, paketet | [Christmas Dinner Setting.jpg](https://commons.wikimedia.org/wiki/File:Christmas_Dinner_Setting.jpg) | Austin McGee | CC BY-SA 2.0 | nedskalad |
+| Wz16BgStuga | kortet | [Three lamps on a veranda in Brastad 2.jpg](https://commons.wikimedia.org/wiki/File:Three_lamps_on_a_veranda_in_Brastad_2.jpg) | W.carter | CC BY-SA 4.0 | nedskalad |
+| Wz16Huset | vaningarna | [The Making of Harry Potter 29-05-2012 (The Burrow).jpg](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_(The_Burrow).jpg) | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | friställd |
+| Wz16Tomte | tomtarna | [Garden gnome sculpture in Tuntorp.jpg](https://commons.wikimedia.org/wiki/File:Garden_gnome_sculpture_in_Tuntorp.jpg) | W.carter | CC BY-SA 4.0 | friställd |
+| Wz16Anka | skjulet | [Yellow rubber duck in Rishon Lezion, August 2024 04.jpg](https://commons.wikimedia.org/wiki/File:Yellow_rubber_duck_in_Rishon_Lezion,_August_2024_04.jpg) | Chenspec | CC BY-SA 4.0 | beskuren |
+| Wz16Stickpropp | skjulet | [NEMA-AC-Power-Plugs.jpg](https://commons.wikimedia.org/wiki/File:NEMA-AC-Power-Plugs.jpg) | Evan-Amos | Public domain | nedskalad |
+| Wz16Ficklampa | skjulet | [High power torch.jpg](https://commons.wikimedia.org/wiki/File:High_power_torch.jpg) | fir0002 (flagstaffotos.com.au) | GFDL 1.2 | nedskalad |
+| Wz16Haftapparat | skjulet | [2017 Zszywacz biurowy.jpg](https://commons.wikimedia.org/wiki/File:2017_Zszywacz_biurowy.jpg) | Jacek Halicki | CC BY-SA 4.0 | nedskalad |
+| Wz16Telefonlur | skjulet | [FeAp 92-1a - handset-4975.jpg](https://commons.wikimedia.org/wiki/File:FeAp_92-1a_-_handset-4975.jpg) | Raimond Spekking | CC BY-SA 4.0 | beskuren |
+| Wz16Glodlampa | skjulet | [Gluehlampe 01 KMJ.jpg](https://commons.wikimedia.org/wiki/File:Gluehlampe_01_KMJ.jpg) | KMJ | CC BY-SA 3.0 | nedskalad |
+| Wz16Tallrik | koket | [Green and White Dinner Plate by Adams With Transfer Image of Palace of Machinery.jpg](https://commons.wikimedia.org/wiki/File:Green_and_White_Dinner_Plate_by_Adams_With_Transfer_Image_of_Palace_of_Machinery.jpg) | Okänd | Public domain | friställd |
+| Wz16Glas | koket | [Goblet MET DP341334.jpg](https://commons.wikimedia.org/wiki/File:Goblet_MET_DP341334.jpg) | Brooklyn Flint Glass Company eller Joseph Stouvenel & Co | CC0 | friställd |
+| Wz16Gaffel | koket | [2022-10-27 knife and fork set on green cloth (focus stack - HiRes).jpg](https://commons.wikimedia.org/wiki/File:2022-10-27_knife_and_fork_set_on_green_cloth_(focus_stack_-_HiRes).jpg) | Franz van Duns | CC BY-SA 4.0 | friställd |
+| Wz16Ljusstake | koket | [LA2 Skultuna kontorsljusstake.jpg](https://commons.wikimedia.org/wiki/File:LA2_Skultuna_kontorsljusstake.jpg) | LA2 | CC BY-SA 3.0 | friställd |
+| Wz16Smallkaramell | koket | [ChristmasCrackers 2.jpg](https://commons.wikimedia.org/wiki/File:ChristmasCrackers_2.jpg) | en:User:Cgros841 | Public domain | friställd |
+| Wz16Saskanna | koket | [Zeh, Scherzer Bavaria sauce boat, 22x14cm, 1930 02.jpg](https://commons.wikimedia.org/wiki/File:Zeh,_Scherzer_Bavaria_sauce_boat,_22x14cm,_1930_02.jpg) | Retired electrician | CC0 | friställd |
+
+Att kontrollera före offentlig lansering: köket och husmodellen visar filmkulisser från Warner Bros. studiotur (fotona är CC BY, motivet är skyddat).
+
+## Lucka 20: The Nightmare Before Christmas
+
+Wikimedia Commons, hämtade 2026-12-14.
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| Nm20Manen | [Blood moon over Brastad old cemetery.jpg](https://commons.wikimedia.org/wiki/File:Blood_moon_over_Brastad_old_cemetery.jpg) | W.carter | CC0 | beskuren 16:9 |
+| Nm20Pumpor | [Cucurbita pepo Halloween pumpkin - Jack o' lantern graveyard.jpg](https://commons.wikimedia.org/wiki/File:Cucurbita_pepo_Halloween_pumpkin_-_Jack_o%27_lantern_graveyard.jpg) | Carly Lesser &amp;  Art Drauglis from Washington, DC | CC BY-SA 2.0 | beskuren 16:9 |
+| Nm20Dorr | [Fairey Door, Wallington.jpg](https://commons.wikimedia.org/wiki/File:Fairey_Door%2C_Wallington.jpg) | Tricia63 | CC BY-SA 4.0 | beskuren 16:9 |
+| Nm20Julstad | [Stonybrook Shines 2021, Lancaster, New York - 20211223.jpg](https://commons.wikimedia.org/wiki/File:Stonybrook_Shines_2021%2C_Lancaster%2C_New_York_-_20211223.jpg) | Andre Carrotflower | CC BY-SA 4.0 | beskuren 16:9 |
+| Nm20Verkstad | [The attic of compulsive hoarders (2023) 09.jpg](https://commons.wikimedia.org/wiki/File:The_attic_of_compulsive_hoarders_%282023%29_09.jpg) | Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina | CC BY-SA 4.0 | beskuren 16:9 |
+| Nm20Orkester | [Carl Julius von Leypold - Nebel über einem russischen Friedhof (um 1830).jpg](https://commons.wikimedia.org/wiki/File:Carl_Julius_von_Leypold_-_Nebel_%C3%BCber_einem_russischen_Friedhof_%28um_1830%29.jpg) | Carl Julius von Leypold | Public domain | beskuren 16:9 |
+| Nm20Julnatt | [Full moon over Gullmarn fjord at Holma Marina 1.jpg](https://commons.wikimedia.org/wiki/File:Full_moon_over_Gullmarn_fjord_at_Holma_Marina_1.jpg) | W.carter | CC BY-SA 4.0 | beskuren 16:9 |
+| Nm20Grav | [Foggy Morning Grave Yard.jpg](https://commons.wikimedia.org/wiki/File:Foggy_Morning_Grave_Yard.jpg) | Kirk Pomerleau | CC BY-SA 4.0 | beskuren 16:9 |
+| Nm20Kulle | [Mountain village in light of rising moon.jpg](https://commons.wikimedia.org/wiki/File:Mountain_village_in_light_of_rising_moon.jpg) | Vian | CC BY-SA 4.0 | beskuren 16:9 |
+| Nm20JackPortratt | [NYCC 2023 - Sally and Jack Skellington Cosplayer.jpg](https://commons.wikimedia.org/wiki/File:NYCC_2023_-_Sally_and_Jack_Skellington_Cosplayer.jpg) | Bob B. Brown | Public domain | beskuren |
+| Nm20SallyPortratt | [NYCC 2023 - Sally and Jack Skellington Cosplayer.jpg](https://commons.wikimedia.org/wiki/File:NYCC_2023_-_Sally_and_Jack_Skellington_Cosplayer.jpg) | Bob B. Brown | Public domain | beskuren |
+| Nm20ZeroPortratt | [Jack, Zero and monster wreath.jpg](https://commons.wikimedia.org/wiki/File:Jack%2C_Zero_and_monster_wreath.jpg) | Konrad Summers | CC BY-SA 2.0 | beskuren |
+| Nm20HattPortratt | [Top hat MET CP200 CP1.jpg](https://commons.wikimedia.org/wiki/File:Top_hat_MET_CP200_CP1.jpg) | Okänd (se källsidan) | CC0 | beskuren |
+| Nm20ZeroGlow | [Jack, Zero and monster wreath.jpg](https://commons.wikimedia.org/wiki/File:Jack%2C_Zero_and_monster_wreath.jpg) | Konrad Summers | CC BY-SA 2.0 | beskuren, mjuk oval kant |
+| Nm20Anka | [Yellow rubber duck in Rishon Lezion, August 2024 04.jpg](https://commons.wikimedia.org/wiki/File:Yellow_rubber_duck_in_Rishon_Lezion%2C_August_2024_04.jpg) | Chenspec | CC BY-SA 4.0 | beskuren, mjuk oval kant |
+| Nm20Krans | [020231209 Christmas wreath.jpg](https://commons.wikimedia.org/wiki/File:020231209_Christmas_wreath.jpg) | Silar | CC0 | beskuren, mjuk oval kant |
+| Nm20Strumpa | [047 Stockings hung above fireplace - USACE-p15141coll5-9512.jpeg](https://commons.wikimedia.org/wiki/File:047_Stockings_hung_above_fireplace_-_USACE-p15141coll5-9512.jpeg) | Stanley Scott Collection | Public domain | beskuren, mjuk oval kant |
+| Nm20Docka | [Doll (AM 2015.51.67-4).jpg](https://commons.wikimedia.org/wiki/File:Doll_%28AM_2015.51.67-4%29.jpg) | Auckland Museum | CC BY 4.0 | beskuren, mjuk oval kant |
+| Nm20Ask | [Brown gift box with red ribbon and bow.jpg](https://commons.wikimedia.org/wiki/File:Brown_gift_box_with_red_ribbon_and_bow.jpg) | Shixart1985 | CC BY 2.0 | beskuren, mjuk oval kant |
+| Nm20Huvud | [Shrunken head.jpg](https://commons.wikimedia.org/wiki/File:Shrunken_head.jpg) | No machine-readable author provided. Frankie Roberto~commonswiki assumed (based on copyright claims). | Public domain | beskuren, mjuk oval kant |
+| Nm20Nalle | [02025 0218 Teddy bear.jpg](https://commons.wikimedia.org/wiki/File:02025_0218_Teddy_bear.jpg) | Marsilar | CC BY-SA 4.0 | beskuren, mjuk oval kant |
+| Nm20Bil | [Wooden toy models.jpg](https://commons.wikimedia.org/wiki/File:Wooden_toy_models.jpg) | Gausanchennai | CC BY-SA 4.0 | beskuren, mjuk oval kant |
+| Nm20Speldosa | [Serenade music box, Pag.jpg](https://commons.wikimedia.org/wiki/File:Serenade_music_box%2C_Pag.jpg) | Bernard Gagnon | CC BY-SA 4.0 | beskuren, mjuk oval kant |
+| Nm20Fluga | [Tie, bow (AM 2001.25.1167-1).jpg](https://commons.wikimedia.org/wiki/File:Tie%2C_bow_%28AM_2001.25.1167-1%29.jpg) | Unknown authorUnknown author | CC BY 4.0 | beskuren, mjuk oval kant |
+| Nm20Luva | [Santa Claus cap.jpg](https://commons.wikimedia.org/wiki/File:Santa_Claus_cap.jpg) | Tuphuggy | CC BY-SA 4.0 | beskuren, mjuk oval kant |
+| Nm20Med | [GER — BY — Oberbayern — Landkreis Neuburg-Schrobenhausen — Neuburg an der Donau — Residenzstraße 2 (Schlossmuseum · Figurenschlitten mit Einhornkopf) — 2025-06-08 Mattes.jpg](https://commons.wikimedia.org/wiki/File:GER_%E2%80%94_BY_%E2%80%94_Oberbayern_%E2%80%94_Landkreis_Neuburg-Schrobenhausen_%E2%80%94_Neuburg_an_der_Donau_%E2%80%94_Residenzstra%C3%9Fe_2_%28Schlossmuseum_%C2%B7_Figurenschlitten_mit_Einhornkopf%29_%E2%80%94_2025-06-08_Mattes.jpg) | User:Mattes | CC BY-SA 2.0 | beskuren, mjuk oval kant |
+| Nm20Paket | [Brown gift box with red ribbon and bow.jpg](https://commons.wikimedia.org/wiki/File:Brown_gift_box_with_red_ribbon_and_bow.jpg) | Shixart1985 | CC BY 2.0 | beskuren, mjuk oval kant |
+| Nm20JackFynd | [NYCC 2023 - Sally and Jack Skellington Cosplayer.jpg](https://commons.wikimedia.org/wiki/File:NYCC_2023_-_Sally_and_Jack_Skellington_Cosplayer.jpg) | Bob B. Brown | Public domain | beskuren, mjuk oval kant |
+| Nm20Angel | [Stone angel at Corbridge Cemetery Northumberland geograph-6668984-by-Andrew-Tryon.jpg](https://commons.wikimedia.org/wiki/File:Stone_angel_at_Corbridge_Cemetery_Northumberland_geograph-6668984-by-Andrew-Tryon.jpg) | Andrew Tryon | CC BY-SA 2.0 | beskuren, mjuk oval kant |
+| Nm20Pumpa | [Cucurbita pepo Halloween pumpkin - Jack o' lantern graveyard.jpg](https://commons.wikimedia.org/wiki/File:Cucurbita_pepo_Halloween_pumpkin_-_Jack_o%27_lantern_graveyard.jpg) | Carly Lesser &amp;  Art Drauglis from Washington, DC | CC BY-SA 2.0 | beskuren, mjuk oval kant |
+
+Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör Disney): endast privat bruk.
+
+### Saknade bilder
+
+| Bild | Steg | Beskrivning | Format | Placeholder | Status |
+|---|---|---|---|---|---|
+| Kyrkogård i dimma med stenängel | 9 | Foggy gothic graveyard at night, crooked tombstones, a stone angel statue with open arms, moonlight through mist, stop-motion miniature look, no text | 16:9, minst 1600 px bred | foto av dimmig kyrkogård, ängeln som separat sak | saknas |
+| Borgmästaren, porträtt | 3 | Halloween Town-borgmästaren | kvadrat | foto av en cylinderhatt | saknas |
+| Ankan med tänder, strumpan med ben | 4 | de läskiga sakerna så som manus beskriver dem | friställd | vanlig badanka och julstrumpor | saknas |
+
+## Lucka 21: bilder (Openverse, hämtade 2026-12-14)
+
+| Id | Original | Upphov | Licens | Bearbetning |
+|---|---|---|---|---|
+| Sv21Rum | [Fort Myers - Edison & Ford Winter Estate - Ford Estate - Living Room - Christmas Tree](https://www.flickr.com/photos/93283041@N00/28384175706) | jared422_80 | BY 2.0 | beskuren 16:9 |
+| Sv21Kok | [White Kitchen Interior](https://www.flickr.com/photos/147489968@N06/29813588732) | Paintzen | BY 2.0 | beskuren 16:9 |
+| Sv21Hall | [Living Room](https://www.flickr.com/photos/25186605@N04/4329977453) | Jeremy Levine Design | BY 2.0 | beskuren 16:9 |
+| Sv21Stall | [DSC09020 - Top Secret.....](https://www.flickr.com/photos/22490717@N02/37049501892) | archer10 (Dennis) | BY-SA 2.0 | beskuren 16:9 |
+| Sv21Hjalm | [Troxel riding helmet](https://www.flickr.com/photos/39718079@N00/502747395) | David Blaine | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Stovlar | [Michael Kors Aileen Riding Boot Stiefel 40F4AIMB7L Kalbsleder schwarz (3)](https://www.flickr.com/photos/130010866@N02/16649143025) | spera.de | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Handskar | [Leather gloves](https://www.flickr.com/photos/60944636@N00/41485368352) | el cajon yacht club | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Spo | [Riding Crops & Whips](https://www.flickr.com/photos/79865753@N00/4015510218) | Kathleen Tyler Conklin | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Godis | [Horse Treats](https://www.flickr.com/photos/17157315@N00/3066929920) | thekirbster | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Golf | [Rocking the Snow White Apple Watch with my Luke Skywalker golf glove (which I picked up at a course in Pakistan btw!) and @xtianbovine's Dad's 7-iron. I'm not any good at golf -- shot a 132-- but today was the first day I'd say I'm able to competently pl](https://www.flickr.com/photos/77725780@N00/17078708890) | dpstyles™ | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Klocka | [russian wristwatch](https://www.flickr.com/photos/28847016@N08/21838850705) | Kurt:S | BY 2.0 | beskuren, mjuk oval kant |
+| Sv21Grep | [Pitchfork Forgotten](https://www.flickr.com/photos/20581458@N00/9047908673) | GollyGforce - Living My Worst Nightmare | BY 2.0 | beskuren, mjuk oval kant |
+
+## Saknade bilder
+
+| Bild | Steg | Status |
+|---|---|---|
+| Porträtt Gustav, Lena, Lina, Max (friställda) | alla | saknas, tomt porträtt |
+| Svenskt 90-talsvardagsrum, kök med kassar, svensk hall, hus i genomskärning | 1-6, 11, 12 | ersatta med allmänna foton |
+| Sakbilder steg 2, stallföremål steg 9 (höbal, vattenhink) | 2, 9 | saknas |

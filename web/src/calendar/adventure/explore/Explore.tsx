@@ -15,6 +15,9 @@ interface Props {
   last: boolean;
   act: (a: AdventureAction) => Promise<boolean | null>;
   onNext: () => void;
+  /** Spelarens namn och avatar ({namn} i platsernas samtal). */
+  player?: string;
+  playerAvatar?: string;
 }
 
 /** Slutfrågan skickas som del 10 (servern, EXPLORE_FINAL i adventure.ts). */
@@ -26,7 +29,7 @@ const FINAL = 10;
  * visas "?" tills platsen besökts. När alla obligatoriska platser är besökta kommer slutfrågan (om den finns); utan fråga är
  * steget klart då. Servern skickar namn, samtal, ljud och ledtråd först för besökta platser. Temat styr färgerna via --explore-*.
  */
-export function Explore({ step, busy, last, act, onNext }: Props) {
+export function Explore({ step, busy, last, act, onNext, player = '', playerAvatar }: Props) {
   const spots = step.spots ?? [];
   const got = step.got ?? [];
   const fq = step.finalQ ?? null;
@@ -113,7 +116,7 @@ export function Explore({ step, busy, last, act, onNext }: Props) {
       </p>
       {active && spot?.text && (
         <div className="explore-talk">
-          <Conversation key={`${active.i}-${active.run}`} step={{ ...step, text: spot.text, declineText: '', done: active.heard }} player="" onDone={() => undefined} />
+          <Conversation key={`${active.i}-${active.run}`} step={{ ...step, text: spot.text, declineText: '', done: active.heard }} player={player} playerAvatar={playerAvatar} onDone={() => undefined} />
         </div>
       )}
       {clues.length > 0 && (

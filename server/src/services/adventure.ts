@@ -92,7 +92,7 @@ const stageSchema = z.object({
 });
 export type StageConfig = z.infer<typeof stageSchema>;
 export const stageMedia = (st: StageConfig | null | undefined) => [...(st?.actors ?? []).flatMap((a) => [a.mediaId, ...a.frames, ...a.acts.flatMap((x) => x.frames)]), ...(st?.effects ?? []).flatMap((e) => (e.mediaId ? [e.mediaId] : []))];
-const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default(''), cue: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('') })).max(4).default([]);
+const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default(''), cue: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('') })).max(5).default([]);
 const base = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
   title: str(200),

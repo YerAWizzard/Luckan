@@ -2,6 +2,8 @@
    --melody-accent, --melody-fg, --melody-paper och --melody-title-font. */
 .melody-stage {
   display: grid;
+  /* Långa melodier får inte göra kolumnen bredare än rutan på mobil. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--step-gap, 20px);
   margin-block: var(--step-gap, 20px);
@@ -9,7 +11,7 @@
 .melody-bars {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: clamp(2px, 0.8vw, 6px);
   width: min(100%, 36rem);
   height: clamp(90px, 18dvh, 150px);
   padding: 10px 14px;
@@ -19,7 +21,7 @@
 }
 .melody-bar {
   flex-basis: 0;
-  min-width: 10px;
+  min-width: 2px;
   border-radius: 6px 6px 3px 3px;
   background: color-mix(in srgb, var(--melody-accent, #f0b84e) 35%, var(--melody-paper, #0b1626));
   transition: background 0.1s, box-shadow 0.1s, transform 0.1s;
