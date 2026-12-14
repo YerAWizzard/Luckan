@@ -139,3 +139,25 @@
     animation: none;
   }
 }
+
+/* Smal bild (mobil): mindre markörer, bilder och namn, så att platser nära varandra inte täcker varandras namn. */
+@container (max-width: 420px) {
+  .explore-pin {
+    gap: 1px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .explore-pin__mark {
+    width: 26px;
+    border-width: 2px;
+    font-size: 0.9rem;
+  }
+  .explore-pin img {
+    width: max(30px, 14cqh);
+  }
+  .explore-pin__name {
+    padding: 1px 4px;
+    border-radius: 5px;
+    font-size: 0.62rem;
+  }
+}

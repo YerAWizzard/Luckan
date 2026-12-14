@@ -129,7 +129,7 @@ export function Memory({ step, busy, last, act, onNext, storageKey }: Props) {
                 <span className="mem-card__back" />
                 <span className="mem-card__face">
                   {card?.image ? <img src={imageSrc(card.image)} alt="" draggable={false} /> : card?.icon ? <SymbolIcon symbol={card.icon} /> : null}
-                  <span className="mem-card__label">{card?.label}</span>
+                  <span className="mem-card__label">{card?.label?.replace(/(\p{L}{6,}s)(?=\p{L}{5,}$)/u, '$1\u00AD')}</span>
                 </span>
               </span>
             </button>
