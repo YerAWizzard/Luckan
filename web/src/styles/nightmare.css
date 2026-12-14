@@ -131,9 +131,13 @@
   z-index: 0;
 }
 /* Rutan: djup natt med lila glödkant (varm och rödbrun i Christmas Town). */
+.adventure--nightmare {
+  --panel-border: 1px solid var(--nm-ghost-line);
+  --panel-radius: 10px;
+}
 .adventure--nightmare .adventure__step {
-  border: 1px solid var(--nm-ghost-line);
-  border-radius: 10px;
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   background:
     radial-gradient(ellipse at 50% -20%, var(--nm-glow), transparent 60%),
     linear-gradient(var(--nm-panel), var(--nm-panel-deep));

@@ -94,10 +94,14 @@
   z-index: 0;
 }
 /* Rutan: gräddvit med tjock kontur och hård skugga (som en tecknad ruta), filmkorn som ett svagt lager överst. */
+.adventure--cartoon {
+  --panel-border: var(--ct-line);
+  --panel-radius: var(--ct-radius);
+}
 .adventure--cartoon .adventure__step {
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   position: relative;
-  border: var(--ct-line);
-  border-radius: var(--ct-radius);
   background: linear-gradient(var(--ct-cream), var(--ct-cream-deep));
   color: var(--ct-ink);
   box-shadow: 8px 8px 0 var(--ct-ink);

@@ -106,10 +106,14 @@
   z-index: 0;
 }
 /* Rutan: plommon med en "sydd" streckad kant i senap och en mjuk träkant längst ner. */
+.adventure--burrow {
+  --panel-border: var(--bu-stitch);
+  --panel-radius: var(--bu-radius);
+}
 .adventure--burrow .adventure__step {
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   position: relative;
-  border: var(--bu-stitch);
-  border-radius: var(--bu-radius);
   background: linear-gradient(var(--bu-plum-soft), var(--bu-plum));
   color: var(--bu-cream);
   --ds-font-scale: 1.06;

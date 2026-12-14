@@ -32,9 +32,13 @@
   --find-accent: var(--gr-lime);
 }
 
+.adventure--grinch {
+  --panel-border: 2px solid var(--gr-lime);
+  --panel-radius: var(--ds-radius-lg, 18px);
+}
 .adventure--grinch .adventure__step {
-  border: 2px solid var(--gr-lime);
-  border-radius: var(--ds-radius-lg, 18px);
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   background: linear-gradient(170deg, rgba(18, 52, 31, 0.97), rgba(11, 33, 22, 0.97));
   color: var(--gr-text);
   font-family: var(--gr-body);

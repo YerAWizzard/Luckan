@@ -89,6 +89,7 @@ Temat styr färger och typsnitt; form, mått och placering kommer från designsy
 15. **Knappar av samma typ bredvid varandra** har alltid samma bredd, höjd, padding och vertikala position. Primära och sekundära knappar får se olika ut men ska linjera och ha samma höjd i samma knapprad. Hyperlänkar och små textfunktioner är undantagna.
 16. **Svarsalternativ i quiz** har identiska dimensioner även när texterna har olika antal rader.
 17. **Konsekventa marginaler, padding, hörn (border-radius) och avstånd** mellan komponenter, via designsystemets tokens (`--ds-space-*`, `--ds-radius-*`, `--ds-gap`, `--ds-control-h`).
+17b. **Bild och dialogkort är ett kort** (alla luckor): samma bredd, kanter, ram och hörn. Styrs bara av `--frame-w`, `--panel-border` och `--panel-radius` i `design-system.css` ("Bild och kort"). Temat sätter tokens på `.adventure--<tema>`, aldrig egen bredd, ram eller hörn på bilden eller kortet.
 18. **Konsekvent typografisk hierarki** (`--ds-h3`, `--ds-text`, `--ds-label`, `--ds-dialog`). Dialog från figurer som pratar är ca 20–22 px på desktop och har samma storlek genom hela sekvensen.
 19. **Ingen svårläst röd text och inga dåliga kontraster.** Röd används bara för stora rubriker; återkoppling på ljusa ytor får mörkt bläck.
 20. **Centrera** innehåll som är avsett att vara centrerat (knapprader, svarsrutnät, kort, resultat).

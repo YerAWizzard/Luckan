@@ -192,8 +192,10 @@
 }
 
 /* Rutan: gammalt papper på mörkt trä */
+.adventure--greveholm {
+  --panel-border: 2px solid rgba(214, 164, 37, 0.6);
+}
 .adventure--greveholm .adventure__step {
-  border-color: rgba(214, 164, 37, 0.6);
   background: rgba(22, 12, 26, 0.84);
 }
 .adventure--greveholm .adventure__step--reward {

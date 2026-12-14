@@ -52,10 +52,13 @@
 }
 
 /* Rutan: mörk, halvgenomskinlig granskog med tunn ram i sagoljus och lätt frost i överkanten. */
+.adventure--trolltider {
+  --panel-border: 1px solid rgba(255, 217, 138, 0.42);
+}
 .adventure--trolltider .adventure__step {
+  border: var(--panel-border);
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(255, 217, 138, 0.42);
   background:
     linear-gradient(180deg, rgba(236, 246, 255, 0.08), transparent 26%),
     linear-gradient(rgba(32, 46, 30, 0.86), rgba(16, 24, 16, 0.93));

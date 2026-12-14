@@ -97,10 +97,14 @@
 }
 
 /* Rutan: halvgenomskinlig med varm guldkant, så att gården i Haga syns igenom och rutan smälter in i kvällen. */
+.adventure--albert {
+  --panel-border: 2px solid rgba(242, 193, 78, 0.75);
+  --panel-radius: 26px;
+}
 .adventure--albert .adventure__step {
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   width: min(760px, 100%);
-  border: 2px solid rgba(242, 193, 78, 0.75);
-  border-radius: 26px;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, 0.14), transparent 60%),
     linear-gradient(180deg, rgba(22, 20, 44, 0.74), rgba(12, 10, 28, 0.86));

@@ -113,9 +113,13 @@
   z-index: 0;
 }
 /* Rutan: pergament med dubbel tryckram i bläck, som en titelsida. */
+.adventure--dickens {
+  --panel-border: 4px double var(--di-ink);
+  --panel-radius: 6px;
+}
 .adventure--dickens .adventure__step {
-  border: 4px double var(--di-ink);
-  border-radius: 6px;
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   background:
     radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, 0.45), transparent 60%),
     linear-gradient(var(--di-parchment), var(--di-parchment-deep));

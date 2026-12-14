@@ -123,8 +123,8 @@
 .adventure__step {
   width: min(820px, 100%);
   padding: clamp(1rem, 3vw, 2rem);
-  border-radius: 22px;
-  border: 2px solid rgba(255, 214, 120, 0.55);
+  border-radius: var(--panel-radius);
+  border: var(--panel-border);
   background: rgba(30, 12, 14, 0.82);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   text-align: center;
@@ -1084,7 +1084,6 @@
   }
   .adventure__step {
     padding: 0.8rem 0.65rem;
-    border-radius: 16px;
   }
   .adventure .btn--big {
     width: 100%;
@@ -1300,12 +1299,8 @@
 .adv-banner {
   position: relative;
   z-index: 1;
-  width: min(820px, 100%);
   height: clamp(170px, 32dvh, 330px);
   overflow: hidden;
-  border-radius: 22px 22px 0 0;
-  border: 2px solid rgba(255, 214, 120, 0.55);
-  border-bottom: 0;
   background: #14244f;
   animation: adv-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -1349,16 +1344,9 @@
     transform: translate(-9%, -5%) rotate(2deg);
   }
 }
-/* Bara när bildramen faktiskt ligger ovanför; annars behåller rutan sin överkant. */
-.adv-banner + .adventure__step.has-banner {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  border-top: 0;
-}
 @media (max-width: 560px) {
   .adv-banner {
     height: clamp(160px, 30dvh, 240px);
-    border-radius: 16px 16px 0 0;
   }
   .adv-banner__flight {
     right: -12%;
@@ -1464,11 +1452,7 @@
 
 /* Stor bildram på en berättelsesida: animationen är sidans huvudsak och fyller bredden. */
 .adv-banner--large {
-  width: min(1100px, 100%);
   height: clamp(240px, 50dvh, 580px);
-}
-.adventure__step.has-banner--large {
-  width: min(1100px, 100%);
 }
 .adv-banner--large .adv-banner__flight {
   right: 4%;

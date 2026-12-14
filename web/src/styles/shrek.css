@@ -47,10 +47,13 @@
 /* Rutan: mörk, halvgenomskinlig träskgrön glasyta med en enda tunn ram i varmt ljus (samma form och radie som
    kalenderns övriga rutor), en lätt frostkant överst och en diskret ljusslinga. Mobil först: tunnast ram och
    minst sken på liten skärm, något mer glöd från 768 px. */
+.adventure--shrek {
+  --panel-border: 1px solid rgba(255, 207, 107, 0.42);
+}
 .adventure--shrek .adventure__step {
+  border: var(--panel-border);
   position: relative;
   isolation: isolate;
-  border: 1px solid rgba(255, 207, 107, 0.42);
   background:
     linear-gradient(180deg, rgba(236, 246, 255, 0.07), transparent 28%),
     linear-gradient(rgba(38, 54, 16, 0.86), rgba(16, 24, 8, 0.92));

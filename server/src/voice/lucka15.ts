@@ -30,7 +30,7 @@ export const LUCKA15_KANINEN: [string, string][] = [
   ],
   [
     "VEM?",
-    "[shocked] VEM?"
+    "[shocked] Vem?"
   ],
   [
     "Hade passageraren långa öron?",

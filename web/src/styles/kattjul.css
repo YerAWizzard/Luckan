@@ -60,9 +60,13 @@
 .adventure--kattjul > .snow {
   z-index: 0;
 }
+.adventure--kattjul {
+  --panel-border: var(--kj-line);
+  --panel-radius: var(--kj-radius);
+}
 .adventure--kattjul .adventure__step {
-  border: var(--kj-line);
-  border-radius: var(--kj-radius);
+  border: var(--panel-border);
+  border-radius: var(--panel-radius);
   background: linear-gradient(rgba(24, 44, 70, 0.94), rgba(11, 22, 38, 0.96));
   color: var(--kj-cream);
   box-shadow: 0 0 40px rgba(240, 184, 78, 0.14), 0 14px 40px rgba(0, 0, 0, 0.45);
@@ -112,25 +116,10 @@
 /* Berättelserna: bilden ovanför och textkortet under, ett kort med gemensam ram och rundade hörn, samma bredd.
    Texten får sin naturliga höjd; är den längre än fönstret rullar sidan, som i de andra luckorna. */
 .adventure--kattjul {
-  --kj-w: min(820px, 100%, calc(56dvh * 16 / 9));
+  --frame-w: min(820px, 100%, calc(56dvh * 16 / 9));
 }
 .adventure--kattjul .adventure__stage:has(> .live-stage--banner) {
   row-gap: 0;
-}
-.adventure--kattjul .live-stage--banner {
-  position: relative;
-  width: var(--kj-w);
-  margin: 0 auto;
-  border: var(--kj-line);
-  border-bottom: 0;
-  border-radius: var(--kj-radius) var(--kj-radius) 0 0;
-}
-.adventure--kattjul .live-stage--banner + .adventure__step.has-banner {
-  width: var(--kj-w);
-  margin-top: 0;
-  border: var(--kj-line);
-  border-top: 0;
-  border-radius: 0 0 var(--kj-radius) var(--kj-radius);
 }
 .adventure--kattjul .ds-conversation__replay {
   margin-top: 0.4rem;
@@ -141,8 +130,8 @@
 @media (min-height: 600px) {
   .adventure--kattjul .adventure__stage:has(> .live-stage--banner) {
     container-type: inline-size;
-    --kj-w: min(820px, 100cqw, calc(46dvh * 16 / 9));
-    --kj-img-h: calc(var(--kj-w) * 9 / 16);
+    --frame-w: min(820px, 100cqw, calc(46dvh * 16 / 9));
+    --kj-img-h: calc(var(--frame-w) * 9 / 16);
     --kj-sticky-top: 0px;
     display: flex;
     flex-direction: column;

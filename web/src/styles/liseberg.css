@@ -16,9 +16,12 @@
 .adventure--liseberg .scene__shade {
   background: linear-gradient(rgba(8, 48, 30, 0.25), rgba(40, 8, 12, 0.55));
 }
+.adventure--liseberg {
+  --panel-border: 2px solid var(--lb-gold);
+}
 .adventure--liseberg .adventure__step {
+  border: var(--panel-border);
   position: relative;
-  border: 2px solid var(--lb-gold);
   background: linear-gradient(rgba(15, 81, 50, 0.92), rgba(8, 48, 30, 0.95)), var(--lb-deep);
   color: var(--lb-cream);
   box-shadow:

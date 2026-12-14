@@ -61,6 +61,18 @@ function measure() {
   }
   for (const el of document.querySelectorAll('.adventure__step :is(h3, p, button, .ds-line)'))
     if (visible(el) && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== 'inline') issues.push(`text bredare än sin ruta: ${name(el)}`);
+  // Bild och kort är ett kort (design-system.css): samma kanter, ram och hörn, ingen glipa.
+  const bild = document.querySelector('.live-stage--banner, .adv-banner');
+  const kort = document.querySelector('.adventure__step.has-banner');
+  if (bild && kort) {
+    const [b, k] = [bild.getBoundingClientRect(), kort.getBoundingClientRect()];
+    const [cb, ck] = [getComputedStyle(bild), getComputedStyle(kort)];
+    if (Math.abs(b.left - k.left) > 1 || Math.abs(b.right - k.right) > 1) issues.push(`bild och kort linjerar inte: ${px(b.left)}–${px(b.right)} mot ${px(k.left)}–${px(k.right)}`);
+    // Bilden kan stå kvar (sticky) medan kortet rullar under den, så bara en glipa är ett fel.
+    if (k.top - b.bottom > 1) issues.push(`glipa mellan bild och kort: ${px(k.top - b.bottom)} px`);
+    if (cb.borderLeft !== ck.borderLeft || cb.borderRight !== ck.borderRight) issues.push(`bild och kort har olika ram: ${cb.borderLeft} mot ${ck.borderLeft}`);
+    if (cb.borderTopLeftRadius !== ck.borderBottomLeftRadius || cb.borderTopRightRadius !== ck.borderBottomRightRadius) issues.push(`bild och kort har olika hörn: ${cb.borderTopLeftRadius} mot ${ck.borderBottomLeftRadius}`);
+  }
   return { scroll: `${Math.round(sheet.scrollHeight)}/${sheet.clientHeight}`, bild: box('.live-stage--banner, .adv-banner'), panel: box('.adventure__step'), issues: [...new Set(issues)] };
 }
 
