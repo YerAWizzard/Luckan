@@ -7,7 +7,7 @@ import { all, one, run } from '../db/index.js';
 import { auth, requireAdmin, requireUser } from '../auth/session.js';
 import { HttpError, badRequest, notFound, param, parseBody } from '../lib/http.js';
 import { canAccessMedia } from '../services/access.js';
-import { MAX_AUDIO_BYTES, mediaPath, mediaUsage, serializeMedia, storeMedia } from '../services/media.js';
+import { MAX_AUDIO_BYTES, MAX_VIDEO_BYTES, mediaPath, mediaUsage, serializeMedia, storeMedia, storeVideo } from '../services/media.js';
 import type { MediaRow } from '../services/rows.js';
 
 /** Skyddad filleverans: varje begäran kontrolleras mot behörighet, inga publika filadresser. */
@@ -67,6 +67,12 @@ export function adminMediaRoutes(ctx: Ctx): Router {
     const meta = metaSchema.parse(req.body ?? {});
     const row = storeMedia(ctx, a.user.ownerId, req.file.buffer, req.file.originalname, meta);
     res.status(201).json({ media: serializeMedia(row) });
+  });
+
+  const videoUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_VIDEO_BYTES, files: 1 } });
+  r.post('/video', videoUpload.single('file'), (req, res) => {
+    if (!req.file) throw badRequest('Ingen fil skickades');
+    res.status(201).json({ url: storeVideo(ctx, req.file.buffer) });
   });
 
   function ownMedia(ownerId: string, id: string): MediaRow {

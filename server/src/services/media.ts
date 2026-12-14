@@ -5,11 +5,28 @@ import type { DB } from '../db/index.js';
 import { all, run } from '../db/index.js';
 import { newId } from '../lib/crypto.js';
 import { badRequest } from '../lib/http.js';
-import { sniffFile } from '../lib/fileSniff.js';
+import { sniffFile, sniffVideo } from '../lib/fileSniff.js';
+import { PROTECTED_URL } from './protectedAssets.js';
 import type { MediaRow } from './rows.js';
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 export const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+
+export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
+
+/**
+ * Sparar ett videoklipp (årsåterblicken) i skyddad lagring och ger adressen under /api/protected/.
+ * Ingen rad i media-tabellen: rutan lagrar bara adressen. Filtypen avgörs av innehållet, inte namnet.
+ */
+export function storeVideo(ctx: Ctx, buffer: Buffer): string {
+  const ext = sniffVideo(buffer);
+  if (!ext) throw badRequest('Filtypen stöds inte. Tillåtna videoformat: MP4, WebM, MOV.');
+  const name = `${newId()}.${ext}`;
+  const dir = path.join(ctx.config.protectedDirs[0], 'recap');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, name), buffer);
+  return `${PROTECTED_URL}recap/${name}`;
+}
 
 export interface MediaMeta {
   category?: string;

@@ -45,6 +45,16 @@ function webpSize(buf: Buffer): { width: number; height: number } | undefined {
   return undefined;
 }
 
+/** Videoformat utifrån innehållet. M4A (samma behållare som MP4) räknas inte som video. */
+export function sniffVideo(buf: Buffer): 'mp4' | 'mov' | 'webm' | null {
+  if (buf.length < 16) return null;
+  if (buf.readUInt32BE(0) === 0x1a45dfa3) return buf.subarray(0, 64).includes('webm') ? 'webm' : null;
+  if (ascii(buf, 4, 4) !== 'ftyp') return null;
+  const brand = ascii(buf, 8, 4);
+  if (brand === 'qt  ') return 'mov';
+  return /^(isom|iso[2-9]|mp4[12]|avc1|M4V |dash)$/.test(brand) ? 'mp4' : null;
+}
+
 export function sniffFile(buf: Buffer): SniffResult | null {
   if (buf.length < 16) return null;
   if (buf.readUInt32BE(0) === 0x89504e47 && ascii(buf, 12, 4) === 'IHDR') {

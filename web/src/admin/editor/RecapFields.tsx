@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { mediaUrl } from '../../api';
+import { api, mediaUrl } from '../../api';
 import { Recap } from '../../calendar/adventure/recap/Recap';
 import { adventureTrack, sound } from '../../calendar/sound';
 import type { AdventureMusic, AdventureStepView } from '../../types';
@@ -66,6 +66,16 @@ export function RecapFields({ step, set }: { step: Fields; set: (patch: Fields) 
     }, 'Bilderna är uppladdade – spara luckan');
     // Det som hann laddas upp behålls även om en fil misslyckades.
     if (added.length) setSlides([...slides, ...added]);
+  }
+
+  async function uploadVideo(i: number, file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    let url = '';
+    const ok = await action.run(async () => {
+      url = (await api<{ url: string }>('/api/admin/media/video', { method: 'POST', form })).url;
+    }, 'Videon är uppladdad – spara luckan');
+    if (ok) setSlides(slides.map((x, j) => (j === i ? { ...x, video: url } : x)));
   }
 
   return (
@@ -165,6 +175,10 @@ export function RecapFields({ step, set }: { step: Fields; set: (patch: Fields) 
               <Text type="number" label="Fokuspunkt X (procent från vänster)" value={String(s.focusX)} onChange={(v) => patch({ focusX: clamp(v, 100) })} />
               <Text type="number" label="Fokuspunkt Y (procent uppifrån)" value={String(s.focusY)} onChange={(v) => patch({ focusY: clamp(v, 100) })} />
               <Text label="Video (valfritt, adress som börjar med /, t.ex. /api/protected/recap/klipp.mp4)" value={s.video} onChange={(video) => patch({ video })} />
+              <label className="upload-btn btn btn--small">
+                {action.busy ? 'Laddar upp…' : 'Ladda upp video (MP4, WebM, MOV, max 100 MB)'}
+                <input type="file" accept="video/mp4,video/webm,video/quicktime" hidden disabled={action.busy} onChange={(e) => (e.target.files?.[0] && void uploadVideo(i, e.target.files[0]), (e.target.value = ''))} />
+              </label>
               <label className="check">
                 <input type="checkbox" checked={s.videoSound} onChange={(e) => patch({ videoSound: e.target.checked })} />
                 <span>Videons eget ljud (musiken sänks)</span>
