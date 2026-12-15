@@ -1,5 +1,6 @@
 import { SoundSettingsDialog, loadSoundSettings } from '../calendar/SoundSettingsDialog';
 import { VouchersDialog } from '../calendar/VouchersDialog';
+import { useShowTranslations } from '../calendar/translationPref';
 import { defaultSoundSettings, soundLevels } from '../calendar/soundSettings';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -13,6 +14,7 @@ export function CalendarPage() {
   const { id } = useParams();
   const { me, logout } = useAuth();
   const navigate = useNavigate();
+  const [showTranslations, setShowTranslations] = useShowTranslations();
   const [view, setView] = useState<CalendarView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -165,6 +167,9 @@ export function CalendarPage() {
                   }}
                 >
                   Mina vouchers
+                </button>
+                <button role="menuitemcheckbox" aria-checked={showTranslations} onClick={() => setShowTranslations(!showTranslations)}>
+                  Visa svenska översättningar: {showTranslations ? 'på' : 'av'}
                 </button>
                 {me?.isAdmin && <Link to="/valj" role="menuitem">Administration</Link>}
                 {me?.isAdmin && (

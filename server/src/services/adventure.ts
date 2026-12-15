@@ -10,7 +10,7 @@ import { stepSound } from '../routes/settings.js';
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kj-vakt', 'kj-soldat', 'kj-fluff', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'lu-tipp-tapp', 'hp-xmas', 'hp-expecto', 'lu-sankta-lucia', 'lu-sankta-lucia-mjuk', 'sv-jul-igen', 'sv-juldagsmorgon'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kj-vakt', 'kj-soldat', 'kj-fluff', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'lu-tipp-tapp', 'hp-xmas', 'hp-expecto', 'lu-sankta-lucia', 'lu-sankta-lucia-mjuk', 'sv-jul-igen', 'sv-juldagsmorgon', 'wz-vinter', 'wz-dromsk', 'wz-sagovals'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
 export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia', 'kattjul', 'burrow', 'dickens', 'cartoon', 'nightmare', 'grinch'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
@@ -67,7 +67,7 @@ const stageSchema = z.object({
   effects: z
     .array(
       z.object({
-        kind: z.enum(['smoke', 'glow', 'paws', 'static', 'picture', 'avalanche', 'burst', 'snow', 'dark', 'quake', 'ghost', 'warm', 'portal', 'grain']),
+        kind: z.enum(['smoke', 'glow', 'paws', 'static', 'picture', 'avalanche', 'burst', 'snow', 'dark', 'quake', 'ghost', 'warm', 'portal', 'grain', 'countdown', 'vortex']),
         x: z.number().min(-20).max(120),
         y: z.number().min(-20).max(120),
         w: z.number().min(1).max(140),
@@ -75,6 +75,9 @@ const stageSchema = z.object({
         mediaId: media,
         show: cueName,
         hide: cueName,
+        /** countdown: starttid i sekunder; vortex: virvelns längd i sekunder. */
+        from: z.number().min(1).max(5999).optional(),
+        seconds: z.number().min(3).max(12).optional(),
         /** Lager: 0 = under ljus och figurer, högre = ovanför (figurerna ligger på 2 + z). */
         z: z.number().int().min(0).max(30).default(1),
         /** Lutning i grader (en tv som står snett). */
@@ -257,6 +260,13 @@ const stepSchema = z.discriminatedUnion('kind', [
       .default(null),
     /** Figurerna i vyvarianten conversation. Namnet {namn} är spelarens avatar och visas med spelarens namn. */
     cast: castSchema,
+    /** Vyvarianten conversation: berättarrader (utan talare) läses också upp med inspelad röst om en finns. Standard: tysta. */
+    narratorVoice: z.boolean().default(false),
+    /** Text på knappen Spela upp dialogen igen (tomt = standard). T.ex. 'Lyssna på brevet igen'. */
+    replayLabel: z.string().trim().max(60).default(''),
+    /** Dialog (samma syntax som berättelsetext) som startar av sig själv när en utmaning (t.ex. toss) är klar (afterDialog); afterCast = figurerna. Tomt = ingen. */
+    afterDialog: z.string().max(4000).default(''),
+    afterCast: castSchema,
     /**
      * Adressen på kuvertet i Uggleposten. Mottagarens förnamn ersätter {namn}. titles ger en titel per förnamn
      * (t.ex. Frida → Miss); utan titel skrivs bara namnet.

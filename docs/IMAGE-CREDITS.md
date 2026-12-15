@@ -463,17 +463,12 @@ Alla från Wikimedia Commons, hämtade 2026-12-14. Bearbetning: `data/lucka16/ve
 | Id | Steg | Fil på Commons | Upphov | Licens | Ändring |
 |---|---|---|---|---|---|
 | Wz16BgFonster | dunsen | [2025.11.23 Cat in Window Minsk Belarus.jpg](https://commons.wikimedia.org/wiki/File:2025.11.23_Cat_in_Window_Minsk_Belarus.jpg) | Dina Panayotis | CC BY-SA 4.0 | beskuren ovanför katten |
-| Wz16BgUggla | balkongen | [Great Gray Owl on snow.jpg](https://commons.wikimedia.org/wiki/File:Great_Gray_Owl_on_snow.jpg) | Drsarahgrace | CC BY-SA 4.0 | nedskalad |
-| Wz16BgKrakbo | resan | The Burrow (studioturen) monterad på vinterbilden Stångenäs | Karen Roe; W.carter | CC BY-SA 4.0 | montage, mörkad |
 | Wz16BgKapsyl | kapsylen | [Old Australian Bottle openers.jpg](https://commons.wikimedia.org/wiki/File:Old_Australian_Bottle_openers.jpg) | Kgbo | CC BY-SA 4.0 | nedskalad |
+| Wz16BgKapsyl2 | kapsylen (ensam öppnare) | [Opener, bottle (AM 2014.56.37-7).jpg](https://commons.wikimedia.org/wiki/File:Opener,_bottle_(AM_2014.56.37-7).jpg) | Auckland Museum | CC BY 4.0 | nedskalad till 1600 px |
+| Wz16PSpegel | spegeln (porträtt) | [Mirror of Erised (28731125354).jpg](https://commons.wikimedia.org/wiki/File:Mirror_of_Erised_(28731125354).jpg) | HarshLight | CC BY 2.0 | kvadratisk beskärning, 600x600 |
 | Wz16BgHemma | resan (hemma) | [House by a road at night in Tuntorp 2.jpg](https://commons.wikimedia.org/wiki/File:House_by_a_road_at_night_in_Tuntorp_2.jpg) | W.carter | CC BY 4.0 | beskuren |
 | Wz16BgHuset | resan, vaningarna | [Full moon rising over Stångenäs Solar Park in winter 2.jpg](https://commons.wikimedia.org/wiki/File:Full_moon_rising_over_St%C3%A5ngen%C3%A4s_Solar_Park_in_winter_2.jpg) | W.carter | CC BY-SA 4.0 | beskuren |
-| Wz16BgKok | valkommen, bus, koket, film | [The Making of Harry Potter 29-05-2012 (7388832282).jpg](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_(7388832282).jpg) | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | nedskalad |
 | Wz16BgTradgard | tomtarna | [Gnome in snow (2256289051).jpg](https://commons.wikimedia.org/wiki/File:Gnome_in_snow_(2256289051).jpg) | Paul Joseph from vancouver, bc, canada | CC BY 2.0 | nedskalad |
-| Wz16BgTrappa | huset | [Main Stair at Jalandoni Ancestral House in Silay City.jpg](https://commons.wikimedia.org/wiki/File:Main_Stair_at_Jalandoni_Ancestral_House_in_Silay_City.jpg) | FroyR | CC BY-SA 4.0 | nedskalad |
-| Wz16BgSkjul | skjulet | [Vihorlat Museum in Humenné - Ethnographic open-air museum - Farmhouse from Oľšinkov, interior, woodworking and wheelwright workshop, summer (August 2006) 02.jpg](https://commons.wikimedia.org/wiki/File:Vihorlat_Museum_in_Humenn%C3%A9_-_Ethnographic_open-air_museum_-_Farmhouse_from_O%C4%BE%C5%A1inkov,_interior,_woodworking_and_wheelwright_workshop,_summer_(August_2006)_02.jpg) | ZemplinTemplar | CC BY-SA 4.0 | nedskalad |
-| Wz16BgBord | middagen, paketet | [Christmas Dinner Setting.jpg](https://commons.wikimedia.org/wiki/File:Christmas_Dinner_Setting.jpg) | Austin McGee | CC BY-SA 2.0 | nedskalad |
-| Wz16BgStuga | kortet | [Three lamps on a veranda in Brastad 2.jpg](https://commons.wikimedia.org/wiki/File:Three_lamps_on_a_veranda_in_Brastad_2.jpg) | W.carter | CC BY-SA 4.0 | nedskalad |
 | Wz16Huset | vaningarna | [The Making of Harry Potter 29-05-2012 (The Burrow).jpg](https://commons.wikimedia.org/wiki/File:The_Making_of_Harry_Potter_29-05-2012_(The_Burrow).jpg) | Karen Roe from Bury St Edmunds, Suffolk, UK | CC BY 2.0 | friställd |
 | Wz16Tomte | tomtarna | [Garden gnome sculpture in Tuntorp.jpg](https://commons.wikimedia.org/wiki/File:Garden_gnome_sculpture_in_Tuntorp.jpg) | W.carter | CC BY-SA 4.0 | friställd |
 | Wz16Anka | skjulet | [Yellow rubber duck in Rishon Lezion, August 2024 04.jpg](https://commons.wikimedia.org/wiki/File:Yellow_rubber_duck_in_Rishon_Lezion,_August_2024_04.jpg) | Chenspec | CC BY-SA 4.0 | beskuren |
@@ -489,7 +484,23 @@ Alla från Wikimedia Commons, hämtade 2026-12-14. Bearbetning: `data/lucka16/ve
 | Wz16Smallkaramell | koket | [ChristmasCrackers 2.jpg](https://commons.wikimedia.org/wiki/File:ChristmasCrackers_2.jpg) | en:User:Cgros841 | Public domain | friställd |
 | Wz16Saskanna | koket | [Zeh, Scherzer Bavaria sauce boat, 22x14cm, 1930 02.jpg](https://commons.wikimedia.org/wiki/File:Zeh,_Scherzer_Bavaria_sauce_boat,_22x14cm,_1930_02.jpg) | Retired electrician | CC0 | friställd |
 
-Att kontrollera före offentlig lansering: köket och husmodellen visar filmkulisser från Warner Bros. studiotur (fotona är CC BY, motivet är skyddat).
+Filmbilderna (nedan) och husmodellen/Wz16Huset är ofritt material: studiotursfotona är CC BY, men motivet är skyddat. Allt är endast för privat bruk i det lösenordsskyddade projektet.
+
+### Lucka 16: filmbilder, endast privat bruk
+
+Hämtade 2026-12-15 från Harry Potter Wiki (harrypotter.fandom.com, filsidorna anger Warner Bros. som upphov). Ofritt: Warner Bros. Pictures; inte för offentlig lansering. Porträtten (Wz16PMolly, PArthur, PFred, PGeorge, PGinny, PRon) är filmpromo av figurerna. Fullständig mappning: `data/lucka16-work/bildkarta.md`.
+
+| Id | Steg | Film | Filsida |
+|---|---|---|---|
+| Wz16BgBurrow | (ny, hela huset) | Hemligheternas kammare | [The_Burrow_COSF.jpg](https://harrypotter.fandom.com/wiki/File:The_Burrow_COSF.jpg) |
+| Wz16BgKrakbo | resan | Dödsrelikerna del 1 (ljusad upp) | [TheBurrowDH.jpg](https://harrypotter.fandom.com/wiki/File:TheBurrowDH.jpg) |
+| Wz16BgKok | välkommen, bus, köket, film | Dödsrelikerna del 1 | [Molly_at_burrow.jpg](https://harrypotter.fandom.com/wiki/File:Molly_at_burrow.jpg) |
+| Wz16BgTrappa | huset | Hemligheternas kammare | [Burrow_living_room.jpg](https://harrypotter.fandom.com/wiki/File:Burrow_living_room.jpg) |
+| Wz16BgSkjul | skjulet | Halvblodsprinsen | [Harry-potter-half-blood-movie-screencaps.com-9053.jpg](https://harrypotter.fandom.com/wiki/File:Harry-potter-half-blood-movie-screencaps.com-9053.jpg) |
+| Wz16BgBord | middagen, paketet | Fenixorden (julmiddagen) | [Weasley_christmas.jpg](https://harrypotter.fandom.com/wiki/File:Weasley_christmas.jpg) |
+| Wz16BgStuga | kortet | Halvblodsprinsen (jul 1996) | [Christmas_at_the_Burrow_1996.jpg](https://harrypotter.fandom.com/wiki/File:Christmas_at_the_Burrow_1996.jpg) |
+| Wz16BgUggla | balkongen | Hemligheternas kammare (Errol) | [Errol_delivering_a_letter_to_the_Burrow.jpg](https://harrypotter.fandom.com/wiki/File:Errol_delivering_a_letter_to_the_Burrow.jpg) |
+
 
 ## Lucka 20: The Nightmare Before Christmas
 
@@ -772,3 +783,5 @@ Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, 
 | Li15StandChoklad | Varm choklad på Liseberg | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
 | Li15StandPynt | Julgranspynt på Liseberg | Liseberg AB | Upphovsrätt Liseberg AB, endast privat bruk | https://www.liseberg.se |
 | Li15Strut | Strut med brända mandlar (fotocollage) | wallyg / LBOI | BY-NC-ND / BY-NC-ND | https://www.flickr.com/photos/70323761@N00/4928308130 |
+
+| Lucka 16: `Wz16Huset3D` (figur i våningspusslet) | Bild tillhandahållen av användaren ("Crooked Burrow House Cutout"), friställd | Warner Bros. | **Endast privat bruk.** Flagga före offentlig lansering. |

@@ -20,6 +20,13 @@ const ReplayContext = createContext<(() => void) | null>(null);
 
 import { Dia, DiaSvg } from './Diacritics';
 
+/** Brevets avsändare: Hogwarts (standard) eller Kråkboet (burrow, lucka 16): samma uggla, kuvert och sigill utan skolvapen. */
+export type LetterBrand = 'hogwarts' | 'burrow';
+const BRANDS = {
+  hogwarts: { name: 'Hogwarts', crest: true, mark: 'H', from: 'Hogwarts' },
+  burrow: { name: 'Kråkboet', crest: false, mark: 'K', from: 'Kråkboet' },
+} as const;
+
 export type Envelope = { titles: Record<string, string>; lines: string[]; crest?: string } | null | undefined;
 
 /** Skolvapnet: brevets eget (envelope.crest) eller standardvapnet. */
@@ -29,20 +36,21 @@ const crestOf = (envelope: Envelope) => envelope?.crest || '/api/protected/hogwa
  * Visar Uggleposten först och sedan brevsteget. played och onPlayed ägs av luckan, så att sekvensen spelas på nytt
  * varje gång luckan öppnas. Utan active visas bara innehållet.
  */
-export function OwlPostGate({ active, played, onPlayed, to, envelope, children }: { active: boolean; played: boolean; onPlayed: (v: boolean) => void; to?: string | null; envelope?: Envelope; children: ReactNode }) {
+export function OwlPostGate({ active, played, onPlayed, to, envelope, brand, children }: { active: boolean; played: boolean; onPlayed: (v: boolean) => void; to?: string | null; envelope?: Envelope; brand?: LetterBrand; children: ReactNode }) {
   if (!active) return <>{children}</>;
-  if (!played) return <OwlPost to={to} envelope={envelope} onDone={() => onPlayed(true)} />;
+  if (!played) return <OwlPost to={to} envelope={envelope} brand={brand} onDone={() => onPlayed(true)} />;
   return <ReplayContext.Provider value={() => onPlayed(false)}>{children}</ReplayContext.Provider>;
 }
 
 /** Adressen: titel och förnamn om titeln är känd (t.ex. Miss Frida), annars bara namnet. Sedan adressraderna. */
-export function addressLines(to: string | null | undefined, envelope: Envelope) {
+export function addressLines(to: string | null | undefined, envelope: Envelope, brand: LetterBrand = 'hogwarts') {
   const full = to?.trim() || '';
   const first = full.split(/\s+/)[0] ?? '';
   const titles = envelope?.titles ?? {};
   const title = Object.entries(titles).find(([n]) => n.toLocaleLowerCase('sv') === first.toLocaleLowerCase('sv'))?.[1];
   const name = title ? `${title} ${first}` : full || 'Till dig';
-  const rest = (envelope?.lines?.length ? envelope.lines : ['Sovrummet under taknocken', '4, Julgransvägen', 'Lilla Snöstorp', 'SVERIGE']).map((l) => l.replaceAll('{namn}', first || full));
+  const fallback = brand === 'burrow' ? ['Med ugglepost', 'Mölndal', 'SVERIGE'] : ['Sovrummet under taknocken', '4, Julgransvägen', 'Lilla Snöstorp', 'SVERIGE'];
+  const rest = (envelope?.lines?.length ? envelope.lines : fallback).map((l) => l.replaceAll('{namn}', first || full));
   return [name, ...rest];
 }
 
@@ -50,15 +58,21 @@ export function addressLines(to: string | null | undefined, envelope: Envelope) 
  * Brevhuvudet som på originalbrevet: vapnet tryckt i svart, mottagarens adress inskjuten rad för rad och en
  * hälsning med namnet. Brödtexten kommer från steget och följs av LetterSign.
  */
-export function LetterHead({ to, envelope }: { to?: string | null; envelope?: Envelope }) {
+export function LetterHead({ to, envelope, brand = 'hogwarts' }: { to?: string | null; envelope?: Envelope; brand?: LetterBrand }) {
   const replay = useContext(ReplayContext);
-  const [name, ...rest] = addressLines(to, envelope);
+  const b = BRANDS[brand];
+  const [name, ...rest] = addressLines(to, envelope, brand);
   return (
     <header className="hw-letterhead">
       <p className="hw-letterhead__banner" aria-hidden="true">
-        Hogwarts
+        {b.name}
       </p>
-      <img className="hw-letterhead__crest" src={crestOf(envelope)} alt="Hogwarts vapen" />
+      {brand === 'burrow' && !envelope?.crest && (
+        <span className="hw-letterhead__seal" aria-hidden="true">
+          <WaxSeal mark={b.mark} />
+        </span>
+      )}
+      {(b.crest || envelope?.crest) && <img className="hw-letterhead__crest" src={crestOf(envelope)} alt={`${b.name} vapen`} />}
       {replay && (
         <button type="button" className="hw-letterhead__replay" onClick={replay}>
           ↻ Se ugglan igen
@@ -74,9 +88,12 @@ export function LetterHead({ to, envelope }: { to?: string | null; envelope?: En
           ))}
         </address>
       </div>
-      <p className="hw-letterhead__dear">
-        <Dia text={`Kära ${name},`} />
-      </p>
+      {/* Kråkboets brev inleder själv med hälsningen. */}
+      {brand === 'hogwarts' && (
+        <p className="hw-letterhead__dear">
+          <Dia text={`Kära ${name},`} />
+        </p>
+      )}
     </header>
   );
 }
@@ -120,11 +137,13 @@ function keepInside(svg: SVGSVGElement | null) {
 /** Raderna trappas in som på originalbrevet. */
 const INDENT = [40, 58, 58, 76, 76, 76];
 
-export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope?: Envelope; onDone: () => void }) {
+export function OwlPost({ to, envelope, brand = 'hogwarts', onDone }: { to?: string | null; envelope?: Envelope; brand?: LetterBrand; onDone: () => void }) {
+  const b = BRANDS[brand];
+  const crest = b.crest || envelope?.crest ? crestOf(envelope) : null;
   const reduced = usePrefersReducedMotion();
   const timers = useRef<number[]>([]);
   const [leaving, setLeaving] = useState(false);
-  const lines = addressLines(to, envelope);
+  const lines = addressLines(to, envelope, brand);
   const name = lines[0];
   const top = 105 - ((lines.length - 1) * 30) / 2;
 
@@ -157,7 +176,7 @@ export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope
   }
 
   return (
-    <div className={`hw-owlpost ${leaving ? 'is-leaving' : ''}`} role="img" aria-label={`En uggla levererar ett brev från Hogwarts till ${name}`}>
+    <div className={`hw-owlpost ${brand === 'burrow' ? 'hw-owlpost--burrow' : ''} ${leaving ? 'is-leaving' : ''}`} role="img" aria-label={`En uggla levererar ett brev från ${b.from} till ${name}`}>
       <div className="hw-owlpost__sky" aria-hidden="true">
         {Array.from({ length: 18 }, (_, i) => (
           <span key={i} className="hw-owlpost__dust" style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 90}%`, '--d': `${(i % 6) * 0.4}s` } as CSSProperties} />
@@ -187,7 +206,7 @@ export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope
               <rect x="3" y="3" width="314" height="204" rx="6" fill="#cdb183" />
             </svg>
             <div className="hw-owlpost__sheet">
-              <img src={crestOf(envelope)} alt="" />
+              {crest && <img src={crest} alt="" />}
               <span />
               <span />
               <span />
@@ -202,12 +221,12 @@ export function OwlPost({ to, envelope, onDone }: { to?: string | null; envelope
               {/* Fliken med mjukt svängda kanter som möts vid sigillet, och Hogwarts vapen tryckt i svart ovanför */}
               <path d="M3 3 H317 C268 44 214 92 176 118 Q160 129 144 118 C106 92 52 44 3 3 Z" className="hw-paper hw-paper--flap" />
               <path d="M3 3 H317 C268 44 214 92 176 118 Q160 129 144 118 C106 92 52 44 3 3 Z" fill="url(#hw-grain)" opacity=".3" />
-              <text x="160" y="16" textAnchor="middle" className="hw-owlpost__printname">
-                HOGWARTS
+              <text x="160" y={crest ? 16 : 44} textAnchor="middle" className="hw-owlpost__printname">
+                {b.name.toLocaleUpperCase('sv')}
               </text>
-              <image href={crestOf(envelope)} x="133" y="19" width="54" height="52" className="hw-owlpost__print" />
+              {crest && <image href={crest} x="133" y="19" width="54" height="52" className="hw-owlpost__print" />}
             </svg>
-            <WaxSeal />
+            <WaxSeal mark={b.mark} />
           </div>
         </div>
       </div>
@@ -245,7 +264,7 @@ export function PaperDefs() {
 }
 
 /** Det röda vaxsigillet med Hogwarts H. Två halvor som spricker isär när brevet öppnas. */
-export function WaxSeal() {
+export function WaxSeal({ mark = 'H' }: { mark?: string }) {
   const body = (
     <>
       <path d="M50 6 C60 7 66 3 73 10 C82 13 81 22 87 28 C94 36 90 44 93 52 C95 62 88 68 84 76 C80 86 70 85 62 90 C54 95 46 92 38 93 C28 94 22 87 15 81 C7 74 8 66 6 57 C3 48 9 41 10 33 C12 23 20 19 27 13 C34 6 42 5 50 6 Z" fill="url(#hw-wax)" />
@@ -253,7 +272,7 @@ export function WaxSeal() {
       <circle cx="50" cy="50" r="26" fill="url(#hw-wax-in)" />
       <path d="M50 30 L66 36 V52 C66 62 58 68 50 72 C42 68 34 62 34 52 V36 Z" fill="none" stroke="#5c0808" strokeWidth="2" opacity=".8" />
       <text x="50" y="60" textAnchor="middle" className="hw-seal__h">
-        H
+        {mark}
       </text>
       <path d="M24 28 C30 20 40 16 50 16" stroke="#ff9d8a" strokeWidth="2.5" fill="none" opacity=".45" strokeLinecap="round" />
     </>

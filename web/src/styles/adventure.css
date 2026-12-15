@@ -2385,6 +2385,10 @@
   max-width: min(92vw, 46rem);
   min-height: 3.2em;
   margin: 0;
+  /* Egen mörk yta med invändig marginal: citatet ska aldrig ligga mot kanten eller över resten av kortet bakom. */
+  padding: 14px 32px;
+  border-radius: 12px;
+  background: rgba(14, 6, 6, 0.94);
   font-size: var(--ds-fs-dialog, 1.3rem);
   line-height: 1.45;
   text-align: center;
@@ -2393,6 +2397,7 @@
 @media (max-width: 560px) {
   .greeting-pop__line {
     min-height: 4.4em;
+    padding: 12px 20px;
     font-size: 1.05rem;
   }
 }

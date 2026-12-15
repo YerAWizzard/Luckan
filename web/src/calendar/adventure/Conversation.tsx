@@ -5,7 +5,7 @@ import { Dialog } from './quiz/QuizParts';
 import { effectEnded, leaveEffect, playEffect, sound, type Playback } from '../sound';
 import { voiceUrl } from '../voice';
 /** [undertext: …] sist i stycket: översättning som visas under repliken (rösten läser repliken, inte undertexten). */
-import { SUB } from './subtitle';
+import { SUB, Subtitle } from './subtitle';
 
 /** {namn} ersätts med den inloggade spelarens namn (spelarens avatar, t.ex. Amy Pond i lucka 6). */
 const PLAYER = '{namn}';
@@ -160,7 +160,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
       })();
       // Repliken läses upp med inspelad röst om en finns (voiceUrl), samtidigt som ljudeffekten.
       const startedAt = Date.now();
-      const voice = line?.speaker
+      const voice = line?.speaker || (step.narratorVoice && line)
         ? voiceUrl(line.text).then((url) => {
             if (cancelled || !url) return;
             spoken = sound.voice(url);
@@ -276,7 +276,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
           l.speaker ? (
             <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)} ${unseen(l.speaker) ? 'ds-line--unseen' : ''}`}>
               {named(l.text, player)}
-              {l.sub && <span className="ds-line__sub">{named(l.sub, player)}</span>}
+              {l.sub && <Subtitle text={named(l.sub, player)} />}
               {picture(l, i)}
             </Dialog>
           ) : (
@@ -297,7 +297,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
             restart();
           }}
         >
-          <span aria-hidden="true">↻</span> Spela upp dialogen igen
+          <span aria-hidden="true">↻</span> {step.replayLabel || 'Spela upp dialogen igen'}
         </button>
       )}
     </div>

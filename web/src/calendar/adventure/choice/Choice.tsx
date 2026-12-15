@@ -1,9 +1,14 @@
+import { useEffect, useRef, useState } from 'react';
+import { splitSub, Subtitle } from '../subtitle';
 import { StepTitle } from '../StepTitle';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import type { Act } from '../Hints';
 import { ActionRow, ChoiceGrid, Message } from '../quiz/QuizParts';
 import { variantOf } from '../variants';
+import { effectEnded, sound, type Playback } from '../../sound';
+import { voiceUrl } from '../../voice';
+import { useTestHandle } from '../testing/TestTools';
 import './ticket.css';
 
 interface Props {
@@ -13,6 +18,12 @@ interface Props {
   act: Act;
   onNext: () => void;
 }
+
+/** Lästid när ingen röst finns (som i Conversation): 1,35 s plus ca 25 tecken per sekund, minst 2 s. */
+const readingTime = (text: string) => Math.max(2025, 1350 + text.length * 40.5);
+const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+/** Rösten läser stycket utan omgivande citattecken. */
+const unquote = (t: string) => t.trim().replace(/^["“”„»«]+\s*/, '').replace(/\s*["“”„»«]+$/, '').trim();
 
 /** Liten stjärna (ren SVG) på biljettens kontrollremsa. */
 function Star() {
@@ -35,10 +46,79 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
   const chosen = step.chosen ?? null;
   const reply = chosen !== null ? alternatives[chosen]?.reply : '';
   const ticket = variantOf('choice', step.variant, 'standard') === 'ticket';
+
+  // Uppläsningsläge (narratorVoice): stycke för stycke i takt med rösten; frågan och alternativen först efteråt.
+  const paras = step.narratorVoice ? step.text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [];
+  const [shown, setShown] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const [run, setRun] = useState(0);
+  const cur = useRef<Playback | null>(null);
+  const revealed = !step.narratorVoice || chosen !== null || step.done || skipped || ready;
+  useTestHandle({
+    fill: () => setSkipped(true),
+    submit: () => {
+      setSkipped(true);
+      void act({ type: 'answer', stepId: step.id, answer: '0' });
+    },
+  });
+  useEffect(() => {
+    if (!step.narratorVoice || (revealed && run === 0)) return;
+    let cancelled = false;
+    sound.duck(true, 0.45, 'dialog', 500);
+    void (async () => {
+      for (let i = 0; i < paras.length; i++) {
+        setShown((n) => Math.max(n, i + 1));
+        const text = unquote(splitSub(paras[i]).text);
+        const url = await voiceUrl(text);
+        if (cancelled) return;
+        const a = url ? sound.voice(url) : null;
+        if (a) {
+          cur.current = a;
+          await effectEnded(a);
+        } else await wait(readingTime(text));
+        if (cancelled) return;
+        await wait(500);
+        if (cancelled) return;
+      }
+      setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+      cur.current?.pause();
+      sound.duck(false, 0.45, 'dialog');
+    };
+  }, [run, revealed]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => sound.duck(false, 0.45, 'dialog'), []);
   return (
     <>
       <StepTitle text={step.title} />
-      <Paragraphs text={step.text} />
+      {step.narratorVoice ? (
+        (revealed && !ready && run === 0 ? paras : paras.slice(0, Math.max(shown, ready || revealed ? paras.length : 0))).map((p, i) => {
+          const { text, sub } = splitSub(p);
+          return (
+            <p key={i}>
+              {text}
+              <Subtitle text={sub} />
+            </p>
+          );
+        })
+      ) : (
+        <Paragraphs
+          text={step.text}
+          render={(l) => {
+            const { text, sub } = splitSub(l);
+            return (
+              <>
+                {text}
+                <Subtitle text={sub} />
+              </>
+            );
+          }}
+        />
+      )}
+      {!revealed ? null : (
+        <>
       {step.question && <p className="ds-question">{step.question}</p>}
       <ChoiceGrid
         className={ticket ? 'ah-options tk-grid' : 'ah-options'}
@@ -78,6 +158,15 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
             {step.button || 'Fortsätt'}
           </button>
         </ActionRow>
+      )}
+      {step.narratorVoice && paras.length > 0 && (
+        <ActionRow>
+          <button className="btn btn--ghost btn--small" onClick={() => setRun((r) => r + 1)}>
+            {step.replayLabel || 'Spela upp igen'}
+          </button>
+        </ActionRow>
+      )}
+        </>
       )}
     </>
   );

@@ -80,7 +80,8 @@ export function authRoutes(ctx: Ctx): Router {
       return;
     }
     const { user, method, isAdmin } = req.auth;
-    res.json({ user: { id: user.id, displayName: user.displayName, username: user.username, role: user.role, isAdmin, authMethod: method, playerGender: user.playerGender } });
+    const showTranslations = one<{ show_translations: number }>(ctx.db, 'SELECT show_translations FROM users WHERE id = ?', user.id)?.show_translations === 1;
+    res.json({ user: { id: user.id, displayName: user.displayName, username: user.username, role: user.role, isAdmin, authMethod: method, playerGender: user.playerGender, showTranslations } });
   });
 
   // Ljudinställningar per användare (Inställningar i menyn). Klienten tål saknade fält och fyller i standardvärden.
@@ -103,6 +104,13 @@ export function authRoutes(ctx: Ctx): Router {
     const { playerGender } = parseBody(z.object({ playerGender: z.enum(PLAYER_GENDERS) }), req);
     run(ctx.db, 'UPDATE users SET player_gender = ? WHERE id = ?', playerGender, req.auth!.user.id);
     res.json({ ok: true, playerGender });
+  });
+
+  // "Visa svenska översättningar": gäller bara den inloggade användarens eget konto (av som standard).
+  r.put('/translations', requireUser, (req, res) => {
+    const { showTranslations } = parseBody(z.object({ showTranslations: z.boolean() }), req);
+    run(ctx.db, 'UPDATE users SET show_translations = ? WHERE id = ?', showTranslations ? 1 : 0, req.auth!.user.id);
+    res.json({ ok: true, showTranslations });
   });
 
   r.put('/sound-settings', requireUser, (req, res) => {

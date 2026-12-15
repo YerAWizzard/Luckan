@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import type { AdventureAction, AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
-import { playEffect } from '../../sound';
+import { effectEnded, playEffect, sound } from '../../sound';
+import { voiceUrl } from '../../voice';
 import { Conversation } from '../Conversation';
 import { ActionRow, ChoiceGrid, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
@@ -23,6 +24,20 @@ interface Props {
 /** Slutfrågan skickas som del 10 (servern, EXPLORE_FINAL i adventure.ts). */
 const FINAL = 10;
 
+/** Rader som ska läsas upp: repliker med talare i casten, och berättarrader om narratorVoice. Prefix och taggar tas bort. */
+function speakable(text: string | undefined, names: string[], narrator: boolean, player: string): string[] {
+  const out: string[] = [];
+  for (const raw of (text ?? '').split(/\n\s*\n/)) {
+    let p = raw.trim().replaceAll('{namn}', player);
+    while (/\s*\[[^\]]*\]\s*$/.test(p)) p = p.replace(/\s*\[[^\]]*\]\s*$/, '');
+    const m = /^([^:\n]{1,40}):\s*([\s\S]+)$/.exec(p);
+    const talker = !!m && names.includes(m[1].trim());
+    const line = talker ? m[2].trim() : p;
+    if (line && (talker || narrator)) out.push(line);
+  }
+  return out;
+}
+
 /**
  * Utforska (stegtypen explore, generell modul, docs/MODULES.md): stegets bild med 2–10 platser. Ett klick öppnar platsens
  * samtal (samma format som conversation, med stegets cast), spelar dess ljud och lägger ledtråden i listan. Utan labels
@@ -39,12 +54,53 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
   const solved = !fq || fq.correct !== null;
   const ready = visitedAll && solved;
   /** Öppen plats; heard = samtalet har redan hörts (visas då direkt). */
-  const [active, setActive] = useState<{ i: number; heard: boolean; run: number } | null>(null);
+  const [active, setActive] = useState<{ i: number; heard: boolean; run: number; finished?: boolean } | null>(null);
   const [wrong, setWrong] = useState<number | null>(null);
   const [mark, setMark] = useState<number | null>(null);
   const heard = useRef(new Set<number>(got));
   const played = useRef(new Set<number>());
   const spot = active ? spots[active.i] : null;
+  /** Platsens samtal pågår (nytt besök): ledtråd, svar och found väntar tills det är hört. */
+  const talking = !!active && !active.heard && !!spot?.text && !active.finished;
+  const names = (step.cast ?? []).map((c) => c.name);
+
+  /** Uppläsning av stegets egna texter (intro, ledtråd, svar, found): en i taget, ny uppläsning avbryter den förra. */
+  const talk = useRef({ id: 0, current: null as { pause: () => void } | null });
+  const say = (...texts: (string | undefined)[]) => {
+    const id = ++talk.current.id;
+    talk.current.current?.pause();
+    talk.current.current = null;
+    const lines = texts.flatMap((t) => speakable(t, names, !!step.narratorVoice, player));
+    void (async () => {
+      for (const line of lines) {
+        const url = await voiceUrl(line);
+        if (talk.current.id !== id) return;
+        const a = url ? sound.voice(url) : null;
+        talk.current.current = a;
+        // Saknas rösten räknas lästid, så att raderna inte rusar förbi varandra.
+        if (a) await effectEnded(a);
+        else await new Promise((r) => window.setTimeout(r, Math.max(1500, 40 * line.length)));
+        if (talk.current.id !== id) return;
+      }
+    })();
+  };
+  const sayRef = useRef(say);
+  sayRef.current = say;
+  useEffect(
+    () => () => {
+      talk.current.id++;
+      talk.current.current?.pause();
+    },
+    [],
+  );
+  /** Sant när spelaren själv har öppnat en plats eller svarat (inget läses upp vid återbesök). */
+  const acted = useRef(false);
+  const saidRight = useRef(false);
+  const saidFound = useRef(false);
+  // Introtexten läses upp när steget visas första gången (om något ska läsas).
+  useEffect(() => {
+    if (!ready) sayRef.current(step.text);
+  }, [step.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Platsens ljud spelas första gången den öppnas (när servern skickat det).
   useEffect(() => {
@@ -53,8 +109,34 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
     playEffect(spot.sound, { duck: true });
   }, [active, spot?.sound]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Ledtråden läses upp när platsen saknar samtal; annars när samtalet är hört (onDone nedan). Därefter svar och found.
+  const clue = spot?.clue;
+  const saidClues = useRef(new Set<number>());
+  useEffect(() => {
+    if (talking || !acted.current) return;
+    const out: string[] = [];
+    if (active && !active.heard && clue && !saidClues.current.has(active.i)) {
+      saidClues.current.add(active.i);
+      out.push(clue);
+    }
+    if (fq && fq.correct !== null && !saidRight.current) {
+      saidRight.current = true;
+      if (fq.right) out.push(fq.right);
+    }
+    if (ready && !saidFound.current) {
+      saidFound.current = true;
+      if (step.found) out.push(step.found);
+    }
+    if (out.length) sayRef.current(...out);
+  }, [talking, active, clue, ready, fq?.correct]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function open(i: number) {
     if (!spots[i]) return;
+    // Klicket är användargesten: tysta förra platsens röst (och uppläsningen) direkt.
+    talk.current.id++;
+    talk.current.current?.pause();
+    if (names.length || step.narratorVoice) sound.stopEffects();
+    acted.current = true;
     setWrong(null);
     setMark(null);
     if (!got.includes(i)) {
@@ -69,6 +151,8 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
     if (busy || !fq || fq.correct !== null) return;
     const ok = await act({ type: 'part', stepId: step.id, index: FINAL, answer: String(option) });
     setWrong(ok === false ? option : null);
+    if (ok !== null) acted.current = true;
+    if (ok === false) say(fq.wrong || 'Nej, tänk efter en gång till.');
   }
   useTestHandle({
     fill: () => setMark(spots.findIndex((_, n) => !got.includes(n))),
@@ -116,7 +200,7 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
       </p>
       {active && spot?.text && (
         <div className="explore-talk">
-          <Conversation key={`${active.i}-${active.run}`} step={{ ...step, text: spot.text, declineText: '', done: active.heard }} player={player} playerAvatar={playerAvatar} onDone={() => undefined} />
+          <Conversation key={`${active.i}-${active.run}`} step={{ ...step, text: spot.text, declineText: '', done: active.heard }} player={player} playerAvatar={playerAvatar} onDone={() => setActive((a) => (a && a.i === active.i && a.run === active.run ? { ...a, finished: true } : a))} />
         </div>
       )}
       {clues.length > 0 && (

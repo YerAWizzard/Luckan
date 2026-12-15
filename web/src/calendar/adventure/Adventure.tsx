@@ -67,6 +67,7 @@ interface Props {
 
 /** Flerstegslucka. Servern avgör vilka steg som finns; vyn visar bara det den har fått. */
 const plainTitle = (t: string) => t;
+const EMPTY_STAGE = { actors: [], lights: [], snow: false, lightsShow: '', effects: [], camera: [] } as unknown as NonNullable<AdventureStepView['stage']>;
 const hogwartsTitle = (t: string) => <Dia text={t} />;
 
 export function Adventure({ block, calendarId, preview }: Props) {
@@ -137,6 +138,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const kattjul = view?.theme === 'kattjul';
   /** Temana burrow, dickens, cartoon och nightmare (lucka 16–20) har bara en klass och en CSS-fil. standard får klassen för
       layouträttningarna för de nya luckorna (step-layout.css, punkt 7). */
+  /** Brevet (look letter) med ugglepost och brevhuvud: Hogwarts och Kråkboet (lucka 16) delar komponenterna. */
+  const burrow = view?.theme === 'burrow';
+  const letterTheme = hogwarts || burrow;
   const newTheme = view?.theme === 'burrow' || view?.theme === 'dickens' || view?.theme === 'cartoon' || view?.theme === 'nightmare' || view?.theme === 'grinch' || view?.theme === 'standard';
   useEffect(() => {
     if (showtime) albert.warmUp();
@@ -238,6 +242,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const arrival = materialize ? step.enterSound || (vanish ? 'tardis-avfard' : 'materialisering') : step.enterSound;
   // Animationen och texten väntar lika länge som ljudet (EFFECT_SECONDS), så att de går i takt.
   const arrivalStyle = materialize ? ({ '--materialize-s': `${effectSeconds(arrival ?? '') ?? 2.8}s` } as CSSProperties) : undefined;
+  /** Kråkboet (lucka 16): berättarsteg med bild men utan levande scen får bilden som banderoll över kortet, med samma bredd och ram som övriga steg. */
+  const bannerStage = step.stage ?? (burrow && step.kind === 'story' && step.mediaId ? EMPTY_STAGE : null);
   const animated = !!step.banner || (!haunted && !showtime && !step.mediaId && !step.figureMediaId && hasActor(step.scene));
   // Symbolraden visas först när det finns något att samla: från första utmaningen eller första hittade symbolen.
   const showSymbols = !!view.symbols?.length && (view.symbols.some(Boolean) || (step.kind !== 'story' && step.kind !== 'video'));
@@ -260,8 +266,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
             {showSymbols && <SymbolBar symbols={view.symbols ?? []} />}
           </div>
         )}
-        {step.kind === 'story' && step.stage ? (
-          <LiveStage key={`stage-${step.id}-${replays}`} className="live-stage--banner" image={step.mediaId} stage={step.stage} cues={cues} />
+        {step.kind === 'story' && bannerStage ? (
+          <LiveStage key={`stage-${step.id}-${replays}`} className="live-stage--banner" image={step.mediaId} stage={bannerStage} cues={cues} />
         ) : step.banner ? (
           <Banner key={`banner-${step.id}`} scene={step.scene} mediaId={step.mediaId} name={step.banner} large={step.kind === 'story'} />
         ) : step.figureMediaId && materialize ? (
@@ -277,9 +283,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
         )}
         {arrival && arrival !== 'off' && <EnterSound key={`ljud-${step.id}`} name={arrival} />}
         {step.kind === 'quiz' && step.firs !== false && <DancingFirs />}
-        <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && hogwarts} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
+        <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && letterTheme} brand={burrow ? 'burrow' : 'hogwarts'} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
         <TestHandleProvider slot={testSlot}>
-        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner || (step.kind === 'story' && step.stage) ? 'has-banner' : ''} ${(step.banner || step.stage) && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
+        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner || (step.kind === 'story' && bannerStage) ? 'has-banner' : ''} ${(step.banner || bannerStage) && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
           {step.kind === 'story' && step.garland && <LightGarland config={step.garland} on={!/\[scen:\s*slinga\]/.test(step.text) || cues.includes('slinga')} />}
           {revisiting && mode === 'menu' ? (
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
@@ -287,7 +293,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
             <>
               {revisiting && <RevisitBar mode={mode as RevisitMode} praise={praise} title={step.title} onMenu={() => setMode('menu')} onContinue={continueOn} />}
               {showtime && step.kind === 'story' && index === 0 && <IntroTitle />}
-              {step.look === 'letter' && hogwarts && <LetterHead to={me?.displayName} envelope={step.envelope} />}
+              {step.look === 'letter' && letterTheme && <LetterHead to={me?.displayName} envelope={step.envelope} brand={burrow ? 'burrow' : 'hogwarts'} />}
               {step.kind === 'sorting' && (
                 <SortingHat
                   step={step}

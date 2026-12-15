@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import type { StageEffect } from '../../../types';
+import { Countdown, Vortex, type CueEmitter } from './PortkeyEffects';
 
 /**
  * Effekterna i den levande scenen (stage.effects, se adventure.ts): rök, varmt sken, tassavtryck, tv-brus, bild i en
@@ -10,12 +11,17 @@ const spread = (i: number, a: number, b: number) => (((i + 1) * a + b) % 1 + 1) 
 /** Antal delar (puffar, avtryck, snöklumpar, gnistor) per effekt. */
 const PARTS: Partial<Record<StageEffect['kind'], number>> = { smoke: 5, paws: 9, avalanche: 75, burst: 22, snow: 26 };
 
-export function StageEffects({ effects, cues }: { effects: StageEffect[]; cues: string[] }) {
+/** Parametrar för countdown (from, sekunder) och vortex (seconds); kommer med effekten från stegets data. */
+type Params = { from?: number; seconds?: number };
+
+export function StageEffects({ effects, cues, onCue = () => undefined, reduced = false }: { effects: StageEffect[]; cues: string[]; onCue?: CueEmitter; reduced?: boolean }) {
   return (
     <>
       {effects.map((e, n) => {
         if ((e.show && !cues.includes(e.show)) || (e.hide && cues.includes(e.hide))) return null;
         const count = PARTS[e.kind] ?? 0;
+        const kind: string = e.kind;
+        const params = e as StageEffect & Params;
         return (
           <span
             key={n}
@@ -36,6 +42,8 @@ export function StageEffects({ effects, cues }: { effects: StageEffect[]; cues: 
                 </i>
               );
             })}
+            {kind === 'countdown' && <Countdown from={params.from ?? 900} cues={cues} onCue={onCue} reduced={reduced} />}
+            {kind === 'vortex' && <Vortex seconds={params.seconds ?? 6} onCue={onCue} />}
             {/* Pulvermolnen vid nedslaget (takras). */}
             {e.kind === 'avalanche' && Array.from({ length: 7 }, (_, k) => <b key={k} style={{ '--k': k } as CSSProperties} />)}
           </span>

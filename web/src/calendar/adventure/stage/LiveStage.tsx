@@ -59,8 +59,12 @@ function cameraStyle(stage: StageConfig, cues: string[]): CSSProperties | null {
   return { transform: `translate(${shift(x)}%, ${shift(y)}%) scale(${zoom})`, transitionDuration: `${s}s` };
 }
 
-export function LiveStage({ image, stage, cues = [], className = '' }: { image: string | null; stage: StageConfig; cues?: string[]; className?: string }) {
+export function LiveStage({ image, stage, cues: outer = [], className = '' }: { image: string | null; stage: StageConfig; cues?: string[]; className?: string }) {
   const reduced = usePrefersReducedMotion();
+  // Scenhändelser som effekterna själva skickar (countdown -> transport, vortex -> framme, landning), utöver samtalets.
+  const [own, setOwn] = useState<string[]>([]);
+  const cues = own.length ? [...outer, ...own.filter((c) => !outer.includes(c))] : outer;
+  const vortex = (stage.effects ?? []).find((e) => (e.kind as string) === 'vortex') as ({ seconds?: number } | undefined);
   const [tick, setTick] = useState(0);
   const states = stage.actors.map((a) => stateOf(a, cues));
   const flipping = !reduced && states.some((s) => s.visible && s.frames.length > 1);
@@ -73,9 +77,9 @@ export function LiveStage({ image, stage, cues = [], className = '' }: { image: 
   const lit = !stage.lightsShow || cues.includes(stage.lightsShow);
   return (
     <div className={`live-stage ${reduced ? 'is-still' : ''} ${className}`} aria-hidden="true">
-      <div className={`live-stage__world ${camera ? 'has-camera' : ''}`} style={camera ?? undefined}>
+      <div className={`live-stage__world ${camera ? 'has-camera' : ''}`} style={{ ...camera, ...(vortex ? { '--vortex-s': `${vortex.seconds ?? 6}s` } : null) } as CSSProperties}>
       <div className="live-stage__photo" style={image ? { backgroundImage: `url(${mediaUrl(image)})` } : undefined} />
-      <StageEffects effects={stage.effects ?? []} cues={cues} />
+      <StageEffects effects={stage.effects ?? []} cues={cues} reduced={reduced} onCue={(c) => setOwn((o) => (o.includes(c) ? o : [...o, c]))} />
       {lit && stage.lights.map((l, i) => (
         <span key={`l${i}`} className={`live-stage__light ${stage.lightsShow ? 'is-lit-up' : ''}`} style={{ '--n': i, left: `${l.x}%`, top: `${l.y}%`, '--c': l.c, '--s': l.s, '--d': `${(spread(i, 0.618, 0.21) * 2.6).toFixed(2)}s` } as CSSProperties} />
       ))}

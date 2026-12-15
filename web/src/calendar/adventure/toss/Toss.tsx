@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import type { AdventureAction, AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { playEffect } from '../../sound';
 import { usePrefersReducedMotion } from '../../stage';
+import { Conversation } from '../Conversation';
 import { useSpeaker } from '../speak';
 import { ActionRow, Message, QuestionIndicator } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
@@ -55,6 +56,21 @@ export function Toss({ step, busy, last, act, onNext }: Props) {
   const power = useRef(0);
   /** Antal kast hittills i den här vyn, för att växla mellan replikerna. */
   const thrown = useRef(0);
+  // Dialog efter sista kastet (afterDialog): startar av sig själv; knappen vidare kommer när den är färdig.
+  const after = !!step.afterDialog?.trim();
+  /** Sant om utmaningen redan var klar när vyn öppnades: dialogen visas då direkt (återbesök). */
+  const wasAll = useRef(all);
+  const [talked, setTalked] = useState(all);
+  useEffect(() => {
+    if (all) return;
+    wasAll.current = false;
+    setTalked(false);
+  }, [all]);
+  const afterStep = useMemo(
+    () => ({ ...step, text: step.afterDialog ?? '', declineText: '', cast: step.afterCast ?? [], done: wasAll.current }),
+    [step.afterDialog, step.afterCast, step.narratorVoice, all], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const ready = !after || talked;
   const item = things.length ? things[got.length % things.length] : null;
   const itemImage = item?.mediaId ?? step.itemMediaId ?? null;
 
@@ -158,10 +174,11 @@ export function Toss({ step, busy, last, act, onNext }: Props) {
             <p className="toss-result">
               {got.length} av {goal} kast klara{points > 0 ? ` · ${points} poäng` : ''}
             </p>
-            {step.found && <p>{step.found}</p>}
+            {step.found && !after && <p>{step.found}</p>}
           </>
         )}
       </div>
+      {all && after && <Conversation step={afterStep} player="" onDone={() => setTalked(true)} />}
       <ActionRow>
         {!all && phase !== 'result' && (
           <button type="button" className={`btn btn--primary btn--big ${testMark(marked)}`} disabled={busy || phase === 'fly'} onClick={() => void toss(power.current)}>
@@ -173,7 +190,7 @@ export function Toss({ step, busy, last, act, onNext }: Props) {
             {shot?.kind === 'short' ? 'Försök igen' : 'Nästa kast'}
           </button>
         )}
-        {all && !last && (
+        {all && !last && ready && (
           <button type="button" className="btn btn--primary btn--big" disabled={busy} onClick={onNext}>
             {step.button || 'Fortsätt'}
           </button>

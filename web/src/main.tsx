@@ -12,6 +12,7 @@ import './styles/albert.css';
 import './styles/quiz.css';
 import './styles/puzzles.css';
 import './styles/live-stage.css';
+import './styles/burrow-portkey.css';
 import './styles/royal.css';
 import './styles/hogwarts.css';
 import './styles/tardis.css';

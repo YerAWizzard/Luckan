@@ -297,4 +297,10 @@ UPDATE content_blocks SET data = json_set(data, '$.steps', json((
   PRIMARY KEY (calendar_id, user_id)
 );`,
   },
+  {
+    version: 160,
+    name: 'user_show_translations',
+    // Inställningen "Visa svenska översättningar" sparas per konto. 0 = av (standard för alla), 1 = på.
+    sql: `ALTER TABLE users ADD COLUMN show_translations INTEGER NOT NULL DEFAULT 0;`,
+  },
 ];

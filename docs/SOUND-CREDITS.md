@@ -646,3 +646,46 @@ BBC Sound Effects (RemArc, endast privat bruk), `protected/bbc/`, byggda med `da
 | li-sorl-loop.mp3 | Julmarknaden | 07035148, murmuring crowd |
 
 Röster: ElevenLabs, förinställda röster (`server/src/voice/lucka15.ts`).
+
+## Lucka 16, Christmas at the Weasleys: ny fri musik (2026-12-15)
+
+Hämtade från incompetech.com (Kevin MacLeod, CC BY 4.0, angivet "Music: Kevin MacLeod (incompetech.com), CC BY 4.0"), omkodade till mp3 112 kbit/s utan filter (Fairytale Waltz höjd 12 dB med begränsare, topp -1,7 dBFS). Mätt med ffmpeg ebur128 (BS.1770); referensen `holiday-weasel` mäts till -17,4 LUFS med samma verktyg. Spårvolym satt för samma upplevda nivå som referensen (0,22). Klang och känsla kräver lyssning. Registrering i `TRACKS` kräver att musiknamnen läggs i `AdventureMusic` (`web/src/types.ts`, `server/src/services/adventure.ts`, `MUSIC` i `AdventureForm.tsx`).
+
+| Fil | Musikval (föreslaget) | Original | Mätt i filen | Spårvolym |
+|---|---|---|---|---|
+| wz-vinter-reflektion.mp3 | `wz-vinter` | Winter Reflections | -16,6 LUFS | 0,19 |
+| wz-dromsk.mp3 | `wz-dromsk` | Dreamy Flashback | -15,9 LUFS | 0,17 |
+| wz-sagovals.mp3 | `wz-sagovals` | Fairytale Waltz | -17,0 LUFS | 0,22 |
+
+### Lucka 16: inventering av filmmusik och musikförslag per steg (2026-12-15)
+
+**Vilka filer finns.** Sökt i worktreen, i huvudkatalogens `protected/` och `data/` samt i `arkiv/`. Av alla `hp-*` finns bara två filer, och båda ligger redan i worktreens `protected/hp/` (inget behövde kopieras):
+
+| Musikval | Fil | Finns | Längd / nivå |
+|---|---|---|---|
+| `hp-xmas` | xmas-song.mp3 (Christmas at Hogwarts) | ja | 2:57, -28,0 LUFS, volym 0,74 |
+| `hp-expecto` | expecto-patronum.mp3 (remix) | ja | 2:43, -12,8 LUFS, volym 0,16 |
+| `hp-hedwig`, `hp-sorting`, `hp-potions`, `hp-wondrous`, `hp-christmas`, `hp-cloak` | hedwig, sorting, potions, wondrous, christmas, cloak | **nej, finns inte någonstans** (inte i huvudkatalogen, inte i arkiv) | tyst om valt |
+
+`wizard`, `weasel`, `holiday-weasel`, `bells`, `valley` och `hw-celesta` är MacLeod-/CC-spår och effekter i `web/public/julljud/` (finns). Lucka 5:s och 11:s autentiska musik är alltså bara `hp-xmas` och `hp-expecto`; lucka 5:s fem Williams-spår har användaren aldrig lagt in.
+
+**Förslag per steg (autentiskt först, sedan MacLeod).** Nuvarande val i `lucka16-weasley.json` inom parentes.
+- dunsen: `lu-midnatt` (behåll, stilla öppning)
+- balkongen: `wz-vinter` (behåll)
+- brevet: `hp-hedwig` om den köpts, annars `hp-xmas` (nu `wizard`)
+- kapsylen: `sneaky` (behåll)
+- resan: `hp-wondrous` om köpt, annars `wz-dromsk`
+- valkommen: `hp-xmas` (behåll, ankomst)
+- tomtarna: `weasel` (behåll)
+- huset: `hp-wondrous` om köpt, annars `wz-dromsk`
+- vaningarna: `sneaky` (behåll)
+- bus: `holiday-weasel` (behåll)
+- skjulet, koket: `wz-sagovals` (behåll, stillsamma stunder)
+- film: `none`
+- middagen: `hp-xmas` (behåll)
+- paketet: `hp-christmas` om köpt, annars `wz-vinter`
+- kortet: `hp-expecto` som final, annars `wz-vinter`
+
+Med nuvarande filer går bara `hp-xmas` (valkommen, middagen, och som ersättare för brevet) och `hp-expecto` (kortet) att göra autentiskt; övrigt blir MacLeod tills fler köps. `hp-xmas` är samma stycke som `hp-christmas` och kan alltså täcka paketet också. Volymer i `TRACKS` är oförändrade eftersom ingen ny fil lagts in.
+
+**Köpa/lägga in (enligt `protected/hp/LASMIG.md`).** Albumet *Harry Potter and the Philosopher's Stone (Original Motion Picture Soundtrack)*, John Williams (2001), MP3 320, sedan `npm run music:hp`: hedwig.mp3 (Hedwig's Theme), wondrous.mp3 (Harry's Wondrous World), christmas.mp3 (Christmas at Hogwarts; valfritt, `hp-xmas` finns). `sorting`, `potions` och `cloak` behövs inte för lucka 16. Filer läggs i `protected/hp/`, aldrig i `web/public`. Stilreferenser (Ambient Worlds, Jazz for Dinner, ASMR Weekly, Tranquill Scores, Kavosh Science) är bara riktning; inget ljud hämtat därifrån.

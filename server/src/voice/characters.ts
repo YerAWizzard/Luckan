@@ -11,6 +11,7 @@ import { LUCKA8_BEAN_EN, LUCKA8_IRMA_EN, LUCKA8_TEDDY } from './lucka8.js';
 import { LUCKA12_KRAMPUS, LUCKA12_NIKOLAUS } from './lucka12.js';
 import { LUCKA15_BASKERN, LUCKA15_FLYGAREN, LUCKA15_HATTEN, LUCKA15_KANINEN, LUCKA15_KOCKEN } from './lucka15.js';
 import { LUCKA13_LUCIA, LUCKA13_NISSE } from './lucka13.js';
+import { LUCKA16_ARTHUR, LUCKA16_BERATTARE, LUCKA16_BERATTARE_SEN, LUCKA16_GAST, LUCKA16_GAST_SV, LUCKA16_FRED, LUCKA16_GEORGE, LUCKA16_KAPSYLOPPNAREN, LUCKA16_MOLLY, LUCKA16_NAGON, LUCKA16_DORRHANDTAG, LUCKA16_VALNADEN, LUCKA16_SPEGEL } from './lucka16.js';
 import { LUCKA9_BUZZ, LUCKA9_HARRY, LUCKA9_KEVIN, LUCKA9_MARV } from './lucka9.js';
 
 export interface VoiceVariant {
@@ -470,6 +471,150 @@ export const CHARACTERS: Record<string, Character> = {
     language: 'sv',
     lines: LUCKA15_BASKERN.map(([t]) => t),
     say: Object.fromEntries(LUCKA15_BASKERN),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 16 (Christmas at the Weasleys): brittiska biblioteksröster, engelska repliker. Repliker i lucka16.ts.
+  'weasley-molly': {
+    name: 'Molly Weasley (lucka 16)',
+    // Beth - Calm, Gentle and Nurturing (biblioteksröst, tillagd i kontot): varm, moderlig brittisk kvinnoröst.
+    voiceId: '8N2ng9i2uiUWqstgmWlH',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_MOLLY.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_MOLLY),
+    sample: '',
+    variants: [],
+  },
+  'weasley-arthur': {
+    name: 'Arthur Weasley (lucka 16)',
+    // George - Warm, Captivating Storyteller (förinställd): varm, brittisk, lite äldre mansröst.
+    voiceId: 'JBFqnCBsd6RMkjVDRZzb',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_ARTHUR.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_ARTHUR),
+    sample: '',
+    variants: [],
+  },
+  'weasley-fred': {
+    name: 'Fred Weasley (lucka 16)',
+    // James - Energetic & Charismatic (biblioteksröst, tillagd i kontot): busig, ljus och kaxig ung brittisk röst.
+    voiceId: 'yBXjgyIwt8fF3slvxWZi',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_FRED.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_FRED),
+    sample: '',
+    variants: [],
+  },
+  'weasley-george': {
+    name: 'George Weasley (lucka 16)',
+    // Northern Terry (biblioteksröst, tillagd i kontot): ung, hes och nordengelsk, tydligt skild från Fred.
+    voiceId: 'wo6udizrrtpIxWGp2qJk',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_GEORGE.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_GEORGE),
+    sample: '',
+    variants: [],
+  },
+  'weasley-kapsyl': {
+    name: 'Kapsylöppnaren (lucka 16)',
+    // Daniel - Steady Broadcaster (förinställd): torr, artig brittisk reseguide.
+    voiceId: 'onwK4e9ZLuTAKqWW03F9',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_KAPSYLOPPNAREN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_KAPSYLOPPNAREN),
+    sample: '',
+    variants: [],
+  },
+  'weasley-nagon': {
+    name: 'Någon (lucka 16)',
+    // Daniel - Steady Broadcaster (förinställd, ledig efter kapsylöppnaren): torr brittisk röst, skild från Fred och George.
+    voiceId: 'onwK4e9ZLuTAKqWW03F9',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_NAGON.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_NAGON),
+    sample: '',
+    variants: [],
+  },
+  'weasley-dorrhandtag': {
+    name: 'Dörrhandtaget (lucka 16)',
+    // Lily - Velvety Actress (förinställd): brittisk, överdrivet artig och retsam.
+    voiceId: 'pFZP5JQG7iQjIQuC4Bku',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_DORRHANDTAG.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_DORRHANDTAG),
+    sample: '',
+    variants: [],
+  },
+  'weasley-valnaden': {
+    name: 'Vålnaden (lucka 16)',
+    // Harriet - British Actress (biblioteksröst i kontot): äldre, dramatisk brittisk röst.
+    voiceId: 'aAsWcN5jdLdiYG7Hq0YL',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_VALNADEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_VALNADEN),
+    sample: '',
+    variants: [],
+  },
+  'weasley-spegel': {
+    name: 'Spegeln (lucka 16)',
+    // Lady Penelope (biblioteksröst i kontot): förnäm, lätt förnärmad brittisk röst.
+    voiceId: 'zrqsh6pldVPsh0XysNNZ',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_SPEGEL.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_SPEGEL),
+    sample: '',
+    variants: [],
+  },
+  'weasley-berattare': {
+    name: 'Berättaren (lucka 16)',
+    // Ola Paulakoski (samma svenska berättarröst som lucka 14): lugn och varm, läser de svenska berättarraderna.
+    voiceId: '7UMEOkIJdI4hjmR2SWNq',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA16_BERATTARE.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_BERATTARE),
+    sample: '',
+    variants: [],
+  },
+  'weasley-berattare-sen': {
+    name: 'Berättaren, senare rader (lucka 16)',
+    // Samma röst som weasley-berattare (Ola Paulakoski): steg 10, 12 och 16.
+    voiceId: '7UMEOkIJdI4hjmR2SWNq',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA16_BERATTARE_SEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_BERATTARE_SEN),
+    sample: '',
+    variants: [],
+  },
+  'weasley-gast': {
+    name: 'Spelaren, engelska (lucka 16)',
+    // Samma röst som spelaren i lucka 6, 10 och 11 ("Kvinnlig player", se 'spelaren').
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    language: 'en',
+    lines: LUCKA16_GAST.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_GAST),
+    sample: '',
+    variants: [],
+  },
+  'weasley-gast-sv': {
+    name: 'Spelaren, svenska (lucka 16)',
+    // Samma röst som 'spelaren' (Kvinnlig player), svenska repliker.
+    voiceId: 'GxhG48btAIgw0y07fBFh',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA16_GAST_SV.map(([t]) => t),
+    say: Object.fromEntries(LUCKA16_GAST_SV),
     sample: '',
     variants: [],
   },

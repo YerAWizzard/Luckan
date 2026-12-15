@@ -92,6 +92,7 @@ funktionalitet:
    | Lucka 11 | 110–119 |
    | Lucka 12 | 120–129 |
    | Lucka 13 | 130–139 |
+   | Lucka 16 | 160–169 |
 
    Luckans innehåll ska i första hand gå via luckans JSON och `npm run door:import`, inte via migreringar.
    Säkerhetskopiera worktreens databas före varje migrering (regeln i `CLAUDE.md` gäller även här).
