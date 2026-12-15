@@ -1,0 +1,98 @@
+/* Helskärmsvisning (showcase): mörk, varm bakgrund, bilden zoomar in och gungar, glitter tindrar runt. */
+.sc-open {
+  display: block;
+  margin: var(--step-gap, 16px) auto 0;
+}
+.sc-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: max(20px, 4dvh) 20px;
+  background: radial-gradient(circle at 50% 42%, rgb(110, 26, 40), rgb(20, 8, 6) 72%);
+  animation: sc-fade 0.4s ease-out;
+}
+.sc-image {
+  max-width: min(88vw, 720px);
+  max-height: 68dvh;
+  object-fit: contain;
+  filter: drop-shadow(0 0 40px rgba(255, 200, 110, 0.6)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6));
+  animation: sc-in 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both, sc-sway 4.5s ease-in-out 0.9s infinite;
+}
+.sc-caption {
+  min-height: 5.5em;
+  display: grid;
+  place-items: center;
+}
+.sc-line {
+  margin: 0;
+  max-width: 60ch;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: rgba(255, 251, 240, 0.94);
+  color: #2b1a12;
+  font-size: var(--ds-fs-dialog, 1.3rem);
+  line-height: 1.4;
+  text-align: center;
+  animation: sc-fade 0.35s ease-out;
+}
+.sc-line b {
+  color: #7a1b2b;
+}
+.sc-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8em;
+  font-style: italic;
+  color: #5a4630;
+}
+.sc-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(241, 213, 140, 0.7);
+  background: rgba(0, 0, 0, 0.45);
+  color: #f1d58c;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.sc-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sc-sparkles i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe7a6;
+  box-shadow: 0 0 10px 3px rgba(255, 215, 120, 0.8);
+  opacity: 0;
+  animation: sc-twinkle 2.6s ease-in-out infinite;
+}
+@keyframes sc-fade {
+  from { opacity: 0; }
+}
+@keyframes sc-in {
+  from { opacity: 0; transform: scale(0.35) rotate(-12deg); }
+}
+@keyframes sc-sway {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-8px); }
+}
+@keyframes sc-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-image, .sc-sparkles i, .sc-view, .sc-line { animation: none; }
+  .sc-sparkles i { opacity: 0.7; }
+}

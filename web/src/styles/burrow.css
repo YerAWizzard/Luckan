@@ -482,8 +482,9 @@
   }
 }
 
-/* ── Kråkbo-känsla: tapet-/tygtextur, varmare ljus, guldhörn och små magiska ljus (bara CSS, påverkar inte storlek) ── */
-.adventure--burrow .adventure__step {
+/* ── Kråkbo-känsla: tapet-/tygtextur, varmare ljus, guldhörn och små magiska ljus (bara CSS, påverkar inte storlek) ──
+   Brevet (adventure__step--letter) undantas: det behåller sitt godkända pergament. :where() håller specificiteten oförändrad. */
+.adventure--burrow .adventure__step:where(:not(.adventure__step--letter)) {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 196, 110, 0.16), transparent 55%),
     repeating-linear-gradient(90deg, rgba(212, 166, 74, 0.045) 0 2px, transparent 2px 22px),
@@ -491,8 +492,8 @@
     linear-gradient(var(--bu-maroon-soft), var(--bu-maroon) 70%);
 }
 /* Guldhörn: fyra små vinklar i rutans hörn, ovanpå innehållet men utan att ta plats. */
-.adventure--burrow .adventure__step::before,
-.adventure--burrow .adventure__step::after {
+.adventure--burrow .adventure__step:where(:not(.adventure__step--letter))::before,
+.adventure--burrow .adventure__step:where(:not(.adventure__step--letter))::after {
   content: '';
   position: absolute;
   inset: 9px;
@@ -511,7 +512,7 @@
   z-index: 0;
 }
 /* Levande ljussken: ett mjukt, långsamt flackande varmt ljus i hörnet, som från ett stearinljus. */
-.adventure--burrow .adventure__step::after {
+.adventure--burrow .adventure__step:where(:not(.adventure__step--letter))::after {
   inset: 0;
   border-radius: inherit;
   background:
@@ -531,16 +532,43 @@
   80% { opacity: 0.68; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .adventure--burrow .adventure__step::after { animation: none; opacity: 0.55; }
+  .adventure--burrow .adventure__step:where(:not(.adventure__step--letter))::after { animation: none; opacity: 0.55; }
 }
 /* Dialogbubblor: varmare, lite som mönstrad tyg med mjuk guldkant. */
-.adventure--burrow .ds-dialog {
+.adventure--burrow .ds-dialog:where(:not(.adventure__step--letter *)) {
   background:
     repeating-linear-gradient(45deg, rgba(212, 166, 74, 0.06) 0 3px, transparent 3px 11px),
     linear-gradient(#4a1420, var(--bu-maroon-deep));
   box-shadow: inset 0 0 0 1px rgba(212, 166, 74, 0.25), 0 3px 10px rgba(0, 0, 0, 0.35);
 }
-.adventure--burrow .ds-line--narration {
+.adventure--burrow .ds-line--narration:where(:not(.adventure__step--letter *)) {
   background: linear-gradient(rgba(241, 213, 140, 0.07), rgba(241, 213, 140, 0.03));
   border-radius: 10px;
+}
+
+/* Julkortet (belöning med dialog, lucka 16): replikerna står på kortets ljusa yta och får mörkt bläck och tydlig ruta.
+   Tröjan (figureMediaId) står i kortet med en varm glöd. */
+.adventure--burrow .voucher .ds-dialog.ds-line {
+  background: rgba(255, 251, 240, 0.92);
+  border: 1px solid rgba(122, 27, 43, 0.28);
+  color: #2b1a12;
+}
+.adventure--burrow .voucher .ds-dialog.ds-line .ds-dialog__line {
+  color: #2b1a12;
+}
+.adventure--burrow .voucher .ds-dialog.ds-line :is(b, strong, .ds-dialog__speaker, .ds-dialog__name) {
+  color: #7a1b2b;
+}
+.adventure--burrow .voucher__figure {
+  filter: drop-shadow(0 0 20px rgba(255, 190, 100, 0.55)) drop-shadow(0 6px 10px rgba(80, 30, 10, 0.35));
+}
+/* Sekundära knappar på julkortets ljusa yta (Spela upp dialogen igen, Prova tröjan): mörkt vinrött i stället för ljus text. */
+.adventure--burrow .voucher .btn--ghost {
+  color: #7a1b2b;
+  border-color: #b8862e;
+  background: rgba(255, 251, 240, 0.6);
+}
+.adventure--burrow .voucher .btn--ghost:hover,
+.adventure--burrow .voucher .btn--ghost:focus-visible {
+  background: rgba(201, 162, 74, 0.22);
 }

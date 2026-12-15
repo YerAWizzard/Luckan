@@ -935,6 +935,7 @@ const EFFECT_KINDS: Record<StageEffect['kind'], string> = {
   grain: 'Filmkorn och repor',
   countdown: 'Nedräkning som rusar mot noll (Portkey)',
   vortex: 'Magisk virvel som suger in scenen (Portkey)',
+  hum: 'Surr: scenen vibrerar svagt och ett magiskt surr slingar',
 };
 const NO_SOUNDS = { throw: '', hit: '', miss: '' };
 const newEffect = (): StageEffect => ({ kind: 'glow', x: 40, y: 40, w: 20, h: 20, mediaId: null, show: '', hide: '', z: 1, skew: 0, crt: false });

@@ -232,3 +232,78 @@
 .live-stage.is-still .fx-countdown__disc.is-gone {
   opacity: 0;
 }
+
+/* --- Virveln över hela luckan (lucka 16, steg 5): starkare, och inte bara i titelbilden. ---
+   Medan .fx--vortex finns i scenen snurrar luckans bakgrund in i virveln, ett heltäckande virvelljus läggs över
+   allt och kortet skakar. Ren CSS; påverkar inte storlek eller ljud. 6 s = vortexens seconds i luckans data. */
+.sheet--adventure:has(.fx--vortex) {
+  --pk-total: 6s;
+}
+.sheet--adventure:has(.fx--vortex)::before,
+.sheet--adventure:has(.fx--vortex)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+/* Virvelljuset: färgade ljusband som roterar snabbt kring mitten av skärmen. */
+.sheet--adventure:has(.fx--vortex)::before {
+  inset: -60vmax;
+  background: conic-gradient(from 0deg, transparent, rgba(120, 220, 255, 0.75), transparent 12%, rgba(255, 214, 140, 0.8) 25%, transparent 37%, rgba(196, 150, 255, 0.75) 50%, transparent 62%, rgba(255, 255, 255, 0.7) 75%, transparent 87%, rgba(255, 190, 90, 0.7));
+  -webkit-mask-image: radial-gradient(circle, transparent 4%, #000 18%, #000 30%, transparent 62%);
+  mask-image: radial-gradient(circle, transparent 4%, #000 18%, #000 30%, transparent 62%);
+  filter: blur(0.4rem);
+  mix-blend-mode: screen;
+  animation: pk-swirl 0.7s linear infinite, pk-sheet-swirl var(--pk-total) ease-in forwards;
+}
+/* Ljuset i mitten växer till ett vitt blixtsken strax innan man landar. */
+.sheet--adventure:has(.fx--vortex)::after {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95), rgba(255, 220, 150, 0.55) 22%, rgba(120, 60, 160, 0.25) 50%, transparent 75%);
+  mix-blend-mode: screen;
+  animation: pk-sheet-flash var(--pk-total) ease-in forwards;
+}
+/* Luckans bakgrund dras in i virveln. */
+.sheet--adventure:has(.fx--vortex) .scene__photo {
+  animation: pk-world var(--pk-total) cubic-bezier(0.55, 0, 0.8, 0.5) forwards;
+}
+/* Kortet och titelbilden skakar allt hårdare. */
+.sheet--adventure:has(.fx--vortex) :is(.adventure__step, .live-stage--banner) {
+  animation: pk-sheet-shake 0.11s linear infinite, pk-sheet-tilt var(--pk-total) ease-in forwards;
+}
+@keyframes pk-sheet-swirl {
+  0% { opacity: 0; scale: 0.3; }
+  20% { opacity: 0.85; scale: 0.8; }
+  70% { opacity: 1; scale: 1.15; }
+  100% { opacity: 0; scale: 1.6; }
+}
+@keyframes pk-sheet-flash {
+  0%, 35% { opacity: 0; }
+  78% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+@keyframes pk-sheet-shake {
+  0% { translate: 0 0; }
+  25% { translate: 0.22rem -0.15rem; }
+  50% { translate: -0.2rem 0.18rem; }
+  75% { translate: 0.15rem 0.22rem; }
+  100% { translate: 0 0; }
+}
+@keyframes pk-sheet-tilt {
+  0% { rotate: 0deg; filter: none; }
+  60% { rotate: -1.5deg; filter: saturate(1.3); }
+  85% { rotate: 2deg; filter: blur(0.15rem) brightness(1.2); }
+  100% { rotate: 0deg; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet--adventure:has(.fx--vortex)::before { display: none; }
+  .sheet--adventure:has(.fx--vortex) :is(.scene__photo, .adventure__step, .live-stage--banner) { animation: none; }
+  .sheet--adventure:has(.fx--vortex)::after { animation: pk-core-still var(--pk-total) ease-in-out forwards; }
+}
+
+/* Efter Portkey-resan (steg 5, resan) är luckans bakgrund också Kråkboet, inte Mölndal.
+   Bilden är samma som scenens picture-effekt (Wz16BgBurrowKvall). !important behövs mot bakgrundens inline-stil. */
+/* Framme = scenens picture-effekt med Kråkboet syns (under landningen och när steget visas igen). */
+.adventure--burrow[data-step='resan']:has(.live-stage .fx--picture) .scene__photo {
+  background-image: url('/api/media/Wz16BgBurrowKvall/file') !important;
+}

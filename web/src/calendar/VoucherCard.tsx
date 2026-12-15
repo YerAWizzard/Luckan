@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { mediaUrl } from '../api';
+import type { OffersConfig } from '../types';
+import { OffersButton } from './adventure/offers/Offers';
 
 /**
  * Ett voucherkort enligt voucherstandarden (CLAUDE.md), alltid i samma ordning:
@@ -22,6 +24,8 @@ export interface VoucherCardData {
   redeemable: boolean;
   redeemed: boolean;
   test?: boolean;
+  /** Alternativ att välja bland (belöningens offers). */
+  offers?: OffersConfig | null;
 }
 
 const today = () => {
@@ -111,6 +115,7 @@ export function VoucherCard({ voucher: v, onToggle, busy = false, error }: { vou
               <span>Markera som använd</span>
             </label>
           )}
+          {v.offers && <OffersButton offers={v.offers} title={v.kicker} subtitle={v.title} />}
           {v.test && <p className="vcard__valid">Testläge: markeringen sparas inte.</p>}
           {error && <p className="vcard__error">{error}</p>}
         </div>

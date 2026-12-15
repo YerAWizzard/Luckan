@@ -27,6 +27,11 @@ export interface Character {
   /** Språkkod som skickas till ElevenLabs (t.ex. sv), när röstens eget språk är ett annat. */
   language?: string;
   settings?: { stability: number; similarity_boost: number; style: number; use_speaker_boost: boolean; speed: number };
+  /**
+   * Efterbearbetning av nya filer i voice:character (kräver ffmpeg i PATH, annars hoppas den över med en varning):
+   * pitch = tonhöjd som faktor (1.04 = +4 %) utan ändrat tempo; levelOf = karaktär vars filer anger ljudnivån (medelvärdet i LUFS).
+   */
+  post?: { pitch?: number; levelOf?: string };
   /** Repliker som läses in som separata filer i /julljud/rost (namn = textens kontrollsumma). */
   lines?: string[];
   /** Det som skickas till ElevenLabs per replik (t.ex. med känslotaggar för eleven_v3); filnamnet följer den visade texten. */
@@ -499,8 +504,11 @@ export const CHARACTERS: Record<string, Character> = {
   },
   'weasley-fred': {
     name: 'Fred Weasley (lucka 16)',
-    // James - Energetic & Charismatic (biblioteksröst, tillagd i kontot): busig, ljus och kaxig ung brittisk röst.
-    voiceId: 'yBXjgyIwt8fF3slvxWZi',
+    // Samma röst som George (Northern Terry) enligt användaren 2026-12-16, något ljusare (+4 % tonhöjd, samma tempo) och på
+    // Georges ljudnivå. Busigare och livligare genom känslotaggarna i lucka16.ts. Tidigare röst: James (yBXjgyIwt8fF3slvxWZi);
+    // originalfilerna ligger i data/rost-original/.
+    voiceId: 'wo6udizrrtpIxWGp2qJk',
+    post: { pitch: 1.04, levelOf: 'weasley-george' },
     model: 'eleven_v3',
     language: 'en',
     lines: LUCKA16_FRED.map(([t]) => t),
@@ -510,7 +518,8 @@ export const CHARACTERS: Record<string, Character> = {
   },
   'weasley-george': {
     name: 'George Weasley (lucka 16)',
-    // Northern Terry (biblioteksröst, tillagd i kontot): ung, hes och nordengelsk, tydligt skild från Fred.
+    // Northern Terry (biblioteksröst, tillagd i kontot): ung, hes och nordengelsk. Godkänd 2026-12-16 och ska inte ändras:
+    // inga voice_settings skickas (röstens egna standardvärden), eleven_v3, engelska. Fred använder samma röst (se ovan).
     voiceId: 'wo6udizrrtpIxWGp2qJk',
     model: 'eleven_v3',
     language: 'en',

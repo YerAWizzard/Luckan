@@ -157,6 +157,12 @@ function Sequence({ step, items, mood, speak, delay, onDone }: { step: Adventure
       for (let i = 0; i < items.length && live; i++) {
         const it = items[i];
         setShown(i + 1);
+        // Berättarröst (stegets narratorVoice): berättaren läser scenanvisningen först, sedan kommer dess ljud (t.ex. smällen).
+        const narrated = !it.speaker && !!step.narratorVoice;
+        if (narrated) {
+          await say(it.text, playing, () => live);
+          if (!live) return;
+        }
         for (const c of it.cues) {
           const a = playEffect(c);
           if (!a) continue;
@@ -166,7 +172,7 @@ function Sequence({ step, items, mood, speak, delay, onDone }: { step: Adventure
           if (!live) return;
         }
         if (it.speaker) await say(it.text, playing, () => live);
-        else if (!it.cues.length) await pause(0.6 + it.text.length * 0.04);
+        else if (!narrated && !it.cues.length) await pause(0.6 + it.text.length * 0.04);
         if (!live) return;
         await pause(it.wait);
       }

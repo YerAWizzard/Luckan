@@ -25,7 +25,12 @@ export const LUCKA16_MOLLY: [string, string][] = [
   ["There you are! Come in, dear. You must be freezing!", "[warmly] There you are! Come in, dear. You must be freezing!"],
   ["Of course it is! Nobody sits at my Christmas table without a Weasley jumper.", "[cheerfully] Of course it is! Nobody sits at my Christmas table without a Weasley jumper."],
   ["Oh, don't be ridiculous! Now, dear, would you mind taking these jumpers upstairs? Ron's room is the orange one.", "[exasperated] Oh, don't be ridiculous! Now, dear, would you mind taking these jumpers upstairs? Ron's room is the orange one."],
-  ["FRED! GEORGE! WHAT HAVE YOU DONE NOW?!", "[shouting] FRED! GEORGE! WHAT HAVE YOU DONE NOW?!"]
+  ["FRED! GEORGE! WHAT HAVE YOU DONE NOW?!", "[shouting] FRED! GEORGE! WHAT HAVE YOU DONE NOW?!"],
+  ["Oh, call me Molly, dear. And have another helping!", "[warmly, delighted] Oh, call me Molly, dear. And have another helping!"],
+  ["Nonsense, Arthur. We've barely touched the pudding!", "[dismissively, cheerful] Nonsense, Arthur. We've barely touched the pudding!"],
+  ["FRED!", "[shouting, outraged] FRED!"],
+  ["I've knitted you a little something, dear. Christmas wouldn't be Christmas without a Weasley jumper!", "[warmly, proudly] I've knitted you a little something, dear. Christmas wouldn't be Christmas without a Weasley jumper!"],
+  ["Arthur, doesn't our guest look great in this?", "[delighted, proudly] Arthur, doesn't our guest look great in this?"]
 ];
 
 export const LUCKA16_ARTHUR: [string, string][] = [
@@ -39,24 +44,36 @@ export const LUCKA16_ARTHUR: [string, string][] = [
   ["A toast! To family, to friends, and to whoever invented the bottle opener.", "[cheerfully] A toast! To family, to friends, and to whoever invented the bottle opener."],
   ["Oh! Before you go. There's a parcel. There's always a parcel.", "[warmly] Oh! Before you go. There's a parcel. There's always a parcel."],
   ["Fascinating little invention, isn't it? Muggles apparently use it to open bottles! I've made a few minor adjustments. Do try not to open any bottles with it until after Christmas. It leaves in fifteen minutes.", "[excited] Fascinating little invention, isn't it? Muggles apparently use it to open bottles! I've made a few minor adjustments. Do try not to open any bottles with it until after Christmas. It leaves in fifteen minutes."],
-  ["A. Weasley", "[cheerfully] A. Weasley"]
+  ["A. Weasley", "[cheerfully] A. Weasley"],
+  // Lappen i steg 4 (kapsylen), uppdelad i stycken så att texten visas i takt med rösten.
+  ["Since Molly tells me you haven't got a fireplace, I've turned this fascinating little Muggle invention into a Portkey.", "[excited] Since Molly tells me you haven't got a fireplace, I've turned this fascinating little Muggle invention into a Portkey."],
+  ["Simply hold on to it when it activates. It'll bring you straight to our house.", "[cheerfully] Simply hold on to it when it activates. It'll bring you straight to our house."],
+  ["Oh, and do try not to open any bottles with it until after Christmas! It leaves in fifteen minutes.", "[amused] Oh, and do try not to open any bottles with it until after Christmas! It leaves in fifteen minutes."],
+  ["Molly, I think we've got enough food to feed the whole of Hogwarts.", "[amused, gently] Molly, I think we've got enough food to feed the whole of Hogwarts."],
+  ["You're always welcome here. Merry Christmas!", "[warmly] You're always welcome here. Merry Christmas!"],
+  ["Wow, that looks great!", "[impressed, cheerful] Wow, that looks great!"]
 ];
 
 export const LUCKA16_FRED: [string, string][] = [
-  ["Mostly.", "[mischievously] Mostly."],
-  ["That wasn't us.", "[innocently] That wasn't us."],
-  ["Come on, then. Can you throw?", "[mischievously] Come on, then. Can you throw?"],
-  ["Not guilty.", "[innocently] Not guilty."],
-  ["We were near the custard. Different thing entirely.", "We were near the custard. Different thing entirely."],
-  ["Wheezes for every occasion. Today's special is a fir tree that sneezes.", "[excited] Wheezes for every occasion. Today's special is a fir tree that sneezes."],
-  ["Crackers, everyone! One, two…", "[excited] Crackers, everyone! One, two…"],
-  ["Only when he's happy.", "[amused] Only when he's happy."],
-  ["Not bad! You've got quite an arm!", "[cheerfully] Not bad! You've got quite an arm!"],
-  ["Brilliant. Someone else's problem now.", "[mischievously] Brilliant. Someone else's problem now."],
-  ["Run.", "[urgently] Run."],
-  ["We were afraid you'd say that.", "[amused] We were afraid you'd say that."],
-  ["If you're not back by Christmas, we'll send a search party.", "[mischievously] If you're not back by Christmas, we'll send a search party."],
-  ["Wasn't me!", "[innocently] Wasn't me!"]
+  ["Mostly.", "[mischievously] [chuckles] Mostly."],
+  ["That wasn't us.", "[grinning, innocently] That wasn't us."],
+  ["Come on, then. Can you throw?", "[excited, mischievously] Come on, then. Can you throw?"],
+  ["Not guilty.", "[grinning, innocently] Not guilty."],
+  ["We were near the custard. Different thing entirely.", "[cheekily] We were near the custard. Different thing entirely."],
+  ["Wheezes for every occasion. Today's special is a fir tree that sneezes.", "[excited, like a showman] Wheezes for every occasion. Today's special is a fir tree that sneezes."],
+  ["Crackers, everyone! One, two…", "[excited, loudly] Crackers, everyone! One, two…"],
+  ["Only when he's happy.", "[mischievously] [chuckles] Only when he's happy."],
+  ["Not bad! You've got quite an arm!", "[excited] Not bad! You've got quite an arm!"],
+  ["Brilliant. Someone else's problem now.", "[gleefully, mischievously] Brilliant. Someone else's problem now."],
+  ["Run.", "[urgently, suppressing a laugh] Run."],
+  ["We were afraid you'd say that.", "[cheekily] We were afraid you'd say that."],
+  ["If you're not back by Christmas, we'll send a search party.", "[mischievously, cheerful] If you're not back by Christmas, we'll send a search party."],
+  ["Wasn't me!", "[quickly, grinning] Wasn't me!"],
+  // Julklappen (sista sidan): paketet från Weasleys' Wizard Wheezes.
+  ["From Weasleys' Wizard Wheezes, with our compliments. Guaranteed not to explode. Mostly.", "[excited, like a showman] From Weasleys' Wizard Wheezes, with our compliments. Guaranteed not to explode. [mischievously] Mostly."],
+  ["...What fireworks?", "[pause] [nervously, innocently] ...What fireworks?"],
+  ["Hey, before you go, we have another gift for you! We've had a rather good year at Weasleys' Wizard Wheezes.", "[excited] Hey, before you go, we have another gift for you! [cheekily] We've had a rather good year at Weasleys' Wizard Wheezes."],
+  ["Go on, grab your gift. Enjoy!", "[cheerfully, encouraging] Go on, grab your gift. Enjoy!"]
 ];
 
 export const LUCKA16_GEORGE: [string, string][] = [
@@ -71,7 +88,11 @@ export const LUCKA16_GEORGE: [string, string][] = [
   ["Oh no. The jumpers.", "[dismayed] Oh no. The jumpers."],
   ["Mum, please tell me that's not what I think it is.", "[pleadingly] Mum, please tell me that's not what I think it is."],
   ["Good luck finding it. We've lived here all our lives and still get lost.", "[amused] Good luck finding it. We've lived here all our lives and still get lost."],
-  ["Wasn't me either!", "[innocently] Wasn't me either!"]
+  ["Wasn't me either!", "[innocently] Wasn't me either!"],
+  ["Speaking of pudding, Fred, did you remember to remove the fireworks?", "[casually, mischievously] Speaking of pudding, Fred, did you remember to remove the fireworks?"],
+  ["Looking rather fashionable, actually.", "[amused, approving] Looking rather fashionable, actually."],
+  ["Business is booming. Quite literally!", "[mischievously] Business is booming. [chuckles] Quite literally!"],
+  ["Fits like a glove. Mum's outdone herself this year!", "[amused, approving] Fits like a glove. Mum's outdone herself this year!"]
 ];
 
 export const LUCKA16_KAPSYLOPPNAREN: [string, string][] = [
@@ -142,7 +163,8 @@ export const LUCKA16_GAST_SV: [string, string][] = [
 /** Spelarens engelska repliker (steg 6 och 16), utan namnprefix. */
 export const LUCKA16_GAST: [string, string][] = [
   ["Thank you for having me. Anticlockwise, I think.", "[politely] Thank you for having me. Anticlockwise, I think."],
-  ["To the Weasleys, and to the best Christmas dinner in England.", "[warmly] To the Weasleys, and to the best Christmas dinner in England."]
+  ["To the Weasleys, and to the best Christmas dinner in England.", "[warmly] To the Weasleys, and to the best Christmas dinner in England."],
+  ["It's absolutely delicious, Mrs Weasley.", "[warmly, politely] It's absolutely delicious, Mrs Weasley."]
 ];
 
 export const LUCKA16_NAGON: [string, string][] = [

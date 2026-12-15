@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
+import { playEffect } from '../../sound';
 import { mediaUrl } from '../../../api';
 import type { StageEffect } from '../../../types';
 import { Countdown, Vortex, type CueEmitter } from './PortkeyEffects';
@@ -13,6 +14,17 @@ const PARTS: Partial<Record<StageEffect['kind'], number>> = { smoke: 5, paws: 9,
 
 /** Parametrar för countdown (from, sekunder) och vortex (seconds); kommer med effekten från stegets data. */
 type Params = { from?: number; seconds?: number };
+
+/** hum: ett svagt magiskt surr som slingar så länge effekten syns (vibrationen är CSS, .fx--hum i live-stage.css). */
+function Hum() {
+  useEffect(() => {
+    const a = playEffect('magi', { loop: true });
+    return () => {
+      if (a) a.pause();
+    };
+  }, []);
+  return null;
+}
 
 export function StageEffects({ effects, cues, onCue = () => undefined, reduced = false }: { effects: StageEffect[]; cues: string[]; onCue?: CueEmitter; reduced?: boolean }) {
   return (
@@ -44,6 +56,7 @@ export function StageEffects({ effects, cues, onCue = () => undefined, reduced =
             })}
             {kind === 'countdown' && <Countdown from={params.from ?? 900} cues={cues} onCue={onCue} reduced={reduced} />}
             {kind === 'vortex' && <Vortex seconds={params.seconds ?? 6} onCue={onCue} />}
+            {kind === 'hum' && <Hum />}
             {/* Pulvermolnen vid nedslaget (takras). */}
             {e.kind === 'avalanche' && Array.from({ length: 7 }, (_, k) => <b key={k} style={{ '--k': k } as CSSProperties} />)}
           </span>

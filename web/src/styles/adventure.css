@@ -3050,3 +3050,13 @@
     gap: 0;
   }
 }
+
+/* Belöning med dialog (cast): figuren (figureMediaId, t.ex. en gåva) i kortet under rubriken. */
+.voucher__figure {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(150px, 26dvh, 280px);
+  margin: 0 auto var(--step-gap, 16px);
+  object-fit: contain;
+}

@@ -206,6 +206,15 @@ export type QuizComments = Partial<Record<QuizCommentKind, string[]>>;
 
 /** Ett steg så som mottagaren får det. Fälten beror på kind. */
 /** Öppettider: en rad per dag, med en markerad dag och länk till källan. */
+/** Belöningens alternativ (offers): kort att välja bland, se adventure.ts. */
+export interface OffersConfig {
+  label: string;
+  heading: string;
+  text: string;
+  other: string;
+  otherText: string;
+  items: { name: string; place: string; text: string; dates: string; times: string; from: string | null; until: string | null; url: string; price: string; mediaId: string | null }[];
+}
 export interface ScheduleConfig {
   label: string;
   title: string;
@@ -430,6 +439,10 @@ export interface AdventureStepView {
   itemLamps?: Record<string, number>;
   /** Belöning: banner med öppettider. */
   schedule?: ScheduleConfig | null;
+  /** Belöning: helskärmsvisning av figuren (showcase). */
+  showcase?: { label: string; lines: string[] } | null;
+  /** Belöning: alternativ att välja bland (offers). */
+  offers?: OffersConfig | null;
   /** Belöning, vyvarianten premium: paketet och biljetterna (vouchern är den vanliga). */
   premium?: {
     from: string;
@@ -628,7 +641,7 @@ export type StageActor = {
   run: number;
   acts: { cue: string; motion: StageMotion; frames: string[] }[];
 };
-export type StageEffect = { kind: 'smoke' | 'glow' | 'paws' | 'static' | 'picture' | 'avalanche' | 'burst' | 'snow' | 'dark' | 'quake' | 'ghost' | 'warm' | 'portal' | 'grain' | 'countdown' | 'vortex'; from?: number; seconds?: number; x: number; y: number; w: number; h: number; mediaId: string | null; show: string; hide: string; z: number; skew: number; crt: boolean };
+export type StageEffect = { kind: 'smoke' | 'glow' | 'paws' | 'static' | 'picture' | 'avalanche' | 'burst' | 'snow' | 'dark' | 'quake' | 'ghost' | 'warm' | 'portal' | 'grain' | 'countdown' | 'vortex' | 'hum'; from?: number; seconds?: number; x: number; y: number; w: number; h: number; mediaId: string | null; show: string; hide: string; z: number; skew: number; crt: boolean };
 export type StageConfig = { actors: StageActor[]; lights: { x: number; y: number; c: string; s: number }[]; snow: boolean; lightsShow?: string; effects?: StageEffect[]; camera?: { cue: string; x: number; y: number; zoom: number; s: number }[] };
 type Area = { x: number; y: number; w: number; h: number };
 /** Effekt ovanpå julkortets bild (greeting.effects), yta i procent av bilden. */

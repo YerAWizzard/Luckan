@@ -40,6 +40,8 @@ export interface Voucher {
   redeemed: boolean;
   /** Äventyret har spelats med testverktygen: inlösen registreras inte (se calendars.ts). */
   test: boolean;
+  /** Belöningens alternativ (offers), t.ex. restauranger att välja bland. null = inga. */
+  offers?: unknown;
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -162,6 +164,7 @@ export function listVouchers(db: DB, calendar: CalendarRow, userId: string, now:
             redeemable,
             redeemed: !!s.redeemed,
             test: 'test' in progress && progress.test === true,
+            offers: (s.offers as { items?: unknown[] } | null)?.items?.length ? s.offers : null,
           });
         }
       }

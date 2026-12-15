@@ -7,6 +7,7 @@ import { useSaved } from '../progress/Saved';
 import { ActionRow, Dialog } from '../quiz/QuizParts';
 import { useSpeaker } from '../speak';
 import { ScheduleBanner } from './Schedule';
+import { OffersButton } from '../offers/Offers';
 import './premium.css';
 
 type Phase = 'package' | 'shake' | 'burst' | 'tickets' | 'win' | 'title' | 'voucher';
@@ -42,6 +43,8 @@ export function PremiumReward({ step, storageKey, next, children }: { step: Adve
   const [opened, setOpened] = useSaved<boolean>(storageKey, false);
   const [phase, setPhase] = useState<Phase>(opened ? 'voucher' : 'package');
   const [openImg, setOpenImg] = useState(false);
+  /** Paketet öppnades under det här besöket: då visas alternativen (offers) direkt i en popup. */
+  const [fresh, setFresh] = useState(false);
   const timers = useRef<number[]>([]);
   const speak = useSpeaker();
   const clear = () => {
@@ -67,6 +70,7 @@ export function PremiumReward({ step, storageKey, next, children }: { step: Adve
     speak('');
     playEffect(premium.openSound, { duck: true });
     setOpened(true);
+    setFresh(true);
     setPhase('shake');
     const settle = 1300 + 1500 + (tickets - 1) * 350;
     const letters = Array.from(step.subtitle ?? '').length;
@@ -152,6 +156,7 @@ export function PremiumReward({ step, storageKey, next, children }: { step: Adve
           {children}
           <div className="pv-after">
             <ScheduleBanner schedule={step.schedule} />
+            <OffersButton offers={step.offers} title={step.gift?.label || step.kicker} subtitle={step.gift?.title || step.title} startOpen={fresh} />
             <ActionRow>
               {next && (
                 <button type="button" className="btn btn--primary" onClick={next}>

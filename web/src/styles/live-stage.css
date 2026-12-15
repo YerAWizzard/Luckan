@@ -1031,3 +1031,29 @@
 .live-stage.is-still .fx--portal {
   opacity: 0;
 }
+
+/* Surr (hum): scenen vibrerar svagt i korta stötar, som något magiskt som laddas upp. Själva ytan syns inte;
+   ljudet (magi, slingar) spelas av effekten i StageEffects.tsx. */
+.fx--hum {
+  visibility: hidden;
+}
+.live-stage__world:has(.fx--hum) {
+  animation: fx-hum 2.6s linear infinite;
+}
+@keyframes fx-hum {
+  0%, 38%, 100% { translate: 0 0; rotate: 0deg; }
+  41% { translate: -2px 1px; rotate: -0.4deg; }
+  44% { translate: 2px -1px; rotate: 0.4deg; }
+  47% { translate: -2px -1px; rotate: -0.3deg; }
+  50% { translate: 2px 1px; rotate: 0.3deg; }
+  53% { translate: -1px 1px; rotate: -0.2deg; }
+  56% { translate: 1px 0; rotate: 0.2deg; }
+  59% { translate: 0 0; rotate: 0deg; }
+  80% { translate: 0 0; }
+  82% { translate: -1px 1px; }
+  84% { translate: 1px -1px; }
+  86% { translate: 0 0; }
+}
+.live-stage.is-still .live-stage__world:has(.fx--hum) {
+  animation: none;
+}

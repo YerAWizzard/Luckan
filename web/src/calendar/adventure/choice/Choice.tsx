@@ -65,6 +65,11 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
   useEffect(() => {
     if (!step.narratorVoice || (revealed && run === 0)) return;
     let cancelled = false;
+    // Lyssna igen: texten byggs upp från början i takt med rösten.
+    if (run > 0) {
+      setShown(0);
+      setReady(false);
+    }
     sound.duck(true, 0.45, 'dialog', 500);
     void (async () => {
       for (let i = 0; i < paras.length; i++) {
@@ -94,7 +99,7 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
     <>
       <StepTitle text={step.title} />
       {step.narratorVoice ? (
-        (revealed && !ready && run === 0 ? paras : paras.slice(0, Math.max(shown, ready || revealed ? paras.length : 0))).map((p, i) => {
+        (revealed && !ready && run === 0 ? paras : paras.slice(0, run > 0 && !ready ? shown : Math.max(shown, ready || revealed ? paras.length : 0))).map((p, i) => {
           const { text, sub } = splitSub(p);
           return (
             <p key={i}>

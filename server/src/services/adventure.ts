@@ -62,12 +62,12 @@ const stageSchema = z.object({
    * Effekter ovanpå bilden (yta i procent): smoke = rök ur en skorsten, glow = varmt sken (fönster, lykta, brasa),
    * paws = tassavtryck som trampas fram från ytans ena hörn till det andra, static = tv-brus, picture = en bild
    * (mediaId) som tonas in, t.ex. i en tv-ruta (crt: rutan slås på som en gammal tv), avalanche = snö som rasar,
-   * burst = ett glittrande utbrott, dark = ytan mörknar med ett varmt ljussken i mitten (ett tänt stearinljus), quake = hela scenen skakar 0,7 s, snow = snöfall bara inom ytan (utanför ett fönster), ghost = kallt, blekt ljus som svävar, warm = ytan går från kall och mörk till varm på 4 s vid show, portal = en virvel av ljus vid show, grain = filmkorn och repor. Syns från show till hide ('' = från början, till slutet).
+   * burst = ett glittrande utbrott, dark = ytan mörknar med ett varmt ljussken i mitten (ett tänt stearinljus), quake = hela scenen skakar 0,7 s, hum = scenen vibrerar svagt i stötar och ett magiskt surr slingar så länge effekten syns, snow = snöfall bara inom ytan (utanför ett fönster), ghost = kallt, blekt ljus som svävar, warm = ytan går från kall och mörk till varm på 4 s vid show, portal = en virvel av ljus vid show, grain = filmkorn och repor. Syns från show till hide ('' = från början, till slutet).
    */
   effects: z
     .array(
       z.object({
-        kind: z.enum(['smoke', 'glow', 'paws', 'static', 'picture', 'avalanche', 'burst', 'snow', 'dark', 'quake', 'ghost', 'warm', 'portal', 'grain', 'countdown', 'vortex']),
+        kind: z.enum(['smoke', 'glow', 'paws', 'static', 'picture', 'avalanche', 'burst', 'snow', 'dark', 'quake', 'ghost', 'warm', 'portal', 'grain', 'countdown', 'vortex', 'hum']),
         x: z.number().min(-20).max(120),
         y: z.number().min(-20).max(120),
         w: z.number().min(1).max(140),
@@ -311,6 +311,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     cast: castSchema,
     /** okLine kan vara en hel sekvens (stycken med "Namn: replik", [undertext], [ljud], [vänta]); Fortsätt visas när den spelats klart. */
     okLine: str(1500),
+    /** Berättarrader (utan talare) i okLine läses upp med inspelad röst, som i berättelsestegen. */
+    narratorVoice: z.boolean().default(false),
     failLines: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
     hints,
     digit,
@@ -524,6 +526,12 @@ const stepSchema = z.discriminatedUnion('kind', [
     // text: beskrivning under alternativet (t.ex. på biljetten); value: det {val} blir i belöningen (tomt = label).
     alternatives: z.array(z.object({ label: z.string().trim().min(1).max(120), reply: str(600), text: str(240), value: str(120) })).min(2).max(4),
     button: str(60),
+    /** Uppläsning: texten läses stycke för stycke med inspelad röst och frågan och alternativen visas först efteråt. */
+    narratorVoice: z.boolean().default(false),
+    /** Text på knappen som läser upp texten igen (tomt = standard). */
+    replayLabel: z.string().trim().max(60).default(''),
+    /** Levande scen (som i berättelsestegen): stegets bild visas då som banderoll över kortet, med scenens effekter. null = som förut. */
+    stage: stageSchema.nullable().default(null),
   }),
   /**
    * Vem är det? (generellt): en hemlig figur per omgång. Ledtrådarna visas en i taget och spelaren pekar ut någon av
@@ -712,6 +720,18 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('reward'),
+    /** Figurer (valfritt): med cast spelas texten som dialog (Conversation) i stället för stycken. Tomt = som förut. */
+    cast: castSchema,
+    /** Text på knappen vidare (valfri). Tomt = Fortsätt. */
+    button: str(60),
+    /**
+     * Helskärmsvisning av figuren (figureMediaId) i ett kort med dialog (valfri): knappens text och repliker
+     * ("Namn: text [undertext: …]") som spelas med inspelad röst. null = ingen knapp (som förut).
+     */
+    showcase: z
+      .object({ label: str(60), lines: z.array(z.string().trim().min(1).max(300)).max(8).default([]) })
+      .nullable()
+      .default(null),
     /** Banner med öppettider under belöningen (scheduleSchema). null = ingen (som förut). */
     schedule: scheduleSchema,
     /**
@@ -836,6 +856,38 @@ const stepSchema = z.discriminatedUnion('kind', [
           .extend({ label: str(60), sounds: z.array(z.string().trim().min(1).max(60)).max(6).default([]), lines: z.array(z.string().trim().min(1).max(200)).max(6).default([]) })
           .nullable()
           .default(null),
+      })
+      .nullable()
+      .default(null),
+    /**
+     * Alternativ att välja bland (valfri, generell): kort med bild, namn, ort, beskrivning, datum, tider, länk och
+     * pris i liten text, i en popup från belöningen och från Mina vouchers. until = sista dagen; passerade alternativ
+     * markeras automatiskt. other = ett sista eget alternativ (t.ex. "Jag har hittat ett annat julbord!"). null = inga.
+     */
+    offers: z
+      .object({
+        label: str(80),
+        heading: str(160),
+        text: str(400),
+        other: str(120),
+        otherText: str(300),
+        items: z
+          .array(
+            z.object({
+              name: z.string().trim().min(1).max(80),
+              place: str(80),
+              text: str(300),
+              dates: str(160),
+              times: str(200),
+              from: isoDate.nullable().default(null),
+              until: isoDate.nullable().default(null),
+              url: z.string().trim().max(400).refine((v) => v === '' || /^https:\/\//.test(v), 'Länken ska börja med https://').default(''),
+              price: str(200),
+              mediaId: media,
+            }),
+          )
+          .max(12)
+          .default([]),
       })
       .nullable()
       .default(null),
@@ -1192,7 +1244,9 @@ function quizReview(data: AdventureData, progress: Progress) {
 const nextQuestion = (step: QuizStep, progress: Progress) => step.questions.find((q) => progress.quiz.answers[q.id] === undefined);
 
 function currentIndex(data: AdventureData, progress: Progress) {
-  const i = data.steps.findIndex((s) => !progress.done.includes(s.id));
+  // Ett berättelsesteg som har lagts in före redan klarade steg håller inte kvar spelaren (det kan läsas via stegnavigeringen).
+  const lastDone = data.steps.reduce((last, s, n) => (progress.done.includes(s.id) ? n : last), -1);
+  const i = data.steps.findIndex((s, n) => !progress.done.includes(s.id) && !(s.kind === 'story' && n < lastDone));
   return i < 0 ? data.steps.length - 1 : i;
 }
 
@@ -1884,7 +1938,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'find') for (const o of [...s.items, ...s.decoys]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'find' && s.glowMediaId) out.push({ id: s.glowMediaId, kind: 'image' });
     if (s.kind === 'explore') for (const o of s.places) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
-    if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.voucherImageId]) if (m) out.push({ id: m, kind: 'image' });
+    if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.voucherImageId, ...(s.offers?.items ?? []).map((o) => o.mediaId)]) if (m) out.push({ id: m, kind: 'image' });
     if (s.kind === 'toss') for (const id of [s.itemMediaId, ...s.items.map((o) => o.mediaId)]) if (id) out.push({ id, kind: 'image' });
     if (s.kind === 'bins') for (const o of [...s.bins, ...s.items]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });

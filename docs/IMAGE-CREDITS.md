@@ -465,6 +465,7 @@ Alla från Wikimedia Commons, hämtade 2026-12-14. Bearbetning: `data/lucka16/ve
 | Wz16BgFonster | dunsen | [2025.11.23 Cat in Window Minsk Belarus.jpg](https://commons.wikimedia.org/wiki/File:2025.11.23_Cat_in_Window_Minsk_Belarus.jpg) | Dina Panayotis | CC BY-SA 4.0 | beskuren ovanför katten |
 | Wz16BgKapsyl | kapsylen | [Old Australian Bottle openers.jpg](https://commons.wikimedia.org/wiki/File:Old_Australian_Bottle_openers.jpg) | Kgbo | CC BY-SA 4.0 | nedskalad |
 | Wz16BgKapsyl2 | kapsylen (ensam öppnare) | [Opener, bottle (AM 2014.56.37-7).jpg](https://commons.wikimedia.org/wiki/File:Opener,_bottle_(AM_2014.56.37-7).jpg) | Auckland Museum | CC BY 4.0 | nedskalad till 1600 px |
+| Wz16BgKapsyl3 | kapsylen (banderoll, öppnaren med mässingssköld) | [Old Australian Bottle openers.jpg](https://commons.wikimedia.org/wiki/File:Old_Australian_Bottle_openers.jpg) | Kgbo | CC BY-SA 4.0 | beskuren och roterad ur Wz16BgKapsyl, kanterna speglade till 16:9 |
 | Wz16PSpegel | spegeln (porträtt) | [Mirror of Erised (28731125354).jpg](https://commons.wikimedia.org/wiki/File:Mirror_of_Erised_(28731125354).jpg) | HarshLight | CC BY 2.0 | kvadratisk beskärning, 600x600 |
 | Wz16BgHemma | resan (hemma) | [House by a road at night in Tuntorp 2.jpg](https://commons.wikimedia.org/wiki/File:House_by_a_road_at_night_in_Tuntorp_2.jpg) | W.carter | CC BY 4.0 | beskuren |
 | Wz16BgHuset | resan, vaningarna | [Full moon rising over Stångenäs Solar Park in winter 2.jpg](https://commons.wikimedia.org/wiki/File:Full_moon_rising_over_St%C3%A5ngen%C3%A4s_Solar_Park_in_winter_2.jpg) | W.carter | CC BY-SA 4.0 | beskuren |
@@ -785,3 +786,7 @@ Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, 
 | Li15Strut | Strut med brända mandlar (fotocollage) | wallyg / LBOI | BY-NC-ND / BY-NC-ND | https://www.flickr.com/photos/70323761@N00/4928308130 |
 
 | Lucka 16: `Wz16Huset3D` (figur i våningspusslet) | Bild tillhandahållen av användaren ("Crooked Burrow House Cutout"), friställd | Warner Bros. | **Endast privat bruk.** Flagga före offentlig lansering. |
+| Wz16Trojan | Lucka 16, julkortet: Weasleytröja med F | Användarens egen bild | Endast privat bruk |
+| Wz16Jb1–Jb6 | Lucka 16, julbordskorten | Restaurangernas egna webbplatser (IKEA, Roy, Hôtel Eggers, Elite, Riverton, Fiskekrogen) | Endast privat bruk |
+| Wz16Jb2b | Lucka 16, Roy Restaurant (allmän julbordsbild) | Wikimedia Commons, AleWi, Christmas buffe, Viking Cinderella | CC BY-SA 4.0 |
+| Wz16Jb7, Wz16Jb8 | Lucka 16, Strömmas julbordskryssningar | stromma.com | Endast privat bruk |

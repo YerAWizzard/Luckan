@@ -5,10 +5,15 @@
  *
  *   npm run voice:character -- --character hatten --sample "Repliken"   ett prov i data/local/rostprov/
  *   npm run voice:character -- --character hatten                      alla repliker som saknar fil
+ *   npm run voice:character -- --character hatten --post-only          bara efterbearbetningen (post) på befintliga filer
+ *
+ * Efterbearbetning (c.post, kräver ffmpeg i PATH): tonhöjd utan tempoändring och ljudnivå som en annan karaktär.
+ * Bearbetade filer noteras i data/local/voice-post.json och bearbetas aldrig två gånger. Utan ffmpeg: varning, filen lämnas orörd.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { CHARACTERS } from '../voice/characters.js';
 import { bokfor, faktisk, luckaFran, rostCredits, spärr } from './creditBudget.js';
 
@@ -22,7 +27,7 @@ function voiceKey(text: string) {
   }
   return h.toString(16).padStart(8, '0');
 }
-const { values } = parseArgs({ options: { character: { type: 'string' }, sample: { type: 'string' }, lucka: { type: 'string' } } });
+const { values } = parseArgs({ options: { character: { type: 'string' }, sample: { type: 'string' }, lucka: { type: 'string' }, 'post-only': { type: 'boolean' } } });
 const stop = (m: string): never => {
   console.error(m);
   process.exit(1);
@@ -30,6 +35,54 @@ const stop = (m: string): never => {
 const key = process.env.ELEVENLABS_API_KEY ?? stop('ELEVENLABS_API_KEY saknas i .env.');
 const c = CHARACTERS[values.character ?? ''] ?? stop(`Okänd karaktär: ${values.character}`);
 if (!c.voiceId) stop(`${c.name} har ingen sparad röst (voiceId).`);
+
+/** --- Efterbearbetning (c.post) --- */
+const DONE = path.resolve('data/local/voice-post.json');
+const hasFfmpeg = () => spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
+/** Integrerad ljudnivå (LUFS) med ffmpeg ebur128. */
+function lufs(file: string) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' });
+  const m = /I:\s+(-?[\d.]+) LUFS\s*\n\s*Threshold/.exec(r.stderr ?? '') ?? /I:\s+(-?[\d.]+) LUFS/.exec(r.stderr ?? '');
+  return m ? Number(m[1]) : null;
+}
+function postProcess(keys: string[]) {
+  const post = c.post;
+  if (!post || !keys.length) return;
+  if (!hasFfmpeg()) {
+    console.warn(`OBS: ffmpeg saknas – efterbearbetningen (${JSON.stringify(post)}) är INTE gjord. Kör igen med --post-only när ffmpeg finns.`);
+    return;
+  }
+  const done: Record<string, string> = fs.existsSync(DONE) ? JSON.parse(fs.readFileSync(DONE, 'utf8')) : {};
+  // Målnivån: medelvärdet av referenskaraktärens filer.
+  let target: number | null = null;
+  const ref = post.levelOf ? CHARACTERS[post.levelOf] : undefined;
+  if (ref) {
+    const vals = (ref.lines ?? []).map((t) => path.join(OUT, `${voiceKey(t)}.mp3`)).filter((f) => fs.existsSync(f)).map(lufs).filter((v): v is number => v !== null);
+    if (vals.length) target = vals.reduce((a, b) => a + b, 0) / vals.length;
+  }
+  for (const k of keys) {
+    if (done[k]) continue;
+    const file = path.join(OUT, `${k}.mp3`);
+    if (!fs.existsSync(file)) continue;
+    const tmp = path.join(OUT, `${k}.post.mp3`);
+    const filters: string[] = [];
+    if (post.pitch && post.pitch !== 1) filters.push(`asetrate=44100*${post.pitch}`, 'aresample=44100', `atempo=${(1 / post.pitch).toFixed(6)}`);
+    execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', file, ...(filters.length ? ['-af', filters.join(',')] : []), '-b:a', '128k', tmp]);
+    if (target !== null) {
+      const now = lufs(tmp);
+      if (now !== null) {
+        const tmp2 = path.join(OUT, `${k}.post2.mp3`);
+        execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', tmp, '-af', `volume=${(target - now).toFixed(2)}dB`, '-b:a', '128k', tmp2]);
+        fs.renameSync(tmp2, tmp);
+      }
+    }
+    fs.renameSync(tmp, file);
+    done[k] = `${values.character} ${JSON.stringify(post)} ${new Date().toISOString()}`;
+    console.log(`post ${k}`);
+  }
+  fs.mkdirSync(path.dirname(DONE), { recursive: true });
+  fs.writeFileSync(DONE, JSON.stringify(done, null, 1) + '\n');
+}
 
 let lucka: number | undefined;
 try {
@@ -50,7 +103,9 @@ async function tts(text: string, typ: 'rost' | 'prov', namn: string) {
   return Buffer.from(await r.arrayBuffer());
 }
 
-if (values.sample) {
+if (values['post-only']) {
+  postProcess((c.lines ?? []).map(voiceKey));
+} else if (values.sample) {
   spärr(lucka, rostCredits(values.sample, c.model ?? 'eleven_multilingual_v2'));
   const dir = path.resolve('data/local/rostprov');
   fs.mkdirSync(dir, { recursive: true });
@@ -70,6 +125,7 @@ if (values.sample) {
     chars += text.length;
     console.log(`${k}  ${text}`);
   }
+  postProcess(saknas.map(voiceKey));
   const files = fs.readdirSync(OUT).filter((f) => /^[0-9a-f]{8}\.(wav|mp3)$/.test(f)).sort();
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(files) + '\n');
   console.log(`${n} nya filer (${chars} tecken), ${files.length} filer totalt.`);
