@@ -3,7 +3,9 @@
  * ljudknappen och mäter nivån (LUFS, topp, tystnad) på varje ljudfil som spelades. Fungerar för alla luckor. Används av
  * agenten audio-qa. Läser och klickar bara.
  *
- *   node scripts/qa/audio.mjs --door N [--steps 1,4|all] [--play 12] [--replay]
+ *   node scripts/qa/audio.mjs --door N [--steps 1,4|all] [--play 12|auto] [--replay]   (--play auto --replay: spelar om dialogen så att [ljud:]-effekterna loggas)
+ *   --play auto: spelar varje steg tills dialogen är slut (knappen Spela om visas), högst 120 s, så att replikernas [ljud: …]-effekter
+ *   (som startar när raden nås) också loggas och mäts. Standard 12 s.
  *
  * Kör först: npm run qa:user -- --who audio-qa --door N --state complete
  */
@@ -17,7 +19,8 @@ const { values: o } = parseArgs({
   options: { door: { type: 'string' }, steps: { type: 'string', default: 'all' }, play: { type: 'string', default: '12' }, replay: { type: 'boolean', default: false }, url: { type: 'string' }, max: { type: 'string' } },
 });
 if (!o.door) blocked('--door saknas');
-const playMs = Number(o.play) * 1000;
+const auto = o.play === 'auto';
+const playMs = auto ? 120_000 : Number(o.play) * 1000;
 const POLL = 250;
 const db = (x) => Math.round(x * 10) / 10;
 // Atmosfärerna: nycklarna i AMBIENCES (filnamnet är nyckeln).
@@ -121,6 +124,12 @@ try {
       let multi = 0, multiMax = 0, last = [];
       for (let at = 0; at < playMs; at += POLL) {
         await page.waitForTimeout(POLL);
+        // auto: dialogen är slut när Spela om-knappen visas (efter minst 1 s); ge sista raden 1,5 s att ljuda klart.
+        if (auto && at > 1000 && (await page.locator('.ds-conversation__replay').count())) {
+          await page.waitForTimeout(1500);
+          break;
+        }
+        if (auto && at >= 12_000 && !(await page.locator('.ds-conversation').count())) break; // inget samtal: 12 s räcker
         const [now, playing, log] = await page.evaluate(() => [window.__now(), window.__playing(), window.__audio]);
         last = playing;
         for (const p of playing) {
@@ -183,7 +192,9 @@ try {
     const fel = r.fel ? [r.fel] : [];
     // Volymen för ljud genom Web Audio sitter i en GainNode och syns inte här.
     const perceived = r.lufs !== undefined && !f.webaudio ? r.lufs + 20 * Math.log10(f.vol || 1) : undefined;
-    if (r.topp > -0.05) fel.push(`topp ${db(r.topp)} dBFS`);
+    // Toppen gäller den hörda nivån (filens topp med spårets volym), inte råfilen; GainNode-ljud saknar känd volym.
+    const effTopp = r.topp + (f.webaudio ? 0 : 20 * Math.log10(f.vol || 1));
+    if (effTopp > -0.05) fel.push(`topp ${db(effTopp)} dBFS${effTopp !== r.topp ? ` (fil ${db(r.topp)} dBFS vid volym ${f.vol})` : ''}`);
     if (!f.loop && r.tystnad > 1.5) fel.push(`tystnad i början ${db(r.tystnad)} s`);
     levels.set(url, perceived);
     const mäta = (x) => (x === undefined ? undefined : db(x));

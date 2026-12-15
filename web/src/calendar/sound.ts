@@ -703,9 +703,9 @@ export const AMBIENCES = {
   'slott-korridor': { label: 'Stenkorridor i ett slott en vinternatt: vind, facklor och eko (inomhus)', volume: 0.55 },
   'stora-salen': { label: 'Stora salen vid julmiddagen: avlägset sorl, bägare och brasa (inomhus)', volume: 0.5 },
   // Lucka 12: alpby en vinternatt (ElevenLabs Sound Effects, sömlös slinga på 22 s; nivån satt som slott-korridor, inte uppmätt).
-  'alpby-natt': { label: 'Alpby en vinternatt: vind, knarrande trähus och avlägsen kyrkklocka (utomhus)', volume: 0.55 },
+  'alpby-natt': { label: 'Alpby en vinternatt: vind, knarrande trähus och avlägsen kyrkklocka (utomhus)', volume: 1 },
   // Lucka 13: riktiga inspelningar (Freesound): tom bykyrka, vintervind vid kyrkfönstret och svagt sprakande ljus; sömlös slinga på 50 s, -42 LUFS.
-  'lucia-kyrka': { label: 'Tom stenkyrka en vintermorgon: stillhet, vind vid fönstret och levande ljus (inomhus, riktiga inspelningar)', volume: 0.55 },
+  'lucia-kyrka': { label: 'Tom stenkyrka en vintermorgon: stillhet, vind vid fönstret och levande ljus (inomhus, riktiga inspelningar)', volume: 1 },
   // Lucka 14: riktiga inspelningar (BBC Sound Effects, protected/bbc/); sömlös slinga på 56 s, -24,5 LUFS. floor: rummet hörs svagt även under texten.
   'julrum-97': { label: 'Vardagsrum i juletid: öppen spis och en klocka som tickar (inomhus, riktiga inspelningar)', volume: 0.26, floor: 0.75 },
   // Lucka 14, köket och busstrecket: slingor av riktiga inspelningar (kj-kok: BBC 07067066 m.fl., protected/bbc/; slade-vind: Freesound CC0), korsblandade till sömlösa slingor (6,4 s respektive 8,9 s). Nivåerna satta efter uppmätt RMS, se docs/SOUND-CREDITS.md.

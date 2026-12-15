@@ -15,7 +15,9 @@ import { parseArgs } from 'node:util';
 import { loadConfig } from '../config.js';
 import { all, one, openDb, run } from '../db/index.js';
 import { hashPassword, newId } from '../lib/crypto.js';
-import { completeDoorAdventures } from '../services/calendars.js';
+import { completeAdventure, readAdventure } from '../services/adventure.js';
+import { completeDoorAdventures, loadProgress, saveProgress } from '../services/calendars.js';
+import { parseJson } from '../services/rows.js';
 
 const { values } = parseArgs({ options: { door: { type: 'string' }, state: { type: 'string' }, who: { type: 'string', default: 'visual-qa' } } });
 const USERNAME = values.who;
@@ -61,7 +63,18 @@ if (values.door) {
   const door = doors.find((d) => d.label === values.door) ?? stop(`Lucka ${values.door} finns inte.`);
   // Båda lägena börjar från noll, så att testet ger samma resultat varje gång.
   run(db, 'DELETE FROM adventure_progress WHERE user_id = ? AND block_id IN (SELECT id FROM content_blocks WHERE door_id = ?)', userId, door.id);
-  if (values.state === 'complete') completeDoorAdventures(db, calendar.id, userId, door.id);
+  if (values.state === 'complete') {
+    completeDoorAdventures(db, calendar.id, userId, door.id);
+    // Slutför går bara till luckans första belöning. Har luckan steg efter den (t.ex. lucka 14: biljettval och voucher efter
+    // julkortet) låses de upp också, så att QA kan nå alla steg: tidigare belöningar behandlas som vanliga berättelsesteg.
+    for (const b of all<{ id: string; data: string }>(db, "SELECT id, data FROM content_blocks WHERE door_id = ? AND type = 'adventure'", door.id)) {
+      const adventure = readAdventure(parseJson(b.data, {}));
+      const last = adventure.steps.length - 1;
+      if (adventure.steps.findIndex((s) => s.kind === 'reward') >= last) continue;
+      const open = { ...adventure, steps: adventure.steps.map((s, i) => (s.kind === 'reward' && i < last ? ({ ...s, kind: 'story' } as unknown as typeof s) : s)) };
+      saveProgress(db, userId, b.id, completeAdventure(open, loadProgress(db, userId, b.id)));
+    }
+  }
   console.log(`Lucka ${values.door}: ${values.state === 'complete' ? 'slutförd' : 'nollställd'} för testanvändaren.`);
 }
 db.close();
