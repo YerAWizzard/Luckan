@@ -136,6 +136,21 @@ function impact(file, list, base, full = false) {
   const chosen = [...pick.filter(([k]) => !seen.has(list.find((d) => d.door == k)?.theme) && seen.add(list.find((d) => d.door == k)?.theme)), ...pick].filter((e, i, l) => l.indexOf(e) === i).slice(0, max);
   return { ...r, regression: Object.fromEntries(chosen.map(([k, st]) => [k, st.slice(0, 1)])) };
 }
+/** Ljudkod: anrop och importer mot ljudmotorn, inte bara ett ord som råkar förekomma. */
+const SOUND_RE = /\bsound\b|playVoice|[aA]udio/;
+/**
+ * Rör ändringen ljud? Layoutändringar i en komponent som också spelar ljud kräver inte audio-QA. Bedöms på de rader som
+ * ändrats de två senaste commitsen och i arbetskatalogen; kan det inte avgöras (ny fil, ingen historik) räknas ljud med.
+ */
+function touchesSound(file) {
+  try {
+    const diff = execFileSync('git', ['diff', '-U0', 'HEAD~2', '--', file], { cwd: ROOT, maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+    const lines = diff.split('\n').filter((l) => /^[+-](?![+-])/.test(l));
+    return !lines.length || lines.some((l) => SOUND_RE.test(l));
+  } catch {
+    return true;
+  }
+}
 function impactFull(file, list, base) {
   const own = list.find((d) => d.file === file);
   if (own) return { domains: DOMAINS, changed: { [own.door]: changedSteps(own, base.json[file]) }, regression: {} };
@@ -143,7 +158,7 @@ function impactFull(file, list, base) {
   const text = /\.(tsx?|css)$/.test(file) && fs.existsSync(path.join(ROOT, file)) ? fs.readFileSync(path.join(ROOT, file), 'utf8') : '';
   let domains = ['visual'];
   if (/(sound\w*|audioEngine|\w*Audio|voice)\.ts$|\.(mp3|wav|ogg|m4a)$/i.test(file)) domains = ['audio'];
-  else if (/\.tsx?$/.test(file) && /\bsound\b|playVoice|[aA]udio/.test(text)) domains = DOMAINS;
+  else if (/\.tsx?$/.test(file) && SOUND_RE.test(text) && touchesSound(file)) domains = DOMAINS;
 
   if (!text) {
     // Media: luckor vars innehåll nämner filen, direkt eller genom namnet i ljudregistret (sound.ts).

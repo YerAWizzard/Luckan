@@ -1025,3 +1025,13 @@
     flex: 1 1 100%;
   }
 }
+
+/* Småländar i luckorna (t.ex. "Fungerar inte filmen?"): tryckytan är minst 44 px hög, texten oförändrad. */
+.adventure .small-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: var(--ds-space-2, 0.5rem);
+  margin-top: 0;
+}

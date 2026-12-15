@@ -604,6 +604,8 @@ Jack, Sally och Zero är foton av utklädda och dekorationer (figurerna tillhör
 
 ## Lucka 23: The Holiday (Openverse, hämtade 2026-12-14)
 
+Filmen i steg 5 (Amanda kommer fram) är ett YouTube-klipp ur The Holiday (2006), [lGVzOQDw39I](https://www.youtube.com/watch?v=lGVzOQDw39I), kanalen Movie clips channel. Det tidigare klippet (MMofMwZ_2Po) tillät inte inbäddning. Klippet bäddas in från YouTube och kopieras inte; endast privat bruk, granskas före en eventuell offentlig lansering.
+
 | Id | Original | Upphov | Licens | Bearbetning |
 |---|---|---|---|---|
 | Ho23Delad | Posh Guest House Palm Springs California / English country cottage in the snow (https://www.flickr.com/photos/8327374@N02/6045933787, https://www.flickr.com/photos/21283177@N00/5288010073) | Tips For Travellers / mrdannynavarro | BY 2.0 / BY-SA 2.0 | delad bild |

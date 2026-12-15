@@ -316,3 +316,8 @@
     animation: none;
   }
 }
+
+/* Julkortets avslutning på kräm: mossgrön i stället för röd (samma som kortets rubrik). */
+.adventure--burrow .adventure__step .voucher .voucher__closing {
+  color: var(--bu-moss-dark);
+}

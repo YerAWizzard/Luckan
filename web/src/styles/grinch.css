@@ -65,3 +65,7 @@
   border-color: var(--gr-rose);
   color: var(--gr-text);
 }
+
+.adventure--grinch .adventure__step .voucher .voucher__closing {
+  color: var(--gr-green-dark);
+}
