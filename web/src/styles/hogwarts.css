@@ -1798,6 +1798,13 @@
   font-size: 0.8em;
   cursor: pointer;
 }
+@media (max-width: 767px) {
+  /* Klickyta på minst 34 px på mobil (gemensam regel); fortfarande en rad med sex prickar även på 320 px. */
+  .hw-dots button {
+    width: 34px;
+    height: 34px;
+  }
+}
 .hw-dots button.is-active {
   border-color: var(--hw-gold);
   box-shadow: 0 0 10px rgba(240, 200, 96, 0.5);

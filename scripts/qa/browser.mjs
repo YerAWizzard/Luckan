@@ -48,8 +48,10 @@ function audioLog() {
     return source.call(this, a);
   };
   const meters = new Map();
+  const contexts = new Set();
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (to, ...rest) {
+    if (this.context instanceof AudioContext) contexts.add(this.context);
     if (to instanceof AudioDestinationNode && this.context instanceof AudioContext) {
       if (!meters.has(this.context)) meters.set(this.context, this.context.createAnalyser());
       connect.call(this, meters.get(this.context));
@@ -62,6 +64,7 @@ function audioLog() {
     m.getFloatTimeDomainData(b);
     return b.reduce((x, v) => Math.max(x, Math.abs(v)), 0);
   }));
+  window.__contexts = () => [...contexts];
   window.__now = s;
   window.__playing = () => [...el.keys()].filter((a) => !a.paused && !a.ended).map((a) => ({ fil: name(a), url: el.get(a), vol: Math.round(a.volume * 1000) / 1000, loop: a.loop, webaudio: routed.has(a) || undefined }));
 }

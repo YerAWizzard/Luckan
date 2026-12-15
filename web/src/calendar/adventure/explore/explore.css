@@ -66,6 +66,7 @@
 }
 .explore-pin__name {
   max-width: 14ch;
+  min-width: min-content; /* det längsta ordet ryms alltid i etiketten (Pepparkakshjärtan) */
   padding: 2px 8px;
   border-radius: 8px;
   background: var(--explore-paper, #0b1626);
