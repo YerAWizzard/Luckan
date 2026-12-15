@@ -3313,3 +3313,13 @@
     font-size: 3.9vw;
   }
 }
+
+/* Brevets adressrad: "Till:" bryts aldrig; ugglelänken har 44 px tryckyta. */
+.hw-letterhead__to > span {
+  flex: none;
+  white-space: nowrap;
+}
+.hw-letterhead__replay {
+  min-height: 44px;
+  margin-top: 0;
+}
