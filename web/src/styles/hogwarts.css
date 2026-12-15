@@ -3323,3 +3323,11 @@
   min-height: 44px;
   margin-top: 0;
 }
+
+/* Brickornas husnamn i Cinzel är breda: på 320 px minskar de så att inget ord bryts mitt i. */
+@media (max-width: 360px) {
+  .adventure--hogwarts .mem-card__label {
+    font-size: clamp(0.5rem, 7.6cqi, 0.8rem);
+    letter-spacing: 0;
+  }
+}
