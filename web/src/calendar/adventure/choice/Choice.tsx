@@ -8,7 +8,7 @@ import { ActionRow, ChoiceGrid, Message } from '../quiz/QuizParts';
 import { variantOf } from '../variants';
 import { effectEnded, sound, type Playback } from '../../sound';
 import { voiceUrl } from '../../voice';
-import { useTestHandle } from '../testing/TestTools';
+import { testMark, useTestHandle } from '../testing/TestTools';
 import './ticket.css';
 
 interface Props {
@@ -55,11 +55,17 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
   const [run, setRun] = useState(0);
   const cur = useRef<Playback | null>(null);
   const revealed = !step.narratorVoice || chosen !== null || step.done || skipped || ready;
+  // Testverktyg: lösningen är { choice: index }. Autofyll markerar valet, Slutför väljer det som ett klick.
+  // I uppläsningsläget hoppar båda över uppläsningen så att alternativen syns.
+  const [testPick, setTestPick] = useState<number | null>(null);
   useTestHandle({
-    fill: () => setSkipped(true),
-    submit: () => {
+    fill: (s) => {
       setSkipped(true);
-      void act({ type: 'answer', stepId: step.id, answer: '0' });
+      setTestPick(typeof s.choice === 'number' ? s.choice : null);
+    },
+    submit: (s) => {
+      setSkipped(true);
+      return typeof s.choice === 'number' ? act({ type: 'answer', stepId: step.id, answer: String(s.choice) }) : undefined;
     },
   });
   useEffect(() => {
@@ -131,7 +137,7 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
         columns={ticket ? 1 : 'auto'}
         onPick={(i) => void act({ type: 'answer', stepId: step.id, answer: String(i) })}
         choices={alternatives.map((a, i) => {
-          const state = chosen === i ? 'is-locked' : chosen !== null ? 'is-dim' : '';
+          const state = `${chosen === i ? 'is-locked' : chosen !== null ? 'is-dim' : ''} ${testMark(testPick === i && chosen !== i)}`;
           if (!ticket) {
             return { index: i, className: `ah-option ${state}`, disabled: busy, pressed: chosen === i, content: <span className="ah-option__text">{a.label}</span> };
           }

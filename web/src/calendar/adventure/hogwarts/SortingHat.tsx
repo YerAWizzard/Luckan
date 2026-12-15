@@ -6,6 +6,7 @@ import { usePrefersReducedMotion } from '../../stage';
 import { useSaved } from '../progress/Saved';
 import { categoryResult, displayOrder } from '../quiz/engine';
 import { ActionRow, ChoiceGrid, Dialog, QuestionIndicator } from '../quiz/QuizParts';
+import { testMark, useTestHandle } from '../testing/TestTools';
 
 interface Props {
   step: AdventureStepView;
@@ -197,6 +198,31 @@ export function SortingHat({ step, busy, last, onNext, storageKey, onResult }: P
     setPhase('ask');
   }
 
+  // Testverktyg: lösningen är { picks: valt alternativ per fråga }. Slutför svarar på aktuell fråga genom pick (som ett klick);
+  // Slutför alla svarar på resten och startar ceremonin.
+  const [testPick, setTestPick] = useState<number | null>(null);
+  useEffect(() => setTestPick(null), [answers.length]);
+  const testOption = (s: Record<string, unknown>) => {
+    const v = (s.picks as number[] | undefined)?.[answers.length];
+    return typeof v === 'number' ? v : null;
+  };
+  useTestHandle({
+    fill: (s) => {
+      const o = testOption(s);
+      if (o !== null && phase === 'ask') setTestPick(o);
+    },
+    submit: (s) => {
+      const o = testOption(s);
+      if (o !== null) pick(o);
+    },
+    submitAll: (s) => {
+      if (phase !== 'ask') return;
+      const next = [...answers, ...((s.picks as number[] | undefined) ?? []).slice(answers.length)];
+      setAnswers(next);
+      if (next.length >= prompts.length) void ceremony();
+    },
+  });
+
   const q = prompts[answers.length];
   const order = useMemo(() => (q ? displayOrder(q.options.length, `${step.id}:${answers.length}:${q.text}`, step.shuffle !== false) : []), [q, step.id, step.shuffle, answers.length]);
   const speech =
@@ -238,7 +264,7 @@ export function SortingHat({ step, busy, last, onNext, storageKey, onResult }: P
           <p className="hw-sort__question">{q.text}</p>
           <ChoiceGrid
             onPick={pick}
-            choices={order.map((i) => ({ index: i, className: 'hw-option', disabled: busy, content: <span>{q.options[i].text}</span> }))}
+            choices={order.map((i) => ({ index: i, className: `hw-option ${testMark(testPick === i)}`, disabled: busy, content: <span>{q.options[i].text}</span> }))}
           />
         </div>
       )}

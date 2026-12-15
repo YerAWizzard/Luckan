@@ -66,6 +66,7 @@
 }
 .explore-pin__name {
   max-width: 14ch;
+  min-width: min-content; /* det längsta ordet ryms alltid i etiketten (Pepparkakshjärtan) */
   padding: 2px 8px;
   border-radius: 8px;
   background: var(--explore-paper, #0b1626);
@@ -159,5 +160,17 @@
     padding: 1px 4px;
     border-radius: 5px;
     font-size: 0.62rem;
+  }
+}
+
+/* Mycket smal bild (320 px-skärm, bilden cirka 270 px): ännu mindre bilder och namn, så att grannplatsers namn inte täcker varandra. */
+@container (max-width: 300px) {
+  .explore-pin img {
+    width: max(24px, 11cqh);
+  }
+  .explore-pin__name {
+    padding: 0 3px;
+    font-size: 0.55rem;
+    line-height: 1.15;
   }
 }

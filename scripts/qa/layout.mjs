@@ -31,7 +31,10 @@ export function measureLayout() {
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     const c = getComputedStyle(el);
-    return r.width > 1 && r.height > 1 && c.visibility !== 'hidden' && c.opacity !== '0';
+    if (!(r.width > 1 && r.height > 1 && c.visibility !== 'hidden' && c.opacity !== '0')) return false;
+    // Ett barn i ett helt genomskinligt omslag (t.ex. figur som ännu inte klivit fram) syns inte heller.
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).opacity === '0') return false;
+    return true;
   };
   const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.className || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
   const skip = (el) => el.closest('[aria-hidden="true"], .test-tools, .sr-only, .visually-hidden') || el.closest('svg');
@@ -44,10 +47,13 @@ export function measureLayout() {
   if (sheet.scrollWidth > sheet.clientWidth + 1) issues.push(`horisontell scroll: ${sheet.scrollWidth} > ${sheet.clientWidth}`);
 
   // Knappar: utanför skärmen och för små klickytor på mobil.
-  const controls = [...document.querySelectorAll('.sheet button, .sheet a[href]')].filter((el) => visible(el) && !/^(Autofyll|Slutför|Nollställ)/.test(el.textContent.trim()));
+  // Avstängda knappar (löst pussel, besökta platser) går inte att trycka på: ingen klickyta att mäta.
+  const controls = [...document.querySelectorAll('.sheet button, .sheet a[href]')].filter((el) => visible(el) && !el.disabled && !/^(Autofyll|Slutför|Nollställ)/.test(el.textContent.trim()));
   for (const el of controls) {
     const r = el.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1) issues.push(`utanför skärmen: ${name(el)}`);
+    // Texten är bredare än sin egen ruta (t.ex. ett långt ord i ett runt pyntepillret) och går ut ur kanten.
+    if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'visible' && el.textContent.trim()) issues.push(`text större än rutan: ${name(el)}`);
     // Länkar mitt i löpande text (t.ex. en adress i en beskrivning) är undantagna: de ska inte bli 44 px höga.
     const inline = el.matches('a') && getComputedStyle(el).display === 'inline' && el.parentElement?.textContent.trim() !== el.textContent.trim();
     // Stegprickorna är avsiktligt smalare (26 px) när luckan har över 20 steg, så att raderna blir få (adventure.css).
@@ -91,7 +97,8 @@ export function measureLayout() {
       }
     }
     // Korta knapptexter på flera rader.
-    if (!exempt && el.matches('button, .btn') && !el.querySelector('img, br, small, div') && el.textContent.trim().length < 26) {
+    // Luckornas knappar i kalendern (aria-label "Lucka N, …") är bildytor med siffra, inte textknappar.
+    if (!exempt && el.matches('button, .btn') && !/^Lucka /.test(el.getAttribute('aria-label') ?? '') && !el.querySelector('img, br, small, div') && el.textContent.trim().length < 26) {
       const rg = document.createRange();
       rg.selectNodeContents(el);
       const lines = [...rg.getClientRects()].filter((q) => q.width > 1 && q.height > 1);
@@ -190,11 +197,11 @@ export async function settle(page, ms = 6000) {
  * Mäter när sidan har lugnat sig. Med grow > 0 följer den dessutom stegets text och höjd i grow sekunder och mäter på nytt
  * varje gång något växer (repliker som kommer, resultat som visas), så att fel som bara uppstår när dialogen vuxit fångas.
  */
-export async function measureSettled(page, { grow = 0 } = {}) {
+export async function measureSettled(page, { grow = 0, stopAt = '' } = {}) {
   await settle(page);
   const first = await page.evaluate(measureLayout);
   if (grow > 0) {
-    const later = await page.evaluate(async ({ src, ms }) => {
+    const later = await page.evaluate(async ({ src, ms, stopAt }) => {
       const measure = (0, eval)(`(${src})`);
       const found = new Set();
       const sig = () => {
@@ -205,6 +212,7 @@ export async function measureSettled(page, { grow = 0 } = {}) {
       const t0 = performance.now();
       while (performance.now() - t0 < ms) {
         await new Promise((r) => setTimeout(r, 200));
+        if (stopAt && document.querySelector(stopAt)) break;
         const now = sig();
         if (now === last) continue;
         last = now;
@@ -213,7 +221,7 @@ export async function measureSettled(page, { grow = 0 } = {}) {
         last = sig();
       }
       return [...found];
-    }, { src: measureLayout.toString(), ms: grow * 1000 });
+    }, { src: measureLayout.toString(), ms: grow * 1000, stopAt });
     const seen = new Set(first.issues.map((i) => i.replace(/ \[när texten växte\]$/, '')));
     first.issues = [...first.issues, ...later.filter((i) => !seen.has(i.replace(/ \[när texten växte\]$/, '')))];
   }

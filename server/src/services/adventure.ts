@@ -1450,7 +1450,7 @@ export function applyAction(data: AdventureData, progress: Progress, action: Adv
 // ---- Testverktyg (behörighet per kalender och användare, se calendar_test_users) ----
 
 /** Steg som testverktygen kan fylla i och skicka in (utmaningar och frågor med rätt svar). */
-export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz' || s.kind === 'memory' || s.kind === 'wheel' || isPartGame(s);
+export const testFillable = (s: Step) => isChallenge(s) || asksQuestion(s) || s.kind === 'sequence' || s.kind === 'quiz' || s.kind === 'memory' || s.kind === 'wheel' || s.kind === 'sorting' || s.kind === 'choice' || isPartGame(s);
 /** Steg som kan nollställas: de ifyllbara och quizresultatet (då börjar quizet om, som Försök igen). */
 export const testResettable = (s: Step) => testFillable(s) || s.kind === 'score';
 
@@ -1502,6 +1502,11 @@ export function testSolution(data: AdventureData, step: Step): Record<string, un
       return asksQuestion(step) ? { correct: step.correct } : null;
     case 'quiz':
       return { answers: Object.fromEntries(step.questions.map((q) => [q.id, q.correct])) };
+    // Personlighetsquiz och val har inget rätt svar: lösningen är första alternativet i varje fråga respektive första valet.
+    case 'sorting':
+      return { picks: step.prompts.map(() => 0) };
+    case 'choice':
+      return { choice: 0 };
     default:
       return null;
   }

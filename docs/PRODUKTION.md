@@ -75,6 +75,7 @@ Huvudagenten och alla subagenter: befintligt material först, högst två sökru
 - Mindre visuella anmärkningar dokumenteras i luckkortet och startar ingen ny runda.
 - Pausade luckor blockerar inte avslut av den aktiva luckan. Påminner stop-hooken om dem räcker en rad i rapporten.
 - Subjektiv ljudkvalitet och uttal som inte går att verifiera rapporteras en gång och ger inga upprepade tester.
+- Första visual-qa per lucka och fas innehåller även `--replay` (växande dialog), `--play 1,3,6` (animationsstart, steg 1 fresh) och `--act` (utmaningar via testverktygen); första audio-qa innehåller `--flow` (ljudstart). `qa:status` påminner när de saknas. Se CLAUDE.md, "Särskilda kontroller".
 - Huvudagenten fortsätter med annat godkänt arbete medan QA pågår, till exempel manus till nästa startade lucka eller dokumentation.
 
 ## Agentuppdrag

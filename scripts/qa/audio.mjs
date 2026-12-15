@@ -4,6 +4,7 @@
  * agenten audio-qa. Läser och klickar bara.
  *
  *   node scripts/qa/audio.mjs --door N [--steps 1,4|all] [--play 12|auto] [--replay]   (--play auto --replay: spelar om dialogen så att [ljud:]-effekterna loggas)
+ *   --flow: provar ljudstarten: spärrar AudioContext (som iOS), kontrollerar att ljudknappen blir "Tryck för ljud" och att ett klick var som helst återupptar ljudet (och att uppspelningen fortsätter), samt att ljudet tystnar och kommer tillbaka med ljudknappen och vid byte av steg.
  *   --play auto: spelar varje steg tills dialogen är slut (knappen Spela om visas), högst 120 s, så att replikernas [ljud: …]-effekter
  *   (som startar när raden nås) också loggas och mäts. Standard 12 s.
  *
@@ -16,7 +17,7 @@ import { blocked, deadline, guard, launch, openDoor, print, selectStep, STEP_MS,
 import { QA, readJson, writeJson } from './files.mjs';
 
 const { values: o } = parseArgs({
-  options: { door: { type: 'string' }, steps: { type: 'string', default: 'all' }, play: { type: 'string', default: '12' }, replay: { type: 'boolean', default: false }, url: { type: 'string' }, max: { type: 'string' } },
+  options: { door: { type: 'string' }, steps: { type: 'string', default: 'all' }, play: { type: 'string', default: '12' }, replay: { type: 'boolean', default: false }, flow: { type: 'boolean', default: false }, url: { type: 'string' }, max: { type: 'string' } },
 });
 if (!o.door) blocked('--door saknas');
 const auto = o.play === 'auto';
@@ -159,6 +160,7 @@ try {
     }
   }
 
+
   // Ljudknappen: tystar, och återupptar samma loopande ljud.
   const button = page.locator('.sound-button--sheet');
   const btn = { ljudknapp: true, fel: [] };
@@ -178,6 +180,80 @@ try {
   } else btn.fel.push('.sound-button--sheet saknas');
   btn.fel.push(...errors.splice(0));
   lines.push(btn);
+
+  if (o.flow && adventure) {
+    const fl = { flöde: 'ljudstart', fel: [] };
+    const loops = async () => (await page.evaluate(() => window.__playing())).filter((p) => p.loop).map((p) => p.fil).sort().join(',');
+    // Ett steg med samtal (repliker), annars steg 1.
+    let step = 1, dialog = false;
+    for (let n = 1; n <= Math.min(open, 8); n++) {
+      await selectStep(dots, n);
+      await page.waitForTimeout(700);
+      if (await page.locator('.ds-conversation__replay').count()) { step = n; dialog = true; break; }
+    }
+    await selectStep(dots, step);
+    await page.waitForTimeout(2500);
+    fl.steg = step;
+    fl.före = await loops();
+    const states = () => page.evaluate(() => window.__contexts().map((c) => c.state));
+    fl.contexts = (await states()).join(',') || 'inga';
+    // 1. Spärra som iOS: spela om dialogen och spärra AudioContext direkt efter klicket, så att replikerna startar i ett spärrat läge.
+    const sb = page.locator('.sound-button--sheet');
+    // iOS låter inte resume() lyckas utan nytt klick: resume görs verkningslös tills vi "klickar" igen.
+    await page.evaluate(async () => {
+      window.__resume = AudioContext.prototype.resume;
+      AudioContext.prototype.resume = () => Promise.resolve();
+      await Promise.all(window.__contexts().map((c) => c.suspend()));
+    });
+    fl.dialog = dialog;
+    if (dialog) await page.locator('.ds-conversation__replay').first().click().catch(() => fl.fel.push('spela om-knappen gick inte att klicka'));
+    // Första repliken kan komma efter en stunds scenanvisningar: vänta upp till 25 s på att knappen blir "Tryck för ljud".
+    let blockedAt = null;
+    for (let i = 0; i < (dialog ? 50 : 2) && blockedAt === null; i++) {
+      await page.waitForTimeout(500);
+      if (await page.locator('.sound-button--sheet.is-blocked').count()) blockedAt = (i + 1) * 0.5;
+      else if (await page.locator('.ds-conversation__replay').count()) break;
+    }
+    fl.spärrad = (await states()).join(',');
+    fl.knappenSpärradEfterSek = blockedAt ?? undefined;
+    if (blockedAt === null && dialog) fl.fel.push('ljudknappen visar inte "Tryck för ljud" när repliker startar med spärrat ljud (dialogen kan sakna repliker)');
+    // Dialogen går vidare i replikens takt utan ljud: händelser fortsätter komma, eller så är den klar.
+    const text = () => page.evaluate(() => document.querySelector('.adventure__step')?.textContent.length ?? 0);
+    const e1 = await text();
+    let klar = (await page.locator('.ds-conversation__replay').count()) > 0;
+    for (let i = 0; i < 40 && !klar && (await text()) === e1; i++) {
+      await page.waitForTimeout(500);
+      klar = (await page.locator('.ds-conversation__replay').count()) > 0;
+    }
+    if (dialog && !klar && (await text()) === e1) fl.fel.push('dialogen står still med spärrat ljud');
+    fl.dialogKlar = klar;
+    // 2. Ett klick var som helst på sidan återupptar ljudet.
+    await page.evaluate(() => { AudioContext.prototype.resume = window.__resume; });
+    await page.mouse.click(5, 5);
+    await page.waitForTimeout(1200);
+    fl.efter = (await states()).join(',');
+    const cls2 = (await sb.count()) ? await sb.first().getAttribute('class') : '';
+    if (/is-blocked/.test(cls2 ?? '')) fl.fel.push('ljudet återupptas inte av ett klick');
+    // Egna AudioContext i äldre moduler (slott, Albert, släde) återupptas bara när modulen vill spela: inget fel om de ligger kvar spärrade.
+    if ((await loops()) !== fl.före) fl.fel.push('loopande ljud skiljer sig efter återupptagning (före ' + (fl.före || '-') + ', efter ' + ((await loops()) || '-') + ')');
+    // 3. Stegbyte medan ljudet är på: gamla stegets musik tonas ut, inga fördubblade loopar.
+    const next = step < open ? step + 1 : Math.max(1, step - 1);
+    await selectStep(dots, next);
+    let max = 0;
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(500);
+      const l = (await page.evaluate(() => window.__playing())).filter((p) => p.loop);
+      max = Math.max(max, l.length);
+    }
+    fl.efterByte = await loops();
+    fl.maxLoopar = max;
+    if (max > 3) fl.fel.push('fler än 3 loopande spår samtidigt vid stegbyte');
+    await selectStep(dots, step);
+    await page.waitForTimeout(4500);
+    fl.fel.push(...errors.splice(0));
+    lines.push(fl);
+  }
+
 
   // Nivåanalys av varje unik fil som spelades.
   const levels = new Map();
@@ -224,5 +300,10 @@ if (!failed) {
   const proof = path.join(QA, `lucka${o.door}`, 'ljud.json');
   const played = lines.filter((l) => l.steg && l.startade).map((l) => [l.steg, Date.now()]);
   writeJson(proof, { ...readJson(proof, {}), ...Object.fromEntries(played) });
+  // Vilka särskilda kontroller som körts (status.mjs påminner om dem vid PASS).
+  if (o.flow && adventure) {
+    const k = path.join(QA, `lucka${o.door}`, 'kontroller.json');
+    writeJson(k, { ...readJson(k, {}), flow: Date.now() });
+  }
 }
 process.exit(failed || late ? 2 : 0);

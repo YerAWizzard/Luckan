@@ -98,11 +98,11 @@ interface QuizRange {
 }
 
 /** Stegtyper med något att fylla i, och de som kan nollställas (quizresultatet börjar om quizet). */
-const FILLABLE = new Set(['rebus', 'puzzle', 'logic', 'chest', 'potion', 'spells', 'map', 'sequence', 'quiz', 'memory', 'guess', 'find', 'explore', 'toss', 'bins', 'melody', 'wheel']);
+const FILLABLE = new Set(['rebus', 'puzzle', 'logic', 'chest', 'potion', 'spells', 'map', 'sequence', 'quiz', 'memory', 'guess', 'find', 'explore', 'toss', 'bins', 'melody', 'wheel', 'sorting', 'choice']);
 export const testPanelFor = (s: AdventureStepView) => FILLABLE.has(s.kind) || (s.kind === 'video' && !!s.question) || s.kind === 'score';
 
 /** Utmaningar i flera delar: Slutför gäller en del, Slutför alla resten av utmaningen. Etiketten för en del per stegtyp. */
-const PARTS: Record<string, string> = { spells: 'situation', map: 'del', guess: 'omgång', find: 'fynd', explore: 'plats', toss: 'kast', bins: 'sak', melody: 'låt' };
+const PARTS: Record<string, string> = { spells: 'situation', map: 'del', guess: 'omgång', find: 'fynd', explore: 'plats', toss: 'kast', bins: 'sak', melody: 'låt', sorting: 'fråga' };
 
 /** Den diskreta testpanelen under steget, avskild från spelets egna knappar. */
 export function TestPanel({ step, calendarId, blockId, slot, busy, interactive, onReset, onJump }: PanelProps) {

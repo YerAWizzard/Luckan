@@ -235,7 +235,7 @@
   min-height: clamp(52px, 8dvh, 74px);
   display: grid;
   place-items: center;
-  padding: 0.35rem 0.6rem;
+  padding: 0.35rem 0.4rem;
   border: 2px dashed rgba(255, 246, 220, 0.6);
   border-radius: 999px;
   background: rgba(24, 35, 11, 0.55);
@@ -386,4 +386,16 @@
 }
 .adventure--shrek .notice__title {
   font-family: var(--sh-font);
+}
+
+/* Längsta ornamentet (Pepparkakshjärtat) ryms i pillret även på smala skärmar: texten krymper med bredden (14 px som lägst), aldrig ordbrytning. */
+@media (max-width: 480px) {
+  .tree-puzzle .tree-slot .tree-slot__who {
+    font-size: max(14px, 4.05vw);
+  }
+}
+@media (max-width: 360px) {
+  /* Når två ornament inte ryms bredvid varandra läggs det längsta på egen rad i stället för att texten går ut ur pillret. */
+  .tree-puzzle__row { flex-wrap: wrap; }
+  .tree-puzzle__row > span { min-width: min-content; }
 }

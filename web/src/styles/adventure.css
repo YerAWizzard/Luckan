@@ -417,6 +417,16 @@
   font-family: var(--font-display);
   font-style: italic;
   font-size: 1.15rem;
+  text-wrap: balance;
+}
+/* Överraden "TYP · LUCKA N" (KickerText i Adventure.tsx): på smal skärm egna rader utan punkt. */
+@media (max-width: 420px) {
+  .voucher__kicker-dot {
+    display: none;
+  }
+  .voucher__kicker-part {
+    display: block;
+  }
 }
 
 /* Belöningens valfria delar (alla teman): julklappen i en egen ruta, en replik från en figur och en hälsning sist.
@@ -1420,7 +1430,7 @@
 }
 .video-bonus__link:hover,
 .video-bonus__link:focus-visible {
-  text-decoration-style: wavy;
+  text-decoration-thickness: 3px; /* inte wavy: en vågig linje ser ut som en stavningsmarkering */
 }
 .video-bonus__icon {
   display: inline-grid;
@@ -2460,6 +2470,18 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+/* Smal skärm (320): kortet och rekvisitan ryms inte bredvid varandra, så rekvisitan hamnar under kortet. */
+@media (max-width: 360px) {
+  .greeting-prop__row {
+    flex-wrap: wrap;
+  }
+  .greeting-prop__row .greeting-card {
+    flex: 1 1 100%;
+  }
+  .greeting-prop__row .greeting-prop__item {
+    margin-top: 0;
+  }
 }
 .greeting-prop__art {
   display: block;

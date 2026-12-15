@@ -34,6 +34,13 @@ if (verdict === 'PASS') {
       seen = (s) => (log[s || 'lucka'] ?? 0) > newest;
     }
     const missing = steps.filter((s) => !seen(s));
+    if (adventure) {
+      // Särskilda kontroller (påminnelse, stoppar inte): växande dialog, animationsstart, utmaningar via testverktyg, ljudstart.
+      const done = readJson(path.join(dir, 'kontroller.json'), {});
+      const want = domain === 'visual' ? [['replay', '--replay (växande dialog)'], ['play', '--play (animationsstart, steg 1 fresh)'], ['act', '--act (utmaningar via testverktygen)']] : [['flow', '--flow (spärrat ljud, ljudstart, stegbyte)']];
+      const none = want.filter(([k]) => !((done[k] ?? 0) > newest)).map(([, t]) => t);
+      if (none.length) console.error(`OBS lucka ${door}: inte körda sedan senaste ändringen: ${none.join('; ')}. Redovisa dem som ej granskade i noten om de inte är relevanta.`);
+    }
     if (missing.length) stop(`PASS vägras: lucka ${door} saknar färskt underlag för ${adventure ? `steg ${missing.join(',')}` : 'sidan'}. Kör ${domain === 'visual' ? 'qa:shots och granska bilderna' : 'qa:audio'}.`);
   }
 }
