@@ -2456,6 +2456,18 @@
   font: inherit;
   cursor: pointer;
 }
+/* Smal skärm (320): kortet och rekvisitan ryms inte bredvid varandra, så rekvisitan hamnar under kortet. */
+@media (max-width: 360px) {
+  .greeting-prop__row {
+    flex-wrap: wrap;
+  }
+  .greeting-prop__row .greeting-card {
+    flex: 1 1 100%;
+  }
+  .greeting-prop__row .greeting-prop__item {
+    margin-top: 0;
+  }
+}
 .greeting-prop__art {
   display: block;
   width: 100%;

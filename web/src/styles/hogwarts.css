@@ -2161,11 +2161,11 @@
   text-shadow: none;
 }
 .adventure--hogwarts .voucher__kicker {
-  color: var(--hw-gold-deep);
+  color: #7d5712;
   letter-spacing: 0.16em;
 }
 .adventure--hogwarts .voucher__value {
-  color: var(--hw-gold-deep);
+  color: #7d5712;
   font-weight: 700;
 }
 
