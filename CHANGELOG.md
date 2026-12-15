@@ -4,6 +4,18 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-16
+> PROD-release 2026-12-16 på användarens begäran (alternativ 1): all kod från arbetsgrenen följer med, men bara lucka 16 (Christmas at the Weasleys) importeras i PROD. Utkasten till lucka 17–31, hemliga luckan och återblicken är inaktiva: deras dörrar är tomma i PROD och ingen dörr har en hemlig inställning. Röstfiler som bara hör till utkasten (420 st) är bortfiltrerade ur releasen. Migrering 160 (`users.show_translations`, standard 0) är additiv.
+### Tillagt
+- Lucka 16: temat `burrow`, Portkey-effekter, scenens surr (`hum`), berättarröst i reaktioner och val (`narratorVoice`), undertexter med kontoinställning (migrering 160), ElevenLabs-röster för familjen Weasley.
+- Belöning: `offers` (alternativkort i popup och Mina vouchers, passerade datum markeras), `cast`/`button` (dialog på kortet), `showcase` (helskärmsvisning med repliker).
+- Stegtyperna och modulerna från arbetsgrenen (bl.a. `memory`, `toss`, `sequence`, `melody`, `bins`, `recap`, hemlig lucka och videouppladdning i admin), inaktiva utan innehåll.
+- `voice:character`: efterbearbetning (`post`: tonhöjd och ljudnivå, kräver ffmpeg).
+### Ändrat
+- Globala QA-rättningar från `main` (kontrast, ornamentpiller, stegmarkörer, testverktyg för sorting och val).
+### Rättat
+- Paketsteget (`gift`) går vidare även vid återbesök av ett klarat steg.
+
 ## [0.7.0] – 2026-12-14
 > PROD-release 2026-12-14 på användarens begäran: lucka 15 (Jul på Liseberg) importeras i PROD. Ingen migrering. Koden för utkasten till lucka 16–25 och 31, hemliga luckan, återblicken och adminarbetet med öppningsstatus ingår inte.
 ### Tillagt
