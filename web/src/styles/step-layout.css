@@ -148,3 +148,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Belöningssteget har ingen egen invändig marginal (kortet fyller bredden), så en knapp efter kortet (t.ex. Fortsätt efter
+   julkortet) får samma sidomarginal som stegets övriga innehåll i stället för att ligga i panelkanten. */
+.adventure .adventure__step.adventure__step--reward > .btn {
+  width: auto;
+  max-width: none;
+  margin-inline: var(--step-pad);
+}
