@@ -229,8 +229,9 @@
 .adventure--royal .voucher__footer {
   display: inline-block;
   margin-top: 0.4rem;
+  margin-bottom: 0.6rem;
   padding: 0.35rem 1.2rem;
-  border-radius: 999px;
+  border-radius: 1.2rem;
   background: var(--rk-velvet);
   color: #ffe6a6;
   font-style: normal;

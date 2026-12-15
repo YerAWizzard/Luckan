@@ -162,3 +162,15 @@
     font-size: 0.62rem;
   }
 }
+
+/* Mycket smal bild (320 px-skärm, bilden cirka 270 px): ännu mindre bilder och namn, så att grannplatsers namn inte täcker varandra. */
+@container (max-width: 300px) {
+  .explore-pin img {
+    width: max(24px, 11cqh);
+  }
+  .explore-pin__name {
+    padding: 0 3px;
+    font-size: 0.55rem;
+    line-height: 1.15;
+  }
+}

@@ -300,5 +300,10 @@ if (!failed) {
   const proof = path.join(QA, `lucka${o.door}`, 'ljud.json');
   const played = lines.filter((l) => l.steg && l.startade).map((l) => [l.steg, Date.now()]);
   writeJson(proof, { ...readJson(proof, {}), ...Object.fromEntries(played) });
+  // Vilka särskilda kontroller som körts (status.mjs påminner om dem vid PASS).
+  if (o.flow && adventure) {
+    const k = path.join(QA, `lucka${o.door}`, 'kontroller.json');
+    writeJson(k, { ...readJson(k, {}), flow: Date.now() });
+  }
 }
 process.exit(failed || late ? 2 : 0);

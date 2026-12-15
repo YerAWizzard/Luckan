@@ -1,5 +1,5 @@
 import { StepTitle, TitleRender } from './StepTitle';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { errorText, mediaUrl, post, put } from '../../api';
 import type { AdventureAction, AdventureStepView, AdventureView, Block } from '../../types';
 import { Paragraphs } from '../Paragraphs';
@@ -205,7 +205,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
     : act;
   /** Testverktygens Nollställ: servern har gjort steget olöst; det sparade läget i webbläsaren töms och steget byggs om. */
   const testReset = (v: AdventureView) => {
-    for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle']) writeSaved(key(what, step.id), undefined);
+    for (const what of ['rebus', 'logic', 'lock', 'potion', 'puzzle', 'sorting']) writeSaved(key(what, step.id), undefined);
     setView(v);
     setReplays((n) => n + 1);
     setPraise(false);
@@ -729,7 +729,7 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
       <article className={`voucher ${art ? 'voucher--art' : ''} ${redeemed ? 'is-redeemed' : ''}`}>
         {art}
         {step.giftMediaId && !gift && !step.greeting ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
-        {step.kicker && <span className="voucher__kicker">{step.kicker.replace(/(lucka) /i, '$1\u00a0')}</span>}
+        {step.kicker && <span className="voucher__kicker"><KickerText text={step.kicker} /></span>}
         <StepTitle text={step.title} />
         {step.subtitle && <p className="voucher__subtitle">{step.subtitle}</p>}
         {step.value && <p className="voucher__value">{step.value}</p>}
@@ -800,6 +800,21 @@ function Reward({ step, art, onRedeem, next }: { step: AdventureStepView; art?: 
           Fortsätt
         </button>
       )}
+    </>
+  );
+}
+
+/** Överrad "TYP · LUCKA N": på smal skärm ligger delarna på egna rader utan avskiljare, så att ingen punkt blir kvar ensam (CSS: .voucher__kicker-dot). */
+function KickerText({ text }: { text: string }) {
+  const parts = text.replace(/(lucka) /i, '$1\u00a0').split(/\s·\s/);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="voucher__kicker-dot"> · </span>}
+          <span className="voucher__kicker-part">{part}</span>
+        </Fragment>
+      ))}
     </>
   );
 }

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { StepTitle } from '../StepTitle';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import type { Act } from '../Hints';
 import { ActionRow, ChoiceGrid, Message } from '../quiz/QuizParts';
 import { variantOf } from '../variants';
+import { testMark, useTestHandle } from '../testing/TestTools';
 import './ticket.css';
 
 interface Props {
@@ -35,6 +37,12 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
   const chosen = step.chosen ?? null;
   const reply = chosen !== null ? alternatives[chosen]?.reply : '';
   const ticket = variantOf('choice', step.variant, 'standard') === 'ticket';
+  // Testverktyg: lösningen är { choice: index }. Autofyll markerar valet, Slutför väljer det som ett klick.
+  const [testPick, setTestPick] = useState<number | null>(null);
+  useTestHandle({
+    fill: (s) => setTestPick(typeof s.choice === 'number' ? s.choice : null),
+    submit: (s) => (typeof s.choice === 'number' ? act({ type: 'answer', stepId: step.id, answer: String(s.choice) }) : undefined),
+  });
   return (
     <>
       <StepTitle text={step.title} />
@@ -46,7 +54,7 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
         columns={ticket ? 1 : 'auto'}
         onPick={(i) => void act({ type: 'answer', stepId: step.id, answer: String(i) })}
         choices={alternatives.map((a, i) => {
-          const state = chosen === i ? 'is-locked' : chosen !== null ? 'is-dim' : '';
+          const state = `${chosen === i ? 'is-locked' : chosen !== null ? 'is-dim' : ''} ${testMark(testPick === i && chosen !== i)}`;
           if (!ticket) {
             return { index: i, className: `ah-option ${state}`, disabled: busy, pressed: chosen === i, content: <span className="ah-option__text">{a.label}</span> };
           }

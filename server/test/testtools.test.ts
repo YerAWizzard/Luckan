@@ -68,6 +68,10 @@ function actionsFor(data: AdventureData, step: Step, s: Record<string, unknown>)
       return [{ type: 'answer', stepId: id, answer: String(s.answer) }];
     case 'video':
       return [{ type: 'answer', stepId: id, answer: String(s.correct) }];
+    case 'sorting':
+      return [{ type: 'answer', stepId: id, answer: (s.picks as number[]).join(',') }, { type: 'next', stepId: id }];
+    case 'choice':
+      return [{ type: 'answer', stepId: id, answer: String(s.choice) }, { type: 'next', stepId: id }];
     case 'quiz':
       return step.questions.map((q) => ({ type: 'pick', stepId: id, questionId: q.id, option: (s.answers as Record<string, number>)[q.id] }));
     default:

@@ -96,7 +96,7 @@ try {
             return true;
           };
           const CHALLENGE = ['logic', 'rebus', 'puzzle', 'chest', 'sorting', 'potion', 'spells', 'map', 'memory', 'sequence', 'guess', 'find', 'wheel', 'explore', 'choice'];
-          if (info.kind === 'quiz' || info.kind === 'sorting') {
+          if (info.kind === 'quiz') {
             await press('Nollställ');
             const choice = page.locator('.ds-choice').first();
             if (await choice.count()) {
@@ -107,6 +107,7 @@ try {
           } else if (CHALLENGE.includes(info.kind) && info.verktyg) {
             await press('Nollställ');
             await press('Autofyll');
+            akt.push('markerade efter Autofyll: ' + (await page.locator('.is-test-answer').count()));
             (await page.getByRole('button', { name: 'Slutför alla' }).count()) ? await press('Slutför alla') : await press('Slutför');
             await page.waitForTimeout(3500);
           } else akt.push(info.verktyg ? 'ingen utmaning att provköra' : 'testverktyg saknas');
@@ -135,5 +136,16 @@ try {
   console.error(`BLOCKED: ${e.message.split('\n').slice(0, 3).join(' ')}`);
 } finally {
   await browser.close();
+}
+if (!failed && !late && (o.replay || o.act || o.play)) {
+  // Vilka särskilda kontroller som körts (status.mjs påminner om dem vid PASS).
+  const k = path.join(path.resolve('data/local/qa'), `lucka${o.door}`, 'kontroller.json');
+  let old = {};
+  try {
+    old = JSON.parse(fs.readFileSync(k, 'utf8'));
+  } catch {}
+  fs.mkdirSync(path.dirname(k), { recursive: true });
+  const now = Date.now();
+  fs.writeFileSync(k, JSON.stringify({ ...old, ...(o.replay ? { replay: now } : {}), ...(o.act ? { act: now } : {}), ...(o.play ? { play: now } : {}) }));
 }
 process.exit(failed || late ? 2 : 0);
