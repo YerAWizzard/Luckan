@@ -3038,3 +3038,10 @@
     transition: none;
   }
 }
+
+/* Smala skärmar (320 px): upp till 9 stegprickor à 34 px ryms på en rad om mellanrummet tas bort (klickytan behålls). */
+@media (max-width: 360px) {
+  .adventure__nav:not(:has(> button:nth-child(21))) {
+    gap: 0;
+  }
+}
