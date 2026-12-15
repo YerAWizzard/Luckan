@@ -50,7 +50,9 @@ export function measureLayout() {
     if (r.left < -1 || r.right > innerWidth + 1) issues.push(`utanför skärmen: ${name(el)}`);
     // Länkar mitt i löpande text (t.ex. en adress i en beskrivning) är undantagna: de ska inte bli 44 px höga.
     const inline = el.matches('a') && getComputedStyle(el).display === 'inline' && el.parentElement?.textContent.trim() !== el.textContent.trim();
-    if (!inline && innerWidth < 768 && Math.min(r.width, r.height) < 34) issues.push(`liten klickyta ${px(r.width)}×${px(r.height)}: ${name(el)}`);
+    // Stegprickorna är avsiktligt smalare (26 px) när luckan har över 20 steg, så att raderna blir få (adventure.css).
+    const manySteps = el.parentElement?.matches('.adventure__nav') && el.parentElement.children.length > 20 && r.width >= 24 && r.height >= 34;
+    if (!inline && !manySteps && innerWidth < 768 && Math.min(r.width, r.height) < 34) issues.push(`liten klickyta ${px(r.width)}×${px(r.height)}: ${name(el)}`);
   }
 
   for (const el of root.querySelectorAll('*')) {
