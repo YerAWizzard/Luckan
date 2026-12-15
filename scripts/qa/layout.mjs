@@ -105,9 +105,15 @@ export function measureLayout() {
     }
   }
 
-  // Namn bryts aldrig över flera rader när de är ett enda ord.
+  // Namn bryts aldrig över flera rader när de är ett enda ord. Raderna räknas på textens egna rektanglar, inte på
+  // elementets höjd (en figurtext som sträcks till grannens höjd är ingen radbrytning).
+  const textLines = (el) => {
+    const rg = document.createRange();
+    rg.selectNodeContents(el);
+    return new Set([...rg.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top / 4))).size;
+  };
   for (const el of document.querySelectorAll('.ds-dialog__speaker, .ds-conversation__cast figcaption'))
-    if (visible(el) && !/\s/.test(el.textContent.trim()) && el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).fontSize) * 2) issues.push(`brutet namn: ${name(el)}`);
+    if (visible(el) && !/\s/.test(el.textContent.trim()) && textLines(el) > 1) issues.push(`brutet namn: ${name(el)}`);
 
   // Knappar och text som ligger över varandra (utanför absolut, fast och sticky placerade lager).
   const items = [...root.querySelectorAll('button, a.btn, h3, h4, p, figcaption, .ds-message, .ds-dialog')].filter((e) => visible(e) && !skip(e) && !e.closest('.explore-pin, .adventure__nav, .ah-gift, .find-scene'));
