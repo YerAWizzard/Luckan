@@ -205,3 +205,11 @@
 .adventure--dickens .guess-person {
   color: var(--di-ink);
 }
+
+/* Julkortet: avslutningen i mörkt bläck (inte röd) och Markera som använt med ljus text på den mörka pillern. */
+.adventure--dickens .adventure__step .voucher .voucher__closing {
+  color: #3b2a14;
+}
+.adventure--dickens .ds-voucher-footer__check {
+  color: #f6ecd4;
+}

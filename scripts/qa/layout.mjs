@@ -48,7 +48,9 @@ export function measureLayout() {
   for (const el of controls) {
     const r = el.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1) issues.push(`utanför skärmen: ${name(el)}`);
-    if (innerWidth < 768 && Math.min(r.width, r.height) < 34) issues.push(`liten klickyta ${px(r.width)}×${px(r.height)}: ${name(el)}`);
+    // Länkar mitt i löpande text (t.ex. en adress i en beskrivning) är undantagna: de ska inte bli 44 px höga.
+    const inline = el.matches('a') && getComputedStyle(el).display === 'inline' && el.parentElement?.textContent.trim() !== el.textContent.trim();
+    if (!inline && innerWidth < 768 && Math.min(r.width, r.height) < 34) issues.push(`liten klickyta ${px(r.width)}×${px(r.height)}: ${name(el)}`);
   }
 
   for (const el of root.querySelectorAll('*')) {
