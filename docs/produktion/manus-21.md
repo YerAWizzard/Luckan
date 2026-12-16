@@ -145,3 +145,8 @@ Gustav (ca 24 repliker), Lena (ca 12), Lina (4), Max (6). Filen `server/src/voic
 | Stallgång | 8, 9 | Swedish riding stable aisle in winter, wooden stalls, horses looking out, hay, wheelbarrow, soft daylight | 16:9 | tom | saknas |
 | Porträtt Gustav, Lena, Lina, Max | alla | användaren tar fram | friställd PNG | streckad initial | saknas |
 | Sakbilder steg 2, 4, 9 | 2, 4, 9 | friställda föremål (skinka, sill, glögg, ridhjälm, stövlar, grep, höbal …) | PNG | bara namn | saknas |
+
+## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
+- Julkortet: de fyra hälsningarna låg på en enda stum rad. Nu en dialog med röst (Gustav, Lena, Max, Lina; Piper nst −2/+4/+3/+6) och familjens porträtt. Slutraden och hälsningen är kvar.
+- Max två repliker i skattjaktens slutfråga fick röst.
+- Kontrollerat: alla repliker har röst, import. Ej granskat: ljud, layout. Kvar sedan tidigare: höbal och vattenhink saknas som bilder i stallet.
