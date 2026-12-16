@@ -5,7 +5,7 @@ Tillfälliga engelska Piper-röster (offline, 0 credits) för en luckas repliker
 
   ... --narrator <modell>[:halvtoner]   (valfritt, t.ex. sv_SE-nst-medium) läser också in berättartext i steg med narratorVoice: true
   (stycken utan "Namn:" i story/explore/find/puzzle, samt find intro/found/hint, puzzle text, explore found/slutfrågans svar/ledtrådar;
-  text och found i bins/sequence/quiz/map/melody/toss/video, wrongLines i bins/melody, wrongText i sequence utan lines.wrong och toss lines).
+  text och found i bins/sequence/quiz/map/melody/toss/video, lines i sequence, wrongLines i bins/melody, wrongText i sequence utan lines.wrong och toss lines).
 
 Modellen är filnamnet utan .onnx i <piper>/model/. Bara namngivna figurer läses in (svenska repliker rörs inte).
 Befintliga ljudfiler skrivs aldrig över. index.json uppdateras efter varje figur.
@@ -65,6 +65,7 @@ def narrator_texts(door):
             kind = s.get("kind")
             if kind == "story":
                 para(s.get("text"))
+                para(s.get("declineText"))
             elif kind == "explore":
                 para(s.get("text"))
                 for pl in s.get("places") or []:
@@ -94,6 +95,10 @@ def narrator_texts(door):
                     says(t)
                 if kind == "sequence" and not ((s.get("lines") or {}).get("wrong") or "").strip():
                     says(s.get("wrongText"))
+                if kind == "sequence":
+                    ln = s.get("lines") or {}
+                    for t in [ln.get("intro"), *(ln.get("rounds") or []), ln.get("wrong"), ln.get("done")]:
+                        says(t)
                 if kind == "toss":
                     for group in ("short", "hit", "long"):
                         for t in (s.get("lines") or {}).get(group) or []:

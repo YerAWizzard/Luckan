@@ -23,6 +23,7 @@ import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
 import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
 import { RebusGlyphs } from './RebusGlyphs';
+import { StepSpeech } from './StepSpeech';
 import { Conversation, ReplayButtonSetting } from './Conversation';
 import { voiceUrl } from '../voice';
 import { splitSub, Subtitle } from './subtitle';
@@ -340,7 +341,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'recap' && <Recap key={step.id} step={step} busy={busy} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={async () => (last ? act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'story' && step.house && view.house !== undefined && <HouseBadge house={view.house} />}
-              {step.kind === 'story' && <Story step={step} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'story' && <Story step={step} narrate={materialize && step.narratorVoice && !step.cast?.length ? (effectSeconds(arrival ?? '') ?? 2.8) * 1000 : null} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} tv={variantOf('video', step.variant, view.theme) === 'tv'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} floorplan={variantOf('logic', step.variant, view.theme) === 'floorplan'} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} solvedNow={solvedNow === step.id} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
@@ -488,7 +489,7 @@ function EnterSound({ name }: { name: string }) {
   return null;
 }
 
-function Story({ step, sign, render, busy, last, onNext, conversation = false, player = 'Du', playerAvatar, delay = 0, onCue, onReset }: { onCue?: (name: string) => void; onReset?: () => void; playerAvatar?: string; delay?: number; step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void; conversation?: boolean; player?: string }) {
+function Story({ step, sign, render, busy, last, onNext, conversation = false, player = 'Du', playerAvatar, delay = 0, onCue, onReset, narrate = null }: { narrate?: number | null; onCue?: (name: string) => void; onReset?: () => void; playerAvatar?: string; delay?: number; step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void; conversation?: boolean; player?: string }) {
   const [declined, setDeclined] = useState(false);
   // I samtalsvarianten kommer knapparna först när alla repliker visats.
   const [ready, setReady] = useState(!conversation);
@@ -513,9 +514,18 @@ function Story({ step, sign, render, busy, last, onNext, conversation = false, p
             setDeclined(false);
             // Spela upp igen: scenhändelserna ([scen: …], t.ex. ljuset och ljusslingan) återställs och spelas om.
             onReset?.();
-          }} onCue={onCue} /> : <Paragraphs text={step.text} render={render} />}
+          }} onCue={onCue} /> : narrate !== null ? (
+        // Berättarröst i vyvarianten materialize: uppläsningen börjar när figuren har materialiserats.
+        <StepSpeech step={step} text={step.text} revisit={step.done} quiet={declined} after={() => new Promise<void>((r) => window.setTimeout(r, narrate))}>
+          <Paragraphs text={step.text} render={render} />
+        </StepSpeech>
+      ) : <Paragraphs text={step.text} render={render} />}
       {sign}
-      {declined && step.declineText && !conversation && <Dialog className="ds-line ds-line--left">{step.declineText}</Dialog>}
+      {declined && step.declineText && !conversation && (narrate !== null ? (
+        <StepSpeech step={step} text={step.declineText}>
+          <Dialog className="ds-line ds-line--left">{step.declineText}</Dialog>
+        </StepSpeech>
+      ) : <Dialog className="ds-line ds-line--left">{step.declineText}</Dialog>)}
       {ready && !last &&
         (step.declineButton ? (
           <ActionRow>
