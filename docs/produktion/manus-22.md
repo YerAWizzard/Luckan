@@ -129,3 +129,8 @@ Buddy (ca 26 repliker), Jovie (7), Papa Elf (5), Santa (4), Walter (4), Michael 
 | Matsalen | 11 | Long festive dinner table in a wooden North Pole hall, candles, garlands, snow outside windows, no people | 16:9 | tom | saknas |
 | Godisbuffé framför filmduk | 12 | Over-the-top candy and snack buffet in front of a home cinema screen, popcorn buckets, candy canes, bags of sweets, fairy lights | 16:9 | tom | saknas |
 | Porträtt Buddy, Jovie, Papa Elf, Santa, Walter, Michael | alla | filmstillbilder (skyddad lagring) eller användarens val | friställd PNG | streckad initial | saknas |
+
+## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
+- Granpusslets ledtrådar stod som Buddys repliker men läses inte upp (checklista). Talarprefixet är borttaget.
+- Julkortet (filmkvällen) har nu en dialog med röst: Buddy, Walter (som lovar att stanna uppe utan telefon, en sista vändning) och Jovie. `bygg.py` behåller [undertext] i belöningar med cast.
+- Kontrollerat: alla repliker har röst, import. Ej granskat: ljud, layout.
