@@ -200,3 +200,10 @@ Doktorn (ny röst), Borgmästare Bumla, Bagaren Knyt, Piff, Trögl och spelaren 
 - Spelarens repliker ({namn}) har medvetet ingen röst.
 - **Saknas:** autentisk Doctor Who-musik. Steg 1–4 och 15 är utan musik (bara TARDIS-ljud). Inget Doctor Who-spår finns i `TRACKS` eller `protected/`; generisk musik läggs inte in utan godkännande. Behövs: Doctor Who-temat eller ett julspår ur serien (egen fil i `protected/doctorwho/`).
 - Kontrollerat: typecheck, testtools. Ej granskat: ljud, layout (bara text och röst ändrade).
+
+## Kvalitetspass 16 dec
+- `narratorVoice: true` på alla steg utom belöningarna; berättarraderna inlästa med Piper nst (29 nya).
+- Avslutningen följer lucka 17: nytt steg 16 `dw18-kortet` (julkort "God jul från Gångköping", dialog Doktorn + Borgmästare Bumla, showcase med Dw18Julby, bakgrund Dw18Julby, knapp "Öppna julklappen") och steg 17 `dw18-gavan` som `premium`-paket (Kj14Paket, kj-riv, vinstljud `sonic`, Doktorn säger hälsningen). Gåvan (text, titel, citat, `redeemable`) oförändrad. Tidigare hälsningskort med rubriken "Din Sonic Screwdriver" avslöjade presenten och är borttaget.
+- Steg 15: knappen "Öppna handen" → "Vad har du i handen?" (leder till kortet).
+- Nya röster: Doktorn nst +1 (6 repliker + paketets hälsning), Bumla nst −4 (3). Några extra filer för find/explore-repliker skapades av english-voice.py men används inte.
+- Kvar: autentisk Doctor Who-musik (se ovan). Spelaren ({namn}) talar fortfarande, som beslutat i lucka 6.

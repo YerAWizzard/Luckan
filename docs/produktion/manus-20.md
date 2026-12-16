@@ -144,3 +144,8 @@ Jack (19 repliker), Sally (4), Borgmästaren (2). Zero har ingen röst, bara lju
 - Zeros skall ("Arf!", "Arf arf!", "Arf?") har nu ljud: tre skall ur Dog_barking.webm (CC BY-SA 4.0, `docs/SOUND-CREDITS.md`), med ljusare ton och eko för spökhunden. De ligger som Zeros repliker i `rost/`, så dialogen väntar på dem.
 - Julkortet har fått en kort avslutning med röst (Jack, Sally och Zero, Piper alan/jenny). Den personliga slutraden och den animerade hälsningen är kvar.
 - Kontrollerat: alla repliker har ljud, import, testtools. Ej granskat: ljud, layout.
+
+## Kvalitetspass 16 dec
+- `narratorVoice: true` på alla steg utom julkortet; berättarraderna inlästa med Piper nst (47 nya).
+- Orkestern (melody) → quiz: orkestersteget har nu `cast` och en kort dialog i `found` (Sally: sorgmarsch, Jack: "any last questions?", Zero: Arf!) som leder in i Zeros frågor. Röster: Jack alan (1), Sally jenny +3 (1).
+- Julkortet har `backdropMediaId` Nm20Manen. Ingen present (som tidigare).

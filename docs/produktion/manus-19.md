@@ -108,3 +108,10 @@ Bara Tomten: åtta korta repliker i steg 1 (även nej-grenen) och steg 7. Nissar
 - Röster: Tomten = Piper nst utan tonhöjdsändring (stil `albert`, uppmätt mot befintliga filer: 77,7 Hz mot 77,9 Hz), Nisse sju = nst +4. Verktyg: `data/local/voice-sv-story.py`.
 - Kontrollerat: alla repliker har röst, mobil 390 av steg 1–3 och julkortet (även medan dialogen spelas). Ej granskat: ljud, desktop/320.
 - Ej ändrat: aktiviteterna 3–6 följer varandra utan dialog emellan, men aktivitetstexterna bär övergångarna (bandet stannar → takten → maskinen packar under en film → nissarna övar inför tomten). Det passar stumfilmsformen.
+
+## Kvalitetspass 16 dec
+- `narratorVoice: true` på alla steg utom julkortet; berättarraderna inlästa med Piper nst (17 nya).
+- Nytt steg 6 `snark` ("Fem minuter till", conversation, To19Verkstad, holiday-weasel): efter filmen mumlar tomten i sömnen, nisse sju får panik och tar fram griffeltavlan. Bryter kedjan bins → sequence → film → quiz och motiverar quizet. Röster: Tomten nst (2), Nisse sju nst +4 (1).
+- Steg 4 (takten) hade tom text: ny inledning om att maskinen hackar utan takt.
+- Steg 1: "Bakom dörren: Krrr … pyyy." blev berättarrad med snarkljud (`kr-snoras`), så att berättaren inte läser upp ett figurnamn.
+- Julkortet har `backdropMediaId` To19Verkstad. Ingen present (som tidigare).
