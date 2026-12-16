@@ -169,3 +169,15 @@
     transition: none;
   }
 }
+
+/* Smal skärm, två kolumner: en udda sista låda centreras på sin rad. */
+@media (max-width: 460px) {
+  .adventure--standard .bins-boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adventure--standard .bins-box:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - var(--ds-gap, 16px) / 2);
+  }
+}

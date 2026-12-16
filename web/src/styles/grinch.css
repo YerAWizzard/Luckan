@@ -69,3 +69,11 @@
 .adventure--grinch .adventure__step .voucher .voucher__closing {
   color: var(--gr-green-dark);
 }
+
+/* Öppnat julkort: kortet bakom popupen får inte lysa igenom under Stäng-knappen. */
+.adventure--grinch .greeting-pop::backdrop {
+  background: rgba(8, 12, 6, 0.97);
+}
+.adventure--grinch .greeting-pop .btn.greeting-pop__close {
+  background: #17210f;
+}

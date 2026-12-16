@@ -518,6 +518,15 @@
   color: #3a2218;
 }
 
+/* Juldagens julkort (lucka 25): avslutningsraden i mörkt bläck på kräm. */
+.adventure.adventure--standard[data-step='julkort'] .voucher__closing {
+  color: #3a2218;
+}
+/* Nyårskortet (lucka 31): citatet utan porträtt centreras. */
+.adventure.adventure--standard[data-step='gott-nytt-ar'] .voucher__quote:not(:has(.voucher__quote-face)) {
+  justify-content: center;
+}
+
 /* Scener – bakgrunden ligger kvar när en lång rebus rullas */
 .scene,
 .confetti {
