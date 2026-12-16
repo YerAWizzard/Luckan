@@ -93,3 +93,8 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 - **Kostnad:** 1 858 credits totalt för lucka 14 (354 första omgången, 1 504 för de 39 nya replikerna inklusive nio omtagningar av för långsamma eller tysta filer), bokfört i `data/credits.jsonl`. Inläst med ett engångsskript utanför projektet (samma anrop som `voice:character`).
 - **Nivå (mätt):** de 39 nya filerna är justerade till ca -16 LUFS (några hamnar på -17,1 till -17,5 för att toppen hålls under -1 dB), topp högst -1 dB, justerade i efterhand (webbläsaravkodning, mjuk begränsning, VLC-kodning). De nio första filerna är orörda. Ordagrann transkribering saknas (ingen STT-behörighet): lyssna igenom.
 
+
+## Lucka 18: Doctor Who (ElevenLabs, 2026-12-16)
+- Doktorn (tionde, ny röst, inte lucka 6:s): biblioteksrösten "Kieran - Energetic and Dynamic", sparad som "Doktorn 10 (lucka 18) Kieran". Ingen imitation av skådespelaren.
+- Spelaren: "Kvinnlig player" (samma som lucka 6). Bumla: Harriet. Knyt: George. Piff: Jessica. Trögl: Brian. Berättaren: Ola P. Alla eleven_v3, language_code sv.
+- Inspelning: `python -I data/lucka18/eleven.py` (bara saknade filer). Piper-originalen ligger i data/rost-original/. Kostnad 3 652 credits.

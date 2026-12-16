@@ -31,6 +31,11 @@
   background: #14213a;
   animation: adv-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+/* Högre bildram (stage.tall): ca 42 dvh i stället för 16:9; bilden beskärs i sidled (cover). */
+.live-stage--banner.live-stage--tall {
+  aspect-ratio: auto;
+  height: clamp(220px, 42dvh, 520px);
+}
 /* Ovanpå en bild som redan visas (julkortet och popupen): samma yta som bilden. */
 .live-stage--overlay {
   position: absolute;

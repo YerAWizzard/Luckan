@@ -76,7 +76,7 @@ export function LiveStage({ image, stage, cues: outer = [], className = '' }: { 
   const camera = cameraStyle(stage, cues);
   const lit = !stage.lightsShow || cues.includes(stage.lightsShow);
   return (
-    <div className={`live-stage ${reduced ? 'is-still' : ''} ${className}`} aria-hidden="true">
+    <div className={`live-stage ${reduced ? 'is-still' : ''} ${stage.tall ? 'live-stage--tall' : ''} ${className}`} aria-hidden="true">
       <div className={`live-stage__world ${camera ? 'has-camera' : ''}`} style={{ ...camera, ...(vortex ? { '--vortex-s': `${vortex.seconds ?? 6}s` } : null) } as CSSProperties}>
       <div className="live-stage__photo" style={image ? { backgroundImage: `url(${mediaUrl(image)})` } : undefined} />
       <StageEffects effects={stage.effects ?? []} cues={cues} reduced={reduced} onCue={(c) => setOwn((o) => (o.includes(c) ? o : [...o, c]))} />

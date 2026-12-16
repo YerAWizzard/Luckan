@@ -545,3 +545,26 @@
     animation: pv-fade 0.4s ease-out backwards !important;
   }
 }
+
+/* Flera introrader i följd (fast höjd så att paketet inte hoppar) och kalenderns julpaket i stället för paketbild. */
+.pv-lines {
+  min-height: 7.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pv-pack .ah-gift {
+  width: min(190px, 46vw, 24dvh);
+  margin: 0 auto;
+}
+.pv-photo {
+  width: 100%;
+  max-width: 460px;
+  height: clamp(120px, 24dvh, 260px);
+  object-fit: cover;
+  border: 3px solid var(--pv-gold);
+  border-radius: 12px;
+}
+.pv-stage:has(.ah-gift) .pv-scene {
+  height: clamp(180px, 25dvh, 280px);
+}

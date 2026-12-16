@@ -1,0 +1,94 @@
+/* Helskärmsövergång mellan steg (StepTransition.tsx). Byts vid 50 % (2,5 s av 5 s). */
+.step-shift {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+}
+.step-shift > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* ---------- Guld: minnen till julglädje ---------- */
+.step-shift--gold .step-shift__veil {
+  background: #fff1c4;
+  animation: shift-veil 5s ease-in-out forwards;
+}
+.step-shift--gold .step-shift__wash {
+  background: radial-gradient(circle, #fffdf0 0%, #ffd97a 35%, rgba(232, 160, 40, 0.85) 60%, rgba(232, 160, 40, 0) 75%);
+  animation: shift-spread 5s ease-in-out forwards;
+}
+.step-shift--gold .step-shift__fog {
+  display: none;
+}
+.step-shift--gold .step-shift__dots {
+  animation: shift-veil 5s ease-in-out forwards;
+}
+.step-shift__dots span {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff8dc;
+  box-shadow: 0 0 12px 5px rgba(255, 200, 80, 0.9);
+  animation: shift-spark 1.6s ease-in-out infinite;
+}
+/* ---------- Dimma: en mörkare framtid ---------- */
+.step-shift--mist .step-shift__veil {
+  background: rgba(20, 30, 46, 0.55);
+  backdrop-filter: blur(9px) saturate(0.15) brightness(0.55);
+  -webkit-backdrop-filter: blur(9px) saturate(0.15) brightness(0.55);
+  animation: shift-cold 5s ease-in-out forwards;
+}
+.step-shift--mist .step-shift__wash {
+  background: #16202e;
+  animation: shift-veil 5s ease-in-out forwards;
+}
+.step-shift--mist .step-shift__fog {
+  inset: -20% -60%;
+  background:
+    radial-gradient(ellipse 34% 22% at 20% 30%, rgba(190, 204, 220, 0.85), transparent 70%),
+    radial-gradient(ellipse 40% 26% at 62% 58%, rgba(150, 166, 186, 0.85), transparent 70%),
+    radial-gradient(ellipse 36% 24% at 84% 24%, rgba(170, 184, 202, 0.75), transparent 70%),
+    radial-gradient(ellipse 44% 24% at 38% 82%, rgba(200, 212, 226, 0.8), transparent 70%);
+  filter: blur(14px);
+  animation: shift-fog 5s linear forwards;
+}
+.step-shift--mist .step-shift__fog--2 {
+  transform-origin: center;
+  animation: shift-fog-back 5s linear forwards;
+}
+.step-shift--mist .step-shift__dots {
+  display: none;
+}
+@keyframes shift-veil {
+  0% { opacity: 0; }
+  46%, 54% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes shift-cold {
+  0% { opacity: 0; }
+  30%, 62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes shift-spread {
+  0% { opacity: 0; transform: scale(0.15); }
+  46% { opacity: 1; transform: scale(2.4); }
+  60% { opacity: 0.9; transform: scale(2.4); }
+  100% { opacity: 0; transform: scale(3); }
+}
+@keyframes shift-spark {
+  0%, 100% { transform: translateY(0) scale(0.4); opacity: 0.2; }
+  50% { transform: translateY(-18px) scale(1.2); opacity: 1; }
+}
+@keyframes shift-fog {
+  0% { opacity: 0; transform: translateX(-30%); }
+  40%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(28%); }
+}
+@keyframes shift-fog-back {
+  0% { opacity: 0; transform: translateX(32%) rotate(180deg); }
+  40%, 60% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(-26%) rotate(180deg); }
+}

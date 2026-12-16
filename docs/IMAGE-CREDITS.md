@@ -377,7 +377,7 @@ Filmbilder (2026-12-16, endast privat bruk) samt rekvisita från Wikimedia Commo
 
 ## Lucka 18: Doctor Who – The Christmas Hop
 
-Bilder från Wikimedia Commons, hämtade 2026-12-14. TARDIS-interiören och Sonic Screwdriver visar BBC-rekvisita: endast privat bruk. TARDIS-figuren och spelarens porträtt återanvänds från lucka 6. Doktorns porträtt saknas.
+Bilder från Wikimedia Commons, hämtade 2026-12-14. TARDIS-interiören och Sonic Screwdriver visar BBC-rekvisita: endast privat bruk. TARDIS-figuren och spelarens porträtt återanvänds från lucka 6. Doktorns porträtt (Dw18DoktornTionde, David Tennant i rollen som tionde doktorn, BBC, via [Wikipedia](https://en.wikipedia.org/wiki/File:Tenth_Doctor_(Doctor_Who).jpg)): upphovsrättsskyddat, endast privat bruk.
 
 | Id | Original | Upphov | Licens | Bearbetning |
 |---|---|---|---|---|
@@ -676,7 +676,7 @@ Saknas (laddas upp i admin): Spraks porträtt, årsfilmens bilder, bilden från 
 | Kv24Korv | En korv (https://www.flickr.com/photos/9538418@N05/3286713672) | jgiacomoni | BY-NC-ND 2.0 | Flickr via Openverse |
 | Kv24Sno | Snöboll (https://www.flickr.com/photos/72429088@N04/31930760531) | Geert Weggen | BY-NC-ND 2.0 | Flickr via Openverse |
 
-Återanvända ur biblioteket: Ho23Vrum, Ho23Kvall, Sv21Rum, Kj14Paket, Ha9PaketBuzz, Dw18DoktornPortratt, LOjZYi5o_B4BImKo (TARDIS), _5tnA9e48dEx2Tto (Grinchen). Filmstillbilderna ligger bara i mediabiblioteket (inloggning krävs).
+Återanvända ur biblioteket: Ho23Vrum, Ho23Kvall, Sv21Rum, Kj14Paket, Ha9PaketBuzz, Dw18DoktornTionde, LOjZYi5o_B4BImKo (TARDIS), _5tnA9e48dEx2Tto (Grinchen). Filmstillbilderna ligger bara i mediabiblioteket (inloggning krävs).
 
 ## Lucka 24: porträtt (2026-12-14)
 

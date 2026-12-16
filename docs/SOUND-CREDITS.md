@@ -690,3 +690,37 @@ Med nuvarande filer går bara `hp-xmas` (valkommen, middagen, och som ersättare
 
 **Köpa/lägga in (enligt `protected/hp/LASMIG.md`).** Albumet *Harry Potter and the Philosopher's Stone (Original Motion Picture Soundtrack)*, John Williams (2001), MP3 320, sedan `npm run music:hp`: hedwig.mp3 (Hedwig's Theme), wondrous.mp3 (Harry's Wondrous World), christmas.mp3 (Christmas at Hogwarts; valfritt, `hp-xmas` finns). `sorting`, `potions` och `cloak` behövs inte för lucka 16. Filer läggs i `protected/hp/`, aldrig i `web/public`. Stilreferenser (Ambient Worlds, Jazz for Dinner, ASMR Weekly, Tranquill Scores, Kavosh Science) är bara riktning; inget ljud hämtat därifrån.
 | Zero (lucka 20, "Arf!") | Dog_barking.webm, tre skall, ljusare ton och eko | Dr. Nono YesMaybe | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dog_barking.webm |
+
+## Lucka 17 (A Christmas Carol), ljud och musik (källor: data/lucka17/v2/ljud/KALLOR.md)
+
+| Fil | Innehåll | Upphov | Licens | Källa |
+|---|---|---|---|---|
+| cc-mynt.mp3 (protected/bbc/, -20 LUFS) | Kassalåda öppnas, mynt läggs i | BBC Sound Effects 07040185 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07040185 |
+| cc-hovar.mp3 (protected/bbc/, -20 LUFS) | Hansomvagn passerar på kullersten | BBC Sound Effects 07039285 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07039285 |
+| cc-kedja-svag.mp3 (protected/bbc/, -20 LUFS) | Kedjor (släpande), svag version | BBC Sound Effects 07037389 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07037389 |
+| cc-kedja-hog.mp3 (protected/bbc/, -20 LUFS) | Kedjor rasslar kraftigt | BBC Sound Effects 07037386 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07037386 |
+| cc-kedja-slap.mp3 (protected/bbc/, -20 LUFS) | Kedjor som släpas | BBC Sound Effects 07037389 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07037389 |
+| cc-klocka-ett.mp3 (protected/bbc/, -20 LUFS) | Ett kyrkklockslag, Notre Dame | BBC Sound Effects 07030020 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07030020 |
+| cc-kyrkklockor.mp3 (protected/bbc/, -20 LUFS) | Åtta kyrkklockor ringer, Sevenoaks | BBC Sound Effects 07040020 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07040020 |
+| cc-dans-steg.mp3 (protected/bbc/, -20 LUFS) | Stamp på trägolv | BBC Sound Effects 07039241 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07039241 |
+| cc-klapp.mp3 (protected/bbc/, -20 LUFS) | Handklapp i takt | BBC Sound Effects 07018053 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07018053 |
+| cc-snurr.mp3 (protected/bbc/, -20 LUFS) | Tygsvep (tentativ) | BBC Sound Effects 07005055 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07005055 |
+| cc-applad.mp3 (protected/bbc/, -20 LUFS) | Applåder, 50 personer | BBC Sound Effects 07047036 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07047036 |
+| cc-festmingel.mp3 (protected/bbc/, -20 LUFS) | Festprat med skratt och glas | BBC Sound Effects 07018012 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07018012 |
+| cc-marknad.mp3 (protected/bbc/, -20 LUFS) | Marknadsstånd | BBC Sound Effects 07063074 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07063074 |
+| cc-fonster.mp3 (protected/bbc/, -20 LUFS) | Skjutfönster öppnas | BBC Sound Effects 07011118 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07011118 |
+| cc-springsteg.mp3 (protected/bbc/, -20 LUFS) | Springande steg på sten | BBC Sound Effects 07004108 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07004108 |
+| cc-vind-stigande.mp3 (protected/bbc/, -20 LUFS) | Nattvind med vindbyar | BBC Sound Effects 07049090 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07049090 |
+| cc-bubbel.mp3 (protected/bbc/, -20 LUFS) | Kastrull kokar på gas | BBC Sound Effects 07027209 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07027209 |
+| cc-potatis.mp3 (protected/bbc/) | Potatis plumsar ner i grytan | BBC Sound Effects 07012140 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07012140 |
+| cc-mosa.mp3 (protected/bbc/) | Ett mjukt kladdigt tryck (mosning) | BBC Sound Effects 07041184 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07041184 |
+| cc-sas.mp3 (protected/bbc/) | Visp i skål | BBC Sound Effects 07067054 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07067054 |
+| cc-tallrik.mp3 (protected/bbc/) | Porslin ställs på träbord | BBC Sound Effects 07067065 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07067065 |
+| cc-borsta.mp3 (protected/bbc/) | Ett borsttag mot sten | BBC Sound Effects 07002049 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07002049 |
+| cc-golvsteg.mp3 (protected/bbc/) | Ett steg på trägolv | BBC Sound Effects 07037495 | © BBC, RemArc, endast privat bruk (granskas före offentlig lansering) | https://sound-effects.bbcrewind.co.uk/search?q=07037495 |
+| gh-gubbskratt.mp3 (effekt cc-skratt-scrooge) | Glad gammal man som skrattar | deleted_user_2104797 (Freesound) | CC0 | https://freesound.org/people/deleted_user_2104797/sounds/166150/ |
+| cc-marley.mp3 (`cc-marley`, -16 LUFS, volym 0,2) | Spy Glass | Kevin MacLeod (incompetech.com) | CC BY 4.0 (visas i informationsrutan) | https://incompetech.com/music/royalty-free/index.html |
+| cc-coverley.mp3 (`cc-coverley`, -16 LUFS, volym 0,2) | Sir Roger de Coverley, London Dance Orchestra, Columbia 1924 | London Dance Orchestra | Public domain | https://archive.org/details/78_sir-roger-de-coverley_london-dance-orchestra |
+| cc-holly.mp3 (`cc-holly`, -16 LUFS, volym 0,2) | The Holly and the Ivy (mandolin och gitarr) | Uppladdare "Pub Domain", Internet Archive | CC BY 2.5 enligt uppladdaren (verifiera före offentlig lansering) | https://archive.org/details/PubDomainTheHollyandtheIvy |
+
+- `cc-klockor-kort.mp3` (protected/bbc/): de första 3,5 s av cc-kyrkklockor.mp3. `cc-brasa-kort.mp3`: de första 2,2 s av brasa.mp3. Samma källa och licens.

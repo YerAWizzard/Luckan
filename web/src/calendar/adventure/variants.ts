@@ -13,6 +13,7 @@ export const VARIANTS = {
   logic: { grid: 'Rutnät med ✓ och ✗ och lösningstabell', floorplan: 'Planritning: placera saker i rum (anteckningsrutnätet finns kvar)' },
   map: { standard: 'Hitta gömstället (peka ut en plats)', route: 'Följ fotspåren: gå rätt väg genom slottet, plats för plats' },
   choice: { standard: 'Standard', ticket: 'Biobiljetter' },
+  sequence: { standard: 'Reglage och toner (standard)', dance: 'Dansgolv: stegets bild som golv, rörelserna som knappar och en figur som dansar' },
   reward: { standard: 'Kort (temats standard)', 'hogwarts-card': 'Hogwarts: ljusen tänds, guldglitter, julkort i kuvert med sigill och dagens present', premium: 'Premium: ett paket öppnas, biljetter och julkort från en figur' },
 } as const;
 
@@ -30,6 +31,7 @@ const DEFAULTS: { [K in VariantKind]: (theme: AdventureTheme) => keyof Variants[
   map: () => 'standard',
   choice: () => 'standard',
   reward: () => 'standard',
+  sequence: () => 'standard',
 };
 
 export const hasVariants = (kind: string): kind is VariantKind => kind in VARIANTS;

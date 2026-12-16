@@ -204,6 +204,29 @@ export function Score({ step, busy, onNext, onRetry }: { step: AdventureStepView
   );
 }
 
+/** Paketets delar (lock, flikar, snöre, rosett). Används också av belöningens vyvariant premium. */
+export function GiftParts() {
+  return (
+    <>
+        <span className="ah-gift__light" aria-hidden="true" />
+        <span className="ah-gift__box" aria-hidden="true">
+          <span className="ah-gift__flap ah-gift__flap--l" />
+          <span className="ah-gift__flap ah-gift__flap--r" />
+          <span className="ah-gift__string ah-gift__string--v" />
+          <span className="ah-gift__string ah-gift__string--h" />
+          <span className="ah-gift__tag">Till dig!</span>
+        </span>
+        <span className="ah-gift__lid" aria-hidden="true">
+          <span className="ah-gift__string ah-gift__string--lid" />
+        </span>
+        <span className="ah-gift__bow" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+    </>
+  );
+}
+
 /** Ett gammaldags paket i brunt papper med rött snöre. Innehållet hämtas först när det öppnas. */
 export function Gift({ step, busy, onOpen }: { step: AdventureStepView; busy: boolean; onOpen: () => Promise<unknown> }) {
   const reduced = usePrefersReducedMotion();
@@ -224,21 +247,7 @@ export function Gift({ step, busy, onOpen }: { step: AdventureStepView; busy: bo
       <StepTitle text={step.title} />
       <Paragraphs text={step.text} />
       <button type="button" className={`ah-gift is-${phase}`} onClick={() => void open()} disabled={busy || phase !== 'wrapped'} aria-label={phase === 'wrapped' ? 'Öppna julklappen' : 'Julklappen öppnas'}>
-        <span className="ah-gift__light" aria-hidden="true" />
-        <span className="ah-gift__box" aria-hidden="true">
-          <span className="ah-gift__flap ah-gift__flap--l" />
-          <span className="ah-gift__flap ah-gift__flap--r" />
-          <span className="ah-gift__string ah-gift__string--v" />
-          <span className="ah-gift__string ah-gift__string--h" />
-          <span className="ah-gift__tag">Till dig!</span>
-        </span>
-        <span className="ah-gift__lid" aria-hidden="true">
-          <span className="ah-gift__string ah-gift__string--lid" />
-        </span>
-        <span className="ah-gift__bow" aria-hidden="true">
-          <i />
-          <i />
-        </span>
+        <GiftParts />
       </button>
       <p className="ah-gift__hint" aria-live="polite">
         {phase === 'wrapped' ? step.button || 'Klicka på paketet för att öppna det!' : 'Snöret lossnar...'}

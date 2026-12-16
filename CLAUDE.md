@@ -134,6 +134,13 @@ För liten text är ett fel. Storlekarna kommer från designsystemets tokens i `
 - **Ljudhanteraren:** `web/src/calendar/sound.ts` (`TRACKS`: fil och volym per musikval, mjuk in- och uttoning). Upphovsrättsskyddad musik (`own: true`, t.ex. Harry Potter-filmmusiken i `protected/hp/`, adress `/api/protected/hp/…`) följer inte med projektet. Saknas filen är det tyst och det meddelas (konsol, admin, svar till användaren) – den ersätts **aldrig** tyst med annan musik.
 
 ### Modulsystem (permanent regel)
+**Återanvändning före nyutveckling (användaren 2026-12-16, gäller alla luckor):**
+- Befintliga spel, komponenter, animationer och moduler är alltid förstahandsvalet.
+- Variation skapas genom tema, bilder, musik, dialog och innehåll.
+- En ny spelmodul är ett undantag, bara när den tillför ett betydande värde till berättelsen.
+- Bygg inte en ny komponent när en befintlig kan konfigureras.
+- Majoriteten av aktiviteterna i varje lucka återanvänder befintliga moduler.
+
 Luckorna är inga speciallösningar: varje lucka kombinerar återanvändbara moduler (stegtyper) med eget tema, bilder, ljud och innehåll. Registret över moduler och vyvarianter finns i `docs/MODULES.md`.
 - **Inventera alltid befintliga moduler** i `docs/MODULES.md` innan ny funktionalitet byggs. Prioritera:
   1. återanvänd befintlig modul om funktionaliteten finns;
@@ -165,6 +172,7 @@ Gäller alla nya luckor (från lucka 12). Godkända luckor ändras inte i efterh
 - **Användaren är normalt inte en karaktär i berättelsen.** Inga repliker, voicelines eller avatar/profilbild för spelaren (`{namn}` i `cast`).
 - Karaktärerna pratar med varandra eller vänder sig direkt till besökaren ("du").
 - Användaren deltar främst genom de interaktiva utmaningarna (pussel, quiz, spelmoment).
+- **Snow är en hankatt (permanent, 2026-12-16):** han, honom, hans; på engelska he, him, his. Gäller berättartexter, dialoger, undertexter och voicelines i alla luckor.
 - Undantag bara när deltagandet verkligen tillför något, t.ex. ett framtida juläventyr hos familjen Weasley på The Burrow.
 - Prioritera levande handling (repliker, ljud, scenhändelser) framför långa berättartexter.
 - Avslutningar ska vara minnesvärda (animation, ljud, en sista komisk eller rörande vändning), inte bara statiska textrutor.
@@ -316,3 +324,11 @@ Kommande luckor utvecklas parallellt, en lucka per branch och worktree, från `m
 - **Gemensamma moduler samordnas:** kontrollera registret i `docs/PARALLELL-UTVECKLING.md` och `docs/MODULES.md` först, registrera ändringen där, bygg generella moduler i en egen branch (`feat/modul-<namn>`) som luckorna mergar in i stället för att kopiera kod. Nya poster i gemensamma listor (`main.tsx`, `variants.ts`, `themes.tsx`, `sound.ts`) läggs sist.
 - **Migreringsnummer är reserverade:** `main`/moduler 10–69, lucka 7: 70–79, lucka 9: 90–99, lucka 10: 100–109, lucka 11: 110–119, lucka 12: 120–129, lucka 13: 130–139.
 - **Integration i `main`** sker först när användaren ber om det: `git merge main` i luckans worktree och lös konflikter där, kontrollera migreringsnummer, säkerhetskopiera TEST-databasen, `git merge --no-ff feat/lucka-<N>` lokalt i `main`, kopiera luckans JSON (`data/` är gitignorerad) och kör `npm run door:import` i TEST. Ingen push eller deploy utan separat godkännande.
+
+## Presentupplevelsen: godkända referenser (användaren 2026-12-16, permanent)
+- Paketöppningar utgår från lucka 3, 5 och 6 (tematisk panel över bakgrunden, rubrik, stort klickbart paket, tydlig uppmaning).
+- Vouchers utgår från lucka 5 och 15 (befintlig gemensam voucherkomponent, bilden överst, en ram, kompakt nederdel).
+- Julkort utgår från Mr Bean (lucka 8) och Krampus (lucka 12).
+- Tematiska speciallösningar, som Hogwartsbrevet i lucka 11, är tillåtna när berättelsen motiverar det.
+- Återanvänd befintliga komponenter och anpassa temat. Uppfinn inte en ny presentation för varje lucka.
+- Visual QA jämför resultatet visuellt med respektive referens.

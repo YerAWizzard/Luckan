@@ -20,6 +20,7 @@ import { Sequence } from './sequence/Sequence';
 import { variantOf } from './variants';
 import { ActionRow, Dialog, Message, VoucherFooter } from './quiz/QuizParts';
 import { Gift, IntroTitle, Score, TyreWipe } from './albert/Show';
+import { StepTransition, type ExitKind } from './stage/StepTransition';
 import { LogicGrid } from './logic/LogicGrid';
 import { SymbolBar, SymbolFound } from './symbols/Symbols';
 import { RebusGlyphs } from './RebusGlyphs';
@@ -54,6 +55,7 @@ import { Guess } from './guess/Guess';
 import { Explore } from './explore/Explore';
 import { Toss } from './toss/Toss';
 import { Bins } from './bins/Bins';
+import { Stations } from './stations/Stations';
 import { Wheel } from './wheel/Wheel';
 import { PremiumReward } from './premium/PremiumReward';
 import { Melody } from './melody/Melody';
@@ -82,6 +84,8 @@ export function Adventure({ block, calendarId, preview }: Props) {
   /** Klarade utmaningar man återvänder till: välj Fortsätt, Visa lösningen eller Spela igen. */
   const [mode, setMode] = useState<RevisitMode | 'play'>('play');
   const [replays, setReplays] = useState(0);
+  /** Pågående helskärmsövergång (step.exit): ligger kvar medan steget byts under den. */
+  const [shift, setShift] = useState<{ kind: ExitKind; from: string; advance: () => void } | null>(null);
   const [praise, setPraise] = useState(false);
   /**
    * Steget som just löstes (under det här besöket). Steget byggs om när det byter läge (t.ex. Spela igen → Lösningen
@@ -197,7 +201,12 @@ export function Adventure({ block, calendarId, preview }: Props) {
   const revisiting = mode !== 'play' && step.done && replayable(step);
   /** I övningsläget visas steget som olöst; ett rätt svar ändrar ingenting på servern. */
   const shown = revisiting && mode === 'replay' ? asUnsolved(step) : step;
-  const continueOn = () => go(Math.min(index + 1, view.steps.length - 1));
+  /** Går vidare från steget; med step.exit körs helskärmsövergången först och steget byts när skärmen är täckt. */
+  const leave = (advance: () => void) => {
+    if (!step.exit) return advance();
+    setShift({ kind: step.exit, from: step.id, advance });
+  };
+  const continueOn = () => leave(() => go(Math.min(index + 1, view.steps.length - 1)));
   const stepAct: typeof act = revisiting
     ? async (a, opts) => {
         const ok = await act(a, opts);
@@ -259,6 +268,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
       <Scene key={portal ? `portal-${step.id}` : 'scen'} scene={step.scene} mediaId={step.backdropMediaId ?? step.mediaId} awaken={step.kind === 'story' ? step.awaken : null} frost={step.kind === 'story' ? step.frost : null} cues={cues} />
       {gateFrom && <GateOpening key={`port-${step.id}`} src={mediaUrl(gateFrom)} />}
       {haunted && <Haunting />}
+      {shift && <StepTransition kind={shift.kind} onSwap={shift.advance} onDone={() => setShift(null)} />}
       {trolltider && <Snowfall count={46} />}
       {step.kind === 'reward' && (variantOf('reward', step.variant, view.theme) === 'hogwarts-card' ? <HogwartsCardSky key={step.id} /> : step.variant !== 'premium' && step.confetti !== false && <Confetti key={step.id} />)}
       {showtime && index > 0 && <TyreWipe key={`wipe-${step.id}`} />}
@@ -278,7 +288,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
           <MaterializeFigure key={`figur-${step.id}`} src={mediaUrl(step.figureMediaId)} style={arrivalStyle} pulses={vanish ? undefined : effectPulses(arrival ?? '')} seconds={effectSeconds(arrival ?? '') ?? 2.8} leaving={vanish} />
         ) : step.figureMediaId && portal ? (
           <img key={`portal-${step.id}`} className="scene__figure scene__figure--portal" src={mediaUrl(step.figureMediaId)} alt="" />
-        ) : step.figureMediaId && ((step.kind === 'puzzle' && variantOf('puzzle', step.variant, view.theme) === 'house') || (step.kind === 'map' && variantOf('map', step.variant, view.theme) === 'route')) ? null : step.figureMediaId && !(step.kind === 'reward' && step.cast?.length) ? (
+        ) : step.figureMediaId && ((step.kind === 'puzzle' && variantOf('puzzle', step.variant, view.theme) === 'house') || (step.kind === 'map' && variantOf('map', step.variant, view.theme) === 'route') || (step.kind === 'sequence' && variantOf('sequence', step.variant, view.theme) === 'dance')) ? null : step.figureMediaId && !(step.kind === 'reward' && step.cast?.length) ? (
           <img key={`figur-${step.id}`} className={`scene__figure scene__figure--${step.kind}`} src={mediaUrl(step.figureMediaId)} alt="" />
         ) : showtime ? (
           (step.kind === 'story' || step.kind === 'score' || step.kind === 'gift') && <Duo speaker={step.speaker} small={step.kind !== 'story'} />
@@ -329,19 +339,20 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'memory' && <Memory step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('memory', step.id)} />}
               {step.kind === 'quiz' && view.quiz && <Quiz step={step} theme={quizTheme(variantOf('quiz', step.variant, view.theme) === 'albert' ? 'albert' : view.theme === 'albert' ? 'standard' : view.theme)} quiz={view.quiz} busy={busy} act={act} onDone={() => go(view.current)} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} />}
               {step.kind === 'score' && <Score step={step} busy={busy} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} onRetry={() => void act({ type: 'retry', stepId: step.id })} />}
-              {step.kind === 'sequence' && <Sequence step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} />}
+              {step.kind === 'sequence' && <Sequence step={shown} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} dance={variantOf('sequence', step.variant, view.theme) === 'dance'} />}
               {step.kind === 'choice' && <Choice step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'guess' && <Guess step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'find' && <Find step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'explore' && <Explore player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} step={step}busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'toss' && <Toss step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'wheel' && <Wheel step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
+              {step.kind === 'stations' && <Stations step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : leave(() => void act({ type: 'next', stepId: step.id })))} />}
               {step.kind === 'bins' && <Bins step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'melody' && <Melody step={step} busy={busy} act={act} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'recap' && <Recap key={step.id} step={step} busy={busy} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={async () => (last ? act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'story' && step.house && view.house !== undefined && <HouseBadge house={view.house} />}
-              {step.kind === 'story' && <Story step={step} narrate={materialize && step.narratorVoice && !step.cast?.length ? (effectSeconds(arrival ?? '') ?? 2.8) * 1000 : null} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'story' && <Story step={step} narrate={materialize && step.narratorVoice && !step.cast?.length ? (effectSeconds(arrival ?? '') ?? 2.8) * 1000 : null} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : shift && shift.from !== step.id ? SHIFT_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} tv={variantOf('video', step.variant, view.theme) === 'tv'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} floorplan={variantOf('logic', step.variant, view.theme) === 'floorplan'} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} solvedNow={solvedNow === step.id} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
@@ -478,6 +489,8 @@ function GateOpening({ src }: { src: string }) {
 
 /** Ingången portal: rutan kommer efter kameraåkningen och en stunds tittande (samma tid som is-after-portal i adventure.css). */
 const PORTAL_MS = 5200;
+/** Efter en helskärmsövergång börjar det nya stegets samtal när bilden har trätt fram. */
+const SHIFT_MS = 2800;
 /** Ingången gate: samtalet börjar när porten har glidit isär (samma tid som is-after-gate i adventure.css). */
 const GATE_MS = 3600;
 
@@ -609,7 +622,10 @@ function RebusStep({ step, practice, busy, act, onNext, storageKey }: { step: Ad
   return (
     <>
       <StepTitle text={step.title} />
-      <Paragraphs text={step.text} />
+      {/* Berättarröst (narratorVoice): texten läses upp; tystnar när man börjat lösa. */}
+      <StepSpeech step={step} text={step.text} revisit={!!step.done} quiet={wrong > 0 || parts.some((p) => !!p.letter)}>
+        <Paragraphs text={step.text} />
+      </StepSpeech>
       {!!step.glyphs?.length && <RebusGlyphs glyphs={step.glyphs} />}
       {parts.length > 0 && (
         <ol className="clues">
@@ -725,7 +741,8 @@ function Clue({ part, number, check, fill }: { part: NonNullable<AdventureStepVi
 function Reward({ step, art, onRedeem, next, player = 'Du', playerAvatar }: { step: AdventureStepView; art?: ReactNode; onRedeem: (v: boolean) => Promise<void>; next: (() => void) | null; player?: string; playerAvatar?: string }) {
   const [redeemed, setRedeemed] = useState(!!step.redeemed);
   /** Belöning med figurer (cast): texten spelas som dialog, och knappen vidare visas när dialogen är klar. */
-  const talk = step.kind === 'reward' && !!step.cast?.length;
+  // Med premium.reveal tillhör casten paketöppningens repliker: kortets text visas då som vanlig text.
+  const talk = step.kind === 'reward' && !!step.cast?.length && !step.premium?.reveal;
   const [talked, setTalked] = useState(!talk || !!step.done);
   const [error, setError] = useState<string | null>(null);
   /** Julklappsrutan visas bara när den har innehåll; då flyttar presentbilden in i rutan. */
@@ -753,6 +770,7 @@ function Reward({ step, art, onRedeem, next, player = 'Du', playerAvatar }: { st
       <article className={`voucher ${art ? 'voucher--art' : ''} ${redeemed ? 'is-redeemed' : ''}`}>
         {art}
         {step.giftMediaId && !gift && !step.greeting ? <img className="voucher__image" src={mediaUrl(step.giftMediaId)} alt="" /> : null}
+        {step.premium?.reveal && step.cast?.[0]?.mediaId && <img className="pv-face" src={mediaUrl(step.cast[0].mediaId)} alt={step.cast[0].name} />}
         {step.kicker && <span className="voucher__kicker"><KickerText text={step.kicker} /></span>}
         <StepTitle text={step.title} />
         {/* Belöning med dialog: figuren (t.ex. en gåva) står i kortet, så att den syns medan dialogen spelas. */}

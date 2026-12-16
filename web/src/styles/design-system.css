@@ -996,12 +996,16 @@
     width: min(100%, 17em);
   }
 }
-/* Samtalets figurrad: namn bryts aldrig mitt i ord; bilderna krymper i stället när figurerna är många. */
+/* Samtalets figurrad: namn bryts aldrig mitt i ord. Alla porträtt är lika stora oavsett namnets längd; ryms inte
+   figurerna bredvid varandra bryts raden. */
 .adventure .ds-conversation {
   grid-template-columns: minmax(0, 1fr);
 }
+.adventure .ds-conversation__cast {
+  flex-wrap: wrap;
+}
 .adventure .ds-conversation__cast > .ds-avatar {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 .adventure .ds-conversation__cast .ds-avatar figcaption {
   overflow-wrap: normal;

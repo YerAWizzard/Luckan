@@ -23,7 +23,7 @@ Gäller före planeringen i `lucka-18.md`. Byggklart: steg, moduler, repliker, l
 
 ## Steg
 ### 1 `ljudet` story/`materialize` – "Det där ljudet igen"
-Samma figurbild av TARDIS som lucka 6. Knapp **Öppna dörren**. Nej-knapp (`declineButton`) **Göm dig bakom soffan**, `declineText`: *Snow är redan där. Hon har hört det här ljudet förut.*
+Samma figurbild av TARDIS som lucka 6. Knapp **Öppna dörren**. Nej-knapp (`declineButton`) **Göm dig bakom soffan**, `declineText`: *Snow är redan där. Han har hört det här ljudet förut.*
 > Fredagskväll i Mölndal. Något väser och brummar mitt i vardagsrummet.
 > En blå låda som absolut inte får plats. Den får plats.
 
@@ -71,8 +71,8 @@ Bild: korallinteriören (Cardiff). `leaveSound: tardis-avfard`. Läckan har töm
 `decoys`: `En banan` *Doktorn: Den är till senare.* · `En fluga` *Doktorn: Vems är den där? Ingen svarar.*
 `lights`: konsolens lampor tänds ett i taget. `found`: *TARDIS lyser igen och kränger iväg.* Knapp **Hur lång tid tar det?**
 
-### 6 `film` video – "Hur ser jag ut?"
-YouTube `YtesZDblpgA` (officiella Doctor Who, The Christmas Invasion, 4:21): `clipEnd` 120, `clipFade` 3, `fit`. Text: *Doktorn: Två minuter. Eller fyrahundra år. Titta här så vet du vem du åker med. Min första jul i den här kroppen.* Knapp **Vi har landat. Ungefär.**
+### 6 `film` video – "Min första jul"
+YouTube `WGe4JDbAfEk` (officiella Doctor Who, Attack of the Killer Christmas Trees!, The Christmas Invasion, 2:21): `clipEnd` 140, `clipFade` 3, `fit`. Text: *Doktorn: Två minuter. Eller fyrahundra år. Titta här så vet du vem du åker med. Min första jul i den här kroppen.* Knapp **Vi har landat. Ungefär.**
 
 ### 7 `jinglaria` conversation med `stage` – "Hoppköping"
 Bild: färgglad snöby. Musik `merry-christmas`. `stage`: tre invånare i bakgrunden med `idle: hop` (placeholder tills bilder finns). Cast Doktorn, {namn}, Borgmästare Bumla (appear). Knapp **Fråga ut byn**
@@ -166,7 +166,7 @@ Bild: upplyst julby. Musik `sv-jul-igen`. `stage`: ljus tänds (`lightsShow` på
 
 ### 15 `avskedet` conversation – "Samma kväll, fyra minuter senare"
 Bild: vardagsrummet/vinterkväll hemma. Cast Doktorn, {namn}. Knapp **Öppna handen**. Nej-knapp **Följ med en sväng till**, `declineText`:
-> Doktorn: I kväll? Snow har redan satt sig i förarsätet, och hon ser ut att bitas.
+> Doktorn: I kväll? Snow har redan satt sig i förarsätet, och han ser ut att bitas.
 
 Replikerna:
 > TARDIS landar. Snow har tagit din plats i soffan. [ljud: tardis-materialisering]

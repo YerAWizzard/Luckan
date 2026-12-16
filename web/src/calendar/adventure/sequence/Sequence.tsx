@@ -11,6 +11,7 @@ import { StepSpeech } from '../StepSpeech';
 import { useSpeaker } from '../speak';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
+import { DanceFloor, PAD_TEMPO } from './DanceFloor';
 import './pads.css';
 
 /** Reglagens färger (temat kan byta dem via --seq-c-<n> i CSS) och toner: en pentatonisk skala, låter alltid fint ihop. */
@@ -18,8 +19,6 @@ const COLORS = ['#7fe3ff', '#3d7bff', '#f2c25b', '#f4f8ff', '#b48cff', '#5fe0b0'
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 /** Uppspelningens takt per omgång (ms per ton): snabbare för varje omgång. */
 const TEMPO = [650, 540, 440, 380, 340];
-/** Takt för ljudreglage (toneStyle ljud): långsam och jämn, så att effekterna inte överlappar varandra. */
-const PAD_TEMPO = 1500;
 /** Paus efter var tredje ton i uppspelningen (ms). */
 const GROUP_PAUSE = 550;
 /** Längre följder än så delas i delar om högst PART toner: lyssna och upprepa del för del (svaret är detsamma). */
@@ -113,7 +112,14 @@ const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
  * skickas svaret till servern och stegets doneAudioId (t.ex. den återskapade sången) börjar spelas.
  * Temat styr utseendet (t.ex. TARDIS-konsolen i tardis.css); layouten är gemensam.
  */
-export function Sequence({ step, busy, act, onNext, last }: { step: AdventureStepView; busy: boolean; act: Act; onNext: () => void; last: boolean }) {
+/** Vyn väljs av vyvarianten: dance = dansgolvet (DanceFloor), annars reglage och toner som förut. */
+export function Sequence({ dance, ...props }: SequenceProps & { dance?: boolean }) {
+  return dance ? <DanceFloor {...props} /> : <ToneSequence {...props} />;
+}
+
+type SequenceProps = { step: AdventureStepView; busy: boolean; act: Act; onNext: () => void; last: boolean };
+
+function ToneSequence({ step, busy, act, onNext, last }: SequenceProps) {
   const reduced = usePrefersReducedMotion();
   const sequences = step.sequences ?? [];
   const style = step.toneStyle ?? 'sonic';

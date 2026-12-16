@@ -106,6 +106,9 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'lu-sankta-lucia': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
   'lu-sankta-lucia-mjuk': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
   'sv-jul-igen': { title: 'Nu är det jul igen och Anders Perssons stuga (78-varvare)', author: 'Farbror Sven Olof med pianoackompanjemang, Svenskt visarkiv/Musikverket', source: 'https://commons.wikimedia.org/wiki/File:Nu_är_det_jul_igen_-_Anders_Perssons_stuga_-_SMV_-_MM78_1946A.wav', license: 'CC0' },
+  'cc-marley': { title: 'Spy Glass', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'cc-coverley': { title: 'Sir Roger de Coverley (London Dance Orchestra, Columbia, 1924)', author: 'London Dance Orchestra, Internet Archive (78-varvare)', source: 'https://archive.org/details/78_sir-roger-de-coverley_london-dance-orchestra', license: 'Public domain' },
+  'cc-holly': { title: 'The Holly and the Ivy', author: 'Pub Domain (Internet Archive)', source: 'https://archive.org/details/PubDomainTheHollyandtheIvy', license: 'CC BY 2.5', licenseUrl: 'https://creativecommons.org/licenses/by/2.5/' },
   'sv-juldagsmorgon': { title: 'När juldagsmorgon glimmar (78-varvare)', author: 'Polyphon-kvartetten, Svenskt visarkiv/Musikverket', source: 'https://commons.wikimedia.org/wiki/File:När_juldagsmorgon_glimmar_-_SMV_-_78F_0227B.wav', license: 'CC0' },
 };
 
@@ -493,6 +496,6 @@ function libraryCredits(step: AdventureStepView, theme: AdventureTheme): Credit[
   return [...out.values()];
 }
 function kattjulCredits(step: AdventureStepView): Credit[] {
-  const ids = [step.mediaId, step.backdropMediaId, step.giftMediaId, ...(step.stage?.effects ?? []).map((e) => e.mediaId), ...(step.stage?.actors ?? []).map((a) => a.mediaId), ...(step.people ?? []).map((p) => p.mediaId), step.kind === 'quiz' ? 'Kj14PMaja' : null];
+  const ids = [step.mediaId, step.backdropMediaId, step.endMediaId, step.giftMediaId, ...(step.stage?.effects ?? []).map((e) => e.mediaId), ...(step.stage?.actors ?? []).map((a) => a.mediaId), ...(step.people ?? []).map((p) => p.mediaId), step.kind === 'quiz' ? 'Kj14PMaja' : null];
   return [...new Set(ids.flatMap((id) => (id && KJ_MEDIA[id]) || []))].concat(LU_FONT);
 }

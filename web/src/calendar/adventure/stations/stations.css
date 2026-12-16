@@ -1,0 +1,333 @@
+/* Handgrepp (stegtypen stations, Stations.tsx): små fysiska moment på stegets bild. Temat byter färger via
+   --stations-accent, --stations-paper, --stations-ink, --stations-meter och --stations-zone; layouten är gemensam.
+   touch-action: none gäller bara spelytan (.stn-scene.is-touch och sakerna som dras), aldrig resten av sidan. */
+.adventure .adventure__step.adventure__step--stations {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+.stn {
+  display: grid;
+  justify-items: center;
+  gap: var(--step-gap, 20px);
+  width: 100%;
+  margin-top: var(--step-gap, 20px);
+}
+.stn-title,
+.stn-prompt {
+  margin: 0;
+  text-align: center;
+}
+.stn-play {
+  display: grid;
+  justify-items: center;
+  gap: var(--step-gap, 20px);
+  width: 100%;
+}
+.stn-scene {
+  position: relative;
+  width: min(100%, max(280px, calc((100dvh - 34rem) * 1.7778)));
+  aspect-ratio: 16 / 9;
+  margin: var(--step-gap, 20px) auto 0;
+  overflow: hidden;
+  container-type: size;
+  border: 2px solid var(--stations-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: var(--stations-paper, #1c140c);
+  user-select: none;
+}
+.stn .stn-scene {
+  margin-top: 0;
+}
+.stn-scene.is-touch {
+  touch-action: none;
+}
+.stn-bg,
+.stn-done {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* Klarbilden tonas in i takt med momentet. */
+.stn-done {
+  opacity: var(--stn-p, 0);
+  transition: opacity 0.35s ease-out;
+}
+.stn-target {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 46%;
+  aspect-ratio: 4 / 3;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.stn-target img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Saknas bild på målet visas bara en streckad yta (ingen egenritad figur). */
+.stn-target.is-empty {
+  border: 3px dashed color-mix(in srgb, var(--stations-accent, #f0b84e) 70%, transparent);
+  border-radius: 50%;
+}
+.stn-target[data-bump='0'] {
+  animation: stn-plop-a 0.4s ease-out;
+}
+.stn-target[data-bump='1'] {
+  animation: stn-plop-b 0.4s ease-out;
+}
+.stn-tool {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  width: 22%;
+  translate: -50% 0;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.stn-tool img {
+  display: block;
+  width: 100%;
+}
+.stn-tool[data-hit='0'] {
+  animation: stn-hit-a 0.3s ease-out;
+}
+.stn-tool[data-hit='1'] {
+  animation: stn-hit-b 0.3s ease-out;
+}
+/* Sakerna som dras till målet: stora träffytor (minst 64 px). */
+.stn-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ds-space-3, 12px);
+  width: 100%;
+}
+.stn-slot {
+  display: block;
+  /* Fyra i rad ryms alltid (minst 56 px), aldrig 3 + 1. */
+  width: clamp(56px, calc((100% - 3 * var(--ds-space-3, 12px)) / 4), 96px);
+  aspect-ratio: 1;
+}
+.stn-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  border: 2px solid var(--stations-accent, #f0b84e);
+  border-radius: var(--ds-radius-md, 14px);
+  background: color-mix(in srgb, var(--stations-paper, #1c140c) 80%, #fff);
+  color: var(--stations-ink, #fff6e1);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: grab;
+  touch-action: none;
+}
+.stn-item.is-dragging {
+  z-index: 20;
+  cursor: grabbing;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.stn-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.stn-item:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* Mätare (mosningar, varv, borstning): en ren stapel. */
+.stn-meter {
+  position: relative;
+  width: min(100%, 26rem);
+  height: 16px;
+  overflow: visible;
+  /* Ljus kontur och mörk botten, så att mätaren syns på både ljusa och mörka ytor. */
+  border: 2px solid #f6e7bd;
+  border-radius: 999px;
+  background: #2a2016;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.stn-meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe9a8, var(--stations-meter, var(--stations-accent, #f0b84e)));
+  transition: width 0.2s ease-out;
+}
+.stn-meter--labels {
+  margin-bottom: 1.6rem;
+}
+.stn-meter em {
+  position: absolute;
+  top: 100%;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: var(--ds-fs-link, 1rem);
+}
+.stn-meter em:first-of-type {
+  left: 0;
+}
+.stn-meter em:last-of-type {
+  right: 0;
+}
+/* Slev som går runt i grytan: ligger i en bana runt målets mitt (--a sätts av komponenten). */
+.stn-spoon {
+  --a: 0deg;
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: 20%;
+  translate: -50% 0;
+  transform: rotate(var(--a)) translateX(7cqw) rotate(calc(-1 * var(--a)));
+  pointer-events: none;
+}
+.stn-spoon img {
+  display: block;
+  width: 100%;
+}
+/* Timing: saken gungar på målet, visaren går över zonen. */
+.stn-thing {
+  --tilt-max: 9deg;
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: 34%;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--tilt, 0) * var(--tilt-max)));
+  pointer-events: none;
+}
+.stn-thing img {
+  display: block;
+  width: 100%;
+}
+.is-turned .stn-thing {
+  transition: transform 0.9s ease-in-out;
+  transform: translateY(14%) rotate(180deg) scale(0.92);
+}
+.stn-timing {
+  position: relative;
+  width: min(100%, 26rem);
+  height: 22px;
+  border: 2px solid var(--stations-accent, #f0b84e);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stations-paper, #1c140c) 70%, transparent);
+}
+.stn-timing__zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--stations-zone, #5fe0b0);
+  opacity: 0.85;
+}
+.stn-timing__mark {
+  --pos: 50%;
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: var(--pos);
+  width: 6px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.6);
+}
+/* Snön över bilden: en canvas som suddas bort. */
+.stn-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.8s ease-out;
+}
+.stn-cover.is-gone {
+  opacity: 0;
+}
+.stn-scene.is-final {
+  margin-top: var(--step-gap, 20px);
+  margin-bottom: var(--step-gap, 20px);
+}
+/* Fast höjd på repliken så att inget hoppar när den byts. */
+.stn-line {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-height: 5.5rem;
+}
+@keyframes stn-plop-a {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08, 0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes stn-plop-b {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.08, 0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes stn-hit-a {
+  0% {
+    transform: translateY(-22%) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(8%) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+@keyframes stn-hit-b {
+  0% {
+    transform: translateY(-22%) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(8%) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stn-target[data-bump],
+  .stn-tool[data-hit] {
+    animation: none;
+  }
+  .stn-done,
+  .stn-meter > span,
+  .stn-cover,
+  .stn-thing {
+    transition: none;
+  }
+}
+
+/* [scen: tona]: slutbilden slocknar långsamt. */
+.stn-scene.is-final .stn-bg {
+  transition: opacity 5s ease, filter 5s ease;
+}
+.stn-scene.is-final.is-fading .stn-bg {
+  opacity: 0.12;
+  filter: brightness(0.5);
+}

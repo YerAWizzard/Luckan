@@ -32,7 +32,7 @@ export const LUCKA18_DOKTORN: [string, string][] = [
   ["Säg det du. Kände han igen dig?", "[energetic] Säg det du. Kände han igen dig?"],
   ["Sådana är vi. Usla på födelsedagar, bra på att låtsas. Här. Jag har en extra.", "[energetic] Sådana är vi. Usla på födelsedagar, bra på att låtsas. Här. Jag har en extra."],
   ["Merry Christmas! Och hälsa katterna. Nej, vänta, säg inget!", "[energetic] Merry Christmas! Och hälsa katterna. Nej, vänta, säg inget!"],
-  ["I kväll? Snow har redan satt sig i förarsätet, och hon ser ut att bitas.", "[energetic] I kväll? Snow har redan satt sig i förarsätet, och hon ser ut att bitas."],
+  ["I kväll? Snow har redan satt sig i förarsätet, och han ser ut att bitas.", "[energetic] I kväll? Snow har redan satt sig i förarsätet, och han ser ut att bitas."],
   ["Rikta och tänk. Och om det börjar ryka: spring. Allons-y!", "[energetic] Rikta och tänk. Och om det börjar ryka: spring. Allons-y!"],
 ];
 export const LUCKA18_BUMLA: [string, string][] = [

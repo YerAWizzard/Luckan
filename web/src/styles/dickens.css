@@ -219,3 +219,294 @@
 .adventure--dickens .ds-voucher-footer__check {
   color: #f6ecd4;
 }
+
+/* Julklappen. Paket som i lucka 3, 5 och 6, voucher med mörkgrön nederdel som i lucka 15. */
+.adventure--dickens :is(.pv-stage, .pv-unfold),
+body:has(.adventure--dickens) .pv-popup {
+  --pv-red: #6e1426;
+  --pv-green: #14432c;
+  --pv-deep: #0c2a1c;
+  --pv-gold: #d9b25f;
+  --pv-cream: #f3e6c4;
+}
+.adventure--dickens .adventure__step--reward:has(.pv-stage, .pv-unfold) {
+  padding: 0;
+  border: 2px solid #d9b25f;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0, #1d5a3c, #0c2a1c 70%);
+  color: #f3e6c4;
+  box-shadow: 0 0 0 5px #0c2a1c, 0 0 0 6px rgba(217, 178, 95, 0.7), 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+
+/* Paketsidan. */
+.adventure--dickens .pv-stage {
+  gap: 14px;
+  padding: 22px 18px 24px;
+  text-align: center;
+}
+.adventure--dickens .adventure__step .pv-stage h3.pv-heading {
+  margin: 0;
+  padding: 0 0 0.35em;
+  border-bottom: 2px solid #d9b25f;
+  color: #f1d58c;
+}
+.adventure--dickens .pv-lines {
+  width: 100%;
+  min-height: 6.5rem;
+}
+.adventure--dickens .pv-lines .castline {
+  justify-content: center;
+}
+.adventure--dickens .pv-scene {
+  height: clamp(210px, 30dvh, 290px);
+}
+.adventure--dickens .pv-pack .ah-gift {
+  width: min(220px, 56vw, 28dvh);
+  margin: 0 auto;
+}
+.adventure--dickens .ah-gift__box,
+.adventure--dickens .ah-gift__lid,
+.adventure--dickens .ah-gift__flap {
+  background: linear-gradient(160deg, #7a1a2c, #4c0d1a);
+}
+.adventure--dickens .ah-gift__string {
+  background: linear-gradient(90deg, #b8862b, #f6d77a, #b8862b);
+}
+.adventure--dickens .ah-gift__bow i {
+  border-color: #f0c860;
+}
+.adventure--dickens .pv-scene:not(.is-glitter) .pv-sparks {
+  opacity: 0.25;
+}
+.adventure--dickens .pv-scene.is-glitter .pv-sparks span {
+  transform: scale(1.6);
+  box-shadow: 0 0 12px 3px rgba(255, 208, 110, 0.95);
+}
+.adventure--dickens .pv-scene.is-glitter .ah-gift {
+  filter: drop-shadow(0 0 18px rgba(255, 200, 90, 0.95));
+}
+.adventure--dickens .pv-hint {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 700;
+  color: #ffe08a;
+}
+
+/* Avslöjandet. */
+.adventure--dickens .pv-stage:not(.pv-stage--package) .pv-scene {
+  height: clamp(230px, 34dvh, 320px);
+}
+.adventure--dickens .pv-stage--title .pv-pack {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.adventure--dickens .pv-stage :is(.confetti__bit, .confetti__glitter) {
+  background: #e8c36a;
+  box-shadow: 0 0 6px rgba(255, 208, 110, 0.8);
+}
+.adventure--dickens .pv-prize {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: min(100%, 460px);
+  height: fit-content;
+  margin: auto;
+  border: 3px solid #d9b25f;
+  border-radius: 12px;
+  box-shadow: 0 0 28px rgba(255, 200, 90, 0.75);
+  animation: pv-unfold 1.1s ease-out backwards;
+}
+.adventure--dickens .adventure__step .pv-stage--title .pv-reveal {
+  color: #f1d58c;
+}
+
+/* Vouchern: krämfärgat kort med guldram, mörkgrön typografi, bilden överst. */
+.adventure--dickens .pv-unfold {
+  gap: 0;
+}
+.adventure--dickens .pv-unfold .voucher {
+  margin: 10px 10px 0;
+  padding: 18px 18px 16px;
+  border: 0;
+  border-radius: 14px;
+  color: #14432c;
+  background: linear-gradient(160deg, #fbf3dc, #f1e2bb);
+  box-shadow:
+    inset 0 0 0 3px #d9b25f,
+    inset 0 0 0 7px #fbf3dc,
+    inset 0 0 0 8px rgba(20, 67, 44, 0.55);
+}
+.adventure--dickens .pv-unfold .voucher :is(h2, h3, .voucher__kicker, .voucher__subtitle, p) {
+  color: #14432c;
+}
+.adventure--dickens .adventure__step .pv-unfold .voucher h3 {
+  border-bottom-color: #d9b25f;
+}
+.adventure--dickens .pv-unfold .voucher__image {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 10px;
+}
+.adventure--dickens .pv-unfold .voucher__footer {
+  display: inline-block;
+  padding: 0.35rem 1.2rem;
+  border-radius: 999px;
+  background: #14432c;
+  color: #f3e6c4;
+  font-style: normal;
+}
+
+/* Den mörkgröna nederdelen: diskret "Markera som använt" och två lika knappar (bredvid varandra på desktop). */
+.adventure--dickens .pv-unfold .adventure__check {
+  justify-self: center;
+  margin: 12px auto 0;
+  padding: 0.4rem 1rem;
+  border: 0;
+  background: transparent;
+  color: #f3e6c4;
+  box-shadow: none;
+}
+.adventure--dickens .adventure__step .pv-unfold .pv-after {
+  grid-template-columns: minmax(0, 300px);
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 18px 22px;
+}
+.adventure--dickens .adventure__step .pv-unfold .pv-after .ds-actions {
+  display: flex;
+  margin: 0;
+  width: 100%;
+}
+.adventure--dickens .adventure__step .pv-unfold .pv-after .btn {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  border: 2px solid #d9b25f;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.adventure--dickens .adventure__step .pv-unfold .pv-after .btn--primary {
+  background: linear-gradient(#f4d488, #d9b25f);
+  color: #0c2a1c;
+}
+.adventure--dickens .adventure__step .pv-unfold .pv-after .btn--ghost {
+  background: transparent;
+  color: #f3e6c4;
+}
+@media (min-width: 768px) {
+  .adventure--dickens .adventure__step .pv-unfold .pv-after {
+    grid-template-columns: repeat(2, minmax(0, 260px));
+  }
+}
+
+/* Restaurangvalet (godkänt): en ram, typsnitt och knappform. */
+body:has(.adventure--dickens) .pv-popup {
+  outline: 0;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  font-family: 'DI Garamond', Georgia, serif;
+}
+body:has(.adventure--dickens) .pv-popup::before,
+body:has(.adventure--dickens) .pv-popup::after {
+  content: none;
+}
+body:has(.adventure--dickens) .pv-popup--offers .of-kicker {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #6e1426;
+}
+body:has(.adventure--dickens) .pv-popup--offers .of-card__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  border: 2px solid #14432c;
+  border-radius: 999px;
+  color: #14432c;
+  text-decoration: none;
+}
+.adventure--dickens .pv-unfold .voucher p.voucher__footer {
+  color: #fbf3dc;
+}
+.adventure--dickens .pv-unfold .voucher__image {
+  display: block;
+  max-width: 480px;
+  max-height: none;
+  margin-inline: auto;
+}
+
+/* Paketsidan, kompakt: Scrooge överlämnar presenten. Ljus text direkt mot det gröna. */
+.adventure--dickens .adventure__step .pv-stage--panel {
+  gap: 8px;
+  padding: 16px 16px 18px;
+}
+.adventure--dickens .pv-host,
+.adventure--dickens .pv-face {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #d9b25f;
+  box-shadow: 0 0 0 3px #0c2a1c, 0 0 0 4px rgba(217, 178, 95, 0.8), 0 0 18px rgba(255, 200, 90, 0.45);
+}
+.adventure--dickens .pv-host {
+  width: 92px;
+  height: 92px;
+  margin: 2px auto 0;
+}
+.adventure--dickens .pv-face {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: -46px auto 6px;
+}
+.adventure--dickens .adventure__step .pv-stage .pv-lines {
+  min-height: 4.6rem;
+}
+.adventure--dickens .adventure__step .pv-stage .castline__portrait {
+  display: none;
+}
+.adventure--dickens .adventure__step .pv-stage .ds-dialog {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fbf3dc;
+  text-align: center;
+}
+.adventure--dickens .adventure__step .pv-stage .ds-dialog :is(.ds-dialog__speaker, span, p, em) {
+  color: inherit;
+}
+.adventure--dickens .adventure__step .pv-stage .ds-dialog .ds-dialog__speaker {
+  color: #f1d58c;
+}
+.adventure--dickens .pv-stage--panel.pv-stage--package .pv-scene {
+  height: clamp(200px, 31dvh, 290px);
+}
+.adventure--dickens .pv-stage--panel .pv-pack .ah-gift {
+  width: min(250px, 62vw, 29dvh);
+  filter: drop-shadow(0 0 10px rgba(255, 205, 100, 0.5));
+}
+.adventure--dickens .pv-stage--panel .pv-scene.is-glitter .ah-gift {
+  filter: drop-shadow(0 0 20px rgba(255, 205, 100, 0.95));
+}
+.adventure--dickens .adventure__step .pv-stage .btn--primary {
+  width: min(100%, 300px);
+  min-height: 48px;
+  border: 2px solid #f6d77a;
+  border-radius: 999px;
+  background: linear-gradient(#f4d488, #d9b25f);
+  color: #0c2a1c;
+}

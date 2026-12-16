@@ -56,6 +56,8 @@ function actionsFor(data: AdventureData, step: Step, s: Record<string, unknown>)
       return [...(s.places as number[]).map((index) => ({ type: 'part' as const, stepId: id, index, answer: String(index) })), ...(s.final === null ? [] : [{ type: 'part' as const, stepId: id, index: 10, answer: String(s.final) }]), { type: 'next' as const, stepId: id }];
     case 'toss':
       return [...(s.throws as number[]).map((power, index) => ({ type: 'part' as const, stepId: id, index, answer: String(power) })), { type: 'next' as const, stepId: id }];
+    case 'stations':
+      return [...(s.answers as string[]).map((answer, index) => ({ type: 'part' as const, stepId: id, index, answer })), { type: 'next' as const, stepId: id }];
     case 'wheel':
       return [{ type: 'part' as const, stepId: id, index: s.segment as number, answer: '' }, { type: 'next' as const, stepId: id }];
     case 'bins':

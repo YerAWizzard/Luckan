@@ -11,7 +11,7 @@ import { SUB, Subtitle } from './subtitle';
 const PLAYER = '{namn}';
 const named = (text: string, player: string) => text.replaceAll(PLAYER, player);
 
-type Cue = { name: string; loop: boolean; together: boolean };
+type Cue = { name: string; loop: boolean; together: boolean; background?: boolean };
 type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string; portrait?: string; swell?: 'fram' | 'stig' | 'svag' | 'tyst'; scene: string[]; hold: number; show?: number; sub?: string };
 /**
  * [bild: id] visar en bild ur biblioteket med repliken; [musik: fram] låter musiken ta plats (ingen sänkning) under
@@ -22,7 +22,7 @@ type Line = { speaker: string | null; text: string; cues: Cue[]; image?: string;
 /** [visa: n]: repliken visas n sekunder (i stället för beräknad lästid) innan nästa kommer. */
 const TAG = /\s*\[(bild|porträtt|musik|scen|vänta|visa):\s*([A-Za-z0-9_.-]+)\]\s*$/;
 /** Ljudeffekt när repliken visas: [ljud: namn] sist i stycket (namn ur ljudbiblioteket, EFFECTS). */
-const CUE = /\s*\[ljud:\s*([a-z0-9-]+)(\s*,\s*upprepa)?(\s*,\s*samtidigt)?\]\s*$/;
+const CUE = /\s*\[ljud:\s*([a-z0-9-]+)(\s*,\s*upprepa)?(\s*,\s*samtidigt)?(\s*,\s*bakgrund)?\]\s*$/;
 
 /** Lästakt: 1,35 s grundtid plus ca 25 tecken per sekund, minst 2 s per replik. */
 const readingTime = (text: string) => Math.max(2025, 1350 + text.length * 40.5);
@@ -63,7 +63,7 @@ function parse(text: string, names: string[]): Line[] {
           sub = u[1];
           p = p.replace(SUB, '');
         } else if (c) {
-          cues.unshift({ name: c[1], loop: !!c[2], together: !!c[3] });
+          cues.unshift({ name: c[1], loop: !!c[2], together: !!c[3], background: !!c[4] });
           p = p.replace(CUE, '');
         } else if (t) {
           if (t[1] === 'bild') image = t[2];
@@ -154,7 +154,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
             looping.current = a;
             return;
           }
-          playing.push(effectEnded(a));
+          // ", bakgrund": stämningsljud som får klinga under dialogen; nästa replik väntar inte på det.
+          if (!c.background) playing.push(effectEnded(a));
         }
         await Promise.all(playing);
       })();
@@ -279,7 +280,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
               {l.sub && <Subtitle text={named(l.sub, player)} />}
               {picture(l, i)}
             </Dialog>
-          ) : (
+          ) : !l.text.trim() && !l.image ? null : (
+            // Ett stycke som bara består av taggar ([scen:], [ljud:], [vänta:]) får ingen tom berättarruta; taggarna fungerar som vanligt.
             <div key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} className="ds-line ds-line--narration">
               {named(l.text, player)}
               {picture(l, i)}

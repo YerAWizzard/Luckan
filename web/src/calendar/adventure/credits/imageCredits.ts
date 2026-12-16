@@ -28,6 +28,7 @@ export const IMAGE_CREDITS: Record<string, [string, string, string, string]> = {
   Dw18Byfolk: ["Palmer Cox, Brownies at Home - Twelve Vignettes, c. 1893, NGA 56973", "Palmer Cox (National Gallery of Art)", "CC0", "https://commons.wikimedia.org/wiki/File:Palmer_Cox,_Brownies_at_Home_-_Twelve_Vignettes,_c._1893,_NGA_56973.jpg"],
   Dw18Byn: ["A village of small houses only - panoramio", "patano", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:A_village_of_small_houses_only_-_panoramio.jpg"],
   Dw18DoktornPortratt: ["Porträtt: Doktorn (David Tennant)", "Super Festivals from Ft. Lauderdale, USA", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:David_Tennant_(48602081577).jpg"],
+  Dw18DoktornTionde: ["Porträtt: Tionde doktorn (David Tennant)", "BBC", "Upphovsrättsskyddad, endast privat bruk", "https://en.wikipedia.org/wiki/File:Tenth_Doctor_(Doctor_Who).jpg"],
   Dw18Fluga: ["Bow tie", "David Ring", "CC0", "https://commons.wikimedia.org/wiki/File:Bow_tie.jpg"],
   Dw18Glasogon: ["Reading-Glasses", "Evan-Amos", "Public domain", "https://commons.wikimedia.org/wiki/File:Reading-Glasses.jpg"],
   Dw18Hemma: ["Christmas room in Sweden", "Rose Abrams", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Christmas_room_in_Sweden.jpg"],

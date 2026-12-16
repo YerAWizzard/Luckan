@@ -6,7 +6,7 @@ Tillfälliga engelska Piper-röster (offline, 0 credits) för en luckas repliker
   ... --narrator <modell>[:halvtoner]   (valfritt, t.ex. sv_SE-nst-medium) läser också in berättartext i steg med narratorVoice: true
   (stycken utan "Namn:" i story/explore/find/puzzle, samt find intro/found/hint, puzzle text, explore found/slutfrågans svar/ledtrådar;
   choice text och svar utan "Namn:", logic text, guess text/svar/found,
-  text och found i bins/sequence/quiz/map/melody/toss/video, lines i sequence, wrongLines i bins/melody, wrongText i sequence utan lines.wrong och toss lines).
+  text och found i bins/sequence/quiz/map/melody/toss/video/stations, lines i sequence, wrongLines i bins/melody, wrongText i sequence utan lines.wrong och toss lines).
 
 Modellen är filnamnet utan .onnx i <piper>/model/. Bara namngivna figurer läses in (svenska repliker rörs inte).
 Befintliga ljudfiler skrivs aldrig över. index.json uppdateras efter varje figur.
@@ -103,9 +103,9 @@ def narrator_texts(door):
                 for c in s.get("cases") or []:
                     whole(c.get("reply"))
                 para(s.get("found"))
-            elif kind in ("bins", "sequence", "quiz", "map", "melody", "toss", "video"):
+            elif kind in ("bins", "sequence", "quiz", "map", "melody", "toss", "video", "stations"):
                 para(s.get("text"))
-                if kind in ("bins", "map", "melody") or (kind == "toss" and not (s.get("afterDialog") or "").strip()):
+                if kind in ("bins", "map", "melody") or kind in ("toss", "stations", "sequence") and not (s.get("afterDialog") or "").strip():
                     para(s.get("found"))
                 # Reaktionerna slås upp med hela raden (useSpeaker); rader med "Namn:" i casten läses inte av berättaren.
                 says = lambda t: out.extend(x for x in [(t or "").strip()] if x and narrator_lines(x, names))
@@ -115,8 +115,17 @@ def narrator_texts(door):
                     says(s.get("wrongText"))
                 if kind == "sequence":
                     ln = s.get("lines") or {}
-                    for t in [ln.get("intro"), *(ln.get("rounds") or []), ln.get("wrong"), ln.get("done")]:
+                    for t in [ln.get("intro"), *(ln.get("rounds") or []), ln.get("wrong"), *(ln.get("wrongs") or []), ln.get("done")]:
                         says(t)
+                if kind in ("sequence", "stations") and (s.get("afterDialog") or "").strip():
+                    after = [c.get("name", "") for c in s.get("afterCast") or []]
+                    out.extend(narrator_lines(s.get("afterDialog"), after))
+                if kind == "stations":
+                    # Handgrepp: lines.start/done/misses och sakernas line är repliker "Namn: text" (figurerna läses in av walk ovan); rader utan känd talare läses av berättaren.
+                    for st in s.get("stations") or []:
+                        ln = st.get("lines") or {}
+                        for t in [ln.get("start"), ln.get("done"), *(ln.get("misses") or []), *[it.get("line") for it in st.get("items") or []]]:
+                            says(t)
                 if kind == "toss":
                     for group in ("short", "hit", "long"):
                         for t in (s.get("lines") or {}).get(group) or []:

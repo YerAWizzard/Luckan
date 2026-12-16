@@ -51,6 +51,8 @@ Huvudagenten går igenom listan och rättar själv **innan** en lucka lämnas ti
 Huvudagenten ansvarar för all teknisk testning. Användaren gör bara den kreativa slutgranskningen (upplevelse, berättelse, design) och ska aldrig få en lucka med otestad teknik. Det som inte går att verifiera, till exempel hur ett ljud låter, redovisas öppet. Inga gigantiska tester, upprepade regressioner eller nya ramverk.
 
 ## Flöde per lucka
+**Återanvändning före nyutveckling (användaren 2026-12-16, permanent):** börja i `docs/MODULES.md`. Befintliga spel, komponenter, animationer och moduler väljs alltid först, och de konfigureras i stället för att byggas om. Variationen kommer från tema, bilder, musik, dialog och innehåll. En ny spelmodul är ett undantag som ska motiveras med ett betydande värde för berättelsen. Majoriteten av aktiviteterna i varje lucka återanvänder befintliga moduler. Vi lägger för mycket tid på nyutveckling per lucka.
+
 Tabellen gäller båda faserna. I version 2 börjar arbetet vid `bygg`.
 | Status | Vem | Klart när |
 |---|---|---|
@@ -85,6 +87,7 @@ Följ "Stående godkännande för material" i `CLAUDE.md`: privat, lösenordssky
 Huvudagenten och alla subagenter: befintligt material först, högst två sökrundor och 3 minuter per resurs, timeout 30–60 s på externa kommandon, byt källa när en tjänst är långsam, sluta när något är tillräckligt bra och upprepa aldrig misslyckade sökningar. Saknas en mindre viktig resurs används en tydligt markerad platshållare och produktionen fortsätter. Mer tid bara som ett medvetet beslut för särskilt viktiga bilder. Fullständiga regler: `CLAUDE.md`, "Effektiv research".
 
 ## Dialoger och röster
+- **Snow (användarens katt) är en hankatt (användaren 2026-12-16):** han, honom, hans; på engelska he, him, his. Kontrollera berättartexter, dialoger, undertexter och voicelines.
 - **Opus skriver dialogerna.** De för berättelsen framåt och beskriver inte bara det som redan syns. Språk, humor och ton anpassas efter figuren. Alla scener behöver inte dialog.
 - **Färdiga röstfiler behålls alltid.** Piper används bara till nya repliker som saknar ljudfil. Befintliga inspelningar raderas eller ersätts aldrig av tillfälliga röster.
 - **Version 1:** Piper, samma tillfälliga röst per figur genom hela luckan. Skriv i kortet vilken röst varje figur har. Passar ingen röst figurens språk visas bara text.
@@ -112,3 +115,11 @@ Huvudagenten bestämmer själv om berättelse, moment, media, ordning och rättn
 
 ## Om sessionen tar slut
 Statusraden och kortet uppdateras vid varje statusbyte, inte i slutet. Nästa session läser `PRODUKTION-BACKLOG.md`, öppnar kortet för den lucka som inte är `klar` och fortsätter från raden **Nästa steg**.
+
+## Presentupplevelsen: godkända referenser (användaren 2026-12-16, permanent)
+- Paketöppningar utgår från lucka 3, 5 och 6 (tematisk panel över bakgrunden, rubrik, stort klickbart paket, tydlig uppmaning).
+- Vouchers utgår från lucka 5 och 15 (befintlig gemensam voucherkomponent, bilden överst, en ram, kompakt nederdel).
+- Julkort utgår från Mr Bean (lucka 8) och Krampus (lucka 12).
+- Tematiska speciallösningar, som Hogwartsbrevet i lucka 11, är tillåtna när berättelsen motiverar det.
+- Återanvänd befintliga komponenter och anpassa temat. Uppfinn inte en ny presentation för varje lucka.
+- Visual QA jämför resultatet visuellt med respektive referens.

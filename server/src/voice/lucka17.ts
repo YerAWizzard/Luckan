@@ -1,17 +1,135 @@
 /**
- * Lucka 17 (A Christmas Carol): prioriterade repliker exakt som i data/lucka17-christmascarol.json (visad text utan [undertext]),
- * med känslotaggar för eleven_v3. FÖRBEREDD, INGET GENERERAT: ingen karaktär i characters.ts pekar hit ännu och inga röster har
- * skapats (0 ElevenLabs-credits). Prioritet: 1) Scrooge "Bah! Humbug!", 2) Marley "I wear the chain …", 3) Scrooge "I will honour …",
- * 4) Scrooge "What's to-day …", 5) Tiny Tim. Engelska repliker, svensk undertext visas i luckan.
+ * Lucka 17 (A Christmas Carol): alla repliker (visad text utan taggar) och det som skickas till eleven_v3.
+ * Scrooge går från grinig via rädd till varm och överlycklig. Berättaren är samma svenska röst som lucka 16.
  */
+export const LUCKA17_BERATTARE: [string, string][] = [
+  ["Scrooge gjorde sig snabbt i ordning och skyndade ut på Londons snöiga gator. Där mötte han en ung pojke.", "[warm] Scrooge gjorde sig snabbt i ordning och skyndade ut på Londons snöiga gator. Där mötte han en ung pojke."],
+  ["Efter ett helt liv av sparsamhet har Scrooge äntligen förstått värdet av att njuta av livet. Nu bjuder han på en elegant afternoon tea för två, med godsaker, nybakade scones och en stund av vardagslyx.", "[warm] Efter ett helt liv av sparsamhet har Scrooge äntligen förstått värdet av att njuta av livet. Nu bjuder han på en elegant afternoon tea för två, med godsaker, nybakade scones och en stund av vardagslyx."],
+  ["Det fanns en man i London som avskydde julen mer än någon annan. Han hette Ebenezer Scrooge. Och det enda han tyckte mindre om än julen … var att spendera pengar.", "[warm] [storytelling] Det fanns en man i London som avskydde julen mer än någon annan. Han hette Ebenezer Scrooge. Och det enda han tyckte mindre om än julen … [pause] var att spendera pengar."],
+  ["Hemma åt Scrooge sin kvällsgröt. Vid en mycket liten brasa.", "[dry] [storytelling] Hemma åt Scrooge sin kvällsgröt. Vid en mycket liten brasa."],
+  ["För första gången på många år gick Scrooge genom Londons gator med ett leende.", "[warm] [storytelling] För första gången på många år gick Scrooge genom Londons gator med ett leende."],
+  ["Och så blev Ebenezer Scrooge, till hela Londons stora förvåning, en av de allra bästa på att fira jul.", "[warm] [smiling] Och så blev Ebenezer Scrooge, till hela Londons stora förvåning, en av de allra bästa på att fira jul."],
+];
+export const LUCKA17_BOB: [string, string][] = [
+  ["A wonderful dinner, my dear. A merry Christmas to us all!", "[warm] [heartfelt] A wonderful dinner, my dear. A merry Christmas to us all!"],
+  ["Mr Scrooge, might I put another piece of coal on the fire?", "[gentle] Mr Scrooge, might I put another piece of coal on the fire?"],
+  ["It's Thursday, sir.", "[gentle] It's Thursday, sir."],
+  ["… Merry Christmas, Mr Scrooge.", "[gentle] … Merry Christmas, Mr Scrooge."],
+  ["Then we'll need a little help.", "[gentle] Then we'll need a little help."],
+  ["Gently now …", "[gentle] Gently now …"],
+  ["What a splendid Christmas dinner!", "[gentle] What a splendid Christmas dinner!"],
+  ["Steady … steady …", "[gentle] Steady … steady …"],
+  ["Good morning, Mr Scrooge. I'm terribly sorry I'm late, sir.", "[nervous] Good morning, Mr Scrooge. I'm terribly sorry I'm late, sir."],
+  ["It won't happen again, sir. I promise.", "[nervous] It won't happen again, sir. I promise."],
+  ["D-double, sir?!", "[stunned] [stammering] D-double, sir?!"],
+];
 export const LUCKA17_SCROOGE: [string, string][] = [
-  ['Bah! Humbug!', '[grumpy] [scoffs] Bah! Humbug!'],
-  ['I will honour Christmas in my heart, and try to keep it all the year.', '[earnest] [breathless] I will honour Christmas in my heart, and try to keep it all the year.'],
-  ["What's to-day, my fine fellow?", "[excited] [laughs] What's to-day, my fine fellow?"],
+  ["Go on, open it! Merry Christmas, my dear!", "[joyful] Go on, open it! Merry Christmas, my dear!"],
+  ["And yes, I actually paid for it. Quite willingly, I might add!", "[chuckles] [proud] And yes, I actually paid for it. Quite willingly, I might add!"],
+  ["Now, before you go … I have one last little surprise for you.", "[warm] [playful] Now, before you go … I have one last little surprise for you."],
+  ["Merry Christmas, my dear friend!", "[heartfelt] Merry Christmas, my dear friend!"],
+  ["Take someone dear to you and enjoy yourselves. And for once, don't spend the afternoon counting pennies!", "[warm] [chuckles] Take someone dear to you and enjoy yourselves. And for once, don't spend the afternoon counting pennies!"],
+  ["A proper afternoon tea! Fine tea, freshly baked scones, and something delicious to share.", "[delighted] A proper afternoon tea! Fine tea, freshly baked scones, and something delicious to share."],
+  ["And here's two shillings for your trouble!", "[cheerful] [generous] And here's two shillings for your trouble!"],
+  ["And don't you dare count the cost! Merry Christmas!", "[playful] [laughs] And don't you dare count the cost! Merry Christmas!"],
+  ["Afternoon tea for two, my treat! Delicious cakes, warm scones and a splendid pot of tea!", "[delighted] Afternoon tea for two, my treat! Delicious cakes, warm scones and a splendid pot of tea!"],
+  ["Now, go on! Open your present!", "[excited] [chuckles] Now, go on! Open your present!"],
+  ["But those days are over! Christmas is a time for kindness, generosity and a little indulgence!", "[joyful] But those days are over! Christmas is a time for kindness, generosity and a little indulgence!"],
+  ["I've spent far too many years counting pennies instead of enjoying life.", "[warm] [reflective] I've spent far too many years counting pennies instead of enjoying life."],
+  ["Spirit? Where are you going?", "[alarmed] Spirit? Where are you going?"],
+  ["And what about Tiny Tim? Will he be all right?", "[quietly] [worried] And what about Tiny Tim? Will he be all right?"],
+  ["Another one?! What happened to the one I gave you on Monday?", "[grumpy] [indignant] Another one?! What happened to the one I gave you on Monday?"],
+  ["Exactly. Wasteful!", "[grumpy] Exactly. Wasteful!"],
+  ["BAH! HUMBUG!", "[angry] [shouting] BAH! HUMBUG!"],
+  ["Don't you start.", "[grumpy] Don't you start."],
+  ["Hm …?", "[wary] Hm …?"],
+  ["Nothing.", "[wary] Nothing."],
+  ["Jacob?! You're dead!", "[wary] Jacob?! You're dead!"],
+  ["Three?! Couldn't they all come at once?", "[wary] Three?! Couldn't they all come at once?"],
+  ["I'm in my nightshirt!", "[alarmed] I'm in my nightshirt!"],
+  ["Put me down! Gently! GENTLY!", "[panicking] Put me down! Gently! GENTLY!"],
+  ["Good heavens. Is that me?", "[amazed] [softly] Good heavens. Is that me?"],
+  ["I most certainly did not dance!", "[alarmed] I most certainly did not dance!"],
+  ["My foot is acting independently.", "[grumbling] My foot is acting independently."],
+  ["I had forgotten how much fun we had.", "[wistful] [warm] I had forgotten how much fun we had."],
+  ["That floor is clearly uneven!", "[grumbling] That floor is clearly uneven!"],
+  ["Who moved the floor?", "[grumbling] Who moved the floor?"],
+  ["I meant to do that.", "[grumbling] I meant to do that."],
+  ["Do you have to be so loud?", "[irritated] Do you have to be so loud?"],
+  ["Such a feast, with so very little …", "[quietly] [moved] Such a feast, with so very little …"],
+  ["Spirit … does Bob earn enough?", "[quietly] [concerned] Spirit … does Bob earn enough?"],
+  ["Yes, well. I see your point.", "[softening] Yes, well. I see your point."],
+  ["That is an excessive amount of butter.", "[grumpy] That is an excessive amount of butter."],
+  ["Is anybody keeping track of the cost?", "[grumpy] Is anybody keeping track of the cost?"],
+  ["I don't suppose you're the cheerful one?", "[fearful] I don't suppose you're the cheerful one?"],
+  ["No. I thought not.", "[fearful] No. I thought not."],
+  ["Spirit … whose grave is this?", "[fearful] Spirit … whose grave is this?"],
+  ["Wait! These are things that MAY be, aren't they?", "[desperate] Wait! These are things that MAY be, aren't they?"],
+  ["I can change! I WILL change!", "[desperate] [determined] I can change! I WILL change!"],
+  ["My bed! My own bed! It was all a dream … or was it?", "[excited] My bed! My own bed! It was all a dream … or was it?"],
+  ["I'm here! I'm alive!", "[overjoyed] I'm here! I'm alive!"],
+  ["The spirits have given me another chance!", "[overjoyed] The spirits have given me another chance!"],
+  ["You there, boy! What day is it?", "[overjoyed] You there, boy! What day is it?"],
+  ["CHRISTMAS DAY?!", "[overjoyed] CHRISTMAS DAY?!"],
+  ["Buy the biggest turkey in London and send it to Bob Cratchit!", "[overjoyed] Buy the biggest turkey in London and send it to Bob Cratchit!"],
+  ["No, no … the BIG one!", "[overjoyed] No, no … the BIG one!"],
+  ["Merry Christmas, my good fellow! Merry Christmas!", "[overjoyed] Merry Christmas, my good fellow! Merry Christmas!"],
+  ["Late again, Cratchit?", "[mock stern] Late again, Cratchit?"],
+  ["Mr Cratchit. I will not stand for this any longer.", "[mock stern] [slow] Mr Cratchit. I will not stand for this any longer."],
+  ["I'm going to DOUBLE your salary!", "[overjoyed] I'm going to DOUBLE your salary!"],
+  ["And for heaven's sake, put some more coal on that fire!", "[overjoyed] And for heaven's sake, put some more coal on that fire!"],
+  ["Well … I suppose there's one more person I've forgotten.", "[warm] [cheerful] Well … I suppose there's one more person I've forgotten."],
+  ["And I didn't even check the price!", "[warm] [cheerful] And I didn't even check the price!"],
+  ["Go on, open it! I did the sums myself, and it is worth every penny.", "[warm] [cheerful] Go on, open it! I did the sums myself, and it is worth every penny."],
+];
+export const LUCKA17_FRED: [string, string][] = [
+  ["Merry Christmas, Uncle!", "[cheerful] Merry Christmas, Uncle!"],
 ];
 export const LUCKA17_MARLEY: [string, string][] = [
-  ['I wear the chain I forged in life. I made it link by link.', '[ghostly] [slow] [sorrowful] I wear the chain I forged in life. I made it link by link.'],
+  ["EBENEEEEEZER!", "[ghostly] [shouting] [drawn out] EBENEEEEEZER!"],
+  ["Yes. Quite inconvenient, really.", "[ghostly] [slow] Yes. Quite inconvenient, really."],
+  ["Three spirits will visit you tonight. Expect the first when the bell tolls one.", "[ghostly] [slow] Three spirits will visit you tonight. Expect the first when the bell tolls one."],
+  ["Good night, Ebenezer.", "[ghostly] [slow] Good night, Ebenezer."],
+];
+export const LUCKA17_FORR: [string, string][] = [
+  ["Come along, Ebenezer!", "[soft] [ethereal] Come along, Ebenezer!"],
+  ["Nobody will notice.", "[soft] [ethereal] Nobody will notice."],
+  ["You used to be rather good at this.", "[soft] [ethereal] You used to be rather good at this."],
+  ["Then watch the steps, and help him remember.", "[soft] [ethereal] Then watch the steps, and help him remember."],
+  ["I thought you didn't dance?", "[soft] [ethereal] I thought you didn't dance?"],
+  ["Come. There is more to see.", "[soft] [ethereal] Come. There is more to see."],
+  ["Splendid!", "[soft] [ethereal] Splendid!"],
+];
+export const LUCKA17_FEZZIWIG: [string, string][] = [
+  ["Watch the band, then follow!", "[jolly] Watch the band, then follow!"],
+  ["Faster now!", "[jolly] Faster now!"],
+];
+export const LUCKA17_NUTID: [string, string][] = [
+  ["That depends on whether the future can be changed.", "[quietly] [solemn] That depends on whether the future can be changed."],
+  ["You pay him fifteen shillings a week, Ebenezer. What do you think?", "[serious] You pay him fifteen shillings a week, Ebenezer. What do you think?"],
+  ["COME IN! COME IN!", "[booming] [laughs] COME IN! COME IN!"],
+  ["YES!!", "[booming] [jovial] YES!!"],
+  ["Touch my robe, Ebenezer. Somebody needs you.", "[booming] [jovial] Touch my robe, Ebenezer. Somebody needs you."],
+  ["Well? Roll up your sleeves!", "[booming] [jovial] Well? Roll up your sleeves!"],
+  ["They have more than you realise, Ebenezer.", "[booming] [jovial] They have more than you realise, Ebenezer."],
+];
+export const LUCKA17_MRS: [string, string][] = [
+  ["There we are! Christmas dinner is served!", "[warm] [delighted] There we are! Christmas dinner is served!"],
+  ["Bob! The potatoes aren't mashed, the gravy's lumpy, and the pudding's still in the copper!", "[warm] [lively] Bob! The potatoes aren't mashed, the gravy's lumpy, and the pudding's still in the copper!"],
+  ["Into the pot with them!", "[warm] [lively] Into the pot with them!"],
+  ["Oh, wonderful! The potatoes are ready!", "[warm] [lively] Oh, wonderful! The potatoes are ready!"],
+  ["Not a lump in it!", "[warm] [lively] Not a lump in it!"],
+  ["Now, let's hope the pudding comes out in one piece!", "[warm] [lively] Now, let's hope the pudding comes out in one piece!"],
+  ["Keep stirring, love.", "[warm] [lively] Keep stirring, love."],
+  ["Nearly!", "[warm] [lively] Nearly!"],
 ];
 export const LUCKA17_TIM: [string, string][] = [
-  ['God bless us, every one!', '[cheerful] [gentle] God bless us, every one!'],
+  ["God bless us, every one!", "[happy] [childlike] God bless us, every one!"],
+  ["It smells lovely, Mother!", "[happy] [childlike] It smells lovely, Mother!"],
+  ["Look, Mother! It's perfect!", "[happy] [childlike] Look, Mother! It's perfect!"],
+];
+export const LUCKA17_POJKE: [string, string][] = [
+  ["Two shillings?! Thank you, sir! Merry Christmas!", "[amazed] [excited] Two shillings?! Thank you, sir! Merry Christmas!"],
+  ["Why, Christmas Day, sir!", "[bright] [childlike] Why, Christmas Day, sir!"],
+  ["The one as big as me?", "[bright] [childlike] The one as big as me?"],
 ];
