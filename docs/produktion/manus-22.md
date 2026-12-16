@@ -134,3 +134,8 @@ Buddy (ca 26 repliker), Jovie (7), Papa Elf (5), Santa (4), Walter (4), Michael 
 - Granpusslets ledtrådar stod som Buddys repliker men läses inte upp (checklista). Talarprefixet är borttaget.
 - Julkortet (filmkvällen) har nu en dialog med röst: Buddy, Walter (som lovar att stanna uppe utan telefon, en sista vändning) och Jovie. `bygg.py` behåller [undertext] i belöningar med cast.
 - Kontrollerat: alla repliker har röst, import. Ej granskat: ljud, layout.
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på alla berättarsteg. Kartan får syfte och övergång till filmklippet, klippet leder till verkstaden, köket börjar med slädlandningen och slutar med Buddys kritquiz.
+- Belöningen delad som i lucka 17: steg 12 julkort "God jul från Nordpolen" (ny dialog Buddy/Jovie/Walter, avslöjar inte gåvan; godis- och popcornfigurerna borttagna ur hälsningen), steg 13 paket `premium` "Buddys julklapp" med oförändrade gåvo- och voucherfält (id `filmkvallen` behållet).
+- Röster: Buddy alan+4, Jovie jenny 0, Walter alan−1 (härledda ur befintliga filers längd, loggen saknade dem). Papa Elf okänd: inga nya Papa Elf-repliker.

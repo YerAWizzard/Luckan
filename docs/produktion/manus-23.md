@@ -138,3 +138,8 @@ Amanda (ca 16 repliker), Iris (ca 10), Graham (ca 11). `server/src/voice/lucka23
 - Julkortet: Amandas stumma rad (översättning i parentes) är nu en dialog med röst: Amanda, Graham och Iris (Piper alba/alan/jenny).
 - Grahams två repliker i byns slutfråga fick röst.
 - Kontrollerat: alla repliker har röst, import. Ej granskat: ljud, layout.
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på alla berättarsteg. Övergångar: find slutar med att Amanda ler, första klippet leder till knackningen, Gumption-klippet leder till Iris samtal om granen.
+- Belöningen delad som i lucka 17: julkort "God jul från Rosehill" (ny dialog Amanda/Graham/Iris, Grindstugebilden borttagen ur hälsningen), paket `premium` "Iris julklapp" (id `holiday`) med oförändrade gåvo- och voucherfält; slutraden ligger i paketsteget.
+- Röster: Amanda alba, Iris jenny, Graham alan (enligt loggen).

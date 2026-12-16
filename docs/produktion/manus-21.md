@@ -150,3 +150,9 @@ Gustav (ca 24 repliker), Lena (ca 12), Lina (4), Max (6). Filen `server/src/voic
 - Julkortet: de fyra hälsningarna låg på en enda stum rad. Nu en dialog med röst (Gustav, Lena, Max, Lina; Piper nst −2/+4/+3/+6) och familjens porträtt. Slutraden och hälsningen är kvar.
 - Max två repliker i skattjaktens slutfråga fick röst.
 - Kontrollerat: alla repliker har röst, import. Ej granskat: ljud, layout. Kvar sedan tidigare: höbal och vattenhink saknas som bilder i stallet.
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på alla berättarsteg (Piper nst). Övergångar: bins slutar med fotsteg från övervåningen, find slutar vid den tomma nyckelkroken, skattjakten får Max inledning och Gustavs "Bilen. Nu. Alla.", videon presenteras som bilfärden, mockningen får Linas syfte (fyra kärror) och slutrad hemma i soffan, quizet blir Lenas förhör hemma (cast Lena, Gustav). Billjud `skapbil-start`, hästens nysning `kr-nysning`.
+- Bins: cast Gustav/Lena; tre svar med två talare i samma rad skrevs om till en talare, fyra nya rader med röst (helradsnyckel).
+- Julkortet: `backdropMediaId` Sv21Rum, konfetti. Ingen present (julhälsning), ingen påhittad.
+- Kvar: porträtt Lena/Lina/Max ej kontrollerade, höbal/vattenhink-bilder. Ej visuellt granskat.
