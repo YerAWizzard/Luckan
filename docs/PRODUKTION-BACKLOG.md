@@ -7,14 +7,14 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 
 | Lucka | Öppnar | Tema | Status | Agent | Credits | Nästa steg |
 |---|---|---|---|---|---|---|
-| 16 | ons 16 dec | [Christmas at the Weasleys](produktion/lucka-16.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 17 | tors 17 dec | [A Christmas Carol](produktion/lucka-17.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 18 | fre 18 dec | [Doctor Who: The Christmas Hop](produktion/manus-18.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 19 | lör 19 dec | [Tomtens verkstad](produktion/manus-19.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 20 | sön 20 dec | [The Nightmare Before Christmas](produktion/manus-20.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 21 | mån 21 dec | [Svensson Svensson](produktion/manus-21.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 22 | tis 22 dec | [Elf](produktion/manus-22.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 23 | ons 23 dec | [The Holiday](produktion/manus-23.md) | utkast klart (i TEST) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 16 | ons 16 dec | [Christmas at the Weasleys](produktion/lucka-16.md) | **i PROD (0.8.0)** | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 17 | tors 17 dec | [A Christmas Carol](produktion/lucka-17.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 18 | fre 18 dec | [Doctor Who: The Christmas Hop](produktion/manus-18.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 19 | lör 19 dec | [Tomtens verkstad](produktion/manus-19.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 20 | sön 20 dec | [The Nightmare Before Christmas](produktion/manus-20.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 21 | mån 21 dec | [Svensson Svensson](produktion/manus-21.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 22 | tis 22 dec | [Elf](produktion/manus-22.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 23 | ons 23 dec | [The Holiday](produktion/manus-23.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 24 | tors 24 dec | [Grinchen & The Secret Christmas Finale](#lucka-24--grinchen--the-secret-christmas-finale) (med hemlig bonuslucka) | utkast klart (i TEST) | – | 0 / 500 | användaren spelar |
 | 25 | fre 25 dec | [Christmas Day](#lucka-25--christmas-day) | utkast klart (i TEST) | – | 0 / 500 | användaren spelar |
 | 31 | tors 31 dec | [New Year's Eve](#lucka-31--new-years-eve) (med ny modul Year in Review) | utkast klart (i TEST) | – | 0 / 500 | användaren spelar |
