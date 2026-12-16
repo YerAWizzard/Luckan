@@ -102,3 +102,9 @@ Bara Tomten: åtta korta repliker i steg 1 (även nej-grenen) och steg 7. Nissar
 ## Saknade bilder
 | Bild | Steg | Bildbeskrivning för generering | Format | Placeholder | Status |
 |---|---|---|---|---|---|
+
+## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
+- Julkortet (`kortet`) har nu en avslutande dialog med en egen vändning: Tomten tackar besökaren, och Nisse sju, som bara har visslat hela luckan, säger sina första ord ("G… god jul!"). Den animerade sista rutan och hälsningen är kvar.
+- Röster: Tomten = Piper nst utan tonhöjdsändring (stil `albert`, uppmätt mot befintliga filer: 77,7 Hz mot 77,9 Hz), Nisse sju = nst +4. Verktyg: `data/local/voice-sv-story.py`.
+- Kontrollerat: alla repliker har röst, mobil 390 av steg 1–3 och julkortet (även medan dialogen spelas). Ej granskat: ljud, desktop/320.
+- Ej ändrat: aktiviteterna 3–6 följer varandra utan dialog emellan, men aktivitetstexterna bär övergångarna (bandet stannar → takten → maskinen packar under en film → nissarna övar inför tomten). Det passar stumfilmsformen.
