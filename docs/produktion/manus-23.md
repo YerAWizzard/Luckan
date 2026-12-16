@@ -132,3 +132,9 @@ Amanda (ca 16 repliker), Iris (ca 10), Graham (ca 11). `server/src/voice/lucka23
 | Vardagsrum med liten gran | 9, 10 | Cottage living room, low beams, small undecorated fir tree, armchair, fireplace, warm light | 16:9 | tom | saknas |
 | Grindstugan ute och inne | 11 | **autentiska foton** från tjoloholm.se eller användaren; kräver användarens godkännande före nedladdning, skyddad lagring om villkoren kräver | 16:9 | tom | saknas |
 | Porträtt Amanda, Iris, Graham | alla | filmstillbilder (skyddad lagring) eller användarens val | friställd PNG | streckad initial | saknas |
+
+## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
+- Granpusslets ledtrådar stod som Iris repliker men läses inte upp. De är nu Iris lappar ("På Iris lapp: …"), vilket passar husbytet.
+- Julkortet: Amandas stumma rad (översättning i parentes) är nu en dialog med röst: Amanda, Graham och Iris (Piper alba/alan/jenny).
+- Grahams två repliker i byns slutfråga fick röst.
+- Kontrollerat: alla repliker har röst, import. Ej granskat: ljud, layout.
