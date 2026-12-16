@@ -4,6 +4,11 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.10.2] – 2026-12-17
+> Första release med det nya releaseflödet (`deploy/release-prod.sh`): git-hämtning med egen deploy key och cachade Docker-lager. Inga funktionsändringar. Ingen migrering.
+### Ändrat
+- Driftsättning: `Dockerfile` med beroenden och julljud i egna cachade lager, `deploy/release-prod.sh` och `deploy/setup-git-prod.sh`, rutinen i `docs/DEPLOYMENT.md`.
+
 ## [0.10.1] – 2026-12-16
 > PROD-rättning på användarens begäran: lucka 18 importeras om. Ingen migrering.
 ### Ändrat

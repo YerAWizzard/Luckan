@@ -14,7 +14,7 @@
 | Certifikat | Let's Encrypt, hämtas och förnyas automatiskt av Caddy (HTTP-01 via Cloudflare) |
 | Container | `onsdagsluckan-prod`, image `onsdagsluckan:<version>`, `restart: unless-stopped`, kör som uid/gid 1001 |
 | Nätverk | `onsdagsluckan_edge` (externt, delas bara av appen och Caddy). **Inga portar publiceras på värden** |
-| Kod | `/home/deploy/onsdagsluckan/app`: git-klon av GitHub-repot med en egen deploy key (endast läsning), utcheckad på release-commiten (avsnitt 3). **Till dess engångsinstallationen är gjord:** export med `git archive` |
+| Kod | `/home/deploy/onsdagsluckan/app`: git-klon av GitHub-repot med en egen deploy key (endast läsning), utcheckad på release-commiten (avsnitt 3). Till och med 0.10.1: export med `git archive` |
 | Data | `/home/deploy/onsdagsluckan/prod-data` (SQLite, `uploads/`, `secrets.json`) – chmod 700 |
 | Backup | `/home/deploy/onsdagsluckan/backups` – varje natt 03:30 via `deploy`-användarens crontab, 14 behålls |
 | Hemligheter | `deploy/prod.env` (chmod 600) och `prod-data/secrets.json` (chmod 600). Checkas aldrig in |
@@ -54,9 +54,9 @@ Inställningar för zonen `onsdags.se`:
 
 ## 3. Uppdatera PROD (rutin)
 
-> **Läge 2026-12-16:** det nya flödet (git, `release-prod.sh`, ny Dockerfile) är verifierat lokalt men ännu inte
-> installerat på servern. Det väntar på användarens godkännande. Till dess gäller "Före omläggningen" nedan, och
-> engångsinstallationen görs först.
+> **Läge 2026-12-17:** engångsinstallationen är gjord. `app/` är en git-klon (alias `github-onsdagsluckan`, deploy key
+> "onsdagsluckan-prod (read-only)" i GitHub), utcheckad på release-commiten. Första releasen med flödet: 0.10.2 (2026-12-17).
+> 28 filer från äldre releaser ligger obspårade i `app/` (`git status`); de rörs inte av utcheckningen.
 
 Releaser hämtas med git på servern och byggs med Docker-cachen. En vanlig release (CSS, komponenter, kod) för över
 några tiotal kB och bygger om bara webb och server. Röster och ljud (`web/public/julljud`, ~520 MB) och beroendena
