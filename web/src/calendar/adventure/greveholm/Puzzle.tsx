@@ -12,6 +12,7 @@ import { DigitFound } from './Ghosts';
 import { ActionRow } from '../quiz/QuizParts';
 import { Reaction } from '../Reaction';
 import { Ride } from '../ride/Ride';
+import { useSpeaker } from '../speak';
 
 interface Props {
   step: AdventureStepView;
@@ -76,6 +77,12 @@ export function Puzzle({ step, busy, last, act, onNext, look = 'doors', storageK
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     nextButton.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   }, [reacted]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Berättarröst (step.narratorVoice): stegets text läses upp när steget visas olöst (nyckel = hela texten, trimmad). */
+  const speak = useSpeaker();
+  useEffect(() => {
+    if (step.narratorVoice && !step.done) speak(step.text?.trim());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step.id]);
   /** Figurens repliker (admin, valfria). Finns de ersätter de stegets inbyggda återkoppling. */
   const okLine = step.okLine ?? '';
   const failLines = step.failLines ?? [];

@@ -165,7 +165,7 @@ const findItem = z.object({
   y: z.number().min(0).max(100),
   w: z.number().min(2).max(40).default(10),
   hint: str(240),
-  reply: str(400),
+  reply: str(900),
   sound: stepSound,
 });
 const options4 = z.array(z.string().trim().min(1).max(120)).min(2).max(4);
@@ -580,6 +580,10 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Granens ljus m.m. som tänds efter hand (som stage.lights): x/y i procent av bilden, c färg, s storlek. */
     lights: z.array(z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), c: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffd98a'), s: z.number().min(0.3).max(4).default(1) })).max(40).default([]),
     finale: z.boolean().default(false),
+    /** Figurer (valfritt): med cast visas svaret på en hittad sak som dialog (Conversation) i stället för en rad. Tomt = som förut. */
+    cast: castSchema,
+    /** Berättarrader (utan talare) i svaren, samt intro, ledtråd och found, läses upp med inspelad röst (nyckel = texten). Standard: tysta. */
+    narratorVoice: z.boolean().default(false),
     found: str(400),
     button: str(60),
   }),
@@ -596,6 +600,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     places: z.array(z.object({ id, name: z.string().trim().min(1).max(40), mediaId: media, x: pct, y: pct, text: str(2000), sound: stepSound, clue: str(240), required: z.boolean().default(true) })).min(2).max(10),
     labels: z.boolean().default(false),
     final: z.object({ question: z.string().trim().min(1).max(300), options: choiceList, correct: z.number().int().min(0).max(4), wrong: str(300), right: str(300) }).nullable().default(null),
+    /** Berättarrader i platsernas samtal och stegets text, svaren på slutfrågan och found läses upp med inspelad röst. Standard: tysta. */
+    narratorVoice: z.boolean().default(false),
     found: str(400),
     button: str(60),
   }),
@@ -1941,6 +1947,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'reward' && s.special?.mediaId) out.push({ id: s.special.mediaId, kind: 'image' });
     if (s.kind === 'guess') for (const o of [...s.people, ...s.cases]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'find') for (const o of [...s.items, ...s.decoys]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
+    if (s.kind === 'find') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'find' && s.glowMediaId) out.push({ id: s.glowMediaId, kind: 'image' });
     if (s.kind === 'explore') for (const o of s.places) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.voucherImageId, ...(s.offers?.items ?? []).map((o) => o.mediaId)]) if (m) out.push({ id: m, kind: 'image' });

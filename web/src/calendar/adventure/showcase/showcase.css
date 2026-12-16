@@ -1,7 +1,21 @@
 /* Helskärmsvisning (showcase): mörk, varm bakgrund, bilden zoomar in och gungar, glitter tindrar runt. */
 .sc-open {
   display: block;
-  margin: var(--step-gap, 16px) auto 0;
+  /* Ordentlig sekundärknapp i flödet under bilden: ljus yta och mörkt bläck (kortet är ljust i alla teman), över konfettin. */
+  position: relative;
+  z-index: 5;
+  min-height: var(--ds-control-h, 48px);
+  margin: var(--step-gap, 16px) auto;
+  padding: 0.6rem 1.6rem;
+  border: 2px solid #b8862e;
+  background: rgba(255, 251, 240, 0.96);
+  color: #7a1b2b;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(80, 30, 10, 0.25);
+}
+.sc-open:hover,
+.sc-open:focus-visible {
+  background: #fff0cf;
 }
 .sc-view {
   position: fixed;

@@ -3,6 +3,9 @@ Tillfälliga engelska Piper-röster (offline, 0 credits) för en luckas repliker
 
   <piper>/venv/Scripts/python.exe -I scripts/english-voice.py <lucka.json> "Namn=modell[:halvtoner]" ...
 
+  ... --narrator <modell>[:halvtoner]   (valfritt, t.ex. sv_SE-nst-medium) läser också in berättartext i steg med narratorVoice: true
+  (stycken utan "Namn:" i story/explore/find/puzzle, samt find intro/found/hint, puzzle text, explore found/slutfrågans svar/ledtrådar).
+
 Modellen är filnamnet utan .onnx i <piper>/model/. Bara namngivna figurer läses in (svenska repliker rörs inte).
 Befintliga ljudfiler skrivs aldrig över. index.json uppdateras efter varje figur.
 """
@@ -30,6 +33,59 @@ def voice_key(text):
     return f"{h:08x}"
 
 
+TAIL = re.compile(r"\s*\[[^\]]*\]\s*$")
+
+
+def narrator_lines(text, names):
+    """Berättarstycken: split på tom rad, avslutande [taggar] bort, trimmat; stycken med känd talare ("Namn:") hoppas över."""
+    out = []
+    for raw in re.split(r"\n\s*\n", text or ""):
+        p = raw.strip()
+        while TAIL.search(p):
+            p = TAIL.sub("", p)
+        m = re.match(r"^([^:\n]{1,40}):\s*([\s\S]+)$", p)
+        if m and m.group(1).strip() in names:
+            continue
+        if p:
+            out.append(p)
+    return out
+
+
+def narrator_texts(door):
+    """Alla texter som klienten läser med berättarrösten, med exakt den nyckeltext klienten slår upp."""
+    out = []
+    for b in door["blocks"]:
+        for s in b["data"].get("steps", []):
+            if not s.get("narratorVoice"):
+                continue
+            names = [c.get("name", "") for c in s.get("cast") or []]
+            para = lambda t: out.extend(narrator_lines(t, names))
+            whole = lambda t: out.append(t.strip()) if t and t.strip() else None
+            kind = s.get("kind")
+            if kind == "story":
+                para(s.get("text"))
+            elif kind == "explore":
+                para(s.get("text"))
+                for pl in s.get("places") or []:
+                    para(pl.get("text"))
+                    para(pl.get("clue"))
+                para(s.get("found"))
+                fin = s.get("final") or {}
+                para(fin.get("right"))
+                para(fin.get("wrong"))
+            elif kind == "find":
+                whole(s.get("intro"))
+                whole(s.get("found"))
+                for it in (s.get("items") or []) + (s.get("decoys") or []):
+                    para(it.get("reply"))
+                for it in s.get("items") or []:
+                    whole(it.get("hint"))
+            elif kind == "puzzle":
+                whole(s.get("text"))
+                para(s.get("okLine"))
+    return list(dict.fromkeys(out))
+
+
 def main():
     home = Path(os.environ.get("PIPER_HOME") or Path(os.environ["LOCALAPPDATA"]) / "adventskalendern-piper")
     door = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -53,7 +109,13 @@ def main():
             if p.get("from") and p.get("intro"):
                 texts.append(f"{p['from']}: {p['intro']}")
     rows = [row for t in texts for row in t.split("\n")]
-    for arg in sys.argv[2:]:
+    args = sys.argv[2:]
+    narrator = None
+    if "--narrator" in args:
+        i = args.index("--narrator")
+        narrator = args[i + 1]
+        del args[i : i + 2]
+    for arg in args:
         name, model = arg.split("=", 1)
         model, _, semitones = model.partition(":")
         factor = 2 ** (float(semitones or 0) / 12)
@@ -74,6 +136,24 @@ def main():
         files = sorted(f for f in os.listdir(OUT) if re.fullmatch(r"[0-9a-f]{8}\.(wav|mp3)", f))
         (OUT / "index.json").write_text(json.dumps(files, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
         print(f"{name} ({model}): {new} nya, {old} fanns redan.", flush=True)
+
+    if narrator:
+        model, _, semitones = narrator.partition(":")
+        factor = 2 ** (float(semitones or 0) / 12)
+        voice = rv.PiperVoice.load(str(home / "model" / f"{model}.onnx"))
+        new = old = 0
+        for line in narrator_texts(door):
+            key = voice_key(line)
+            if (OUT / f"{key}.wav").exists() or (OUT / f"{key}.mp3").exists():
+                old += 1
+                continue
+            x, rate = rv.speak(voice, line, "albert", None, None)
+            rv.write(str(OUT / f"{key}.wav"), rv.finish(rv.resample(x, factor), rate))
+            new += 1
+            print(key, "berättare", line[:60])
+        files = sorted(f for f in os.listdir(OUT) if re.fullmatch(r"[0-9a-f]{8}\.(wav|mp3)", f))
+        (OUT / "index.json").write_text(json.dumps(files, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+        print(f"berättare ({model}): {new} nya, {old} fanns redan.", flush=True)
 
 
 if __name__ == "__main__":

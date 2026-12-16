@@ -7,6 +7,7 @@ import { ActionRow, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
 import { useTestHandle } from '../testing/TestTools';
 import { useSpeaker } from '../speak';
+import { Conversation } from '../Conversation';
 
 interface Props {
   step: AdventureStepView;
@@ -66,8 +67,12 @@ export function Find({ step, busy, last, act, onNext }: Props) {
     if (!started) speak(step.intro);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started]);
+  /** Med cast visas svaret på en hittad sak som dialog (Conversation, egen röst per replik) i stället för en rad. */
+  const talk = (step.cast ?? []).length > 0;
+  /** Ökar vid varje val av en sak så att dialogen startar om även när samma sak väljs igen. */
+  const [run, setRun] = useState(0);
   useEffect(() => {
-    if (replyText) speak(replyText);
+    if (replyText && !(talk && said !== null)) speak(replyText);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replyText, said, decoy]);
   useEffect(() => {
@@ -99,6 +104,7 @@ export function Find({ step, busy, last, act, onNext }: Props) {
     if ((busy && !force) || !items[i]) return;
     setTip(null);
     setDecoy(null);
+    setRun((n) => n + 1);
     if (got.includes(i)) {
       setSaid(i);
       setEarly(false);
@@ -135,6 +141,7 @@ export function Find({ step, busy, last, act, onNext }: Props) {
     setDecoy(null);
     setEarly(false);
     setTip(items[i].hint || 'Ljuset visar var du ska titta. Leta i närheten!');
+    if (step.narratorVoice && items[i].hint) speak(items[i].hint);
   }
   useTestHandle({
     fill: () => {
@@ -223,7 +230,8 @@ export function Find({ step, busy, last, act, onNext }: Props) {
         {tip && !all && <Message tone="hint">{tip}</Message>}
         {early && <Message tone="hint">Den där går inte att nå än. Hitta de andra först!</Message>}
         {decoy !== null && !all && decoys[decoy]?.reply && <Message tone="hint">{decoys[decoy].reply}</Message>}
-        {reply && <Message tone="ok">{reply}</Message>}
+        {reply && talk && <Conversation key={`${said}-${run}`} step={{ ...step, text: reply, declineText: '', done: false }} player="Du" onDone={() => undefined} />}
+        {reply && !talk && <Message tone="ok">{reply}</Message>}
         {all && step.found && <p>{step.found}</p>}
       </div>
       {all && !last && (

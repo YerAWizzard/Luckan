@@ -32,6 +32,10 @@
 .adventure .adventure__step--reward .voucher {
   padding: var(--step-pad);
 }
+/* Knappar och meddelanden som ligger under vouchern (t.ex. Öppna inbjudan) har samma marginal till panelens nederkant. */
+.adventure .adventure__step--reward > :last-child:not(.voucher) {
+  margin-bottom: var(--step-pad);
+}
 
 /* 2. Textbredd: rubriker, stycken, listor med ledtrådar och återkoppling */
 .adventure__step :is(h3, p, .clues, .gh-clues, .hw-clues, .hints) {

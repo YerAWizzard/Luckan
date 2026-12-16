@@ -20,6 +20,30 @@ Lucka 14 publicerades för att den var dagens lucka. Den är **inte** en kvalite
 | Dåliga ljudeffekter | Få ljud, och bara sådana som användaren har hört och godkänt. Ett ljud som är tekniskt korrekt men låter fel används inte. Nivåmätning ersätter aldrig lyssning: ge användaren en kort provlista tidigt. |
 | Oproportionerligt mycket tid och tokens på teknik och QA | Större delen av arbetet går till berättelse och dialog. En spelbar version visas tidigt. Därefter en riktad kontroll av det som ändrats, inga upprepade rundor, och inga nya verktyg eller moduler under pågående lucka. |
 
+## Kvalitetskrav från lucka 16 och 17 (användaren 2026-12-16, obligatoriska för alla kommande luckor)
+Huvudagenten går igenom listan och rättar själv **innan** en lucka lämnas till användaren. Användaren ska aldrig behöva rapportera samma typ av fel två gånger. Ett nej på någon punkt betyder att luckan inte är klar.
+
+**Berättelse och röd tråd**
+- Varje aktivitet har ett syfte i berättelsen. Inledningen säger varför vi gör den, och när vi lyckas händer något som för berättelsen framåt (ett fynd, en dörr som öppnas, en figur som förändras).
+- Före och efter varje minispel finns en kort dialog eller berättarrad som knyter an till förra och nästa scen. Inga hopp mellan minispel. Varje steg slutar med något som leder till nästa: en replik, ett ljud eller en händelse, inte bara en knapp.
+- Figurerna reagerar på det spelaren gör: rätt svar, fel försök, fynd och avslut (`failLines`, `okLine`, svar som dialog med `cast`).
+- Det ska kännas levande, inte som en illustrerad ljudbok: figurer talar med varandra och handlar, berättaren binder bara ihop.
+- Rubriker, knappar, hälsningar och dialog avslöjar aldrig presenten innan paketet öppnas. Granska julkortets text, paketets hälsning (`premium.intro`) och stegets rubrik.
+
+**Ljud och röst**
+- **Berättarröst där det finns berättartext:** `narratorVoice: true` på alla steg med berättartext (story, explore, find, puzzle, choice). Version 1 använder Piper `sv_SE-nst-medium` via `scripts/english-voice.py --narrator`.
+- Röster även inne i minispel: inledning, ledtrådar, svar, fynd och slutrad. Rätt figur, porträtt och röst på varje replik, och samma röst genom hela luckan.
+- Kontrollera med `python data/local/oversikt.py data/luckaNN-*.json` att inga repliker saknar röst. Kontrollera berättarraderna mot generatorns utskrift.
+- Ljudeffekter ska passa källan i scenen. Läs effektens beskrivning i `sound.ts` och använd inte klövar som fotsteg eller ett armbandsur 1843. Ha balanserad volym, och musik som följer stämningen i varje scen.
+
+**Design och layout**
+- Bild, kort, paneler och dialogrutor har samma bredd, ram, padding, hörn och linjering (tokens i `design-system.css`). Inga överlapp, avklippta element eller svaga kontraster, inte heller medan dialogen växer eller animationer spelas.
+- Varje steg har en bakgrund ur luckans tema, även belöningssteg (`backdropMediaId`), aldrig kalenderns generiska julscen eller en enfärgad yta.
+- Knappar följer designsystemet, har minst stegets inre marginal till ramen och visas först när dialogen är färdig.
+
+**Avslutning**
+- Avslutningen knyter ihop den röda tråden och är personlig. Julkortet har dialog och animation, och julklappen öppnas med effekt och ljud. Vouchern följer voucherstandarden i `CLAUDE.md`.
+
 ## Två faser (användarens beslut 2026-12-13, gäller alla kommande luckor)
 1. **Version 1, Playable Draft:** en komplett, spelbar lucka i TEST med sammanhängande berättelse och dialoger, bilder, musik, animationer, ljudeffekter, spelmoment, belöning, fungerande admin, typecheck och avgränsad QA. Tillfälliga röster görs med Piper (lokalt, 0 credits). Att få alla luckor spelbara går före detaljputs på en enskild lucka. Status: `utkast klart`.
 2. **Version 2, Final:** startar när användaren har godkänt berättelsen. Tillfälliga röster ersätts med ElevenLabs, animationer och ljuddesign förfinas, och riktad visual-qa, audio-qa och funktionskontroll körs. Status: `klar`.
