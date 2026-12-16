@@ -186,7 +186,7 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
   return (
     <>
       <StepTitle text={step.title} />
-      {!ready && <Paragraphs text={step.text} />}
+      {!ready && <Paragraphs text={step.text.replace(/\s*\[(?:ljud|vänta)[^\]]*\]/g, '')} />}
       <div className="explore-scene">
         {step.mediaId && <img className="explore-bg" src={mediaUrl(step.mediaId)} alt="" draggable={false} />}
         {spots.map((o, i) => {
