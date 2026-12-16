@@ -366,29 +366,14 @@ Allt är hämtat från Wikimedia Commons (2026-12-12 och 2026-12-13); länkarna 
 
 ## Lucka 17: A Christmas Carol
 
-Från Wikimedia Commons (2026-12-14), importerade i bildbiblioteket (`data/lucka17/verifiering/importera.py`). Beskurna och skalade; stående bilder och kryckan ligger mitt på en suddig, mörkare kopia av sig själva. CC BY-SA (ringen, kryckan): upphovet anges i informationsrutan och bearbetningen delas med samma licens.
+Filmbilder (2026-12-16, endast privat bruk) samt rekvisita från Wikimedia Commons (2026-12-14), importerade i bildbiblioteket (`data/lucka17/verifiering/importera.py`). Beskurna och skalade; stående bilder och kryckan ligger mitt på en suddig, mörkare kopia av sig själva. CC BY-SA (ringen, kryckan): upphovet anges i informationsrutan och bearbetningen delas med samma licens.
 
 | Id | Titel | Upphov | Licens | Källa |
 |---|---|---|---|---|
-| `Cc17BgLondon` | London i dimma och gasljus (Rackham, 1915) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-035.jpg) |
-| `Cc17BgKontor` | Kontoret: Scrooge och Bob Cratchit (Rackham, 1915) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-187.jpg) |
-| `Cc17BgMarley` | Marley's Ghost (Leech, 1843) | John Leech | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Marley%27s_Ghost-John_Leech%2C_1843.jpg) |
-| `Cc17BgDatid` | Mr Fezziwig's Ball (Leech, 1843) | John Leech | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Mr_Fezziwig%27s_Ball_-_A_Christmas_Carol_%281843%29%2C_frontispiece_-_BL.jpg) |
-| `Cc17BgNutid` | Scrooge's Third Visitor (Leech, 1843) | John Leech | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Scrooges_third_visitor-John_Leech%2C1843.jpg) |
-| `Cc17BgFramtid` | The Last of the Spirits (Leech, 1843) | John Leech | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:The_Last_of_the_Spirits-John_Leech%2C_1843.jpg) |
-| `Cc17BgTiderna` | Themsen i månsken (Grimshaw) | John Atkinson Grimshaw | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:John_Atkinson_Grimshaw_%281836-1893%29_-_Thames_Moonlight_-_LEEUA_2009.025_-_Stanley_%5E_Audrey_Burton_Gallery.jpg) |
-| `Cc17BgMorgon` | Fox Hill, Upper Norwood (Pissarro, 1870) | Camille Pissarro | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Camille_Pissarro_-_Fox_Hill%2C_Upper_Norwood_%281870%29.jpg) |
-| `Cc17Julkort` | Det första julkortet (Cole och Horsley, 1843) | John Callcott Horsley (formgivning), Henry Cole (beställare) | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Firstchristmascard.jpg) |
-| `Cc17PScrooge` | Porträtt: Scrooge (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-041.jpg) |
-| `Cc17PBob` | Porträtt: Bob Cratchit (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-187.jpg) |
-| `Cc17PFred` | Porträtt: Fred (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-183.jpg) |
-| `Cc17PMarley` | Porträtt: Marley (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-008.jpg) |
-| `Cc17PPojken` | Porträtt: pojken (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-035.jpg) |
-| `Cc17PSangare` | Porträtt: julsångaren (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-035.jpg) |
-| `Cc17PTim` | Porträtt: Tiny Tim på Bobs axlar (Rackham) | Arthur Rackham | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:A_Christmas_Carol-Rackham-117.jpg) |
+| `Cc17BgLondon`, `Cc17BgAnden`, `Cc17BgKontor`, `Cc17BgMarley`, `Cc17BgDatid`, `Cc17BgNutid`, `Cc17BgFramtid`, `Cc17BgTiderna`, `Cc17BgMorgon`, `Cc17PScrooge`, `Cc17PBob`, `Cc17PFred`, `Cc17PMarley`, `Cc17PNutid`, `Cc17PDatid`, `Cc17PPojken`, `Cc17PSangare`, `Cc17PTim`, `Cc17Sno` | Stillbilder ur Disney's A Christmas Carol (2009), beskurna | Walt Disney Pictures / ImageMovers Digital | Endast privat bruk | [Disney Wiki](https://disney.fandom.com/wiki/Ghost_of_Christmas_Present) |
+| `Cc17Julkort` | Scrooged (1988), Bill Murray, beskuren ur officiell affisch utan titeltexten | Paramount Pictures | Endast privat bruk | [Rotten Tomatoes](https://www.rottentomatoes.com/m/scrooged/pictures) |
 | `Cc17Ring` | Belles ring (guldring) | The British Museum, Ian Richardson | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Post-Medieval_gold_posy_ring_%28inscription%29_%28FindID_404273%29.jpg) |
 | `Cc17Krycka` | Tims krycka | Wolfgang Sauber | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Gotland-Bunge_Museum_Hof_19.Jhdt._08.jpg) |
-| `Cc17Sno` | Snön från stenen | Wilfredo Rodríguez (Wilfredor) | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Gravestone_of_Samuel_Casely_%281844%29_in_the_snow%2C_St._Matthew_cemetery%2C_Quebec_City.jpg) |
 
 ## Lucka 18: Doctor Who – The Christmas Hop
 
@@ -790,6 +775,3 @@ Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, 
 | Wz16Jb1–Jb6 | Lucka 16, julbordskorten | Restaurangernas egna webbplatser (IKEA, Roy, Hôtel Eggers, Elite, Riverton, Fiskekrogen) | Endast privat bruk |
 | Wz16Jb2b | Lucka 16, Roy Restaurant (allmän julbordsbild) | Wikimedia Commons, AleWi, Christmas buffe, Viking Cinderella | CC BY-SA 4.0 |
 | Wz16Jb7, Wz16Jb8 | Lucka 16, Strömmas julbordskryssningar | stromma.com | Endast privat bruk |
-| Cc17PNutid | Porträtt: Julens nuvarande ande (beskärning) | John Leech, 1843 | Public domain | https://commons.wikimedia.org/wiki/File:Ghost_of_Christmas_Present_John_Leech_1843.jpg |
-| Cc17AtDorsia | Afternoon tea på Dorsia (lucka 17, valet av ställe) | Dorsia Hotel & Restaurant | Endast privat bruk (pressbild från webbplatsen) | https://www.dorsia.se/restaurang/afternoon-tea |
-| Cc17AtEggers | Afternoon tea på Hôtel Eggers (lucka 17) | Hôtel Eggers | Endast privat bruk (pressbild från webbplatsen) | https://hoteleggers.se/en/restaurant-bar/afternoon-tea/ |
