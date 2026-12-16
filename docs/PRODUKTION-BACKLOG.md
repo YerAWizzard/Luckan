@@ -23,6 +23,21 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 
 Lucka 24 är tänkt som en större avslutning. Animationen med öppna spisen och fåtöljen (`spis`) är bevarad till lucka 25; lucka 23 använder en egen anpassad variant och originalet ändras inte.
 
+## Kreativ granskning 16 dec (efter kvalitetspasset, i TEST på 5284)
+Tekniken är genomgången en runda. Det här är val som bara behöver ett ja eller nej; detaljer per lucka under "Kvalitetspass 16 dec" i `docs/produktion/manus-NN.md`.
+- [ ] 18: julkortet från Gångköping och paketet med Sonic. Spelaren har repliker med Piper-röst (som i lucka 6); vill du hellre stryka dem?
+- [ ] 19: nya scenen "Fem minuter till" där tomten pratar i sömnen. Ska berättaren läsa stumfilmsskyltarna alls?
+- [ ] 20: Sallys rad om sorgmarschen efter orkestern.
+- [ ] 21: Lenas quiz utspelar sig nu hemma i soffan i stället för i bilen.
+- [ ] 22: Buddys julkort och paket ("I wrapped it myself. Twice."). Rösterna för Buddy, Jovie och Walter i de nya raderna bör lyssnas på.
+- [ ] 23: Iris julkort och paket ("Open it slowly. Some things are worth the wait.").
+- [ ] 24: Ekot i grottan som egen figur. Julkortet säger "Merry Christmas, Frida".
+- [ ] 24½: ingen animerad paketöppning, eftersom presenten ligger fysiskt under granen. Vill du ha en ändå?
+- [ ] 25 och 31: berättaren är två halvtoner ljusare för att inte låta som tomten.
+- [ ] 31: fyll i bilder, `[Underrubrik]`, `[Resmål]`, datum och Robins hälsning i admin.
+
+Kända rester: ingen autentisk Doctor Who-musik i 18; höbal/vattenhink saknas i 21; Buddys köksaker saknar bilder; `El22Kontor` är nästan svart; 31 har samma bakgrund i flera steg.
+
 ## Kompletteringar 2026-12-14 (nästa arbete, i denna ordning)
 - [x] 16: porträtt, Kråkboet, engelska Piper-röster (2026-12-14). Tidigare beskrivning: karaktärsporträtt (fria foton av skådespelarna på Wikimedia Commons), Kråkboet-bilden i steg 5, Piper-röster för alla repliker utan inspelning
 - [ ] 17–18: porträtt; 18 svenska Piper-röster (17 engelska klara)

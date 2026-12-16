@@ -323,6 +323,8 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('logic'),
+    /** Stegets text läses upp med inspelad röst (StepSpeech). Standard: tyst. */
+    narratorVoice: z.boolean().default(false),
     categories: z.array(categorySchema).min(2).max(4),
     /** En rad per sak i första kategorin: det den hör ihop med i kategori 2, 3 … */
     solution: z.array(z.array(z.string().trim().min(1).max(40))),
@@ -547,6 +549,8 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('guess'),
+    /** Text, avslöjandena (cases[].reply) och found läses upp med inspelad röst. Standard: tysta. */
+    narratorVoice: z.boolean().default(false),
     people: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, wrong: str(300) })).min(2).max(6),
     cases: z
       .array(

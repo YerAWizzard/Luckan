@@ -5,6 +5,7 @@ Tillfälliga engelska Piper-röster (offline, 0 credits) för en luckas repliker
 
   ... --narrator <modell>[:halvtoner]   (valfritt, t.ex. sv_SE-nst-medium) läser också in berättartext i steg med narratorVoice: true
   (stycken utan "Namn:" i story/explore/find/puzzle, samt find intro/found/hint, puzzle text, explore found/slutfrågans svar/ledtrådar;
+  choice text och svar utan "Namn:", logic text, guess text/svar/found,
   text och found i bins/sequence/quiz/map/melody/toss/video, lines i sequence, wrongLines i bins/melody, wrongText i sequence utan lines.wrong och toss lines).
 
 Modellen är filnamnet utan .onnx i <piper>/model/. Bara namngivna figurer läses in (svenska repliker rörs inte).
@@ -35,6 +36,8 @@ def voice_key(text):
 
 
 TAIL = re.compile(r"\s*\[[^\]]*\]\s*$")
+# Choice.tsx: ett svar "Namn: text" är en figurreplik (läses inte av berättaren), även utan cast.
+SPEAKER = re.compile(r'^[A-ZÅÄÖ][^:\n."]{0,39}:')
 
 
 def narrator_lines(text, names):
@@ -85,6 +88,21 @@ def narrator_texts(door):
             elif kind == "puzzle":
                 whole(s.get("text"))
                 para(s.get("okLine"))
+            elif kind == "choice":
+                # Stycken utan omgivande citattecken (unquote i Choice.tsx); frågan läses inte av klienten.
+                for p in re.split(r"\n\s*\n", s.get("text") or ""):
+                    whole(re.sub(r'\s*["“”„»«]+$', "", re.sub(r'^["“”„»«]+\s*', "", TAIL.sub("", p.strip()))))
+                for a in s.get("alternatives") or []:
+                    r = (a.get("reply") or "").strip()
+                    if not SPEAKER.match(r):
+                        whole(r)
+            elif kind == "logic":
+                para(s.get("text"))
+            elif kind == "guess":
+                para(s.get("text"))
+                for c in s.get("cases") or []:
+                    whole(c.get("reply"))
+                para(s.get("found"))
             elif kind in ("bins", "sequence", "quiz", "map", "melody", "toss", "video"):
                 para(s.get("text"))
                 if kind in ("bins", "map", "melody") or (kind == "toss" and not (s.get("afterDialog") or "").strip()):

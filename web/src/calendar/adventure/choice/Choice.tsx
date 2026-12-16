@@ -54,6 +54,8 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
   const [skipped, setSkipped] = useState(false);
   const [run, setRun] = useState(0);
   const cur = useRef<Playback | null>(null);
+  /** Avbryter en pågående uppläsning av texten (t.ex. Spela upp igen) och visar allt, så att svaret kan talas. */
+  const stopRead = useRef<() => void>(() => {});
   const revealed = !step.narratorVoice || chosen !== null || step.done || skipped || ready;
   // Testverktyg: lösningen är { choice: index }. Autofyll markerar valet, Slutför väljer det som ett klick.
   // I uppläsningsläget hoppar båda över uppläsningen så att alternativen syns.
@@ -71,6 +73,13 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
   useEffect(() => {
     if (!step.narratorVoice || (revealed && run === 0)) return;
     let cancelled = false;
+    stopRead.current = () => {
+      cancelled = true;
+      cur.current?.pause();
+      sound.duck(false, 0.45, 'dialog');
+      setShown(paras.length);
+      setReady(true);
+    };
     // Lyssna igen: texten byggs upp från början i takt med rösten.
     if (run > 0) {
       setShown(0);
@@ -101,6 +110,25 @@ export function Choice({ step, busy, last, act, onNext }: Props) {
     };
   }, [run, revealed]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => sound.duck(false, 0.45, 'dialog'), []);
+  // Svaret på valet läses upp (inte vid återbesök). "Namn: text" slås upp utan namnet, berättarsvar bara med narratorVoice.
+  const first = useRef(chosen);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (chosen !== first.current) touched.current = true;
+    if (!touched.current || chosen === null || !reply) return;
+    const spoken = reply.trim().match(/^\p{Lu}[^:\n."]{0,39}:\s*([\s\S]+)$/u)?.[1] ?? (step.narratorVoice ? reply.trim() : '');
+    if (!spoken) return;
+    stopRead.current();
+    let cancelled = false;
+    let a: Playback | null = null;
+    void voiceUrl(spoken).then((url) => {
+      if (url && !cancelled) a = sound.voice(url);
+    });
+    return () => {
+      cancelled = true;
+      a?.pause();
+    };
+  }, [chosen, step.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <StepTitle text={step.title} />

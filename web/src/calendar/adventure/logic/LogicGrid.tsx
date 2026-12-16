@@ -9,6 +9,7 @@ import { Hints, type Act } from '../Hints';
 import { SymbolFound } from '../symbols/Symbols';
 import { ActionRow, Message } from '../quiz/QuizParts';
 import { playEffect } from '../../sound';
+import { StepSpeech } from '../StepSpeech';
 
 interface Props {
   step: AdventureStepView;
@@ -218,7 +219,9 @@ export function LogicGrid({ step, busy, last, act, onNext, storageKey, floorplan
   return (
     <>
       {step.title && <h3>{step.title}</h3>}
-      <Paragraphs text={step.text} />
+      <StepSpeech step={step} text={step.text} revisit={!!step.done} quiet={!!step.done}>
+        <Paragraphs text={step.text} />
+      </StepSpeech>
       <ClueList clues={step.clues ?? []} used={used} onToggle={toggleClue} disabled={step.done} />
       {!step.done && <p className="logic-help">Tryck en gång för ✗ (stämmer inte), två gånger för ✓ (stämmer). Ett ✓ stryker resten av raden och kolumnen åt dig. Tryck på en ledtråd för att bocka av den.</p>}
 

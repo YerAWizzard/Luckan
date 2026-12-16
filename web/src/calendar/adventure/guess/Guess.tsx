@@ -3,6 +3,8 @@ import { mediaUrl } from '../../../api';
 import type { AdventureAction, AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
 import { playEffect } from '../../sound';
+import { useSpeaker } from '../speak';
+import { StepSpeech } from '../StepSpeech';
 import { ActionRow, Message, QuestionIndicator } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
@@ -34,9 +36,13 @@ export function Guess({ step, busy, last, act, onNext }: Props) {
   const solved = !!now && now.correct !== null;
   /** Sant medan ett svar prövas: omgångens eget ljud spelas när kortet vänds, men inte vid återbesök. */
   const fresh = useRef(false);
+  const say = useSpeaker();
+  const speaking = useRef<Promise<void>>(Promise.resolve());
+  const wasDone = useRef(!!step.done);
   useEffect(() => {
     if (!solved || !fresh.current) return;
     fresh.current = false;
+    if (step.narratorVoice) speaking.current = say(now.reply?.trim());
     const t = window.setTimeout(() => now.sound && playEffect(now.sound, { duck: true }), 450);
     return () => window.clearTimeout(t);
   }, [solved]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,7 +91,11 @@ export function Guess({ step, busy, last, act, onNext }: Props) {
   return (
     <>
       <StepTitle text={step.title} />
-      {at === 0 && !solved && <Paragraphs text={step.text} />}
+      {at === 0 && !solved && (
+        <StepSpeech step={step} text={step.text} quiet={wrong.length > 0}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
       <QuestionIndicator current={at + 1} total={cases.length} label="Omgång" className="guess-indicator" />
       <div key={at} className={`guess-board ${solved ? 'is-solved' : ''}`}>
         <div className={`guess-card guess-card--${now.motion} ${solved ? 'is-open' : ''}`}>
@@ -123,7 +133,11 @@ export function Guess({ step, busy, last, act, onNext }: Props) {
       )}
       {said && <Message tone="hint">{said.wrong || 'Nej, inte den här gången. Läs ledtrådarna en gång till!'}</Message>}
       {solved && now.reply && <Message tone="ok">{now.reply}</Message>}
-      {solved && all && step.found && <p>{step.found}</p>}
+      {solved && all && step.found && (
+        <StepSpeech step={step} text={step.found} revisit={wasDone.current} after={() => speaking.current}>
+          <p>{step.found}</p>
+        </StepSpeech>
+      )}
       {solved && (
         <ActionRow>
           {!all ? (
