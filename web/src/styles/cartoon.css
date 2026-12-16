@@ -228,3 +228,9 @@
 .adventure.adventure--cartoon .adventure__step .voucher .voucher__closing {
   color: #3b2a14;
 }
+
+/* Markera som använt ligger på mörkbrunt: ljus text. */
+.adventure.adventure--cartoon .ds-voucher-footer__check,
+.adventure.adventure--cartoon .adventure__step .ds-voucher-footer__check {
+  color: #fff6e1;
+}

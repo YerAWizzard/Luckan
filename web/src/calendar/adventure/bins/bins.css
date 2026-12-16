@@ -16,6 +16,10 @@
   border-radius: var(--ds-radius-md, 14px);
   background: var(--bins-paper, #0b1626);
 }
+/* Saker utan bild: ingen bildyta, bandet är bara så högt som etiketten behöver. */
+.bins-belt--text {
+  height: 6rem;
+}
 /* Bandet: ränder som glider åt höger. */
 .bins-belt__band {
   position: absolute;
@@ -114,6 +118,9 @@
   font-family: var(--bins-title-font, inherit);
   cursor: pointer;
   transition: background 0.2s, transform 0.2s;
+}
+.bins-boxes--text .bins-box {
+  min-height: max(44px, 3.5rem);
 }
 .bins-box:disabled {
   cursor: default;

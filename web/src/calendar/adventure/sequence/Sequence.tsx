@@ -96,6 +96,12 @@ function bell(ctx: AudioContext, i: number, level: number) {
   }
 }
 
+/** En "översättning" i parentes som är ordagrant lika med repliken visas inte (t.ex. "Santa: Ho ho! (Ho ho!)"). */
+function withoutEcho(line: string) {
+  const m = /^(.*?)\s*\(([^()]+)\)$/.exec(line);
+  return m && m[1].replace(/^[^:\n]{1,40}:\s*/, '') === m[2] ? m[1] : line;
+}
+
 /** Effekt ur stegets val: '' = modulens standard, 'off' = inget. */
 const stepEffect = (chosen: string | undefined, fallback: string) => (chosen === 'off' ? undefined : chosen || fallback);
 
@@ -310,7 +316,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
           {phase === 'intro' ? 'Tryck på Lyssna när du är redo.' : phase === 'listen' ? 'Lyssna och titta …' : phase === 'play' ? `Din tur: ${typed} av ${(partsOf(sequences[round]?.length ?? 0)[part] ?? [0, 0]).reduce((a, b) => b - a)} toner${partsOf(sequences[round]?.length ?? 0).length > 1 ? ` (del ${part + 1} av ${partsOf(sequences[round].length).length})` : ''}` : phase === 'done' ? 'Alla tre bitarna sitter!' : ' '}
         </p>
       </div>
-      {said && <Dialog speaker={step.speaker || undefined} className="ds-line ds-line--left">{said}</Dialog>}
+      {said && <Dialog speaker={step.speaker || undefined} className="ds-line ds-line--left">{withoutEcho(said)}</Dialog>}
       {phase === 'wrong' && <Message tone="warning">{step.wrongText || 'Frekvensen slog fel – försök igen!'}</Message>}
       <ActionRow>
         {phase === 'intro' && (

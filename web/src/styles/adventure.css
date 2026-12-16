@@ -513,6 +513,11 @@
   color: #a4161a;
 }
 
+/* Lucka 21:s julkort (standardtemat): hälsningen i mörkt bläck i stället för stor röd text. */
+.adventure[data-step='kortet']:not(:is(.adventure--burrow, .adventure--cartoon, .adventure--nightmare, .adventure--dickens)) .voucher__closing {
+  color: #3a2218;
+}
+
 /* Scener – bakgrunden ligger kvar när en lång rebus rullas */
 .scene,
 .confetti {

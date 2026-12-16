@@ -126,6 +126,14 @@
   color: var(--di-ink);
   box-shadow: 0 0 0 3px var(--di-soot), 0 0 0 5px var(--di-gas), 0 16px 40px rgba(0, 0, 0, 0.6);
 }
+/* Lucka 23: bild och kort är ett kort även i guldramen (lucka 17 delar temat och är låst, därav stegens id). */
+.adventure--dickens:is([data-step='bytet'], [data-step='vaskorna'], [data-step='ankomsten'], [data-step='morkret'], [data-step='klippet-ett'], [data-step='graham'], [data-step='byn'], [data-step='gumption'], [data-step='granen'], [data-step='brasan']) .adventure__stage > :is(.live-stage--banner, .adv-banner) {
+  box-shadow: 0 0 0 3px var(--di-soot), 0 0 0 5px var(--di-gas);
+  clip-path: inset(-6px -6px 0);
+}
+.adventure--dickens:is([data-step='bytet'], [data-step='vaskorna'], [data-step='ankomsten'], [data-step='morkret'], [data-step='klippet-ett'], [data-step='graham'], [data-step='byn'], [data-step='gumption'], [data-step='granen'], [data-step='brasan']) .adventure__stage > :is(.live-stage--banner, .adv-banner) + .adventure__step.has-banner {
+  clip-path: inset(0 -60px -60px);
+}
 .adventure--dickens .adventure__step :is(h2, h3, h4) {
   font-family: var(--di-title);
   font-weight: 700;

@@ -5,8 +5,9 @@ import { Paragraphs } from '../../Paragraphs';
 import { effectEnded, playEffect, sound } from '../../sound';
 import { voiceUrl } from '../../voice';
 import { Conversation } from '../Conversation';
-import { ActionRow, ChoiceGrid, Message } from '../quiz/QuizParts';
+import { ActionRow, ChoiceGrid, Dialog, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
+import { splitSub, Subtitle } from '../subtitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
 import './explore.css';
 
@@ -36,6 +37,17 @@ function speakable(text: string | undefined, names: string[], narrator: boolean,
     if (line && (talker || narrator)) out.push(line);
   }
   return out;
+}
+
+/** Svar och slutrad i visning: stycken utan [ljud]/[vänta]-taggar, med [undertext] för sig och effekternas namn. */
+function shownParagraphs(text: string | undefined) {
+  return (text ?? '')
+    .split(/\n\s*\n/)
+    .map((raw) => {
+      const cues = [...raw.matchAll(/\[ljud:\s*([a-z0-9-]+)\s*\]/g)].map((m) => m[1]);
+      return { ...splitSub(raw.replace(/\s*\[(?:ljud|vänta):[^\]]*\]/g, '').trim()), cues };
+    })
+    .filter((p) => p.text);
 }
 
 /**
@@ -126,6 +138,7 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
     if (ready && !saidFound.current) {
       saidFound.current = true;
       if (step.found) out.push(step.found);
+      for (const p of shownParagraphs(step.found)) for (const c of p.cues) playEffect(c, { duck: true });
     }
     if (out.length) sayRef.current(...out);
   }, [talking, active, clue, ready, fq?.correct]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -219,10 +232,24 @@ export function Explore({ step, busy, last, act, onNext, player = '', playerAvat
             label="Svarsalternativ"
           />
           {wrong !== null && fq.correct === null && <Message tone="hint">{fq.wrong || 'Nej, tänk efter en gång till.'}</Message>}
-          {fq.correct !== null && fq.right && <Message tone="ok">{fq.right}</Message>}
+          {fq.correct !== null && fq.right && <Message tone="ok">{shownParagraphs(fq.right).map((p, i) => <span key={i}>{p.text}<Subtitle text={p.sub} /></span>)}</Message>}
         </div>
       )}
-      {ready && step.found && <p>{step.found}</p>}
+      {ready &&
+        shownParagraphs(step.found).map((p, i) => {
+          const m = /^([^:\n]{1,40}):\s*([\s\S]+)$/.exec(p.text);
+          return m && names.includes(m[1].trim()) ? (
+            <Dialog key={i} speaker={m[1].trim()} className="ds-line ds-line--left">
+              {m[2]}
+              <Subtitle text={p.sub} />
+            </Dialog>
+          ) : (
+            <p key={i}>
+              {p.text}
+              <Subtitle text={p.sub} />
+            </p>
+          );
+        })}
       {ready && !last && (
         <ActionRow>
           <button className="btn btn--primary btn--big" disabled={busy} onClick={onNext}>

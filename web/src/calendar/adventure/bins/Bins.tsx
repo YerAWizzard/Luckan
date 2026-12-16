@@ -116,7 +116,7 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
       {!all && <QuestionIndicator current={Math.min(got.length + 1, total)} total={total} label="Sak" />}
       {/* När allt är sorterat finns inget på bandet: då tas rutan bort i stället för att stå tom. */}
       {!all && (
-        <div className="bins-belt" aria-live="polite">
+        <div className={`bins-belt ${thing && !thing.mediaId ? 'bins-belt--text' : ''}`} aria-live="polite">
           <div className="bins-belt__band" aria-hidden="true" />
           {thing && (
             <div
@@ -134,7 +134,7 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
           )}
         </div>
       )}
-      <div className="bins-boxes" role="group" aria-label="Lådor">
+      <div className={`bins-boxes ${[...things, ...bins].some((x) => x.mediaId) ? '' : 'bins-boxes--text'}`} role="group" aria-label="Lådor">
         {bins.map((b, i) => (
           <button
             key={b.name}
