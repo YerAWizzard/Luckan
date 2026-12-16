@@ -3082,3 +3082,18 @@
   margin: 0 auto var(--step-gap, 16px);
   object-fit: contain;
 }
+
+/* Dialog på julkortet (belöning med cast, från lucka 16): replikerna står på kortets ljusa yta i alla teman, så rutan får
+   ljus botten och mörkt bläck oavsett temats dialogfärger (feltyp: ljus text på ljust kort, lucka 16 och 20).
+   Ett tema med mörkt kort sätter --voucher-dialog-bg, --voucher-dialog-ink och --voucher-dialog-name. */
+.adventure .voucher .ds-dialog.ds-line {
+  background: var(--voucher-dialog-bg, rgba(255, 251, 240, 0.92));
+  border: 1px solid var(--voucher-dialog-border, rgba(60, 40, 20, 0.22));
+  color: var(--voucher-dialog-ink, #2b1a12);
+}
+.adventure .voucher .ds-dialog.ds-line .ds-dialog__line {
+  color: var(--voucher-dialog-ink, #2b1a12);
+}
+.adventure .voucher .ds-dialog.ds-line :is(b, strong, .ds-dialog__speaker, .ds-dialog__name) {
+  color: var(--voucher-dialog-name, #7a1b2b);
+}
