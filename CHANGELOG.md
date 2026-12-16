@@ -4,6 +4,12 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.10.1] – 2026-12-16
+> PROD-rättning på användarens begäran: lucka 18 importeras om. Ingen migrering.
+### Ändrat
+- Lucka 18: presentkortet och paketanimationen nämner inte längre tionde eller elfte modellen, bara Sonic Screwdriver (bilden oförändrad).
+- Tardis-temat: knappen ”Öppna paketet igen” har mörk platta och vit text mot TARDIS-bakgrunden.
+
 ## [0.10.0] – 2026-12-16
 > PROD-release på användarens begäran: lucka 18 (Doctor Who, The Christmas Hop) importeras i PROD. Ingen migrering. Utkasten till lucka 19 och framåt importeras inte.
 ### Tillagt

@@ -436,3 +436,15 @@
     font-size: 0.75rem;
   }
 }
+
+/* "Öppna paketet igen" ligger direkt på TARDIS-bakgrunden: mörk platta ger läsbar kontrast. */
+.adventure--tardis .pv-after .btn--ghost {
+  background: rgba(6, 26, 64, 0.88);
+  color: #ffffff;
+  border: 2px solid var(--tardis-silver);
+  text-shadow: none;
+}
+.adventure--tardis .pv-after .btn--ghost:hover,
+.adventure--tardis .pv-after .btn--ghost:focus-visible {
+  background: var(--tardis-blue);
+}
