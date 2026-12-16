@@ -404,7 +404,7 @@ export interface AdventureStepView {
   giftMediaId?: string | null;
   gift?: { label: string; title: string; text: string; note?: string } | null;
   /** Julhälsning: kortets bild öppnar en popup med bilden mediaId, slumpade röstrepliker och effektytor (procent). */
-  greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null; stage?: StageConfig | null; speaker?: string; effects?: GreetingEffect[]; intro?: { text: string; sound: string; pause: number }[]; ambience?: string; sounds?: string[]; hotspot?: (Area & { label: string; sounds: string[]; lines: string[] }) | null } | null;
+  greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null; stage?: StageConfig | null; speaker?: string; effects?: GreetingEffect[]; intro?: { text: string; sound: string; pause: number; speaker?: string }[]; ambience?: string; sounds?: string[]; hotspot?: (Area & { label: string; sounds: string[]; lines: string[] }) | null } | null;
   quote?: { name: string; text: string; mediaId: string | null } | null;
   /** Leveransnotis efter presenten: dyker upp efter delay sekunder, stämplas och följs av en figurs kommentar. */
   notice?: { title: string; text: string; status: string; details: string; stamp: string; delay: number; sound: string; stampSound: string; quote: { name: string; text: string; mediaId: string | null } | null } | null;

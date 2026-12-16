@@ -775,3 +775,6 @@ Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, 
 | Wz16Jb1–Jb6 | Lucka 16, julbordskorten | Restaurangernas egna webbplatser (IKEA, Roy, Hôtel Eggers, Elite, Riverton, Fiskekrogen) | Endast privat bruk |
 | Wz16Jb2b | Lucka 16, Roy Restaurant (allmän julbordsbild) | Wikimedia Commons, AleWi, Christmas buffe, Viking Cinderella | CC BY-SA 4.0 |
 | Wz16Jb7, Wz16Jb8 | Lucka 16, Strömmas julbordskryssningar | stromma.com | Endast privat bruk |
+- Lucka 18, avslutningen: `Dw18Julkort` (sammansatt av `Dw18Julby`, porträtten `Dw18BumlaPortratt`, `Dw18DoktornTionde`, `Dw18TroglPortratt`) och `Dw18SonicFri` (frilagd ur fotot till `Dw18Sonic`). Skript: `data/lucka18/avslutning.py`. Endast privat bruk.
+
+- Lucka 18: `Dw18Sonic11` (den 3D-utskrivna skruvmejseln, frilagd ur bilden på https://makerworld.com/en/models/1056142-11th-doctor-sonic-screwdriver-doctor-who, användarens val 2026-12-16). Endast privat bruk.

@@ -95,6 +95,6 @@ Alla röster spelas upp från färdiga ljudfiler. Ingen talsyntes körs i webbl�
 
 
 ## Lucka 18: Doctor Who (ElevenLabs, 2026-12-16)
-- Doktorn (tionde, ny röst, inte lucka 6:s): biblioteksrösten "Kieran - Energetic and Dynamic", sparad som "Doktorn 10 (lucka 18) Kieran". Ingen imitation av skådespelaren.
-- Spelaren: "Kvinnlig player" (samma som lucka 6). Bumla: Harriet. Knyt: George. Piff: Jessica. Trögl: Brian. Berättaren: Ola P. Alla eleven_v3, language_code sv.
+- Doktorn (tionde): egen röstdesign "Doktorn 10 design (lucka 18)", vald av användaren (ersatte biblioteksrösten Kieran, som bröt på engelska). Omspelning: `python data/lucka18/doktorn_rost.py`. Ingen imitation av skådespelaren.
+- Spelaren: "Kvinnlig player" (samma som lucka 6). Bumla: Harriet. Knyt: George. Piff: Filip (ung svensk mansröst; Jessica lät för lik spelaren). Trögl: Brian. Berättaren: Ola P. Alla eleven_v3, language_code sv.
 - Inspelning: `python -I data/lucka18/eleven.py` (bara saknade filer). Piper-originalen ligger i data/rost-original/. Kostnad 3 652 credits.

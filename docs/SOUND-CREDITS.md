@@ -77,6 +77,8 @@ Filerna kommer från användaren och ligger som ljud i mediebiblioteket (stegets
 | Christmas Dinner | Mirrnyx berättar om Meowurus |
 | Halfway out of the Dark, Come Along Pond | Importerade, används inte just nu |
 
+Lucka 18 använder samma fem spår (I Am the Doctor, Come Along Pond, Christmas Dinner, Abigail's Song, Halfway out of the Dark), stegets `audioId`; saknade Tennant-spår står i PRODUKTION-BACKLOG.md.
+
 ## Temat Greveholm (lucka 2)
 
 Färdiga inspelningar, hämtade 2026-12-01 efter beställarens godkännande. Filerna är oförändrade (Freesounds MP3-version, Wikimedias MP3-version av vinden); `castleAudio.ts` spelar utvalda delar av dem.
@@ -724,3 +726,5 @@ Med nuvarande filer går bara `hp-xmas` (valkommen, middagen, och som ersättare
 | cc-holly.mp3 (`cc-holly`, -16 LUFS, volym 0,2) | The Holly and the Ivy (mandolin och gitarr) | Uppladdare "Pub Domain", Internet Archive | CC BY 2.5 enligt uppladdaren (verifiera före offentlig lansering) | https://archive.org/details/PubDomainTheHollyandtheIvy |
 
 - `cc-klockor-kort.mp3` (protected/bbc/): de första 3,5 s av cc-kyrkklockor.mp3. `cc-brasa-kort.mp3`: de första 2,2 s av brasa.mp3. Samma källa och licens.
+
+| maskin-startar.mp3 | Maskinen kommer igång vid fullträff (lucka 18, Det stora skuttet) | ElevenLabs Sound Effects | Genererat för projektet |

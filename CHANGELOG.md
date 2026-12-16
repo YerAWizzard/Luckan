@@ -4,6 +4,15 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.10.0] – 2026-12-16
+> PROD-release på användarens begäran: lucka 18 (Doctor Who, The Christmas Hop) importeras i PROD. Ingen migrering. Utkasten till lucka 19 och framåt importeras inte.
+### Tillagt
+- Lucka 18: ElevenLabs-röster, Murray Gold-musik, rebusar och logikpussel i Gångköping, julkort med popup och premiumpaket med Sonic Screwdriver.
+- Kastspel: vyvarianten `crowd` (en hel folkmassa hoppar, knapparna väntar på rösten). Effekten `maskin-startar`.
+- Julkort: valfritt talarnamn per rad i `greeting.intro`.
+### Ändrat
+- Porträttrader med fyra figurer radbryts och centreras, ledtrådars sista rad centreras, logikpusslets svarsrutor bryter inte ord.
+
 ## [0.8.0] – 2026-12-16
 > PROD-release 2026-12-16 på användarens begäran (alternativ 1): all kod från arbetsgrenen följer med, men bara lucka 16 (Christmas at the Weasleys) importeras i PROD. Utkasten till lucka 17–31, hemliga luckan och återblicken är inaktiva: deras dörrar är tomma i PROD och ingen dörr har en hemlig inställning. Röstfiler som bara hör till utkasten (420 st) är bortfiltrerade ur releasen. Migrering 160 (`users.show_translations`, standard 0) är additiv.
 ### Tillagt

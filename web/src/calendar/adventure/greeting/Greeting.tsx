@@ -235,6 +235,7 @@ function Popup({ greeting, onClose }: { greeting: Greeting; onClose: () => void 
   // Textraden under kortet visar den replik som hörs (bara när kortet har en inledning eller klickyta).
   const captions = intro.length > 0 || !!greeting.hotspot;
   const [said, setSaid] = useState('');
+  const speakerOf = intro.find((i) => i.text === said)?.speaker || greeting.speaker;
   useIntro(intro, setSaid, () => setIntroDone(true));
   useAmbience(greeting.ambience || undefined);
   useRandomVoices(greeting.lines, introDone, greeting.sounds ?? NONE, captions ? setSaid : undefined);
@@ -276,7 +277,7 @@ function Popup({ greeting, onClose }: { greeting: Greeting; onClose: () => void 
           <p className="greeting-pop__line" aria-live="polite">
             {said && (
               <>
-                {greeting.speaker && <b>{greeting.speaker}: </b>}”{said}”
+                {speakerOf && <b>{speakerOf}: </b>}”{said}”
               </>
             )}
           </p>

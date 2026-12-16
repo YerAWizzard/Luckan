@@ -377,3 +377,62 @@
 .adventure.adventure--tardis .logic-answer select option[value=''] {
   color: var(--tardis-silver);
 }
+
+/* Lucka 18, avslutningen: biljettens guldfält får en TARDIS och den avslöjade skruvmejseln visas hel med blått sken. */
+.adventure--tardis[data-step='dw18-gavan'] .pv-ticket::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  right: 4%;
+  width: 18%;
+  background: url('/api/media/LOjZYi5o_B4BImKo/file') center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(6, 26, 64, 0.6));
+}
+.adventure--tardis[data-step='dw18-gavan'] .pv-ticket__main img {
+  object-fit: contain;
+}
+.adventure.adventure--tardis[data-step='dw18-gavan'] .voucher__image {
+  object-fit: contain;
+  max-height: min(300px, 32dvh);
+  margin-block: 0.25rem 1rem;
+  background: radial-gradient(closest-side, rgba(70, 150, 255, 0.45), rgba(70, 150, 255, 0));
+  filter: drop-shadow(0 0 10px rgba(70, 150, 255, 0.75));
+}
+.adventure.adventure--tardis[data-step='dw18-gavan'] .voucher__quote blockquote p {
+  white-space: pre-line;
+}
+
+/* Lucka 18, avslutningen: kortet är den enda ramen, porträttraden upprepas inte och popupen är tät. */
+.adventure.adventure--tardis[data-step^='dw18-'] .adventure__step.adventure__step--reward:has(.voucher) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.adventure.adventure--tardis[data-step^='dw18-'] .voucher .ds-conversation__cast {
+  display: none;
+}
+.adventure.adventure--tardis[data-step^='dw18-'] .greeting-pop::backdrop {
+  background: rgba(3, 10, 30, 0.97);
+}
+.adventure.adventure--tardis[data-step^='dw18-'] .greeting-pop__close {
+  color: #fff;
+  background: var(--tardis-blue);
+  border: 2px solid var(--tardis-gold);
+  opacity: 1;
+}
+.adventure.adventure--tardis[data-step='dw18-gavan'] .pv-ticket__main img {
+  max-height: 62%;
+  align-self: start;
+}
+
+/* Lucka 18, smalaste skärmarna: långa svar i logikpusslet ryms utan att brytas. */
+@media (max-width: 360px) {
+  .adventure.adventure--tardis[data-step^='dw18-'] .logic-answer select {
+    max-width: 6.8rem;
+    padding-right: 0.9rem;
+    background-position: right 0.2rem center, 0 0;
+    font-size: 0.75rem;
+  }
+}

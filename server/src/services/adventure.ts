@@ -930,7 +930,7 @@ const stepSchema = z.discriminatedUnion('kind', [
          */
         speaker: str(40),
         effects: z.array(areaSchema.extend({ kind: z.enum(['snow', 'flame', 'fire', 'steam', 'twinkle']) })).max(30).default([]),
-        intro: z.array(z.object({ text: str(200), sound: str(60), pause: z.number().min(0).max(10).default(0) })).max(10).default([]),
+        intro: z.array(z.object({ text: str(200), sound: str(60), pause: z.number().min(0).max(10).default(0), /** Vem som säger raden; tomt = greeting.speaker. */ speaker: str(40) })).max(10).default([]),
         ambience: str(60),
         sounds: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
         hotspot: areaSchema

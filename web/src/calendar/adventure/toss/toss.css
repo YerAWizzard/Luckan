@@ -152,3 +152,46 @@
     animation: none;
   }
 }
+
+/* Vyvarianten crowd: två rader figurer längs scenens nederkant. De gungar lätt, hoppar högt vid kast och jublar när allt är klart. */
+.toss-crowd {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.toss-scene .toss-crowd img {
+  position: absolute;
+  left: calc(1% + var(--i) * 6.6%);
+  bottom: calc(3% + var(--back) * 14%);
+  z-index: calc(2 - var(--back));
+  width: 12%;
+  height: 34%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 0 2px #fff6e1) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+  animation: toss-bob 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.13s);
+}
+.toss-scene .toss-crowd.is-jumping img {
+  animation: toss-jump 0.62s ease-out 2 both;
+  animation-delay: calc(var(--i) * 0.025s);
+}
+.toss-scene .toss-crowd.is-cheering img {
+  animation: toss-jump 0.7s ease-out infinite;
+  animation-delay: calc(var(--i) * -0.05s);
+}
+@keyframes toss-bob {
+  50% {
+    translate: 0 -3cqh;
+  }
+}
+@keyframes toss-jump {
+  50% {
+    translate: 0 calc(var(--jump, 24cqh) * -1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toss-scene .toss-crowd img {
+    animation: none !important;
+  }
+}

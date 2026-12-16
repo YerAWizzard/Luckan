@@ -431,3 +431,16 @@ Upplägget *samtal → film → samtal → pussel → quiz → poäng → samtal
 |---|---|
 | Spärr och liggare för ElevenLabs-credits per lucka | klar; kostnad per tecken och sekund är uppskattad tills första riktiga körningen |
 | Sceneffekter (`stage.effects`) redigeras i admin bara som rå JSON; formulärfält önskvärda | öppen, görs i första `grund` om en ny lucka använder effekter |
+
+## Lucka 18: saknade originalspår (2026-12-16)
+
+Önskad musik från David Tennants era (Murray Gold, © BBC). Inget av spåren finns i mediebiblioteket eller bland användarens filer. Lägg in när användaren har filerna (privat bruk).
+
+| Saknat spår | Tänkt plats | Tills vidare |
+|---|---|---|
+| The Doctor Forever | TARDIS och ankomst (steg 2–4) | I Am the Doctor |
+| All the Strange, Strange Creatures | Det stora skuttet (steg 16) | I Am the Doctor |
+| The Doctor's Theme | Mysteriet och grottan (steg 5, 11–15) | Come Along Pond |
+| The Runaway Bride | Gångköping (steg 7–10) | Christmas Dinner |
+| Song for Ten | Dansen (steg 17) | Abigail's Song |
+| The Stowaway | Hemresan (steg 18–20) | Halfway out of the Dark |

@@ -1004,6 +1004,13 @@
 .adventure .ds-conversation__cast {
   flex-wrap: wrap;
 }
+/* Fyra eller fler figurer kan brytas till två rader: raderna centreras. */
+.adventure .ds-conversation__cast:has(> :nth-child(4)) {
+  justify-content: center;
+}
+.adventure .ds-conversation__cast:has(> :nth-child(4)) > .ds-avatar--right {
+  margin-left: 0;
+}
 .adventure .ds-conversation__cast > .ds-avatar {
   flex: 0 0 auto;
 }
