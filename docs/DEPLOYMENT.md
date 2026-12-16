@@ -14,7 +14,7 @@
 | Certifikat | Let's Encrypt, hämtas och förnyas automatiskt av Caddy (HTTP-01 via Cloudflare) |
 | Container | `onsdagsluckan-prod`, image `onsdagsluckan:<version>`, `restart: unless-stopped`, kör som uid/gid 1001 |
 | Nätverk | `onsdagsluckan_edge` (externt, delas bara av appen och Caddy). **Inga portar publiceras på värden** |
-| Kod | `/home/deploy/onsdagsluckan/app` (export av git-commit, inte en git-klon) |
+| Kod | `/home/deploy/onsdagsluckan/app`: git-klon av GitHub-repot med en egen deploy key (endast läsning), utcheckad på release-commiten (avsnitt 3). **Till dess engångsinstallationen är gjord:** export med `git archive` |
 | Data | `/home/deploy/onsdagsluckan/prod-data` (SQLite, `uploads/`, `secrets.json`) – chmod 700 |
 | Backup | `/home/deploy/onsdagsluckan/backups` – varje natt 03:30 via `deploy`-användarens crontab, 14 behålls |
 | Hemligheter | `deploy/prod.env` (chmod 600) och `prod-data/secrets.json` (chmod 600). Checkas aldrig in |
@@ -54,30 +54,96 @@ Inställningar för zonen `onsdags.se`:
 
 ## 3. Uppdatera PROD (rutin)
 
+> **Läge 2026-12-16:** det nya flödet (git, `release-prod.sh`, ny Dockerfile) är verifierat lokalt men ännu inte
+> installerat på servern. Det väntar på användarens godkännande. Till dess gäller "Före omläggningen" nedan, och
+> engångsinstallationen görs först.
+
+Releaser hämtas med git på servern och byggs med Docker-cachen. En vanlig release (CSS, komponenter, kod) för över
+några tiotal kB och bygger om bara webb och server. Röster och ljud (`web/public/julljud`, ~520 MB) och beroendena
+återanvänds från cachen tills de faktiskt ändras.
+
 Från din dator, i projektroten, med allt committat:
 
 ```bash
-# 1. Skicka exakt den committade versionen till servern (deploy/prod.env och data rörs inte)
-git -c core.autocrlf=false archive --format=tar HEAD | ssh onsdagsluffen 'tar -xf - -C ~/onsdagsluckan/app'
-# 1b. Skyddat material (musik och filmens vapen, gitignorerat, följer inte med git archive) till PROD:s skyddade lagring, bara när den ändrats
+# 1. Höj versionen (package.json och package-lock.json) och skriv CHANGELOG, commit, push till origin/main
+npm version 0.10.2 --no-git-tag-version
+git commit -am "…" && git push origin main
+# 1b. Skyddat material (musik och filmens vapen, gitignorerat, finns inte i git) till PROD:s skyddade lagring, bara när det ändrats
 tar -cf - -C protected --exclude=LASMIG.md . | ssh onsdagsluffen 'mkdir -p ~/onsdagsluckan/prod-data/protected && tar -xf - -C ~/onsdagsluckan/prod-data/protected'
-# 2. Backup + bygg + starta om + vänta på healthcheck
-ssh onsdagsluffen '~/onsdagsluckan/app/deploy/deploy-prod.sh'
+# 2. Release: git fetch (bara nya objekt), versionskontroll, prod.env-kopia, utcheckning, backup, bygge, start, healthcheck
+ssh onsdagsluffen '~/onsdagsluckan/app/deploy/release-prod.sh 0.10.2'
+# 3. Luckans innehåll (data/ är gitignorerad) importeras som förut, efter releasen:
+scp data/luckaNN-x.json onsdagsluffen:/tmp/luckaNN.json
+ssh onsdagsluffen 'docker cp /tmp/luckaNN.json onsdagsluckan-prod:/tmp/l.json && docker exec onsdagsluckan-prod node server/dist/scripts/importDoor.js --file /tmp/l.json --year 2026 --door NN --replace; docker exec onsdagsluckan-prod rm /tmp/l.json; rm /tmp/luckaNN.json'
 ```
 
-Höj `APP_VERSION` i `deploy/prod.env` vid ny version om den gamla imagen ska finnas kvar för rollback, och samma version i `package.json` och `package-lock.json` (visas i `/api/health`). Behåll aktuell och föregående image och ta bort äldre `onsdagsluckan`-images efter en lyckad release (efterstädningsregeln i `CLAUDE.md`). Aktuell: 0.7.0, föregående: 0.6.0.
-Migrationer körs automatiskt vid start och är additiva. Filer som tagits bort i git ligger kvar i `app/` men påverkar
-inte bygget, eftersom bygget bara använder det som Dockerfile kopierar.
+`deploy/release-prod.sh <version> [commit]` (standard: `origin/main`):
 
-**Rollback:** sätt tillbaka föregående `APP_VERSION` i `prod.env` och kör
-`docker compose -f deploy/docker-compose.prod.yml --env-file deploy/prod.env up -d` (utan `--build`).
+- avbryter om spårade filer i `app/` är ändrade på servern, om `package.json` på commiten har en annan version än
+  den angivna eller om `APP_VERSION` redan är den versionen (föregående image ska finnas kvar);
+- sparar `deploy/prod.env` som `~/onsdagsluckan/prod.env.fore-<version>` och skriver version, commit och föregående
+  commit i `~/onsdagsluckan/releaser.log`;
+- checkar ut commiten, sätter `APP_VERSION` och kör `deploy/deploy-prod.sh` (backup, bygge, start, healthcheck);
+- behåller aktuell och föregående `onsdagsluckan`-image och tar bort äldre. Andra images och byggcachen rörs inte.
+
+Filer som inte finns i git (`deploy/prod.env`, gitignorerat skyddat material i `protected/`) rörs inte av
+utcheckningen. `.git` ingår inte i byggkontexten (`.dockerignore`). Migrationer körs automatiskt vid start och är additiva.
+
+**Rollback:** `releaser.log` visar föregående version och commit. Kör på servern:
+
+```bash
+cd ~/onsdagsluckan/app
+cp ../prod.env.fore-<version> deploy/prod.env          # APP_VERSION = föregående version
+git checkout --detach <föregående commit>
+docker compose -f deploy/docker-compose.prod.yml --env-file deploy/prod.env up -d   # utan --build: föregående image
+```
+
 Om en migration har ändrat databasen återställer du även den senaste backupen (avsnitt 6).
 
 **Status och loggar:**
 
 ```bash
-ssh onsdagsluffen 'docker ps --filter name=onsdagsluckan; docker logs --tail 50 onsdagsluckan-prod'
+ssh onsdagsluffen 'docker ps --filter name=onsdagsluckan; docker logs --tail 50 onsdagsluckan-prod; tail -3 ~/onsdagsluckan/releaser.log'
 ```
+
+### Docker-cache (Dockerfile)
+
+Lagren är ordnade efter hur ofta de ändras:
+
+1. **Beroenden:** steget `pkg` nollställer versionen i `package.json` och `package-lock.json`, så `npm ci` (bygg och
+   `--omit=dev`) körs bara om när beroendena ändras, inte vid versionsbyte. npm:s nedladdningar ligger dessutom i en
+   BuildKit-cache (`--mount=type=cache`).
+2. **julljud:** hålls utanför webbygget (`COPY --exclude=web/public/julljud`) och kopieras i ett eget lager till
+   `web/dist/julljud`. Adresserna `/julljud/...`, Content-Type och Cache-Control är oförändrade (verifierat för alla
+   3 037 filer 2026-12-16). Lagret byggs om bara när ljuden ändras.
+3. **Koden:** källkoden kopieras sist, och webb- och serverbygget körs. Bara de lagren (~23 MB) är nya per release.
+
+Uppmätt lokalt (Docker Desktop) 2026-12-16, två releaser i rad där bara CSS ändrades:
+
+| | Före (git archive, gamla Dockerfile) | Efter (git fetch, ny Dockerfile) |
+|---|---|---|
+| Överföring | 545 MB | 42–49 kB |
+| Bygge | 37 s (`npm ci` 15 s, kopiering av ljud 8 s, webbygge 10 s) | 5–6 s (9 steg ur cachen, webbygge 2,5 s) |
+| Nya imagelager per release | 541 MB | 23 MB |
+
+Servern är långsammare än den lokala datorn (0.10.1 tog flera minuter med det gamla flödet), men det mesta av
+skillnaden kommer från samma steg. Byggcachen växer med tiden. Rensa den bara efter godkännande och då riktat,
+t.ex. `docker builder prune --filter until=168h`, aldrig en global `prune`.
+
+### Engångsinstallation av git på servern
+
+```bash
+ssh onsdagsluffen 'sh -s' < deploy/setup-git-prod.sh   # skapar ~/.ssh/onsdagsluckan_deploy och aliaset github-onsdagsluckan, skriver ut den publika nyckeln
+# Lägg in nyckeln i GitHub: YerAWizzard/Luckan → Settings → Deploy keys → Add deploy key, "Allow write access" AV
+ssh onsdagsluffen 'sh -s' < deploy/setup-git-prod.sh   # gör app/ till en git-klon; filerna rörs inte, git status visar skillnader
+```
+
+Den befintliga nyckeln `~/.ssh/github_deploy` och värden `github.com` i `~/.ssh/config` hör till andra tjänster och
+rörs inte. Första hämtningen laddar ner hela historiken en gång (~490 MB), sedan bara skillnaderna.
+
+**Före omläggningen** (till och med 0.10.1) skickades koden med
+`git -c core.autocrlf=false archive --format=tar HEAD | ssh onsdagsluffen 'tar -xf - -C ~/onsdagsluckan/app'`,
+`APP_VERSION` höjdes för hand och `deploy/deploy-prod.sh` kördes direkt.
 
 ## 4. Första installationen (genomförd 2026-12-01)
 
