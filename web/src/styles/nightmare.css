@@ -219,3 +219,17 @@
     transition: none;
   }
 }
+
+/* Julkortet: avslutningens brödtext i mörkt bläck (röd bara för rubriker), läsbar återuppspelningsknapp på det ljusa
+   kortet och ingen tom textrutan i hälsningens popup innan någon replik visas. */
+.adventure.adventure--nightmare .adventure__step .voucher .voucher__closing {
+  color: #2b2233;
+}
+.adventure.adventure--nightmare .adventure__step .voucher .btn.ds-conversation__replay {
+  color: #2b2233;
+  border-color: #2b2233;
+  opacity: 1;
+}
+.adventure--nightmare .greeting-pop__line:empty {
+  visibility: hidden;
+}

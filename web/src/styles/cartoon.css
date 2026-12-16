@@ -223,3 +223,8 @@
     translate: none;
   }
 }
+
+/* Julkortet: avslutningens brödtext i mörkt bläck (röd bara för rubriker). */
+.adventure.adventure--cartoon .adventure__step .voucher .voucher__closing {
+  color: #3b2a14;
+}

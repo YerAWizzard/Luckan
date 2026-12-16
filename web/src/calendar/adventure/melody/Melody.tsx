@@ -154,7 +154,12 @@ export function Melody({ step, busy, last, act, onNext }: Props) {
     submit: (s) => (Array.isArray(s.rounds) ? pick(Number(s.rounds[at])) : undefined),
     submitAll: async (s) => {
       if (!Array.isArray(s.rounds)) return;
-      for (const [i, r] of tunes.entries()) if (r.correct === null) await act({ type: 'part', stepId: step.id, index: i, answer: String(s.rounds[i]) });
+      const open = [...tunes.entries()].filter(([, r]) => r.correct === null);
+      for (const [n, [i]] of open.entries()) {
+        // Den sista omgången visas, så att räknaren och slutläget stämmer.
+        if (n === open.length - 1) setAt(i);
+        await act({ type: 'part', stepId: step.id, index: i, answer: String(s.rounds[i]) });
+      }
     },
   });
 

@@ -348,3 +348,16 @@
     animation: none;
   }
 }
+
+/* Lucka 18: knapparna på det ljusa julkortet i mörkt bläck (temats ghost-knappar är ljusa, för mörk bakgrund). */
+.adventure.adventure--tardis[data-step^='dw18-'] .adventure__step .voucher .btn:is(.sc-open, .ds-conversation__replay) {
+  color: var(--tardis-deep);
+  background: #fff;
+  border: 2px solid var(--tardis-blue);
+  opacity: 1;
+}
+
+/* Lucka 18: scenens snöglob skulle annars ligga halvt gömd bakom julklappens kort. */
+.adventure--tardis[data-step='dw18-gavan'] .scene__actor--night {
+  display: none;
+}
