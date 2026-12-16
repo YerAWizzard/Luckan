@@ -6,6 +6,7 @@ import { playEffect } from '../../sound';
 import { ActionRow, Message } from '../quiz/QuizParts';
 import { StepTitle } from '../StepTitle';
 import { useTestHandle } from '../testing/TestTools';
+import { useSpeaker } from '../speak';
 
 interface Props {
   step: AdventureStepView;
@@ -58,6 +59,21 @@ export function Find({ step, busy, last, act, onNext }: Props) {
   /** Inledningen (step.intro) visas före start; har något redan hittats visas den inte. */
   const [started, setStarted] = useState(!step.intro || got.length > 0 || !!step.done);
   const [decoy, setDecoy] = useState<number | null>(null);
+  /** Repliker i inledning, svar och slutrad läses upp om de har en inspelning (nyckel = hela texten, som i toss och bins); annars bara text. */
+  const speak = useSpeaker();
+  const replyText = said !== null ? items[said]?.reply : decoy !== null ? decoys[decoy]?.reply : '';
+  useEffect(() => {
+    if (!started) speak(step.intro);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started]);
+  useEffect(() => {
+    if (replyText) speak(replyText);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replyText, said, decoy]);
+  useEffect(() => {
+    if (all && step.found && !replyText) speak(step.found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all]);
 
   // Utsnittet: på smala skärmar ett högre utsnitt kring prydnaderna (alla ska synas), annars hela 16:9-bilden.
   const left = Math.min(...items.map((o) => o.x - o.w / 2));

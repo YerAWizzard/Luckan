@@ -193,3 +193,10 @@ Doktorn (ny röst), Borgmästare Bumla, Bagaren Knyt, Piff, Trögl och spelaren 
 ## Saknade bilder
 | Bild | Steg | Bildbeskrivning för generering | Format | Placeholder | Status |
 |---|---|---|---|---|---|
+
+## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
+- Doktorn var stum i hitta-steget (5) och i utforska-stegets inledning och slutfråga (8) fast han talar i resten av luckan. Hitta-modulen läser nu upp inledning, svar och slutrad om de har en inspelning (`useSpeaker`, nyckel = hela texten, som toss och bins); 10 nya repliker med Doktorns röst (nst +1, `data/local/voice-sv-lines.py`).
+- Filmsteget (6) och kastspelet (13) läser inte upp stegtexten: Doktorns rad där är nu en kort scenanvisning.
+- Spelarens repliker ({namn}) har medvetet ingen röst.
+- **Saknas:** autentisk Doctor Who-musik. Steg 1–4 och 15 är utan musik (bara TARDIS-ljud). Inget Doctor Who-spår finns i `TRACKS` eller `protected/`; generisk musik läggs inte in utan godkännande. Behövs: Doctor Who-temat eller ett julspår ur serien (egen fil i `protected/doctorwho/`).
+- Kontrollerat: typecheck, testtools. Ej granskat: ljud, layout (bara text och röst ändrade).
