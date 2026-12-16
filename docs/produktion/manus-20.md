@@ -139,3 +139,8 @@ Jack (19 repliker), Sally (4), Borgmästaren (2). Zero har ingen röst, bara lju
 | Bild | Steg | Bildbeskrivning för generering | Format | Placeholder | Status |
 |---|---|---|---|---|---|
 | Kyrkogård i dimma med stenängel | 9 | Foggy gothic graveyard at night, crooked tombstones, a stone angel statue with open arms, moonlight through mist, stop-motion miniature look, no text | 16:9, minst 1600 px bred | tom bakgrund | saknas |
+
+## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
+- Zeros skall ("Arf!", "Arf arf!", "Arf?") har nu ljud: tre skall ur Dog_barking.webm (CC BY-SA 4.0, `docs/SOUND-CREDITS.md`), med ljusare ton och eko för spökhunden. De ligger som Zeros repliker i `rost/`, så dialogen väntar på dem.
+- Julkortet har fått en kort avslutning med röst (Jack, Sally och Zero, Piper alan/jenny). Den personliga slutraden och den animerade hälsningen är kvar.
+- Kontrollerat: alla repliker har ljud, import, testtools. Ej granskat: ljud, layout.
