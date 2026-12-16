@@ -173,3 +173,9 @@ Sök i första hand på Wikimedia Commons; annars pressbilder och stillbilder ur
 | reserv | `iT-cj3U5gtM` | Donald Duck – Kalle Anka – Toy Tinkers 1080 HD (kjelleklund) |
 | reserv | `1D08gFbHj9M` | Pluto's Christmas Tree (1952) (Kids Classic Toons) |
 Ingen av kanalerna är Disneys egen; inbäddning är inte kontrollerad. Utsnitt sätts i bygget efter tittning.
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på alla berättarsteg. Snöbollskriget börjar med Kalles replik (cast Kalle/Benjamin); filmklippet 3 har Benjamin i cast; Musse knyter an till Långbens paket ("alla paketen har fått rätt lappar").
+- Vem var det? använde lucka 21:s vardagsrum (Sv21Rum); nu Kv24Musse (Musse klär granen). Julkortet: `backdropMediaId` Kv24Paket.
+- Upplåsning, överraskning (dorr.ts) och julkortets gåvotext är oförändrade. Inget `premium`-paket tillagt: den riktiga presenten ligger fysiskt under granen och kortet hänvisar dit.
+- Röster: svenska Piper som rost.py (Benjamin +3/1.05, Musse +6/1.2, Långben −3/1.0, Kalle +8/1.15). server/src/voice/lucka24b.ts är inte omgenererad (kod, ägs av annan agent).

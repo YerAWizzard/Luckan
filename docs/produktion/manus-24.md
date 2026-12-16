@@ -230,3 +230,10 @@ Sök i första hand på Wikimedia Commons; annars pressbilder och filmstillbilde
 | reserv | `KEJQaHk8kjs` | How the Grinch Stole Christmas 4K – Jim Carrey Unleashed as The Grinch (Movieclips) |
 | reserv | `0mGmEE20CR0` | How the Grinch Stole Christmas (1/9) – The Grinch and Whovenile Delinquents (Movieclips) |
 Inbäddning är inte kontrollerad; utsnitt sätts i bygget efter tittning.
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på steg 1–12 (Piper `sv_SE-nst-medium`). "medalje" rättat till "medalj".
+- Kartan får Cindy i cast med replik före och vid grottdörren (knackning leder in i steg 3). Grottans uppdrag motiveras ("Grinchens saker är borta, och Max likaså"); Ekot är nu figur i casten (porträtt = grottbilden, Grinchens röst −6 halvtoner), så berättaren läser inte "Ekot:".
+- Max gömställen slutar med en berättarrad; Grinchens "You wanted to go to a PARTY" flyttad till filmklippets inledning, där Cindy presenterar klippet. Garderoben slutar med dialog (Cindy/Grinchen) som leder till släden. Hjärtklippet får dialog före och Grinchens reaktion efter.
+- Julkortet: `backdropMediaId` Gr24FBerg. Ingen riktig gåva i lucka 24 (falskt avslut), så inget paketsteg.
+- Röster: Grinchen northern_english_male −3, Cindy jenny +4, borgmästaren alan −1 (som roster.py).

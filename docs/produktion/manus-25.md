@@ -110,3 +110,8 @@ Tomten, samma röst som i lucka 19: 6 repliker i steg 1 och 4, 5 sömnrepliker i
 | Steg | Klipp | YouTube-id | Verifierat | Kommentar |
 |---|---|---|---|---|
 | 5 | Father Christmas (1991), officiellt klipp från Illuminated Films | `9weGcklDK4c` | oEmbed 2026-12-14: "Father Christmas Clip", Illuminated Films, 33 s | Innehållet i klippet är inte granskat. Hela juldagsscenen finns inte officiellt på YouTube; fanuppladdningen `ACkncBpYGkw` (UK FlashBack, "Another Blooming Christmas") kan försvinna och används bara om användaren väljer den |
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på steg 1–6. Berättaren är `sv_SE-nst-medium` +2 halvtoner, eftersom tomten har samma modell utan tonhöjd och annars låter likadant.
+- Filmklippet får tomtens reaktion efteråt (`found`, cast Tomten/Nisse sju). Quizet börjar och slutar med tomten, som leder över till julkortet. Nisse sju är fortfarande ordlös (avsiktligt utan röst).
+- Julkortet: `backdropMediaId` Ju25Rum. Ingen gåva (enligt backlog).

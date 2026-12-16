@@ -141,3 +141,9 @@ Inget filmklipp krävs. Valfri reserv om användaren vill ha riktiga fyrverkerie
 |---|---|---|---|
 | BBC: London Fireworks 2026 | `FuzyX3q1crY` | oEmbed 2026-12-14: "Happy New Year Live! London Fireworks 2026", BBC | livesändning; `clipStart` vid tolvslaget mäts vid bygget |
 | City of Sydney: NYE 2025 midnight fireworks | `59APC56aml4` | oEmbed 2026-12-14: City of Sydney, officiell | hela fyrverkeriet; utsnitt ca 60 s |
+
+## Kvalitetspass 16 dec
+- `narratorVoice` på story, bins, quiz och choice (berättare nst +2, som i 25, eftersom tomten har samma modell). recap-stegen och deras platshållare är orörda.
+- Dukningen har cast och slutar med tomtens fråga och Spraks "Först frågorna"; quizet börjar med Sprak/Tomten om "traditionen" och slutar med att Sprak visar årsfilmen (leder in i recap).
+- Nyårskortet: `backdropMediaId` Ny31Stad och en kort dialog i kortets intro (Sprak skrev det, tomten läste det). Robins hälsning är kvar som platshållare för admin.
+- Röster: Sprak robotrösten, tomten albert (robot-voice.py, som ljud.py). server/src/voice/lucka31.ts är inte uppdaterad (kod), så ljud.py:s kontroll säger att nya repliker saknas där.
