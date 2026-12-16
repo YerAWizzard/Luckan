@@ -4,7 +4,8 @@ Tillfälliga engelska Piper-röster (offline, 0 credits) för en luckas repliker
   <piper>/venv/Scripts/python.exe -I scripts/english-voice.py <lucka.json> "Namn=modell[:halvtoner]" ...
 
   ... --narrator <modell>[:halvtoner]   (valfritt, t.ex. sv_SE-nst-medium) läser också in berättartext i steg med narratorVoice: true
-  (stycken utan "Namn:" i story/explore/find/puzzle, samt find intro/found/hint, puzzle text, explore found/slutfrågans svar/ledtrådar).
+  (stycken utan "Namn:" i story/explore/find/puzzle, samt find intro/found/hint, puzzle text, explore found/slutfrågans svar/ledtrådar;
+  text och found i bins/sequence/quiz/map/melody/toss/video, wrongLines i bins/melody, wrongText i sequence utan lines.wrong och toss lines).
 
 Modellen är filnamnet utan .onnx i <piper>/model/. Bara namngivna figurer läses in (svenska repliker rörs inte).
 Befintliga ljudfiler skrivs aldrig över. index.json uppdateras efter varje figur.
@@ -83,6 +84,22 @@ def narrator_texts(door):
             elif kind == "puzzle":
                 whole(s.get("text"))
                 para(s.get("okLine"))
+            elif kind in ("bins", "sequence", "quiz", "map", "melody", "toss", "video"):
+                para(s.get("text"))
+                if kind in ("bins", "map", "melody") or (kind == "toss" and not (s.get("afterDialog") or "").strip()):
+                    para(s.get("found"))
+                # Reaktionerna slås upp med hela raden (useSpeaker); rader med "Namn:" i casten läses inte av berättaren.
+                says = lambda t: out.extend(x for x in [(t or "").strip()] if x and narrator_lines(x, names))
+                for t in s.get("wrongLines") or []:
+                    says(t)
+                if kind == "sequence" and not ((s.get("lines") or {}).get("wrong") or "").strip():
+                    says(s.get("wrongText"))
+                if kind == "toss":
+                    for group in ("short", "hit", "long"):
+                        for t in (s.get("lines") or {}).get(group) or []:
+                            says(t)
+                    names = [c.get("name", "") for c in s.get("afterCast") or []]
+                    out.extend(narrator_lines(s.get("afterDialog"), names))
     return list(dict.fromkeys(out))
 
 

@@ -9,6 +9,8 @@ import { AudioClip } from './AudioClip';
 import type { QuizTheme } from './theme';
 import { answerSound } from '../../sound';
 import { Conversation } from '../Conversation';
+import { Paragraphs } from '../../Paragraphs';
+import { StepSpeech } from '../StepSpeech';
 import { testMark, useTestHandle } from '../testing/TestTools';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -116,6 +118,12 @@ export function Quiz({ step, theme, quiz, busy, act, onDone, player = 'Du', play
   return (
     <div className="ah-quiz">
       {Decor && <Decor />}
+      {/* Rundans text visas bara med röst (narratorVoice eller cast), före första svaret. */}
+      {(step.narratorVoice || !!step.cast?.length) && step.text && at === 0 && q.picked === null && (
+        <StepSpeech step={step} text={step.text} quiet={locked !== null || asked !== null}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
       <Ladder quiz={quiz} number={number} prize={theme.prize} />
       <Lifelines info={theme.lifelines} quiz={quiz} usedHere={usedHere} disabled={busy || locked !== null || q.picked !== null} asked={asked} onUse={lifeline} />
       <div key={q.id} className="ah-question">

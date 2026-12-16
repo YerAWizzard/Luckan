@@ -266,7 +266,7 @@ export interface AdventureStepView {
   wrongSound?: string;
   roundSound?: string;
   cast?: { name: string; mediaId: string | null; side: 'left' | 'right'; appear?: boolean; alias?: string; cue?: string }[];
-  /** Samtal: berättarrader läses också upp om en inspelning finns (standard: tysta). */
+  /** Samtal och minispelens texter (bins, sequence, quiz, map, melody, toss, video): berättarrader läses också upp om en inspelning finns (standard: tysta). */
   narratorVoice?: boolean;
   /** Text på knappen Spela upp dialogen igen (tomt = standard). */
   replayLabel?: string;

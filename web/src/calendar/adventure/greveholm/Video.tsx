@@ -1,4 +1,5 @@
 import { StepTitle } from '../StepTitle';
+import { StepSpeech } from '../StepSpeech';
 import { useEffect, useRef, useState } from 'react';
 import type { AdventureStepView } from '../../../types';
 import { Paragraphs } from '../../Paragraphs';
@@ -49,7 +50,9 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
   return (
     <>
       <StepTitle text={step.title} />
-      <Paragraphs text={step.text} />
+      <StepSpeech step={step} text={step.text} quiet={open || extra} revisit={!!step.done}>
+        <Paragraphs text={step.text} />
+      </StepSpeech>
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
       <section ref={card} className={`video-card ${fit ? 'video-card--fit' : ''}`} aria-label="Filmklipp">
         {tv && step.stage ? (

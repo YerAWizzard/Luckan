@@ -6,6 +6,7 @@ import { sound } from '../../sound';
 import { soundLevels } from '../../soundSettings';
 import { useSpeaker } from '../speak';
 import { ActionRow, ChoiceGrid, Message, QuestionIndicator } from '../quiz/QuizParts';
+import { StepSpeech } from '../StepSpeech';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
 import './melody.css';
@@ -71,6 +72,9 @@ export function Melody({ step, busy, last, act, onNext }: Props) {
   const [mark, setMark] = useState<number | null>(null);
   const speak = useSpeaker();
   const wrongCount = useRef(0);
+  /** Svaret som läses upp just nu; slutraden (found) väntar på det. */
+  const speaking = useRef<Promise<void>>(Promise.resolve());
+  const wasDone = useRef(step.done).current;
   const run = useRef(0);
   const timers = useRef<number[]>([]);
   const now = tunes[at];
@@ -134,7 +138,7 @@ export function Melody({ step, busy, last, act, onNext }: Props) {
   }
   // Rätt svar: omgångens replik läses upp när servern skickat den.
   useEffect(() => {
-    if (solved && now?.reply) speak(now.reply);
+    if (solved && now?.reply) speaking.current = speak(now.reply);
   }, [solved]); // eslint-disable-line react-hooks/exhaustive-deps
   function nextRound() {
     const n = tunes.findIndex((r, i) => i !== at && r.correct === null);
@@ -161,7 +165,11 @@ export function Melody({ step, busy, last, act, onNext }: Props) {
   return (
     <>
       <StepTitle text={step.title} />
-      {at === 0 && !solved && <Paragraphs text={step.text} />}
+      {at === 0 && !solved && (
+        <StepSpeech step={step} text={step.text} quiet={playing || !!note_}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
       <QuestionIndicator current={at + 1} total={tunes.length} label="Melodi" />
       <div key={at} className={`melody-stage ${playing ? 'is-playing' : ''}`}>
         <div className="melody-bars" aria-hidden="true">
@@ -184,7 +192,11 @@ export function Melody({ step, busy, last, act, onNext }: Props) {
         {note_ && !solved && <Message tone="hint">{note_}</Message>}
         {hint && !solved && now.hint && <Message tone="hint">{now.hint}</Message>}
         {solved && now.reply && <Message tone="ok">{now.reply}</Message>}
-        {solved && all && step.found && <p>{step.found}</p>}
+        {solved && all && step.found && (
+          <StepSpeech step={step} text={step.found} revisit={wasDone} after={() => speaking.current}>
+            <p>{step.found}</p>
+          </StepSpeech>
+        )}
       </div>
       <ActionRow>
         {!solved && now.hint && !hint && (

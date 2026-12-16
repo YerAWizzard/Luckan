@@ -117,6 +117,8 @@ const scheduleSchema = z
   .default(null);
 export type ScheduleConfig = z.infer<typeof scheduleSchema>;
 const castSchema = z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, side: z.enum(['left', 'right']).default('left'), appear: z.boolean().default(false), alias: z.string().trim().max(40).default(''), cue: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default('') })).max(5).default([]);
+/** Valfri röst i minispelens texter (web: StepSpeech): cast = "Namn: replik" i text och found spelas som dialog, narratorVoice = berättartexten läses upp. */
+const speech = { cast: castSchema, narratorVoice: z.boolean().default(false) };
 const base = {
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
   title: str(200),
@@ -333,6 +335,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('video'),
+    ...speech,
     button: str(60),
     /** Höjdanpassning (useFitHeight i Video.tsx): startytan får höjden som blir över. Saknas = av (äldre steg oförändrade). */
     fit: z.boolean().default(false),
@@ -363,6 +366,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('quiz'),
+    ...speech,
     /** Visa svarsalternativen i slumpad (men stabil) ordning. Facit och 50/50 påverkas inte. */
     shuffle: z.boolean().default(false),
     /** De dansande granarna på var sida om quizrutan. Ett eget dekorval, oberoende av temat. */
@@ -443,6 +447,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('map'),
+    ...speech,
     /** Lösenordet som väcker kartan (valfritt). */
     unlock: z.object({ prompt: z.string().trim().min(1).max(200), options: choiceList, correct: z.number().int().min(0).max(4) }).nullable().optional().transform((v) => v ?? null),
     places: z
@@ -472,6 +477,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('sequence'),
+    ...speech,
     /** En följd per omgång med reglagens nummer (0 = första), t.ex. [[0, 2, 1, 3], [4, 1, 0, 2, 3, 1]]. */
     sequences: z.array(z.array(z.number().int().min(0).max(5)).min(2).max(12)).min(1).max(5),
     /** Antal reglage, 3–6. */
@@ -613,6 +619,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('toss'),
+    ...speech,
     itemMediaId: media,
     items: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media })).max(6).default([]),
     throws: z.number().int().min(3).max(8).default(5),
@@ -638,6 +645,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('bins'),
+    ...speech,
     bins: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media })).min(2).max(4),
     items: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, bin: z.number().int().min(0).max(3), reply: str(300), sound: stepSound })).min(4).max(12),
     wrongLines: z.array(z.string().trim().min(1).max(200)).max(8).default([]),
@@ -653,6 +661,7 @@ const stepSchema = z.discriminatedUnion('kind', [
   z.object({
     ...base,
     kind: z.literal('melody'),
+    ...speech,
     tone: z.enum(['speldosa', 'orgel', 'pizzicato']).default('speldosa'),
     rounds: z
       .array(
@@ -1956,7 +1965,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'recap') for (const o of s.slides) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'video') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
-    if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle' || s.kind === 'explore') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
+    if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle' || s.kind === 'explore' || s.kind === 'video' || s.kind === 'quiz' || s.kind === 'map' || s.kind === 'sequence' || s.kind === 'toss' || s.kind === 'bins' || s.kind === 'melody') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
     if (s.kind === 'story') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
     if (s.kind === 'reward') for (const id of stageMedia(s.greeting?.stage)) out.push({ id, kind: 'image' });

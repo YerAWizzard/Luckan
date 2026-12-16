@@ -1,5 +1,6 @@
 import { StepTitle } from '../StepTitle';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { StepSpeech } from '../StepSpeech';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import { useSaved } from '../progress/Saved';
 import { ClueList, toggled } from '../ClueList';
@@ -43,6 +44,7 @@ function FindMap({ step, busy, last, act, onNext }: Props) {
   const [badWord, setBadWord] = useState(0);
   const answer = typeof step.solution === 'string' ? step.solution : null;
   const pickedPlace = places.find((p) => p.id === picked);
+  const wasDone = useRef(step.done).current;
 
   async function wake(option: number) {
     const ok = await act({ type: 'part', stepId: step.id, index: -1, answer: String(option) });
@@ -86,7 +88,11 @@ function FindMap({ step, busy, last, act, onNext }: Props) {
   return (
     <>
       <StepTitle text={step.title} />
-      {!step.done && <Paragraphs text={step.text} />}
+      {!step.done && (
+        <StepSpeech step={step} text={step.text} quiet={!!picked || wrong > 0}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
 
       {/* Desktop: kartan till vänster (60 %), ledtrådar och knappar till höger (40 %). Mobil: under varandra. */}
       <div className="hw-mapview">
@@ -187,7 +193,9 @@ function FindMap({ step, busy, last, act, onNext }: Props) {
         <>
           {step.found && (
             <div className="hw-found">
-              <Paragraphs text={step.found} />
+              <StepSpeech step={step} text={step.found} revisit={wasDone}>
+                <Paragraphs text={step.found} />
+              </StepSpeech>
             </div>
           )}
           <DigitFound digit={step.digit} />
@@ -272,6 +280,7 @@ function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
   // Avbockade ledtrådar: bara ett minnesstöd (som i logikpusslet), påverkar aldrig rättningen.
   const [usedClues, setUsedClues] = useSaved<number[]>(`${storageKey ?? `karta:${step.id}`}:ledtradar`, []);
   const here = path[path.length - 1];
+  const wasDone = useRef(step.done).current;
   const at = (id: string) => places.find((p) => p.id === id);
   const point = (id: string): [number, number] => {
     const p = at(id);
@@ -312,7 +321,11 @@ function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
   return (
     <>
       <StepTitle text={step.title} />
-      {!step.done && <Paragraphs text={step.text} />}
+      {!step.done && (
+        <StepSpeech step={step} text={step.text} quiet={path.length > 1 || wrong > 0}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
       <div className="hw-mapview hw-mapview--route">
         <div key={`karta-${wrong}`} className={`hw-map hw-map--route is-awake ${step.done ? 'is-solved' : ''} ${wrong && !step.done ? 'adventure__shake' : ''}`}>
           <div className="hw-map__photo" style={{ backgroundImage: `url(${step.figureMediaId ? mediaUrl(step.figureMediaId) : ROUTE_PHOTO})` }} aria-hidden="true" />
@@ -357,7 +370,9 @@ function RouteMap({ step, busy, last, act, onNext, storageKey }: Props) {
             <>
               {step.found && (
                 <div className="hw-found">
-                  <Paragraphs text={step.found} />
+                  <StepSpeech step={step} text={step.found} revisit={wasDone}>
+                    <Paragraphs text={step.found} />
+                  </StepSpeech>
                 </div>
               )}
               {!last && (

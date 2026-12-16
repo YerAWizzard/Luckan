@@ -7,6 +7,7 @@ import { usePrefersReducedMotion } from '../../stage';
 import { Conversation } from '../Conversation';
 import { useSpeaker } from '../speak';
 import { ActionRow, Message, QuestionIndicator } from '../quiz/QuizParts';
+import { StepSpeech } from '../StepSpeech';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
 import './toss.css';
@@ -37,6 +38,8 @@ const FALLBACK: Record<Kind, string> = { short: 'För kort! Försök igen.', hit
 export function Toss({ step, busy, last, act, onNext }: Props) {
   const reduced = usePrefersReducedMotion();
   const speak = useSpeaker();
+  /** Kastets replik som läses upp just nu; slutraden (found) väntar på den. */
+  const speaking = useRef<Promise<void>>(Promise.resolve());
   const zone = step.zone ?? { from: 55, to: 75 };
   const goal = step.goal ?? step.throws ?? 5;
   const got = step.got ?? [];
@@ -104,7 +107,7 @@ export function Toss({ step, busy, last, act, onNext }: Props) {
     const line = list.length ? list[thrown.current % list.length] : FALLBACK[kind];
     thrown.current++;
     setText(line);
-    speak(line);
+    speaking.current = speak(line);
     const sound = kind === 'hit' ? sounds.hit : sounds.miss;
     if (sound) playEffect(sound, { duck: true });
     if (kind !== 'short') setPoints((n) => n + (kind === 'hit' ? 100 : Math.max(10, 100 - Math.round((p - zone.to) * 2))));
@@ -139,7 +142,11 @@ export function Toss({ step, busy, last, act, onNext }: Props) {
   return (
     <>
       <StepTitle text={step.title} />
-      {!all && <Paragraphs text={step.text} />}
+      {!all && (
+        <StepSpeech step={step} text={step.text} quiet={got.length > 0 || phase !== 'aim'}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
       {!all && <QuestionIndicator current={Math.min(got.length + 1, goal)} total={goal} label="Kast" />}
       <div className="toss-scene" style={{ '--tx': `${(10 + (shot?.power ?? 0) * 0.72).toFixed(1)}%`, '--fly': `${FLY_MS}ms` } as CSSProperties}>
         {step.mediaId && <img className="toss-bg" src={mediaUrl(step.mediaId)} alt="" draggable={false} />}
@@ -174,7 +181,11 @@ export function Toss({ step, busy, last, act, onNext }: Props) {
             <p className="toss-result">
               {got.length} av {goal} kast klara{points > 0 ? ` · ${points} poäng` : ''}
             </p>
-            {step.found && !after && <p>{step.found}</p>}
+            {step.found && !after && (
+              <StepSpeech step={step} text={step.found} revisit={wasAll.current} after={() => speaking.current}>
+                <p>{step.found}</p>
+              </StepSpeech>
+            )}
           </>
         )}
       </div>

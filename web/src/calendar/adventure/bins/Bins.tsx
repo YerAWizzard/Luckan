@@ -6,6 +6,7 @@ import { playEffect } from '../../sound';
 import { usePrefersReducedMotion } from '../../stage';
 import { useSpeaker } from '../speak';
 import { ActionRow, Message, QuestionIndicator } from '../quiz/QuizParts';
+import { StepSpeech } from '../StepSpeech';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
 import './bins.css';
@@ -30,6 +31,9 @@ const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 export function Bins({ step, busy, last, act, onNext }: Props) {
   const reduced = usePrefersReducedMotion();
   const speak = useSpeaker();
+  /** Svaret som läses upp just nu; slutraden (found) väntar på det. */
+  const speaking = useRef<Promise<void>>(Promise.resolve());
+  const wasDone = useRef(step.done).current;
   const things = step.things ?? [];
   const bins = step.bins ?? [];
   const belt = step.belt ?? things.map((_, i) => i);
@@ -83,7 +87,7 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
   // Svaret (reply) hör till den sak som just lagts rätt; det läses upp när servern skickat det.
   const reply = lastIdx !== null ? (things[lastIdx]?.reply ?? '') : '';
   useEffect(() => {
-    if (reply) speak(reply);
+    if (reply) speaking.current = speak(reply);
   }, [reply]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useTestHandle({
@@ -104,7 +108,11 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
   return (
     <>
       <StepTitle text={step.title} />
-      {!all && <Paragraphs text={step.text} />}
+      {!all && (
+        <StepSpeech step={step} text={step.text} quiet={got.length > 0 || !!note || !!leaving}>
+          <Paragraphs text={step.text} />
+        </StepSpeech>
+      )}
       {!all && <QuestionIndicator current={Math.min(got.length + 1, total)} total={total} label="Sak" />}
       {/* När allt är sorterat finns inget på bandet: då tas rutan bort i stället för att stå tom. */}
       {!all && (
@@ -149,8 +157,11 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
       <div className="bins-msg" role="status">
         {note && <Message tone="hint">{note}</Message>}
         {!note && reply && <Message tone="ok">{reply}</Message>}
-        {all && !reply && step.found && <p>{step.found}</p>}
-        {all && reply && step.found && <p>{step.found}</p>}
+        {all && step.found && (
+          <StepSpeech step={step} text={step.found} revisit={wasDone} after={() => speaking.current}>
+            <p>{step.found}</p>
+          </StepSpeech>
+        )}
       </div>
       {all && !last && (
         <ActionRow>

@@ -7,6 +7,8 @@ import { playEffect, sound, type Playback } from '../../sound';
 import { soundLevels } from '../../soundSettings';
 import { voiceUrl } from '../../voice';
 import { ActionRow, Dialog, Message } from '../quiz/QuizParts';
+import { StepSpeech } from '../StepSpeech';
+import { useSpeaker } from '../speak';
 import { StepTitle } from '../StepTitle';
 import { testMark, useTestHandle } from '../testing/TestTools';
 import './pads.css';
@@ -113,6 +115,9 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
   const pads = style === 'ljud' ? (step.pads ?? []) : [];
   const count = pads.length || Math.min(step.tones ?? 5, NOTES.length);
   const lines = step.lines ?? { intro: '', rounds: [], wrong: '', done: '' };
+  /** Med röst på stegets text kommer figurens första replik först när texten är uppläst. */
+  const voicedText = !!step.text?.trim() && (!!step.narratorVoice || !!step.cast?.length);
+  const speak = useSpeaker();
   /** Anslag på reglage i: effekten ur EFFECTS (ljudreglage) eller den syntetiska tonen. */
   const ping = (i: number, ms: number) => {
     if (style !== 'ljud') return tone(i, ms, style);
@@ -148,7 +153,7 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
     }));
   };
   useEffect(() => {
-    if (!step.done && lines.intro) void say(lines.intro);
+    if (!step.done && lines.intro && !voicedText) void say(lines.intro);
     return () => {
       run.current++;
       spoken.current?.pause();
@@ -195,7 +200,8 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
       setPhase('wrong');
       playEffect(stepEffect(step.wrongSound, 'trott-pip'), { duck: true });
       // Tonerna spelas igen först när Doktorn talat klart (och minst lika länge som förut utan röst).
-      await Promise.all([say(lines.wrong), wait(2600)]);
+      if (step.narratorVoice && !lines.wrong) talking.current = speak(step.wrongText);
+      await Promise.all([lines.wrong || !step.narratorVoice ? say(lines.wrong) : talking.current, wait(2600)]);
       if (run.current === id) void listen(round, part);
       return;
     }
@@ -256,7 +262,11 @@ export function Sequence({ step, busy, act, onNext, last }: { step: AdventureSte
   return (
     <>
       <StepTitle text={step.title} />
-      {step.text && <p>{step.text}</p>}
+      {step.text && (
+        <StepSpeech step={step} text={step.text} quiet={phase !== 'intro'} revisit={!!step.done} onDone={() => lines.intro && void say(lines.intro)}>
+          <p>{step.text}</p>
+        </StepSpeech>
+      )}
       <div className={`seq is-${phase} ${reduced ? 'is-still' : ''}`} style={{ '--seq-n': count } as CSSProperties}>
         <div className="seq__rounds" aria-label={`Omgång ${Math.min(round + 1, sequences.length)} av ${sequences.length}`}>
           {sequences.map((_, i) => (
