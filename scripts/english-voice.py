@@ -33,7 +33,25 @@ def voice_key(text):
 def main():
     home = Path(os.environ.get("PIPER_HOME") or Path(os.environ["LOCALAPPDATA"]) / "adventskalendern-piper")
     door = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    texts = [s.get("text", "") for b in door["blocks"] for s in b["data"].get("steps", []) if s.get("kind") == "story"]
+    # Alla repliker "Namn: text" i stegen (berättelser, platser, pussel, julkort, helskärmsvisning), plus paketets hälsning (premium.intro, talare = premium.from).
+    texts = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+        elif isinstance(o, str):
+            texts.append(o)
+
+    for b in door["blocks"]:
+        for s in b["data"].get("steps", []):
+            walk(s)
+            p = s.get("premium") or {}
+            if p.get("from") and p.get("intro"):
+                texts.append(f"{p['from']}: {p['intro']}")
     rows = [row for t in texts for row in t.split("\n")]
     for arg in sys.argv[2:]:
         name, model = arg.split("=", 1)

@@ -1,6 +1,6 @@
 # Lucka 17 – A Christmas Carol
 
-**Status:** spelbar version 1 i lokal TEST (2026-12-14), inte QA-godkänd | **Öppnar:** 2026-12-17 | **Agent:** – | **Nästa steg:** användarens genomspelning, röster.
+**Status:** spelbar version 1, draft 3 i lokal TEST (2026-12-16), inte QA-godkänd | **Öppnar:** 2026-12-17 | **Agent:** – | **Nästa steg:** användarens genomspelning, röster.
 
 > Produktionsstart given 2026-12-13. Inga ElevenLabs-röster genereras ännu.
 
@@ -130,3 +130,11 @@ Alla tio steg visas; steg 5, 6 och 8 går att nollställa och lösa. Typecheck o
 - Steg 6: platsmarkörerna ligger på de suddiga sidofälten, inte på motiv.
 - Porträtten Fred och pojken är mjuka; Tims keps kan klippas i rund avatar. Snöbilden visar en främmande gravstens verser.
 - Ej kontrollerat: desktop, 320 px, animationer, dialogen i realtid, julkortets popup.
+
+## Draft 3 (2026-12-16), efter lärdomarna från lucka 16
+- Filmklippet (steg 4) är borttaget: det berättade hela historien innan andarna kom. I stället steg `anden` ("Klockan slår ett"): den gångna julens ande talar (Dickens repliker, Piper jenny +5) och leder in i dåtiden. Porträtt: stearinljus (`Ho23Ljus`), eftersom anden beskrivs som ett ljus och Leech/Rackham saknar fri bild av den.
+- Inga stumma engelska citat längre: dåtidens fynd berättas på svenska, nutidens jätte heter `Julanden` och talar (Leech 1843, `Cc17PNutid`, Piper northern −6), bl.a. om den tomma platsen vid spisen.
+- Pusslet: Scrooge kommenterar fel försök och knyter ihop fynden när det är löst, sedan alla klockor i London.
+- Avslutning som i lucka 16: julkortet har dialog (Scrooge, Bob, Fred, Tiny Tim), 1843 års julkort i helskärm med två repliker, knappen "Öppna inbjudan" och sedan paketet (`inbjudan`, premium) med valet mellan Dorsia (alla dagar 12–16, 445 kr/person, 615 kr med champagne) och Hôtel Eggers (lördagar 13–16, inte juni–augusti, 425 kr/person). Vouchern: Afternoon Tea för två, t.o.m. 30 juni 2027.
+- Röster: alla 76 repliker har Piper-röst. Kommando och modeller: `scripts/english-voice.py` med "Scrooge=alan:-2" "Marley=northern:-4" "Bob=northern" "Fred=northern:2" "Pojken=jenny:3" "Tiny Tim=alba:4" "Sångaren=jenny" "Anden=jenny:5" "Julanden=northern:-6". Skriptet läser nu alla steg (platser, pussel, julkort, paketets hälsning).
+- Kontrollerat: testtools gröna, mobil 390 av steg 4, 10 och 11 (öppnat paket och popup). Ej granskat: ljud, desktop/320, steg 5–9 efter textändringarna.

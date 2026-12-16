@@ -790,3 +790,6 @@ Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, 
 | Wz16Jb1–Jb6 | Lucka 16, julbordskorten | Restaurangernas egna webbplatser (IKEA, Roy, Hôtel Eggers, Elite, Riverton, Fiskekrogen) | Endast privat bruk |
 | Wz16Jb2b | Lucka 16, Roy Restaurant (allmän julbordsbild) | Wikimedia Commons, AleWi, Christmas buffe, Viking Cinderella | CC BY-SA 4.0 |
 | Wz16Jb7, Wz16Jb8 | Lucka 16, Strömmas julbordskryssningar | stromma.com | Endast privat bruk |
+| Cc17PNutid | Porträtt: Julens nuvarande ande (beskärning) | John Leech, 1843 | Public domain | https://commons.wikimedia.org/wiki/File:Ghost_of_Christmas_Present_John_Leech_1843.jpg |
+| Cc17AtDorsia | Afternoon tea på Dorsia (lucka 17, valet av ställe) | Dorsia Hotel & Restaurant | Endast privat bruk (pressbild från webbplatsen) | https://www.dorsia.se/restaurang/afternoon-tea |
+| Cc17AtEggers | Afternoon tea på Hôtel Eggers (lucka 17) | Hôtel Eggers | Endast privat bruk (pressbild från webbplatsen) | https://hoteleggers.se/en/restaurant-bar/afternoon-tea/ |
