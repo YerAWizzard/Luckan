@@ -24,7 +24,7 @@ const hooks = {
     // Gamla sessioner städas bort efter 14 dagar.
     for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (Date.now() - fs.statSync(path.join(dir, f)).mtimeMs > 14 * 864e5) fs.unlinkSync(path.join(dir, f));
     if (!fs.existsSync(file)) writeJson(file, { files: currentFiles(), asked: null });
-    console.log(`Onsdagsluckan: följ "Modellstyrt arbetssätt och obligatorisk QA" i Adventskalendern/CLAUDE.md utan att användaren ber om det. Huvudagenten planerar, delegerar och beslutar. Delegera kodändringar till implementator (Sonnet) och inventering, loggar och enkel research till rutin (Haiku). Efter varje ändring som syns eller hörs i en lucka: typecheck, import till lokal TEST, sedan visual-qa och audio-qa PARALLELLT (samma meddelande). npm run qa:changes visar vilka luckor som berörs. Detta är användarens stående begäran om delegering till subagenter.`);
+    console.log(`Onsdagsluckan: följ "Modellstyrt arbetssätt och obligatorisk QA" i Adventskalendern/CLAUDE.md utan att användaren ber om det. Huvudagenten planerar, delegerar och beslutar. Delegera kodändringar till implementator (Sonnet) och inventering, loggar och enkel research till rutin (Haiku). QA (2026-12-17): före användarens manuella godkännande bara typecheck, import till TEST och en snabb visuell kontroll i 1700x1440 av ändrade sidor (60-90 s, qa:shots --viewports granska, kvitto qa:status -- visual SNABB). Efter godkännandet: riktad mobilkontroll, ljud-QA och automatisk regression inför publicering, högst 3 min per agent, parallellt. Detta är användarens stående begäran om delegering till subagenter.`);
   },
 
   PreToolUse({ tool_input: t = {} }) {
@@ -61,12 +61,15 @@ const hooks = {
     const mine = [...new Set([...Object.keys(now), ...Object.keys(session.files)])].filter((f) => now[f] !== session.files[f]);
     if (!mine.length) return;
     const { todo, files } = pending(mine);
-    const left = files.filter((f) => f.left.length);
+    // Före användarens godkännande blockerar bara luckor med ändrade steg; regression av äldre luckor görs inför publicering (2026-12-17).
+    for (const dom of Object.keys(todo)) for (const [door, t] of Object.entries(todo[dom])) if (!t.changed.length) delete todo[dom][door];
+    const open = new Set(Object.entries(todo).flatMap(([dom, t]) => Object.keys(t).map((d) => `${dom.replace('-qa', '')}:${d}`)));
+    const left = files.filter((f) => f.left.some((k) => open.has(k)));
     const key = left.map((f) => `${f.file}:${f.hash}`).join();
     if (!left.length || key === session.asked) return;
     writeJson(file, { ...session, asked: key });
     const need = Object.entries(todo).filter(([, t]) => Object.keys(t).length).map(([dom, t]) => `${dom}-qa: lucka ${span(Object.keys(t).map(Number))}`);
-    say({ decision: 'block', reason: `Ändringar som syns eller hörs saknar godkänd QA. ${need.join('. ')}. Filer: ${left.slice(0, 8).map((f) => f.file).join(', ')}${left.length > 8 ? ` och ${left.length - 8} till` : ''}. Följ CLAUDE.md (Modellstyrt arbetssätt och obligatorisk QA): typecheck, import till TEST och sedan visual-qa och audio-qa parallellt (npm run qa:changes visar stegen). Gjorde en annan session ändringen, har användaren avstått från QA, arbetar agenterna redan i bakgrunden eller är tre rundor gjorda: avsluta, men skriv tydligt vad som INTE är granskat.` });
+    say({ decision: 'block', reason: `Ändringar som syns eller hörs saknar godkänd QA. ${need.join('. ')}. Filer: ${left.slice(0, 8).map((f) => f.file).join(', ')}${left.length > 8 ? ` och ${left.length - 8} till` : ''}. Följ CLAUDE.md (QA före och efter godkännande): före användarens godkännande räcker snabbkontrollen i 1700x1440 av ändrade sidor med kvittot npm run qa:status -- visual SNABB --doors N. Är den gjord, gjorde en annan session ändringen, har användaren avstått från QA, arbetar agenterna redan i bakgrunden eller är tre rundor gjorda: avsluta, men skriv tydligt vad som INTE är granskat.` });
   },
 };
 

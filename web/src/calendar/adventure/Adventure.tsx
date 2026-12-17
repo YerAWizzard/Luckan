@@ -31,6 +31,7 @@ import { splitSub, Subtitle } from './subtitle';
 import { Showcase } from './showcase/Showcase';
 import { GreetingCard } from './greeting/Greeting';
 import { LiveStage } from './stage/LiveStage';
+import { FilmClip } from './stage/FilmClip';
 import { PropRow } from './greeting/Prop';
 import { SpecialGift } from './greeting/SpecialGift';
 import { DeliveryNotice } from './greeting/Notice';
@@ -127,7 +128,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
     // Hogwarts: vouchern spelar sin egen diskreta effekt och hattens uppläsning (HogsmeadeVoucherArt).
   }, [step?.id, step?.music, step?.audioId, step?.musicStart, step?.musicVolume]); // eslint-disable-line react-hooks/exhaustive-deps
   // Atmosfärsljudet (brasa, vind) följer steget och tonas mjukt över; tyst när äventyret stängs.
-  useEffect(() => sound.ambience(step?.ambience), [step?.ambience]);
+  // [scen: amb-<namn>] i samtalet byter atmosfär mitt i steget (senaste gäller), t.ex. mekanismen medan maskinfilmen visas.
+  const cueAmbience = [...cues].reverse().find((c) => c.startsWith('amb-'))?.slice(4);
+  useEffect(() => sound.ambience(cueAmbience ?? step?.ambience), [cueAmbience, step?.ambience]);
   useEffect(() => () => sound.ambience(null), []);
   const haunted = view?.theme === 'greveholm';
   const showtime = view?.theme === 'albert';
@@ -280,7 +283,9 @@ export function Adventure({ block, calendarId, preview }: Props) {
             {showSymbols && <SymbolBar symbols={view.symbols ?? []} />}
           </div>
         )}
-        {stageBanner && bannerStage ? (
+        {step.kind === 'story' && step.film ? (
+          <FilmClip key={`film-${step.id}-${replays}`} film={step.film} cues={cues} done={!!step.done} onCue={onCue} />
+        ) : stageBanner && bannerStage ? (
           <LiveStage key={`stage-${step.id}-${replays}`} className="live-stage--banner" image={step.mediaId} stage={bannerStage} cues={cues} />
         ) : step.banner ? (
           <Banner key={`banner-${step.id}`} scene={step.scene} mediaId={step.mediaId} name={step.banner} large={step.kind === 'story'} />
@@ -299,7 +304,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
         {step.kind === 'quiz' && step.firs !== false && <DancingFirs />}
         <OwlPostGate key={`ugglepost-${step.id}`} active={step.look === 'letter' && letterTheme} brand={burrow ? 'burrow' : 'hogwarts'} played={owlPlayed.includes(step.id)} onPlayed={(v) => setOwlPlayed((l) => (v ? [...l, step.id] : l.filter((x) => x !== step.id)))} to={me?.displayName} envelope={step.envelope}>
         <TestHandleProvider slot={testSlot}>
-        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner || stageBanner ? 'has-banner' : ''} ${(step.banner || bannerStage) && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
+        <div key={`${step.id}-${mode}-${replays}`} className={`adventure__step adventure__step--${step.kind} ${revisiting ? 'is-revisit' : ''} ${step.banner || stageBanner || (step.kind === 'story' && step.film) ? 'has-banner' : ''} ${(step.banner || bannerStage) && step.kind === 'story' ? 'has-banner--large' : ''} ${materialize ? 'is-after-materialize' : ''} ${portal ? 'is-after-portal' : ''} ${gateFrom ? 'is-after-gate' : ''} ${step.look && step.look !== 'box' ? `adventure__step--${step.look}` : ''}`} style={arrivalStyle}>
           {step.kind === 'story' && step.garland && <LightGarland config={step.garland} on={!/\[scen:\s*slinga\]/.test(step.text) || cues.includes('slinga')} />}
           {revisiting && mode === 'menu' ? (
             <RevisitMenu step={step} onContinue={continueOn} onSolution={() => setMode('solution')} onReplay={replay} />
@@ -352,7 +357,7 @@ export function Adventure({ block, calendarId, preview }: Props) {
               {step.kind === 'recap' && <Recap key={step.id} step={step} busy={busy} last={view.total === index + 1} onNext={() => (step.done ? continueOn() : void act({ type: 'next', stepId: step.id }))} />}
               {step.kind === 'gift' && <Gift step={step} busy={busy} onOpen={async () => (last ? act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'story' && step.house && view.house !== undefined && <HouseBadge house={view.house} />}
-              {step.kind === 'story' && <Story step={step} narrate={materialize && step.narratorVoice && !step.cast?.length ? (effectSeconds(arrival ?? '') ?? 2.8) * 1000 : null} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : shift && shift.from !== step.id ? SHIFT_MS : 0} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
+              {step.kind === 'story' && <Story step={step} narrate={materialize && step.narratorVoice && !step.cast?.length ? (effectSeconds(arrival ?? '') ?? 2.8) * 1000 : null} delay={portal ? PORTAL_MS : gateFrom ? GATE_MS : shift && shift.from !== step.id ? SHIFT_MS : 0} cues={cues} conversation={variantOf('story', step.variant, view.theme) === 'conversation'} player={me?.displayName ?? 'Du'} playerAvatar={playerAvatarSrc(me?.playerGender)} onCue={onCue} onReset={() => setCues([])} sign={step.look === 'letter' && hogwarts ? <LetterSign /> : null} render={step.look === 'letter' && hogwarts ? (l) => <Dia text={l} /> : undefined} busy={busy} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'video' && <Video step={shown} busy={busy} act={stepAct} hogwarts={variantOf('video', step.variant, view.theme) === 'hogwarts'} tv={variantOf('video', step.variant, view.theme) === 'tv'} fit={!!step.fit || variantOf('video', step.variant, view.theme) === 'hogwarts'} last={view.total === index + 1} onNext={() => (last ? void act({ type: 'next', stepId: step.id }) : go(index + 1))} />}
               {step.kind === 'logic' && <LogicGrid step={shown} floorplan={variantOf('logic', step.variant, view.theme) === 'floorplan'} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} storageKey={key('logic', step.id)} />}
               {step.kind === 'puzzle' && <Puzzle step={shown} solvedNow={solvedNow === step.id} busy={busy} act={stepAct} onNext={continueOn} last={view.total === index + 1} look={variantOf('puzzle', step.variant, view.theme)} storageKey={key('puzzle', step.id)} />}
@@ -502,11 +507,15 @@ function EnterSound({ name }: { name: string }) {
   return null;
 }
 
-function Story({ step, sign, render, busy, last, onNext, conversation = false, player = 'Du', playerAvatar, delay = 0, onCue, onReset, narrate = null }: { narrate?: number | null; onCue?: (name: string) => void; onReset?: () => void; playerAvatar?: string; delay?: number; step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void; conversation?: boolean; player?: string }) {
+function Story({ cues = [], step, sign, render, busy, last, onNext, conversation = false, player = 'Du', playerAvatar, delay = 0, onCue, onReset, narrate = null }: { cues?: string[]; narrate?: number | null; onCue?: (name: string) => void; onReset?: () => void; playerAvatar?: string; delay?: number; step: AdventureStepView; sign?: ReactNode; render?: (line: string) => ReactNode; busy: boolean; last: boolean; onNext: () => void; conversation?: boolean; player?: string }) {
   const [declined, setDeclined] = useState(false);
   // I samtalsvarianten kommer knapparna först när alla repliker visats.
   const [ready, setReady] = useState(!conversation);
-  const onTalked = useCallback(() => setReady(true), []);
+  // Filmscenen (story.film) startar när samtalet är klart och håller knappen tills den spelats klart (FilmClip).
+  const onTalked = useCallback(() => {
+    setReady(true);
+    if (step.film) onCue?.('samtal-klart');
+  }, [step.film, onCue]);
   const next = (
     <button
       className="btn btn--primary btn--big"
@@ -533,13 +542,14 @@ function Story({ step, sign, render, busy, last, onNext, conversation = false, p
           <Paragraphs text={step.text} render={render} />
         </StepSpeech>
       ) : <Paragraphs text={step.text} render={render} />}
+      {step.film && <div data-film-sub />}
       {sign}
       {declined && step.declineText && !conversation && (narrate !== null ? (
         <StepSpeech step={step} text={step.declineText}>
           <Dialog className="ds-line ds-line--left">{step.declineText}</Dialog>
         </StepSpeech>
       ) : <Dialog className="ds-line ds-line--left">{step.declineText}</Dialog>)}
-      {ready && !last &&
+      {ready && !last && (!step.film || cues.includes('film-slut')) &&
         (step.declineButton ? (
           <ActionRow>
             {next}

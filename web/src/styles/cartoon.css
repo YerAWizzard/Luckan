@@ -182,6 +182,17 @@
   background: #8d2f21;
   color: #fffaf0;
 }
+/* Quizets dom: fasta färger ur temats meddelandetokens (den genomskinliga standardfärgen gav för låg kontrast mot scenen). */
+.adventure--cartoon .ah-verdict {
+  background: var(--msg-ok-bg);
+  border-color: var(--msg-ok-line);
+  color: var(--msg-ok-fg);
+}
+.adventure--cartoon .ah-verdict.is-wrong {
+  background: var(--msg-error-bg);
+  border-color: var(--msg-error-line);
+  color: var(--msg-error-fg);
+}
 .adventure--cartoon .ah-option__letter {
   color: var(--ct-red);
 }

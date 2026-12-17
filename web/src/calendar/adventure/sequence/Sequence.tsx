@@ -286,7 +286,7 @@ function ToneSequence({ step, busy, act, onNext, last }: SequenceProps) {
           ))}
         </div>
         {style === 'ljud' ? (
-          <div className="seq-pads" role="group" aria-label="Reglage" style={{ '--seq-n': count } as CSSProperties}>
+          <div className="seq-pads" role="group" aria-label="Reglage" style={{ '--seq-n': count, '--seq-cols': count === 4 ? 4 : Math.min(count, 3), '--seq-cols-sm': count === 4 ? 2 : Math.min(count, 3) } as CSSProperties}>
             {pads.map((p, i) => (
               <button
                 key={i}

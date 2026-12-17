@@ -91,17 +91,20 @@
 .adventure__stage:has(> .adv-banner) {
   --frame-w: min(820px, 100%);
 }
+.adventure__stage:has(> .film-clip) {
+  --frame-w: min(880px, 100%, max(480px, 46dvh * 3 / 2));
+}
 .adventure__stage:has(> .adv-banner--large) {
   --frame-w: min(1100px, 100%);
 }
-.adventure .adventure__stage > :is(.live-stage--banner, .adv-banner) {
+.adventure .adventure__stage > :is(.live-stage--banner, .adv-banner, .film-clip) {
   width: var(--frame-w);
   margin: 0 auto;
   border: var(--panel-border);
   border-bottom: 0;
   border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
-.adventure .adventure__stage > :is(.live-stage--banner, .adv-banner) + .adventure__step.has-banner {
+.adventure .adventure__stage > :is(.live-stage--banner, .adv-banner, .film-clip) + .adventure__step.has-banner {
   width: var(--frame-w);
   margin: 0 auto;
   border-top: 0;

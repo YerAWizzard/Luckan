@@ -10,7 +10,7 @@ Luckorna ska vara i PROD före öppningsdagen; release kräver användarens OK.
 | 16 | ons 16 dec | [Christmas at the Weasleys](produktion/lucka-16.md) | **i PROD (0.8.0)** | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 17 | tors 17 dec | [A Christmas Carol](produktion/lucka-17.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 18 | fre 18 dec | [Doctor Who: The Christmas Hop](produktion/manus-18.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
-| 19 | lör 19 dec | [Tomtens verkstad](produktion/manus-19.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
+| 19 | lör 19 dec | [Tomtens verkstad](produktion/manus-19.md) | version 3 klar i TEST (16 dec, nytt manus, Piper-röster, riktiga ljud) | – | 0 / 500 | bilder väntar på bildpaketet (platshållare), se bildpaket-19.md |
 | 20 | sön 20 dec | [The Nightmare Before Christmas](produktion/manus-20.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 21 | mån 21 dec | [Svensson Svensson](produktion/manus-21.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |
 | 22 | tis 22 dec | [Elf](produktion/manus-22.md) | utkast 2 klart (i TEST, natten 16 dec) | – | 0 / 500 | porträtt, röster, se Kompletteringar |

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { del, patch } from '../api';
 import type { MediaItem } from '../types';
-import { Feedback, IMAGE_CATEGORIES, Modal, uploadMedia, useAction, useLoad } from './common';
+import { Feedback, IMAGE_CATEGORIES, MediaThumb, Modal, uploadMedia, useAction, useLoad } from './common';
 
 const LICENSE_HELP =
   'Ange källa och licens för bilder som inte är dina egna. Använd endast bilder med tydlig licens som tillåter lokal lagring och användning i en webbapp (t.ex. Pexels, Unsplash eller Pixabay – kontrollera villkoren för varje bild). AI-genererade bilder är tillåtna – ange det som källa. Använd inga bilder med vattenstämpel.';
@@ -40,8 +40,8 @@ export function MediaAdmin() {
       <form className="panel form-grid" onSubmit={upload}>
         <h2 className="span-all">Ladda upp</h2>
         <label className="field span-all">
-          <span>Filer (JPG, PNG, WebP, GIF upp till 15 MB · MP3, M4A, OGG, WAV upp till 25 MB)</span>
-          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,audio/*" onChange={(e) => setFiles(e.target.files)} />
+          <span>Filer (JPG, PNG, WebP, GIF upp till 15 MB · MP4, WebM tysta loopfilmer upp till 15 MB · MP3, M4A, OGG, WAV upp till 25 MB)</span>
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/*" onChange={(e) => setFiles(e.target.files)} />
         </label>
         <label className="field">
           <span>Kategori</span>
@@ -105,7 +105,7 @@ export function MediaAdmin() {
       <div className="media-grid">
         {items.map((m) => (
           <button key={m.id} className="media-tile" onClick={() => setSelected(m)}>
-            {m.kind === 'image' ? <img src={m.url} alt="" loading="lazy" /> : <span className="media-tile__audio">♪</span>}
+            {m.kind === 'image' ? <MediaThumb src={m.url} film={m.mime.startsWith('video/')} /> : <span className="media-tile__audio">♪</span>}
             <span className="media-tile__title">{m.title || m.originalName}</span>
             <span className="media-tile__meta">{m.category}</span>
             {m.builtIn && <span className="media-tile__tag">Bibliotek</span>}
@@ -135,7 +135,7 @@ function MediaDetail({ item, onClose, onChanged }: { item: MediaItem; onClose: (
     <Modal title={item.title || 'Fil'} onClose={onClose} wide>
       <div className="media-detail">
         <div className="media-detail__preview">
-          {item.kind === 'image' ? <img src={item.url} alt="" /> : <audio controls src={item.url} />}
+          {item.kind === 'image' ? <MediaThumb src={item.url} film={item.mime.startsWith('video/')} controls /> : <audio controls src={item.url} />}
           <p className="muted small">
             {item.width && item.height ? `${item.width}×${item.height} px · ` : ''}
             {(item.size / 1024 / 1024).toFixed(2)} MB · {item.mime}

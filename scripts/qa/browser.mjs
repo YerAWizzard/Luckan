@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-export const SIZES = { mobil: [390, 844], liten: [320, 640], tablet: [768, 1024], desktop: [1440, 900] };
+export const SIZES = { mobil: [390, 844], liten: [320, 640], tablet: [768, 1024], desktop: [1440, 900], granska: [1700, 1440] };
 export const blocked = (why) => {
   console.error(`BLOCKED: ${why}`);
   process.exit(2);

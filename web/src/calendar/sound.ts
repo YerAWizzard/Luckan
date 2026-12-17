@@ -20,7 +20,7 @@ const file = (name: string) => `/julljud/${name}.mp3`;
  */
 const PROTECTED_EFFECTS = new Set(['cyberman-fotsteg', 'cyberman-rost', 'dalek-aktivering', 'dalek-brum', 'dovt-pip', 'hjartslag', 'is-spricker', 'katt-andning', 'katt-spinn', 'katt-vaknar', 'klocktorn-slag', 'klonk', 'knackning', 'nodsignal', 'platkrasch', 'snosteg', 'sonic', 'tardis-avfard', 'tardis-dorr', 'tardis-larm', 'tardis-materialisering', 'tardis-spakar', 'trott-pip']);
 /** Övriga BBC Sound Effects (RemArc-licens, endast privat bruk): protected/bbc/, gitignorerad, samma hantering. */
-const PROTECTED_BBC = new Set(['li-klick', 'li-klocka', 'li-tivoli-loop', 'li-karusell-loop', 'li-sorl-loop', 'lu-kyrkklocka', 'lu-tandsticka', 'lu-tandsticka2', 'lu-springsteg', 'tv-pa', 'stake-klick', 'katt-jam', 'julrum-97', 'kj-kok-loop', 'kj-steg', 'kj-steg-kort', 'kj-smyg', 'kj-skratt', 'kj-visselpipa', 'kj-snoras', 'kj-boing', 'kj-duns', 'kj-klirr', 'kj-kok', 'kj-klick', 'kj-bjallror', 'kj-papper', 'kj-knack', 'kj-jam', 'kj-fras', 'cc-mynt', 'cc-hovar', 'cc-kedja-svag', 'cc-kedja-hog', 'cc-kedja-slap', 'cc-klocka-ett', 'cc-kyrkklockor', 'cc-dans-steg', 'cc-klapp', 'cc-snurr', 'cc-applad', 'cc-festmingel', 'cc-marknad', 'cc-fonster', 'cc-springsteg', 'cc-vind-stigande', 'cc-bubbel', 'cc-potatis', 'cc-mosa', 'cc-sas', 'cc-tallrik', 'cc-borsta', 'cc-golvsteg', 'cc-klockor-kort']);
+const PROTECTED_BBC = new Set(['kj-sniff', 'vk-band-loop', 'li-klick', 'li-klocka', 'li-tivoli-loop', 'li-karusell-loop', 'li-sorl-loop', 'lu-kyrkklocka', 'lu-tandsticka', 'lu-tandsticka2', 'lu-springsteg', 'tv-pa', 'stake-klick', 'katt-jam', 'julrum-97', 'kj-kok-loop', 'kj-steg', 'kj-steg-kort', 'kj-smyg', 'kj-skratt', 'kj-visselpipa', 'kj-snoras', 'kj-boing', 'kj-duns', 'kj-klirr', 'kj-kok', 'kj-klick', 'kj-bjallror', 'kj-papper', 'kj-knack', 'kj-jam', 'kj-fras', 'cc-mynt', 'cc-hovar', 'cc-kedja-svag', 'cc-kedja-hog', 'cc-kedja-slap', 'cc-klocka-ett', 'cc-kyrkklockor', 'cc-dans-steg', 'cc-klapp', 'cc-snurr', 'cc-applad', 'cc-festmingel', 'cc-marknad', 'cc-fonster', 'cc-springsteg', 'cc-vind-stigande', 'cc-bubbel', 'cc-potatis', 'cc-mosa', 'cc-sas', 'cc-tallrik', 'cc-borsta', 'cc-golvsteg', 'cc-klockor-kort', 'liten-bjallra', 'angvissla', 'ang-puff', 'ang-stopp', 'maskin-start', 'transportband', 'mekanism', 'vk-papper', 'vk-verkstad-loop', 'vk-brasa-loop', 'vk-mekanism-loop']);
 const effectFile = (name: string) =>
   PROTECTED_EFFECTS.has(name) ? `/api/protected/doctorwho/${name}.mp3` : PROTECTED_BBC.has(name) ? `/api/protected/bbc/${name}.mp3` : file(name);
 /** Upphovsrättsskyddad musik (egna köpta kopior) ligger i skyddad lagring och kräver inloggning, se CLAUDE.md. */
@@ -129,6 +129,12 @@ const TRACKS: Record<AdventureMusic, Track> = {
   'cc-marley': { src: file('cc-marley'), volume: 0.2 },
   'cc-coverley': { src: file('cc-coverley'), volume: 0.2 },
   'cc-holly': { src: file('cc-holly'), volume: 0.2 },
+  // Lucka 19 (Tomtens verkstad). Volymerna är mätta med ffmpeg ebur128 mot holiday-weasel (-17,4 LUFS i filen, 0,22): samma upplevda nivå. Källor: docs/SOUND-CREDITS.md.
+  // Goodman (-15,4 LUFS) och Garner (+6 dB, -24,7 LUFS) i skyddad lagring (endast privat bruk); Kevin MacLeod, Hot Swing (-17,9, första 1,7 s tystnad borttagen, true peak -1,8 dBTP) och Rollin at 5 (-17,5), CC BY 4.0.
+  'verkstad-swing': { src: '/api/protected/musik/verkstad-swing.mp3', volume: 0.18 },
+  'verkstad-hot': { src: file('verkstad-hot'), volume: 0.234 },
+  'verkstad-quiz': { src: file('verkstad-quiz'), volume: 0.22 },
+  'verkstad-piano': { src: '/api/protected/musik/verkstad-piano.mp3', volume: 0.51 },
 };
 const volumeOf = (src: string) => Object.values(TRACKS).find((t) => t.src === src)?.volume ?? VOLUME;
 const MUTE_KEY = 'adventure-muted';
@@ -292,6 +298,7 @@ export const EFFECTS = {
   'kj-riv': 'Papper som rivs (kort)',
   'kj-knack': 'Knackningar på en dörr (ca 1,4 s)',
   'kj-jam': 'Katt: ett jamande (ca 1,2 s)',
+  'kj-sniff': 'Katt: en kort sniffning (0,3 s, ur BBC 07011208, kräver lyssning)',
   'kj-fras': 'Katt: ett fräsande (ca 1,8 s)',
   'kj-dorr': 'Lucka 14: en dörr som knarrar upp, dämpad (samma ljud som dorr-knarr)',
   'li-klick': 'Lyckohjul: en pinne mot visaren (riktig inspelning, mycket kort)',
@@ -341,11 +348,20 @@ export const EFFECTS = {
   'cc-borsta': 'Ett borsttag mot sten',
   'cc-golvsteg': 'Ett steg på trägolv',
   'cc-skratt-scrooge': 'Scrooge skrattar (glad gammal man)',
+  // Lucka 19 (Tomtens verkstad): riktiga inspelningar ur BBC Sound Effects (protected/bbc/, endast privat bruk), utdrag normaliserade till -21 LUFS.
+  'liten-bjallra': 'Liten bjällra, ett pling (ca 2,4 s)',
+  angvissla: 'Ångvissla, kort (ca 0,9 s)',
+  'ang-puff': 'Ångventil: en kort puff (ca 2 s)',
+  'ang-stopp': 'Ångpump som stannar (ca 4 s)',
+  'maskin-start': 'Maskin som startar och går igång (ca 3,6 s)',
+  transportband: 'Transportband som rullar (ca 3 s)',
+  mekanism: 'Mekanism: kugghjul som går (ca 5 s)',
+  'vk-papper': 'Paketpapper som viks (ca 3,2 s)',
 } as const;
 export type Effect = keyof typeof EFFECTS;
 const isEffect = (name: string): name is Effect => name in EFFECTS;
 /** Volym per effekt (före ljudinställningen); standard 0.7. Lägre för effekter som spelas över musik. */
-const EFFECT_VOLUME: Partial<Record<Effect, number>> = { magi: 0.35, 'li-klick': 0.35, 'li-klocka': 0.4, 'tv-pa': 0.5, 'stake-klick': 0.4, 'katt-jam': 0.3, 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'maskin-startar': 0.55, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 , 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5, pizzakartong: 0.7, tugga: 0.75, 'buzz-steg': 0.85, skivrepa: 0.6, 'polissiren-bort': 0.45, 'skapbil-start': 0.55, 'kr-kedjor': 0.6, 'kr-kyrkklocka': 0.5, 'kr-skallror': 0.55, 'kr-vral': 0.6, 'kr-nysning': 0.65, 'kr-snoras': 0.65, 'kr-tramp': 0.6, 'kr-slade': 0.55, 'lu-tagsteg': 0.6, 'lu-nysning': 0.6, 'lu-blas-ut': 0.6, 'lu-falsksang': 0.5, 'lu-kaos': 0.55, 'paket-skak': 0.7, 'kr-mjau': 0.6, 'kr-mjau-kort': 0.55, 'kr-spinn': 0.35, 'lu-kyrkklocka': 0.5, 'lu-tandsticka': 0.56, 'lu-tandsticka2': 0.63, 'lu-springsteg': 0.79, 'kj-steg': 0.7, 'kj-steg-kort': 0.7, 'kj-smyg': 0.6, 'kj-skratt': 0.5, 'kj-visselpipa': 0.5, 'kj-snoras': 0.6, 'kj-boing': 0.5, 'kj-duns': 0.35, 'kj-klirr': 0.6, 'kj-kok': 0.35, 'kj-klick': 0.7, 'kj-bjallror': 0.5, 'kj-papper': 0.6, 'kj-riv': 0.85, 'kj-knack': 0.7, 'kj-jam': 0.6, 'kj-fras': 0.55, 'kj-dorr': 0.2, 'hw-vingslag': 0.5, 'hw-kattuggla': 0.8, 'hw-kuvert': 0.7, 'hw-pergament': 0.6, 'hw-swoosh': 0.5, 'hw-vingar': 0.5, 'gh-wooo': 0.5, 'wz-mjau': 1, 'gh-spoke': 0.7, 'gh-fniss': 0.45, 'gh-vind': 0.35, 'gh-klocka': 0.8, 'gh-roster': 0.5, 'slade-bjallror': 0.5, 'slade-vind': 0.8, 'slade-hohoho': 0.5, 'cc-mynt': 0.6, 'cc-hovar': 0.6, 'cc-kedja-svag': 0.6, 'cc-kedja-hog': 0.6, 'cc-kedja-slap': 0.6, 'cc-klocka-ett': 0.6, 'cc-kyrkklockor': 0.6, 'cc-dans-steg': 0.8, 'cc-klapp': 0.45, 'cc-snurr': 0.4, 'cc-applad': 0.3, 'cc-festmingel': 0.4, 'cc-marknad': 0.4, 'cc-fonster': 0.6, 'cc-springsteg': 0.6, 'cc-vind-stigande': 0.6, 'cc-bubbel': 0.6, 'cc-potatis': 0.5, 'cc-mosa': 0.45, 'cc-sas': 0.45, 'cc-tallrik': 0.45, 'cc-borsta': 0.45, 'cc-golvsteg': 0.5, 'cc-klockor-kort': 0.5, 'cc-brasa-kort': 0.45, 'cc-skratt-scrooge': 0.7 };
+const EFFECT_VOLUME: Partial<Record<Effect, number>> = { magi: 0.35, 'li-klick': 0.35, 'li-klocka': 0.4, 'tv-pa': 0.5, 'stake-klick': 0.4, 'katt-jam': 0.3, 'trollstav-ratt': 0.5, 'trollstav-fel': 0.45, materialisering: 0.5, 'tardis-materialisering': 0.6, 'tardis-avfard': 0.6, 'tardis-dorr': 0.8, 'tardis-larm': 0.55, 'tardis-larm-stark': 0.85, nodsignal: 0.35, 'cyberman-fotsteg': 0.8, 'cyberman-rost': 0.9, 'tardis-spakar': 0.6, snosteg: 0.5, klonk: 0.7, 'trott-pip': 0.5, platkrasch: 0.6, knackning: 0.7, hjartslag: 0.8, 'dovt-pip': 0.35, sonic: 0.6, 'metall-fjarran': 0.3, 'dalek-aktivering': 0.6, 'dalek-brum': 0.45, 'katt-andning': 0.35, 'katt-vaknar': 0.45, 'sno-knae': 0.5, kladprassel: 0.6, 'tardis-brum': 0.35, 'maskin-startar': 0.55, 'katt-spinn': 0.5, 'katter-spinner': 0.55, 'klocktorn-slag': 0.7, 'is-spricker': 0.6, stenport: 0.7, vind: 0.4, 'sigill-bryts': 0.6, 'asne-skratt': 0.6, 'knack-tradorr': 0.75, 'dorr-small': 0.6, rap: 0.55, boing: 0.5, glidflojt: 0.5, snoboll: 0.6, 'pynt-klirr': 0.5, 'ljus-tand': 0.55, knaper: 0.6, julbjallror: 0.5, 'dorr-knarr': 0.6, brasa: 0.4, burklock: 0.6, applad: 0.45, 'dorr-stangs': 0.75, fniss: 0.45, 'snosteg-kort': 0.6, kaos: 0.6, ljusslinga: 0.8, 'lampa-klick': 0.8, 'slinga-stegring': 0.6, 'slinga-final': 0.7, prassel: 0.6, 'paket-ras': 1, smallkaramell: 0.75, dorrklocka: 0.55, tejp: 0.5, sugpropp: 0.7, ugnsklocka: 0.5, fotsteg: 0.8, kedja: 0.9, harkla: 0.45, springsteg: 0.85, brak: 0.35, syrsor: 0.35, 'klocka-tick': 0.6, nycklar: 0.9, kassar: 1, duns: 0.9, sax: 1, 'papper-riv': 0.85, tjuvsteg: 0.6, dorrknack: 0.75, fras: 0.6, strykjarn: 0.65, blaslampa: 0.55, fargburk: 0.65, polissiren: 0.4, skapbil: 0.55, penna: 0.45 , 'fotsteg-sten': 0.55, viskningar: 0.45, 'dorr-knarr-hp': 0.6, trollformel: 0.5, 'poltergeist-fniss': 0.5, lejonvral: 0.45, gravling: 0.55, ornskri: 0.4, ormvas: 0.45, 'kort-vand': 0.4, 'ljus-tands': 0.5, celesta: 0.5, uggla: 0.5, pizzakartong: 0.7, tugga: 0.75, 'buzz-steg': 0.85, skivrepa: 0.6, 'polissiren-bort': 0.45, 'skapbil-start': 0.55, 'kr-kedjor': 0.6, 'kr-kyrkklocka': 0.5, 'kr-skallror': 0.55, 'kr-vral': 0.6, 'kr-nysning': 0.65, 'kr-snoras': 0.65, 'kr-tramp': 0.6, 'kr-slade': 0.55, 'lu-tagsteg': 0.6, 'lu-nysning': 0.6, 'lu-blas-ut': 0.6, 'lu-falsksang': 0.5, 'lu-kaos': 0.55, 'paket-skak': 0.7, 'kr-mjau': 0.6, 'kr-mjau-kort': 0.55, 'kr-spinn': 0.35, 'lu-kyrkklocka': 0.5, 'lu-tandsticka': 0.56, 'lu-tandsticka2': 0.63, 'lu-springsteg': 0.79, 'kj-steg': 0.7, 'kj-steg-kort': 0.7, 'kj-smyg': 0.6, 'kj-skratt': 0.5, 'kj-visselpipa': 0.5, 'kj-snoras': 0.6, 'kj-boing': 0.5, 'kj-duns': 0.35, 'kj-klirr': 0.6, 'kj-kok': 0.35, 'kj-klick': 0.7, 'kj-bjallror': 0.5, 'kj-papper': 0.6, 'kj-riv': 0.85, 'kj-knack': 0.7, 'kj-jam': 0.6, 'kj-fras': 0.55, 'kj-dorr': 0.2, 'hw-vingslag': 0.5, 'hw-kattuggla': 0.8, 'hw-kuvert': 0.7, 'hw-pergament': 0.6, 'hw-swoosh': 0.5, 'hw-vingar': 0.5, 'gh-wooo': 0.5, 'wz-mjau': 1, 'gh-spoke': 0.7, 'gh-fniss': 0.45, 'gh-vind': 0.35, 'gh-klocka': 0.8, 'gh-roster': 0.5, 'slade-bjallror': 0.5, 'slade-vind': 0.8, 'slade-hohoho': 0.5, 'cc-mynt': 0.6, 'cc-hovar': 0.6, 'cc-kedja-svag': 0.6, 'cc-kedja-hog': 0.6, 'cc-kedja-slap': 0.6, 'cc-klocka-ett': 0.6, 'cc-kyrkklockor': 0.6, 'cc-dans-steg': 0.8, 'cc-klapp': 0.45, 'cc-snurr': 0.4, 'cc-applad': 0.3, 'cc-festmingel': 0.4, 'cc-marknad': 0.4, 'cc-fonster': 0.6, 'cc-springsteg': 0.6, 'cc-vind-stigande': 0.6, 'cc-bubbel': 0.6, 'cc-potatis': 0.5, 'cc-mosa': 0.45, 'cc-sas': 0.45, 'cc-tallrik': 0.45, 'cc-borsta': 0.45, 'cc-golvsteg': 0.5, 'cc-klockor-kort': 0.5, 'cc-brasa-kort': 0.45, 'cc-skratt-scrooge': 0.7, 'liten-bjallra': 0.45, angvissla: 0.45, 'ang-puff': 0.5, 'ang-stopp': 0.55, 'maskin-start': 0.55, transportband: 0.35, mekanism: 0.4, 'vk-papper': 0.6 };
 /** Effekter som delar ljudfil med en annan (annan volym eller takt). */
 const EFFECT_FILE: Partial<Record<Effect, string>> = { 'kj-dorr': 'dorr-knarr', 'tardis-larm-stark': 'tardis-larm', 'metall-fjarran': 'klonk', 'sno-knae': 'snosteg', vind: 'gh-vind', 'sigill-bryts': 'hw-sigill-bryts', celesta: 'hw-celesta', uggla: 'hw-uggla', 'wz-mjau': 'kr-mjau', 'cc-skratt-scrooge': 'gh-gubbskratt' };
 /** Startläge i sekunder för effekter vars ljud börjar en bit in i filen. */
@@ -437,7 +453,10 @@ class Sound {
       el.addEventListener('loadedmetadata', () => (el.currentTime = Math.min(start, Math.max(0, el.duration - 1))), { once: true });
     }
     // Saknas filen blir det tyst; ingen annan musik spelas i stället.
+    const el0 = this.music;
     this.music.addEventListener('error', () => {
+      // Uttonade spår stoppas med tom src (stopAudio) och ger då ett error-event; det är ingen saknad fil.
+      if (this.music !== el0 || !el0.getAttribute('src')) return;
       if (missing.has(src)) return;
       missing.add(src);
       this.ambRetarget(AMBIENCE_FADE);
@@ -526,11 +545,11 @@ class Sound {
   }
 
   /** duck: musiken sänks medan effekten hörs och återgår sedan (t.ex. larm och signaler i dialogen). */
-  effect(name: Effect, opts?: { duck?: boolean; loop?: boolean }): HTMLAudioElement | null {
+  effect(name: Effect, opts?: { duck?: boolean; loop?: boolean; volume?: number }): HTMLAudioElement | null {
     const level = soundLevels.effects();
     if (this.muted || this.held || level === 0) return null;
     const a = new Audio(effectFile(EFFECT_FILE[name] ?? name));
-    setVolume(a, Math.min(1, (EFFECT_VOLUME[name] ?? 0.7) * level));
+    setVolume(a, Math.min(1, (EFFECT_VOLUME[name] ?? 0.7) * level * (opts?.volume ?? 1)));
     a.playbackRate = EFFECT_RATE[name] ?? 1;
     a.loop = !!opts?.loop;
     const start = EFFECT_START[name];
@@ -773,6 +792,12 @@ export const AMBIENCES = {
   'li-tivoli-loop': { label: 'Nöjesfält på håll: sorl och karuseller (utomhus, riktig inspelning)', volume: 0.2 },
   'li-karusell-loop': { label: 'Karusell på ett nöjesfält (utomhus, riktig inspelning)', volume: 0.22 },
   'li-sorl-loop': { label: 'Folksorl på en marknad (utomhus, riktig inspelning)', volume: 0.2 },
+  // Lucka 19: riktiga inspelningar (BBC Sound Effects, protected/bbc/, endast privat bruk); sömlösa slingor, -24,5 LUFS i filen (som brasa-stuga), nivå 0,3.
+  'vk-verkstad-loop': { label: 'Tomtens verkstad: maskiner och arbete på avstånd (inomhus, riktig inspelning)', volume: 0.7 },
+  'vk-brasa-loop': { label: 'Brasa i en öppen spis (inomhus, riktig inspelning)', volume: 0.3 },
+  'vk-mekanism-loop': { label: 'Mekanism: kugghjul som går, 25 s (inomhus, riktig inspelning)', volume: 0.28 },
+  // Lucka 19, sorteringsfilmen: transportband (utdrag ur transportband, BBC 07054177), korsblandad slinga på 1,7 s, -23,5 LUFS.
+  'vk-band-loop': { label: 'Transportband som går (inomhus, riktig inspelning)', volume: 0.3 },
 } as const satisfies Record<string, { label: string; volume: number; floor?: number }>;
 export type Ambience = keyof typeof AMBIENCES;
 const isAmbience = (name: string): name is Ambience => name in AMBIENCES;
@@ -832,7 +857,7 @@ const EFFECT_PULSES: Partial<Record<Effect, number[]>> = { 'tardis-materialiseri
 export const effectPulses = (name: string) => (isEffect(name) ? EFFECT_PULSES[name] : undefined);
 
 /** Spelar en effekt ur biblioteket om namnet finns ('' och 'off' ger inget). Följer ljudknappen. */
-export function playEffect(name: string | undefined, opts?: { duck?: boolean; loop?: boolean }) {
+export function playEffect(name: string | undefined, opts?: { duck?: boolean; loop?: boolean; volume?: number }) {
   return name && isEffect(name) ? sound.effect(name, opts) : null;
 }
 

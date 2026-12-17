@@ -259,7 +259,13 @@ Gäller alla nuvarande och framtida luckor. Användaren ska aldrig behöva be om
 - **En skribent per fil.** Två agenter eller sessioner ändrar aldrig samma fil samtidigt.
 - Agentfilerna ligger i `C:\Codex\Luckan\.claude\agents\` och läses in när sessionen startar. Saknas de i en session: starta `general-purpose` med rätt `model` och be agenten följa agentfilen.
 
-**Arbetsflöde efter varje ändring som syns eller hörs i en lucka:**
+**QA före och efter användarens godkännande (permanent regel, användaren 2026-12-17, gäller alla luckor och går före allt annat om QA här):**
+- **Före användarens manuella godkännande:** typecheck, import till lokal TEST och EN snabb visuell kontroll i **1700 × 1440** (`qa:shots --viewports granska`), högst 60–90 sekunder totalt, **bara ändrade sidor**. Kontrollera CSS, tema, typografi, kontrast, marginaler, ramar, konsekventa knappar, överlapp och avklippt innehåll. Ingen regression, ingen omfattande ljud-QA, ingen responsivitetstestning, ingen genomspelning eller väntan. Rapportera framsteg löpande ("3/7 sidor kontrollerade"). Kvitto: `npm run qa:status -- visual SNABB --doors N` (spärren i hooken släpper då). Lämna sedan över till användaren för manuell granskning i TEST.
+- **Efter användarens manuella godkännande, inför publicering:** riktad mobilkontroll, ljud-QA och relevant automatisk regression, `visual-qa` och `audio-qa` parallellt, **högst 3 minuter per agent**. Kvitto PASS krävs före release.
+- Korta agentprompter, inga väntaloopar, inga upprepade rundor. Saknas riktiga bilder görs ingen visuell kontroll; platshållare granskas inte.
+- Arbetsflödet och de särskilda kontrollerna nedan gäller bara efter godkännandet, och då i den begränsade omfattningen ovan.
+
+**Arbetsflöde efter användarens godkännande (inför publicering):**
 1. Implementera.
 2. Typecheck och import till lokal TEST.
 3. `npm run qa:changes` visar ändrade luckor och steg och vilka äldre luckor som ska regressionstestas.

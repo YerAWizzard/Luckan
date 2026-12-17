@@ -4,6 +4,18 @@ Formatet följer [Keep a Changelog](https://keepachangelog.com/sv/1.1.0/) och [s
 
 ## [Unreleased]
 
+## [0.11.0] – 2026-12-18
+> Lucka 19, Tomtens verkstad (öppnas 19 december). Ingen migrering; nya fält har säkra standardvärden.
+### Tillagt
+- Lucka 19 med ElevenLabs-röster (Tomten, Nisse, Knut, berättaren), filmscener och filmat julkort.
+- Generellt filmstöd: loopande film som scenbakgrund (`stage/Backdrop.tsx`), tidsstyrd filmscen i berättelsesteg (`story.film`, `stage/FilmClip.tsx`), film i julkortet (`MediaPicture`), mp4/webm i mediabiblioteket.
+- Videosteg: valfritt `afterTalk` (filmen visas efter dialogen). Bandmodulen: pendlande band med rullar, `beltMediaId`, `rollerMediaId`.
+- Ljud: verkstadsmusik, BBC-effekter och atmosfärer för lucka 19.
+### Ändrat
+- Dialog: sista talarens ikon lyser tills repliken är uppläst. Tom dialog visar ingen omspelningsknapp.
+- Reglagemodulen: fyra reglage på en rad, två och två på mobil.
+- QA-processen: snabbkontroll i 1700 × 1440 före användarens godkännande.
+
 ## [0.10.2] – 2026-12-17
 > Första release med det nya releaseflödet (`deploy/release-prod.sh`): git-hämtning med egen deploy key och cachade Docker-lager. Inga funktionsändringar. Ingen migrering.
 ### Ändrat

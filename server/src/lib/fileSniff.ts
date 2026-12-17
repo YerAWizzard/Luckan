@@ -55,8 +55,18 @@ export function sniffVideo(buf: Buffer): 'mp4' | 'mov' | 'webm' | null {
   return /^(isom|iso[2-9]|mp4[12]|avc1|M4V |dash)$/.test(brand) ? 'mp4' : null;
 }
 
+/** MP4/MOV med ett videospår: någon hdlr-ruta har hanterartypen vide (hdlr + 12 byte). */
+function hasVideoTrack(buf: Buffer): boolean {
+  for (let i = buf.indexOf('hdlr'); i >= 0 && i + 16 <= buf.length; i = buf.indexOf('hdlr', i + 4)) if (ascii(buf, i + 12, 4) === 'vide') return true;
+  return false;
+}
+
 export function sniffFile(buf: Buffer): SniffResult | null {
   if (buf.length < 16) return null;
+  // Tysta, loopande filmer som scenbakgrund (lucka 19): lagras som kind image med mime video/*, eftersom tabellen media saknar kind video (ingen migrering).
+  const film = sniffVideo(buf);
+  if (film === 'mp4' && hasVideoTrack(buf)) return { kind: 'image', mime: 'video/mp4', ext: 'mp4' };
+  if (film === 'webm') return { kind: 'image', mime: 'video/webm', ext: 'webm' };
   if (buf.readUInt32BE(0) === 0x89504e47 && ascii(buf, 12, 4) === 'IHDR') {
     return { kind: 'image', mime: 'image/png', ext: 'png', width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
   }

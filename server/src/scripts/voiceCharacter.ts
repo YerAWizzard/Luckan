@@ -96,7 +96,7 @@ async function tts(text: string, typ: 'rost' | 'prov', namn: string) {
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${c.voiceId}?output_format=mp3_44100_128`, {
     method: 'POST',
     headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, model_id: c.model ?? 'eleven_multilingual_v2', voice_settings: c.settings, language_code: c.language }),
+    body: JSON.stringify({ text, model_id: c.model ?? 'eleven_multilingual_v2', voice_settings: c.settings, ...(c.language && c.model !== 'eleven_multilingual_v2' ? { language_code: c.language } : {}) }),
   });
   if (!r.ok) stop(`ElevenLabs: ${r.status} ${await r.text()}`);
   bokfor(lucka!, typ, namn, faktisk(r, rostCredits(text, c.model ?? 'eleven_multilingual_v2')), c.model ?? 'eleven_multilingual_v2');

@@ -1062,3 +1062,45 @@
 .live-stage.is-still .live-stage__world:has(.fx--hum) {
   animation: none;
 }
+
+/* Scenbakgrund som film (stage/Backdrop.tsx): fyller samma yta som bilden, står stilla (ingen panorering) och tonas in över föregående lager. */
+.live-stage__photo.bd-film {
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  animation: none;
+}
+.live-stage__photo.bd-fresh {
+  animation: bd-in 0.9s ease both;
+}
+@keyframes bd-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tidsstyrd filmscen (stage/FilmClip.tsx, story.film): filmen är bildramen och delar kort, ram och hörn med kortet under (design-system.css, "Bild och kort").
+   Filmen fyller ramen i sitt eget bildförhållande (3:2, ingen beskärning); textningen står som en vanlig replik i kortet (data-film-sub, fast höjd). */
+.film-clip {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: #2a1c12;
+}
+.film-clip__frame {
+  aspect-ratio: 3 / 2;
+  width: 100%;
+}
+.film-clip__frame :is(video, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.adventure__step [data-film-sub] {
+  min-height: 5.5em;
+}
+.adventure__step [data-film-sub] .film-clip__sub {
+  display: grid;
+  gap: var(--ds-space-2);
+}

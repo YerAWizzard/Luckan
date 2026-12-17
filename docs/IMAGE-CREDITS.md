@@ -438,6 +438,8 @@ Bilder från Wikimedia Commons, hämtade 2026-12-14. TARDIS-interiören och Soni
 | To19FigKlocka2 | [Alarm Clock 1](https://www.flickr.com/photos/11121568@N06/4293345631) | Alan Cleaver | CC BY 2.0 | friställd från enfärgad bakgrund |
 | To19FigNisse4 | [Jenny Nystrom. God Jul](https://www.rawpixel.com/image/9976607/jenny-nystrom-god-jul) | Okänd | CC CC0 1.0 | friställd från enfärgad bakgrund |
 
+Version 3: bilderna och filmerna `To19FilmMaskinV3` och `To19FilmBandV3` (tysta loopar, 12 s, genererade av användaren i ChatGPT/Sora-liknande verktyg, privat bruk; sömlösa varianter gjorda med ffmpeg) listas i data/lucka19/credits.md.
+
 Filmstillbilderna (Fleischer Studios) finns bara i mediabiblioteket (kräver inloggning), aldrig i web/public: endast privat bruk.
 Musik: holiday-weasel och god-jul (se docs/SOUND-CREDITS.md). Filmklippet spelas från YouTube (Fleischer Cartoons!).
 
@@ -778,3 +780,6 @@ Bara i mediabiblioteket (kräver inloggning). Lisebergs bilder är pressbilder, 
 - Lucka 18, avslutningen: `Dw18Julkort` (sammansatt av `Dw18Julby`, porträtten `Dw18BumlaPortratt`, `Dw18DoktornTionde`, `Dw18TroglPortratt`) och `Dw18SonicFri` (frilagd ur fotot till `Dw18Sonic`). Skript: `data/lucka18/avslutning.py`. Endast privat bruk.
 
 - Lucka 18: `Dw18Sonic11` (den 3D-utskrivna skruvmejseln, frilagd ur bilden på https://makerworld.com/en/models/1056142-11th-doctor-sonic-screwdriver-doctor-who, användarens val 2026-12-16). Endast privat bruk.
+
+## Lucka 19, version 3 (2026-12-16)
+Bildpaketet i `docs/produktion/bildpaket-19.md` (38 media-id `To19...`, kategori "Lucka 19"): egna illustrationer i 1930-talets rubber hose-stil, genereras i ChatGPT (OpenAI) efter projektets prompter, inga befintliga figurer. Tills filerna finns visar luckan märkta platshållare (PIL, `data/lucka19/media.py`). Lägg arken i `data/lucka19/nya/` och kör `python data/lucka19/media.py --nya --import`. Gamla bilder (Wikimedia-fotona, Fleischer-filmrutorna, Nisse sju/tre) används inte längre; deras filer ligger kvar i `data/lucka19/bilder/` och `orig/`, bibliotekets gamla filer i `data/lucka19/arkiv-v2/`. Lucka 19:s nya bilder har id med suffixet V3 (`To19TomtenV3` osv.); de äldre `To19`-bilderna (bl.a. Tomten-porträttet i lucka 25 och 31) är orörda.

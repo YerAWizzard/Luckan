@@ -96,7 +96,8 @@ Huvudagenten och alla subagenter: befintligt material först, högst två sökru
 - **Budget:** 500 credits per lucka är ett riktmärke, inte ett tak. Kontrollera faktisk kostnad och kvarvarande credits före varje generering (användaren angav 124 000 credits 2026-12-13). Generera en provreplik först, undvik omtagningar och långa dialoger. Skripten (`voice:character`, `voice:design`, `sfx`) kräver `--lucka N` och bokför i `data/credits.jsonl`. Läget: `npx tsx server/src/scripts/creditBudget.ts`.
 - Ljudeffekter hämtas i första hand som äkta inspelningar, inte genererade. Miljöljud ska ha en synlig eller omnämnd källa och höras, annars tas de bort.
 
-## QA-omfattning (användarens beslut 2026-12-13)
+## QA-omfattning (användarens beslut 2026-12-13, ändrat 2026-12-17)
+- **Gäller före allt annat i detta avsnitt (2026-12-17):** före användarens manuella godkännande bara typecheck, import och en snabbkontroll i 1700 × 1440 av ändrade sidor (60–90 s, kvitto `visual SNABB`). Efter godkännandet, inför publicering: riktad mobilkontroll, ljud-QA och automatisk regression, högst 3 min per agent, parallellt. Se CLAUDE.md, "QA före och efter användarens godkännande".
 - Riktmärken: första visual-qa 5 minuter, första audio-qa 5 minuter, riktad omkontroll 1–2 minuter. Det är riktmärken: det som inte hunnit kontrolleras redovisas som ej granskat och godkänns aldrig på tid.
 - Kontrollera bara det som faktiskt ändrats. En full granskning per lucka och fas, sedan bara riktade omkontroller av betydande fel.
 - Mindre visuella anmärkningar dokumenteras i luckkortet och startar ingen ny runda.

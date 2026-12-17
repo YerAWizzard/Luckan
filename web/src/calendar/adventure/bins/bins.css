@@ -1,4 +1,4 @@
-/* Sortera på band (stegtypen bins, Bins.tsx): ett rörligt band (mönster som glider, ingen figur) och lådor att klicka på.
+/* Sortera på band (stegtypen bins, Bins.tsx): ett band som pendlar (textur och rullar rör sig med saken) och lådor att klicka på.
    Temat byter färger via --bins-accent, --bins-fg, --bins-paper, --bins-ink, --bins-belt och --bins-title-font. */
 .adventure .adventure__step.adventure__step--bins {
   width: min(100%, 820px);
@@ -6,39 +6,50 @@
 }
 .bins-belt {
   position: relative;
-  display: grid;
-  place-items: center;
-  height: clamp(120px, 22dvh, 180px);
+  height: clamp(120px, 19dvh, 190px);
   margin: var(--step-gap, 20px) auto 0;
   width: min(100%, 44rem);
   overflow: hidden;
-  border: 2px solid var(--bins-accent, #f0b84e);
-  border-radius: var(--ds-radius-md, 14px);
+  border: var(--panel-border, 2px solid var(--bins-accent, #f0b84e));
+  border-radius: var(--panel-radius, var(--ds-radius-md, 14px));
   background: var(--bins-paper, #0b1626);
 }
 /* Saker utan bild: ingen bildyta, bandet är bara så högt som etiketten behöver. */
 .bins-belt--text {
-  height: 6rem;
+  height: 6.5rem;
 }
-/* Bandet: ränder som glider åt höger. */
+/* Bandet: texturen (egen bild eller ränder) förskjuts av Bins.tsx i takt med saken och rullarna. */
 .bins-belt__band {
   position: absolute;
   inset: auto 0 0 0;
-  height: 26%;
-  background: repeating-linear-gradient(90deg, var(--bins-belt, #4a3b2a) 0 28px, color-mix(in srgb, var(--bins-belt, #4a3b2a) 70%, #000) 28px 56px);
+  height: 28%;
+  background-color: var(--bins-belt, #4a3b2a);
+  background-image: repeating-linear-gradient(90deg, transparent 0 28px, rgb(0 0 0 / 0.3) 28px 56px);
   background-size: 56px 100%;
-  animation: bins-belt 1.6s linear infinite;
 }
-.bins-belt.is-idle .bins-belt__band {
-  animation: none;
+.bins-belt__band[data-textured] {
+  background-color: transparent;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
 }
-@keyframes bins-belt {
-  to {
-    background-position-x: 56px;
-  }
+/* Rullar i bandets ändar och mitten; roteras av Bins.tsx. */
+.bins-belt__rollers {
+  position: absolute;
+  inset: auto 4px 0 4px;
+  height: 28%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bins-belt__rollers img {
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
 .bins-item {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: calc(28% - 4px);
   z-index: 1;
   display: grid;
   justify-items: center;
@@ -53,16 +64,17 @@
   text-align: center;
   line-height: 1.2;
   cursor: grab;
-  animation: bins-arrive 0.9s ease-out backwards;
+  transform: translateX(-50%);
+  animation: bins-arrive 1s ease-out backwards;
 }
 .bins-item img {
-  width: clamp(48px, 10dvh, 80px);
+  width: clamp(44px, 8dvh, 80px);
   aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
 }
-.bins-item.is-bounce {
-  animation: bins-bounce 0.6s ease-out;
+.bins-item.is-back {
+  animation: bins-back 0.9s ease-in-out;
 }
 .bins-item.is-in {
   animation: bins-in 0.7s ease-in forwards;
@@ -72,21 +84,21 @@
 }
 @keyframes bins-arrive {
   from {
-    translate: -60vw 0;
+    translate: -70vw 0;
     opacity: 0.4;
   }
 }
-@keyframes bins-bounce {
-  25% {
-    translate: 0 40px;
+/* Fel låda: ner mot lådan och tillbaka upp på bandet. */
+@keyframes bins-back {
+  40% {
+    translate: var(--bin-x, 0) 110px;
+    scale: 0.5;
+    opacity: 0.5;
   }
-  50% {
-    translate: 0 -10px;
-    rotate: -6deg;
-  }
-  75% {
-    translate: 0 4px;
-    rotate: 4deg;
+  100% {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
   }
 }
 @keyframes bins-in {
@@ -108,8 +120,8 @@
   justify-items: center;
   align-content: center;
   gap: 6px;
-  min-height: max(44px, 6.5rem);
-  padding: 10px;
+  min-height: max(44px, clamp(5rem, 11dvh, 6.5rem));
+  padding: 10px 10px;
   border: 3px solid var(--bins-accent, #f0b84e);
   border-radius: var(--ds-radius-md, 14px);
   background: var(--bins-paper, #0b1626);
@@ -126,6 +138,38 @@
   cursor: default;
   opacity: 0.7;
 }
+/* Rätt låda gungar till när saken landar; fel låda skakar. */
+.bins-box.is-hit {
+  opacity: 1;
+  animation: bins-hit 0.6s ease-out 0.45s;
+}
+.bins-box.is-nope {
+  opacity: 1;
+  animation: bins-nope 0.5s ease-in-out 0.3s;
+}
+@keyframes bins-hit {
+  30% {
+    translate: 0 6px;
+    scale: 1.06 0.94;
+  }
+  60% {
+    translate: 0 -5px;
+    rotate: -2deg;
+  }
+  80% {
+    rotate: 1.5deg;
+  }
+}
+@keyframes bins-nope {
+  20%,
+  60% {
+    translate: -6px 0;
+  }
+  40%,
+  80% {
+    translate: 6px 0;
+  }
+}
 .bins-box:not(:disabled):is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--bins-accent, #f0b84e) 28%, var(--bins-paper, #0b1626));
   transform: translateY(-3px);
@@ -135,7 +179,7 @@
   outline-offset: 2px;
 }
 .bins-box img {
-  width: clamp(48px, 9dvh, 76px);
+  width: clamp(40px, 7dvh, 76px);
   aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
@@ -152,14 +196,20 @@
   min-height: 5.5rem;
   margin-top: var(--step-gap, 20px);
 }
+/* Dialogen under lådorna får mindre porträtt, så att steget ryms på en skärm. */
+.bins-msg .ds-avatar img,
+.bins-msg .ds-avatar__placeholder {
+  width: clamp(52px, 9dvh, 84px);
+}
 .bins-msg > * {
   margin-block: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bins-belt__band,
   .bins-item,
-  .bins-item.is-bounce,
-  .bins-item.is-in {
+  .bins-item.is-back,
+  .bins-item.is-in,
+  .bins-box.is-hit,
+  .bins-box.is-nope {
     animation: none;
   }
   .bins-item.is-in {
@@ -174,6 +224,14 @@
 @media (max-width: 460px) {
   .adventure--standard .bins-boxes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bins-box {
+    min-height: 7rem;
+    padding-inline: 4px;
+  }
+  /* Lådnamn som Musikinstrument ryms på 320 px utan att klippas (bryts aldrig mitt i ord). */
+  .bins-box span {
+    font-size: 0.8rem;
   }
   .adventure--standard .bins-box:last-child:nth-child(odd) {
     grid-column: 1 / -1;

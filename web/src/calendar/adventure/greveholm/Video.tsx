@@ -46,14 +46,18 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
   /** Var filmen stängdes, så att den fortsätter där. */
   const at = useRef(0);
   const card = useFitHeight(fit);
+  // afterTalk: filmen visas inte förrän dialogen är klar (StepSpeech onDone). Vid återbesök eller utan uppläst text direkt.
+  const waits = !!step.afterTalk && !step.done && !!step.text?.trim() && ((step.cast ?? []).length > 0 || !!step.narratorVoice);
+  const [talked, setTalked] = useState(!waits);
 
   return (
     <>
       <StepTitle text={step.title} />
-      <StepSpeech step={step} text={step.text} quiet={open || extra} revisit={!!step.done}>
+      <StepSpeech step={step} text={step.text} quiet={open || extra} revisit={!!step.done} onDone={() => setTalked(true)}>
         <Paragraphs text={step.text} />
       </StepSpeech>
       {/* Filmen i en egen sektion, skild från berättelsen och animationen ovanför. */}
+      {talked && (<>
       <section ref={card} className={`video-card ${fit ? 'video-card--fit' : ''}`} aria-label="Filmklipp">
         {tv && step.stage ? (
           <TvSet step={step} page={svt ? page : null} site={site} onPlay={() => setOpen(true)} />
@@ -99,6 +103,7 @@ export function Video({ step, busy, last, onNext, act, hogwarts = false, fit = f
           {step.button || 'Fortsätt'}
         </button>
       )}
+      </>)}
     </>
   );
 }

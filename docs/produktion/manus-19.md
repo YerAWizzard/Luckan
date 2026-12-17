@@ -1,117 +1,157 @@
-# MANUS lucka 19 – Tomtens verkstad (2026-12-13, omskrivet 2026-12-14)
+# Lucka 19 – Tomtens verkstad (version 3, ombearbetning 2026-12-16)
 
-Gäller före planeringen i `lucka-19.md`. Byggklart: steg, moduler, repliker, ljud och knappar står nedan.
+Tidigare version: `manus-19-v2-arkiv.md`. Bildpaket: `bildpaket-19.md`.
 
-**Röd tråd (fem meningar):** Allt är klart i tomtens verkstad, och tomten lägger sig för en tupplur med en enda order: väck mig när ingenting har hänt, och rör inte den stora spaken. Nisse sju sträcker på sig, rakt in i spaken, och verkstaden exploderar i leksaker. Spelaren sorterar kaoset på bandet och slår in maskinens takt igen, så att den hinner packa allt medan nissarna tar filmrast och övar på vad de ska säga. Tomten vaknar, och alla försäkrar honom att ingenting har hänt. Han vet precis vad som hänt, tackar dig och ger dig sista rutan i filmen, julkortet.
+**Röd tråd (fem meningar):** Fem dagar före julafton ligger tomtens verkstad för första gången före schemat. Uppfinnarnissen Knut vill få det att gå ännu fortare och kopplar in sin "förbättrade" paketeringsmaskin, som går baklänges och blandar ihop julklappar, instrument och tomtens garderob. Besökaren sorterar upp allt och startar sedan om den stannade maskinen med Knuts startsekvens. Tomten visar Knut en gammal film om en annan nisse som också ville effektivisera, och ser till att Knut kan sin julhistoria innan han får röra en skruvmejsel igen. När allt är klart rullar ett sista paket fram: tomten har slagit in det själv, till Frida.
 
-**Form:** tema `cartoon`, 8 steg. Som en kortfilm från 1936: textskyltar, filmkorn (`grain`), mjuk iris. Nissarna är ordlösa: deras repliker är ljud (`[ljud: …]`, ingen röstfil) med ljudordet i texten, t.ex. *Fiiit!*. Tomten har ett fåtal svenska repliker (åtta korta).
-**Spänningen hela vägen:** tomten sover i kammaren bredvid. Hans snarkning (`kr-snoras`) hörs i steg 1, 2 och 7, och quizet är nissarnas övning inför att han vaknar.
-**Spelaren gör något:** steg 1 (val), 3, 4, 5, 6, 8. Inga två sidor i rad utan handling.
-**Berättaren** (textskyltar): högst två korta rader per scen.
-**Bilder:** stillbilder ur Fleischers *Christmas Comes But Once a Year* (1936; public domain i USA, osäkert i Sverige: märk "Endast privat bruk", lägg i mediabiblioteket eller `protected/`, aldrig i `web/public`). Källa: archive.org `christmas-comes-but-once-a-year-1936_202501`. Plus fria vintageillustrationer. Filmens uppfinnare (Grampy) är inte tomten och barnen är inte nissar: kalla dem aldrig det.
-**Gemensam stiltext för bildgenerering:** "1930s rubber hose cartoon, hand-inked thick black outlines, pie-cut eyes, white gloves, muted warm palette (cream, brick red, teal, mustard), soft watercolor background, film grain, cheerful Christmas mood, original character, no text, no logos".
+**Stil:** Cuphead-inspirerad 1930-talsanimation (rubber hose, kraftiga konturer, akvarellbakgrunder, filmkorn). Tema `cartoon`, `grain` på alla scener.
 
-## Acceptanskriterier
-- [ ] Allt ser ut som samma gamla film: skyltar, korn, färger, typsnitt
-- [ ] Tomtens tupplur och spaken bär berättelsen från första till sista scen
-- [ ] Bandet är roligt, utan tidspress, och går att klara med tangentbord
-- [ ] Ljudmomentet går att klara med ljudet av
-- [ ] Alla bilder kan bytas i admin utan att animationerna påverkas
-- [ ] Julkortet är en egen final
-- [ ] Inga egenritade figurer i kod
-
-## Steg
-### 1 `verkstad` story/conversation med `stage` – "Tomtens verkstad"
-Musik svängig, fri 30-talslåt eller `holiday-weasel`. `stage`: nissar med `idle: bob`, tåg, klocka. Cast Tomten (right), Nisse sju (left). Knapp **Smyg förbi tomten**. Nej-knapp **Väck tomten**, `declineText`:
-> Tomten: Mmm … gröt … [ljud: kr-snoras]
-> Nisse sju: Fiii-iii! [ljud: kj-visselpipa]
-
-Replikerna:
-> En liten film om en stor natt. [visa: 3]
-> Tomten: Allt är klart. Nu tar jag en tupplur. Väck mig när ingenting har hänt.
-> Nisse sju: Fiiit! [ljud: kj-visselpipa]
-> Tomten: Och nisse sju. Rör inte den stora spaken.
-> Nisse sju: … [ljud: syrsor]
-> Tomten: Bra. [ljud: dorr-knarr] [vänta: 1] [ljud: kr-snoras]
-
-### 2 `ajda` story/conversation – "Ajdå"
-Effekt `quake` på `skak`. Cast Nisse sju (left), Nisse tre (right). Knapp **Hjälp till vid bandet**
-> Nisse sju sträcker på sig. Rakt in i den stora spaken. [ljud: glidflojt] [scen: spak]
-> Nisse sju: Oj? [ljud: boing]
-> Maskinen hostar, nyser och spottar ut allt på en gång. [ljud: kr-nysning] [scen: skak] [ljud: kaos]
-> Nisse tre: Hiii-hiii! [ljud: fniss]
-> Nisse tre: Fiiit! [ljud: kj-visselpipa] [ljud: boing]
-> Nisse tre: Schhh! [ljud: kr-snoras]
-> Nisse sju: Fit-fit? [ljud: kj-visselpipa] [scen: peka]
-
-Scenhändelsen `peka`: Nisse sju vänder sig mot kameran och pekar på dig (`acts`).
-
-### 3 `bandet` bins – "Rätt sak i rätt låda"
-Lådor: `Leksaker`, `Musik`, `Tomtens egna saker`. Text: *Lägg varje sak i rätt låda innan tomten vaknar. Bandet väntar på dig. Det är ett mycket artigt band.*
-| Sak | Låda | Svar |
+**Figurer och röster (Piper nst, 0 credits):**
+| Figur | Personlighet | Röst |
 |---|---|---|
-| Nallebjörn | Leksaker | Nallen vinkar. Den har väntat hela året på det här. |
-| Trumpet | Musik | Tuut! Nisse tre tappar hatten. |
-| Långkalsonger | Tomtens egna saker | Röda. Rutiga. Vi säger inget. |
-| Snurra | Leksaker | Den snurrar hela vägen ned och en bit till. |
-| Trumma | Musik | Bom. Bom. Någon dansar. (ljud `ah-drum`) |
-| Grötfat | Tomtens egna saker | Fortfarande varmt. Skeden är kvar. |
-| Tågset | Leksaker | Tuff, tuff. Det parkerar sig självt. |
-| Speldosa | Musik | Den spelar tre toner och rodnar. |
-| Skäggkam | Tomtens egna saker | Ja, den behövs. Nej, fråga inte. |
+| Tomten | varm, lugn, torr humor; säger mycket med lite | nst, ingen tonhöjdsändring (stil `albert`, samma som tidigare tomtrepliker) |
+| Nisse | erfaren verkstadschef, perfektionist, klippbräda och penna bakom örat | nst +2, något snabbare |
+| Knut | entusiastisk uppfinnarnisse, för stort självförtroende, skyddsglasögon i pannan | nst +6, snabbare |
+| Berättaren | korta scenanvisningar | nst `--narrator` |
 
-wrongLines: *Boing! Den kom tillbaka.* · *Nisse tre skakar på hela hatten.* · *Nästan! Fast inte alls.* Ljud vid fel: `boing`.
-found: *Tre lådor, nio saker och bara en tappad hatt. Men maskinen står still.* Knapp **Starta maskinen igen**
+Gamla figurer (Nisse sju, Nisse tre) och alla ordlösa repliker (Fiiit!, Fit-fit!, Hiii-hiii! osv.) är borttagna ur luckan. Röstfilerna ligger kvar på disk (godkända filer raderas aldrig).
 
-### 4 `takten` sequence, `toneStyle: ljud` – "Maskinen har tappat takten"
-Pads: `Pling` (ugnsklocka), `Boing` (boing), `Bom` (ah-drum), `Tuut` (kj-visselpipa). `sequences`: [[0,1,2],[2,2,0,3],[0,1,2,1,3]]. `speaker` tomt: raderna visas som textskyltar utan röst.
-intro: *Maskinen går bara i rätt takt. Nisse sju visar. Gör likadant.* rounds: *Den hostar lite mindre.* · *Nisse sju stampar takten. Med fel fot, men ändå.* wrong: *Pffft. Maskinen tar om det från början, utan att klaga.* done: *Pling, boing, bom! Maskinen packar. Det tar exakt en film.* Knapp **Paus! Film!**
+**Musik:**
+| Id (förslag) | Spår | Används i |
+|---|---|---|
+| `verkstad-swing` | Benny Goodman Orch., *Jingle Bells* (1935), archive.org, skyddad lagring | steg 1–2 |
+| `verkstad-hot` | Kevin MacLeod, *Hot Swing* (CC BY 4.0) | steg 3–4 |
+| `verkstad-quiz` | Kevin MacLeod, *Rollin at 5* (CC BY 4.0) | steg 6 |
+| `verkstad-piano` | Erroll Garner, *Silent Night / Jingle Bells* (Great 78), skyddad lagring | steg 7–8 |
+| – | filmen: musiken hålls (`sound.hold`) | steg 5 |
 
-### 5 `film` video – "Nissarnas filmpaus"
-YouTube `1dfeokaw2xc` (Fleischer Cartoons!, 8:29), `fit`: utsnitt på 60–100 s där leksakerna byggs av husgeråd (`clipStart`/`clipEnd` sätts i bygget efter att klippet setts), `clipFade` 3. Text: *Medan maskinen packar har nissarna rast i exakt en film. Nisse sju har sett den fyrahundra gånger. Han antecknar.* Knapp **Tomten snarkar glesare …**
+**Ambience/SFX (riktiga inspelningar, BBC Sound Effects, endast privat bruk):** verkstadsatmosfär (07066108), mekanism/kugghjul (07002238), maskin start/stopp (07033055), ångpump som stannar (07072091), ångventil (07059103, kort puff), ångvissla (07045046), liten bjällra (07012088), fjäder/boing (07042176, verifiera), brasa (07019122), paketpapper (07045125, bara veckningen). Plus befintliga: `klonk`, `kaos`, `prassel`, `duns`, `paket-ras`, `kj-bjallror`, vind (`slade-vind`). Nivåer: SFX lågt, högst två samtidigt, varje ljud motiveras av något som syns.
 
-### 6 `fragor` quiz – "Om tomten frågar …" (`firs: false`, `shuffle: true`)
-Inledning: *Nisse sju vill öva på vad ni ska säga när tomten vaknar. Sanningen, för säkerhets skull.*
-1. *Nisse sju tänker bygga en ny spak, precis som i filmen. Vad byggde uppfinnaren leksakerna av?* **Husgeråd** / Snö / Gamla tidningar / Pepparkaka (ledtråd: *Titta i köket.*) – kommentar: *Tomten kommer att sakna sin kaffepanna.*
-2. *Vad hände när nisse nummer sju sträckte på sig?* **Han drog i den stora spaken** / Han väckte renarna / Han åt upp gröten / Han släckte ljuset (*Det var något stort.*) – *Han sträcker sig numera bara på torsdagar.*
-3. *Vad låg i lådan med tomtens egna saker?* **Rutiga långkalsonger** / En trumpet / Ett tågset / En nallebjörn (*Det är kallt i en släde.*) – *Vi sa ju att vi inte skulle säga något.*
-4. *Från vilket årtionde är den tecknade stilen med gummiarmar och vita handskar?* **1930-talet** / 1960-talet / 1980-talet / 2000-talet (*Samma årtionde som filmen du nyss såg.*) – *Nissarna har inte bytt stil sedan dess.*
+---
 
-Poängsteg bara om motorn kräver det. Fråga 1 kontrolleras mot utsnittet. Knapp efter quizet **Snarkningen tystnar**
+## Steg 1 – Fem dagar kvar (`kvall`, story/conversation)
+Bild: `To19Utsida` (verkstaden utifrån en snöig kväll) → kameran glider in mot fönstret, sedan `To19Golvet` via `[bild:]`. Stage: `grain`, `snow`, lampor i fönstren som tänds (`lights`), ångpuffar ur skorstenen (`smoke`). Musik `verkstad-swing`. Ambience: verkstadsatmosfär lågt.
+Cast: Tomten (right), Nisse (left), Knut (left, `appear`, kommer in vid sin första replik).
 
-### 7 `klart` story/conversation – "Allt är klart"
-Cast Tomten (right, appear; porträtt ur fri vintagebild), Nisse sju (left). Varm musik. Knapp **Dra i snöret**
-> Bandet rullar. En kaffepanna sitter där spaken satt. [ljud: klocka-tick]
-> Tomten: Jaha. [ljud: dorr-knarr] [scen: tomten]
-> Tomten: Här har visst ingenting alls hänt.
-> Alla nissar skakar på huvudet. Nisse sju skakar mest. [ljud: pynt-klirr]
-> Tomten: Bra. Men varför är min kaffepanna en spak?
-> Nisse sju: Fiiit … [ljud: glidflojt]
-> Tomten: Tack, du där. Den här är till dig.
+Text:
+- Den nittonde december. Fem dagar kvar till julafton. [ljud: kj-bjallror]
+- I tomtens verkstad går maskinerna för fullt. [bild: To19Golvet] [ljud: mekanism]
+- Tomten: Jaha, Nisse. Hur ligger vi till?
+- Nisse: Alla önskelistor är genomgångna, renarna är utfodrade och kvällens sista julklappar är snart färdiga.
+- Tomten: Redan? Då kanske jag till och med hinner äta gröten medan den är varm.
+- Knut: Och det kommer att gå ännu fortare när ni får se min senaste uppfinning!
+- Nisse: Knut … vad har du gjort?
 
-### 8 `kortet` reward – "Slut. Nästan."
-Text: *Filmen är slut, men nissarna har smugit in en ruta till.* greeting: `button` **Visa sista rutan**, titel *God jul från verkstaden!*, stage med `grain`, snö, ljus som tänds i tur och ordning, `burst`, figurer som studsar in om friställda bilder finns. closing: *Med vänlig hälsning från nisse ett till sex. Och sju, som lovar att aldrig mer sträcka på sig.* footer *5 dagar kvar till julafton!* `redeemable: false`.
-**Sekundär gåva:** behövs inte, julkortet räcker.
+Knapp: **Visa uppfinningen**
 
-## Ljud (alla finns i `EFFECTS`)
-`kj-visselpipa`, `kr-snoras`, `kr-nysning`, `syrsor`, `dorr-knarr`, `glidflojt`, `boing`, `kaos`, `fniss`, `ugnsklocka`, `ah-drum`, `klocka-tick`, `pynt-klirr`. Kontrollera att `kj-visselpipa` och `ah-drum` finns; annars rapporteras de.
+## Steg 2 – En liten förbättring (`forbattring`, story/conversation)
+Bild: `To19Maskinen` (paketeringsmaskinen och transportbandet). Stage: Knut vid spaken (`FigKnutSpak`), kamera på spaken; vid `[scen: start]` kugghjul som snurrar (bild med `idle` sway/shake), `quake` vid `[scen: kaos]`, föremål ur föremålsarket flyger ut (`enter: tumble/drop`, `show: kaos`): nallen, trumpeten, långkalsongerna, tofflan. Musik `verkstad-swing` → `[musik: tyst]` vid stoppet.
+Cast: Knut (left), Nisse (right), Tomten (right, `appear`).
 
-## Röster (Piper i version 1)
-Bara Tomten: åtta korta repliker i steg 1 (även nej-grenen) och steg 7. Nissarna har ingen röst, bara ljud. `server/src/voice/lucka19.ts`.
+Text:
+- Knut: Damer och herrar … och Nisse. Den automatiska paketeringsmaskinen, modell nitton!
+- Knut drar i spaken. [ljud: klonk] [scen: start]
+- Maskinen spinner igång. Det går alldeles utmärkt. [ljud: maskin-start]
+- Sedan lite fortare. Och ännu lite fortare. [ljud: angvissla] [scen: fort]
+- Bandet går baklänges. Allt flyger åt alla håll. [ljud: kaos] [scen: kaos]
+- Maskinen hostar till och stannar. [ljud: ang-stopp] [musik: tyst]
+- Nisse: Varför ligger tomtens långkalsonger på transportbandet?
+- Knut: Den är fortfarande under utveckling.
+- Tomten: Det hoppas jag verkligen.
+- Nisse: Kvällens leverans går om en timme. Allt måste sorteras. Kan du hjälpa oss?
 
-## Saknade bilder
-| Bild | Steg | Bildbeskrivning för generering | Format | Placeholder | Status |
-|---|---|---|---|---|---|
+Knapp: **Börja sortera**
 
-## Komplettering 2026-12-16 (natt, efter lärdomarna från lucka 16)
-- Julkortet (`kortet`) har nu en avslutande dialog med en egen vändning: Tomten tackar besökaren, och Nisse sju, som bara har visslat hela luckan, säger sina första ord ("G… god jul!"). Den animerade sista rutan och hälsningen är kvar.
-- Röster: Tomten = Piper nst utan tonhöjdsändring (stil `albert`, uppmätt mot befintliga filer: 77,7 Hz mot 77,9 Hz), Nisse sju = nst +4. Verktyg: `data/local/voice-sv-story.py`.
-- Kontrollerat: alla repliker har röst, mobil 390 av steg 1–3 och julkortet (även medan dialogen spelas). Ej granskat: ljud, desktop/320.
-- Ej ändrat: aktiviteterna 3–6 följer varandra utan dialog emellan, men aktivitetstexterna bär övergångarna (bandet stannar → takten → maskinen packar under en film → nissarna övar inför tomten). Det passar stumfilmsformen.
+## Steg 3 – Rätt sak i rätt låda (`bandet`, bins)
+Bild/bakgrund: `To19Bandet` (bandets omgivning). Transportbandet: bandtextur `To19Band` (sömlös) och rulle `To19Rulle`. Lådor: `To19LadaLeksak`, `To19LadaMusik`, `To19LadaTomte`. Musik `verkstad-hot`. Ljud: bandet (`beltSound`) lågt, rätt = `duns` + lådans studs, fel = `boing`.
 
-## Kvalitetspass 16 dec
-- `narratorVoice: true` på alla steg utom julkortet; berättarraderna inlästa med Piper nst (17 nya).
-- Nytt steg 6 `snark` ("Fem minuter till", conversation, To19Verkstad, holiday-weasel): efter filmen mumlar tomten i sömnen, nisse sju får panik och tar fram griffeltavlan. Bryter kedjan bins → sequence → film → quiz och motiverar quizet. Röster: Tomten nst (2), Nisse sju nst +4 (1).
-- Steg 4 (takten) hade tom text: ny inledning om att maskinen hackar utan takt.
-- Steg 1: "Bakom dörren: Krrr … pyyy." blev berättarrad med snarkljud (`kr-snoras`), så att berättaren inte läser upp ett figurnamn.
-- Julkortet har `backdropMediaId` To19Verkstad. Ingen present (som tidigare).
+Text: *Nisse: Leksaker, musikinstrument och mina … förlåt, tomtens egna saker. Peka på rätt låda när saken stannar framför dig.*
+
+Föremål (bin 0 = Leksaker, 1 = Musikinstrument, 2 = Tomtens egna saker), med återkoppling för rätt svar:
+| Föremål | Bild | Låda | Rätt-replik |
+|---|---|---|---|
+| Nallebjörn | To19Nalle | 0 | Nallen landar mjukt. Den har väntat hela året på det här. |
+| Trumpet | To19Trumpet | 1 | Den ger ifrån sig ett litet tut när den landar. Ren ton, till och med. |
+| Långkalsonger | To19Kalsonger | 2 | Röda, ylle och nystoppade i knäna. Vi säger inget mer. |
+| Leksakståg | To19Tag | 0 | Tuff, tuff. Det parkerar sig självt i hörnet. |
+| Trumma | To19Trumma | 1 | Bom. Lådan studsar i takt. |
+| Tofflor | To19Tofflor | 2 | Varma än. Tomten har haft dem på sig i hela kväll. |
+| Snurra | To19Snurra | 0 | Den snurrar hela vägen ned och ett varv till. |
+| Dragspel | To19Dragspel | 1 | Det drar ett sista, lite sorgset andetag. |
+| Tomteluva | To19Luva | 2 | Den riktiga. Reservluvan ligger redan på hans huvud. |
+
+Felrepliker (`wrongLines`, roterar, föremålet åker tillbaka till bandet): *Nisse: Nej, den hör inte hemma där.* · *Nisse: Titta en gång till.* · *Knut: Det hade jag också gissat. Fel, alltså.*
+
+found: *Nisse: Nio saker, tre lådor, noll kalsonger på bandet. Men … varför är det så tyst?* Knapp **Titta på maskinen**
+
+## Steg 4 – Starta maskinen (`maskinen`, sequence, befintlig modul)
+Återanvänder `sequence` med `toneStyle: 'ljud'` och fyra knappar med bild (vyvariant från en godkänd lucka, ingen ny modul). Bakgrund `To19Panel` (den gammaldags kontrollpanelen). Musik `verkstad-hot` (lägre). Knappar:
+| Knapp | Bild | Ljud |
+|---|---|---|
+| Bjällra | To19KnappBjallra | liten bjällra (BBC 07012088, ett pling) |
+| Ångvissla | To19KnappVissla | ångvissla (BBC 07045046, kort) |
+| Hammare | To19KnappHammare | hammarslag (befintligt `knack-tradorr` eller BBC-utdrag) |
+| Fjäder | To19KnappFjader | fjäder/boing (BBC 07042176 eller `kj-boing`) |
+
+Sekvenser (tre rundor): `[0, 2, 1]`, `[1, 3, 0, 2]`, `[2, 0, 3, 1, 0]`.
+Repliker (`lines`, med röst):
+- intro: *Knut: Ingen fara! Maskinen stannar bara när den blir förvirrad. Jag visar startsekvensen, du gör likadant.*
+- rounds: *Nisse: Kugghjulen rör sig. Fortsätt.* · *Knut: Nu kommer den svåra. Den har jag själv glömt två gånger.*
+- wrong: *Knut: Hoppsan. Vi tar det från början, i lugn och ro.*
+- done: *Knut: Precis som jag hade planerat!* följt av *Nisse: Du står på nödstoppet.*
+Efter lyckad sekvens: maskinen startar (ljud `maskin-start`), kugghjulen snurrar, lamporna tänds och ett korrekt inslaget paket (`To19PaketRatt`) kommer ut (bild/animation i modulens färdigläge eller i stegets `found`).
+Knapp: **Till tomtens kontor**
+
+## Steg 5 – En gammal film från verkstaden (`film`, video, befintlig modul)
+Bild/startyta: `To19Kontor` (tomtens mysiga kontor, brasa, projektor). Musik hålls under filmen. Ambience: brasa lågt före och efter.
+Text (dialog, med röst):
+- Tomten: Knut, kom och sätt dig. Jag vill visa dig något.
+- Tomten: Det här är Patch. Han hade också en idé om hur verkstaden skulle gå fortare.
+- Knut: Och hur gick det för honom?
+- Tomten: Titta själv.
+
+Film: *Santa Claus: The Movie* (1985), "Patch's Promotion", officiell kanal The Dollar Theater (Lionsgate), https://www.youtube.com/watch?v=QC3xmv37hn4, `clipStart: 270`, `clipEnd: 426` (2 min 36 s), `clipFade: 3`, `fit: true`. Innehåll verifierat med bildrutor 2026-12-16: tävlingen i verkstaden, Patchs maskin som massproducerar leksaker, nissarna jublar. 1080p, inbäddning tillåten. Rätt efter klippet slutar scenen (kanalens eftertext börjar ca 428 s).
+Efter filmen (`after`/feedback eller sista textstycke): *Knut: Han verkar ju väldigt duktig.* · *Tomten: Hans leksaker gick sönder på julafton.* · *Knut: … Jag ska nog läsa på lite.*
+Knapp: **Läs på med tomten**
+
+## Steg 6 – Tomtens julkunskap (`fragor`, quiz, befintlig modul)
+Bakgrund `To19Kontor`. Musik `verkstad-quiz`. Livlinor som förut (`fifty: 2, phone: 0, albert: 2`). `shuffle: true`.
+Intro: *Tomten: Innan Knut får röra en skruvmejsel igen ska han kunna sin julhistoria. Hjälp honom gärna, han behöver det.*
+Frågor (första alternativet är rätt i datan; blandas):
+1. **I dikten från 1823 där tomtens renar namngavs för första gången, hur många renar drar släden?** Åtta / Nio / Sex / Tolv. Ledtråd: *Rudolf kom långt senare.* Förklaring: *Åtta: Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner och Blitzen. De två sista hette först Dunder och Blixem, nederländska för åska och blixt.*
+2. **Rudolf med röda mulen skapades 1939. Till vad?** Ett gratis reklamhäfte för ett varuhus / En reklamkampanj för Coca-Cola / En tecknad Disneyfilm / En julsång på radio. Ledtråd: *Han delades ut till barn som handlade.* Förklaring: *Robert L. May skrev berättelsen åt varuhuskedjan Montgomery Ward, som delade ut miljontals häften. Sången kom först tio år senare, 1949.*
+3. **Nallebjörnen heter teddy bear på engelska. Vem fick den namn efter?** USA:s president Theodore Roosevelt / Den brittiske kungen Edvard VII / Leksakstillverkaren Richard Steiff / Författaren Theodor Storm. Ledtråd: *Han vägrade skjuta en björn på jakt.* Förklaring: *1902 vägrade Roosevelt skjuta en fastbunden björn under en jakt. En leksakshandlare i Brooklyn döpte sin tygbjörn efter honom, samtidigt som Steiff i Tyskland gjorde sina första björnar.*
+4. **Enligt en gammal sägen dödade gårdstomten gårdens bästa ko i ilska. Varför?** Han trodde att smöret saknades i hans gröt / Bonden arbetade på julnatten / Han fick kall gröt / Ingen hade tackat honom. Ledtråd: *Det handlar om gröten, men inte om temperaturen.* Förklaring: *Pigan hade lagt smörklicken i botten av skålen. När tomten ätit upp gröten hittade han smöret, ångrade sig och gick och hämtade en ko från grannen i stället.*
+5. **Sankt Nikolaus, en av jultomtens förebilder, var biskop i Myra. I vilket nutida land ligger Myra?** Turkiet / Italien / Grekland / Nederländerna. Ledtråd: *Hans kvarlevor flyttades senare till Italien.* Förklaring: *Myra ligger vid dagens Demre i Turkiet. År 1087 fördes hans kvarlevor till Bari i Italien, därav den vanliga förväxlingen.*
+6. **I filmklippet bygger nissen Patch en maskin för att effektivisera verkstaden. Vem spelar Patch?** Dudley Moore / Rowan Atkinson / Danny DeVito / John Cleese. Ledtråd: *Brittisk komiker, känd från filmen Arthur.* Förklaring: *Dudley Moore. Patchs leksaker från maskinen gick sönder på julafton. Knut har antecknat det.*
+
+Resultatkommentar (befintlig struktur): *Tomten: Bra. Knut får behålla skruvmejseln. Med vissa villkor.*
+Knapp: **Avsluta arbetspasset**
+
+## Steg 6b – Någon smyger in (`snow`, story/conversation med `film`)
+Kort filmscen mellan frågorna och grötscenen. Tomten: *Bra. Knut får behålla skruvmejseln. Med vissa villkor.* (quizets slutkommentar, flyttad hit från `extra`). Därefter spelas `To19FilmSnowV3` (12 s, 3:2, tyst, EN gång, fryser på sista bildrutan) av `FilmClip`; repliker och knapp ligger under filmen, en replik i taget. Musik `verkstad-piano` 40 %, ambience `vk-brasa-loop`. Stillbilder `To19SnowNosarV3` (0–7,8 s) och `To19SnowJamarV3` (därefter) vid reducerad rörelse eller om filmen inte kan spelas, med samma tidslinje.
+Tidslinje (filmens currentTime): 0,0 s svaga steg (`kj-steg-kort`) · 1,2 s Tomten: *Men Snow … vad gör du här nu igen?* · 4,2 s Tomten: *Du ska ju vara i Mölndal.* · 7,90 s Snow jamar kort (`kr-mjau-kort`), text *Snow: Mjau.* · 8,45 s Tomten: *Hungrig?* · 9,23 s Snow längre jam (`kj-jam`), text *Snow: Mjaaau!* · 10,0 s Tomten: *Du har ju redan fått mat!* · 12,3 s (Snow vänder tillbaka från pallen) Tomten: *Jaså … du tänkte på vår gröt.* · 18,3 s (Snow hoppar ner) Tomten: *Jaha, då var det dags att gå hem igen. Då tar jag och äter lite gröt. Hejdå, Snow.* (fortsätter över sista bildrutan; filmen är To19FilmSnowHelV3, 22,4 s). Knappen Spela upp scenen igen ligger under textningen när scenen är slut Rösten snabbas aldrig upp; en längre replik får nästa att vänta.
+Knapp: **Dags för gröt** (till `extra`). Röster: Tomten med Piper (nst +0, tillfälligt; ElevenLabs först efter godkända röstprov); Snow textas bara.
+
+## Steg 7 – Ett paket extra (`extra`, story/conversation)
+Bild: `To19Efterat` (verkstaden efter arbetspasset, lampor släckta, tomten med grötskål, brasa). Stage: `grain`, `snow` utanför, `warm`. Vid `[scen: paket]` rullar det ensamma paketet `To19PaketFrida` in på bandet (`enter: left`), kamera zoomar in på etiketten vid `[scen: etikett]`. Musik `verkstad-piano`. Ambience: brasa och vintervind lågt.
+Cast: Tomten (right), Nisse (left), Knut (left).
+
+Text:
+- Verkstaden är tyst. Tomten har äntligen fått sin gröt. [ljud: brasa, bakgrund]
+- En liten bjällra plingar. [ljud: liten-bjallra]
+- Bandet börjar rulla igen. Ett ensamt paket kommer långsamt fram. [ljud: transportband] [scen: paket]
+- Nisse: Vänta nu. Vi har ju redan räknat alla paket.
+- Knut: Jag lovar att jag inte har rört någonting.
+- Tomten läser på etiketten och ler. [scen: etikett]
+- Tomten: Nej, det här paketet har jag faktiskt slagit in själv.
+- På etiketten står det: Till {namn}. Önskar Tomten. (mottagarens namn; rösten läser "till dig")
+- Tomten: Som tack för hjälpen i verkstaden. Utan dig hade vi nog fortfarande sorterat mina långkalsonger.
+
+Knapp: **Öppna paketet**
+
+## Steg 8 – God jul från verkstaden (`kortet`, reward, befintlig presentmodul)
+Behåller luckans konfigurerade belöning: julkort, `value: ''`, `code: ''`, `redeemable: false`, ingen voucher (oförändrat). Paket: `To19PaketFrida` (`giftMediaId`), backdrop `To19Efterat`. Julkort (`greeting`): `To19Kortet` (nissarna dricker varm choklad, maskinerna står stilla, snön faller utanför). Stage: `grain`, `snow`, varma lampor; slutpoäng: Knut i bakgrunden (`FigKnutSkiftnyckel`, `idle: shake`) skruvar på något nytt, sedan dyker Nisse upp (`FigNisseSkiftnyckel`, `show`-cue efter ca 3 s) och tar diskret skiftnyckeln (Knut-figuren byts/göms via `hide`).
+greeting.title: *God jul från verkstaden!* · closing: *Varma julhälsningar från Tomten, Nisse och Knut.* · footer: *5 dagar kvar till julafton!*
+Musik `verkstad-piano`.
+Kort text (med röst, före paketet): *Tomten: God jul, {namn}. Och tack.* (rösten läser "God jul till dig")

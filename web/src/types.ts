@@ -144,7 +144,7 @@ export interface CalendarView {
 export type BlockType = 'greeting' | 'youtube' | 'rebus' | 'giftcard' | 'gallery' | 'audio' | 'quiz' | 'coupon' | 'link' | 'adventure';
 
 export type AdventureScene = 'workshop' | 'night' | 'cave' | 'celebration' | 'castle' | 'corridor' | 'cellar' | 'haga' | 'studio' | 'palace' | 'moonlight' | 'santashop' | 'ballroom' | 'salon' | 'treasury' | 'bedchamber' | 'hogwarts' | 'greathall' | 'potions' | 'library' | 'corridor-hw' | 'christmastree' | 'sortinghall' | 'hw-night' | 'hw-stairs' | 'requirement' | 'greathall-lit';
-export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kj-vakt' | 'kj-soldat' | 'kj-fluff' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'lu-tipp-tapp' | 'hp-xmas' | 'hp-expecto' | 'lu-sankta-lucia' | 'lu-sankta-lucia-mjuk' | 'sv-jul-igen' | 'sv-juldagsmorgon' | 'wz-vinter' | 'wz-dromsk' | 'wz-sagovals' | 'cc-marley' | 'cc-coverley' | 'cc-holly';
+export type AdventureMusic = 'none' | 'magic' | 'sneaky' | 'triumph' | 'circus' | 'castle' | 'accordion' | 'tension' | 'waltz' | 'oratorio' | 'wizard' | 'bells' | 'valley' | 'weasel' | 'midnight' | 'dreams' | 'journey' | 'frost' | 'hp-hedwig' | 'hp-sorting' | 'hp-potions' | 'hp-wondrous' | 'hp-christmas' | 'shrek-fairytale' | 'shrek-donkey' | 'shrek-guests' | 'shrek-starry' | 'shrek-end' | 'shrek-eating-alone' | 'shrek-wrapping' | 'holiday-weasel' | 'sugarplum-dark' | 'frankincense' | 'merry-christmas' | 'haga-jul' | 'ha-memory' | 'ha-scammed' | 'ha-trap' | 'ha-attack' | 'ha-carol' | 'ha-finale' | 'hp-cloak' | 'kr-bergakungen' | 'kj-vakt' | 'kj-soldat' | 'kj-fluff' | 'kr-deck' | 'kr-stilla-natt' | 'kr-jodler' | 'lu-midnatt' | 'lu-helga-natt' | 'lu-tipp-tapp' | 'hp-xmas' | 'hp-expecto' | 'lu-sankta-lucia' | 'lu-sankta-lucia-mjuk' | 'sv-jul-igen' | 'sv-juldagsmorgon' | 'wz-vinter' | 'wz-dromsk' | 'wz-sagovals' | 'cc-marley' | 'cc-coverley' | 'cc-holly' | 'verkstad-swing' | 'verkstad-hot' | 'verkstad-quiz' | 'verkstad-piano';
 export type AdventureTheme = 'standard' | 'greveholm' | 'albert' | 'royal' | 'hogwarts' | 'tardis' | 'liseberg' | 'shrek' | 'trolltider' | 'bean' | 'homealone' | 'krampus' | 'lucia' | 'kattjul' | 'burrow' | 'dickens' | 'cartoon' | 'nightmare' | 'grinch';
 
 /** En symbol till kistans symbollås: ikonnamn (se symbols.tsx) eller emoji, och vad den betyder. */
@@ -267,6 +267,8 @@ export interface AdventureStepView {
   frost?: { x: number; y: number; size: number } | null;
   /** Levande scen överst i steget (story.stage, se StageConfig). */
   stage?: StageConfig | null;
+  /** Tidsstyrd filmscen i stället för bildramen (stage/FilmClip.tsx): tyst film som spelas en gång, ljud och textning efter filmens tid. */
+  film?: { mediaId: string; seconds: number; stills: { t: number; mediaId: string }[]; cues: { t: number; sound: string; line: string; volume?: number }[]; after: string[] } | null;
   /** Ljusslinga runt rutan ([scen: slinga]), se LightGarland. */
   garland?: { seconds: number; lamps?: number; click?: string; rise?: string; finish?: string } | null;
   /** Tonsekvensen: en följd per omgång, antal reglage, figurens repliker och musiken när allt är löst. */
@@ -329,6 +331,8 @@ export interface AdventureStepView {
   clipStart?: number | null;
   clipEnd?: number | null;
   clipFade?: number | null;
+  /** Videosteg: filmen och knappen visas först när dialogen är klar. */
+  afterTalk?: boolean;
   /** Video: valfri extralänk under filmrutan (t.ex. ett längre klipp), spelas i samma biograf. */
   bonus?: { kicker: string; text: string; videoId: string; provider: 'youtube' | 'dailymotion' | 'svtplay' } | null;
   questions?: QuizQuestionView[];
@@ -404,7 +408,7 @@ export interface AdventureStepView {
   giftMediaId?: string | null;
   gift?: { label: string; title: string; text: string; note?: string } | null;
   /** Julhälsning: kortets bild öppnar en popup med bilden mediaId, slumpade röstrepliker och effektytor (procent). */
-  greeting?: { mediaId: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null; stage?: StageConfig | null; speaker?: string; effects?: GreetingEffect[]; intro?: { text: string; sound: string; pause: number; speaker?: string }[]; ambience?: string; sounds?: string[]; hotspot?: (Area & { label: string; sounds: string[]; lines: string[] }) | null } | null;
+  greeting?: { mediaId: string | null; stillMediaId?: string | null; title: string; button: string; lines: string[]; lights: { x: number; y: number; w: number; h: number } | null; snow: { x: number; y: number; w: number; h: number } | null; stage?: StageConfig | null; speaker?: string; effects?: GreetingEffect[]; intro?: { text: string; sound: string; pause: number; speaker?: string }[]; ambience?: string; sounds?: string[]; hotspot?: (Area & { label: string; sounds: string[]; lines: string[] }) | null } | null;
   quote?: { name: string; text: string; mediaId: string | null } | null;
   /** Leveransnotis efter presenten: dyker upp efter delay sekunder, stämplas och följs av en figurs kommentar. */
   notice?: { title: string; text: string; status: string; details: string; stamp: string; delay: number; sound: string; stampSound: string; quote: { name: string; text: string; mediaId: string | null } | null } | null;
@@ -493,6 +497,9 @@ export interface AdventureStepView {
   belt?: number[];
   wrongLines?: string[];
   beltSound?: string;
+  /** Bandet (bins): valfri sömlös bandtextur och rund rulle (bild-id). */
+  beltMediaId?: string | null;
+  rollerMediaId?: string | null;
   /** Melodin (melody): klangen och omgångarna (facit och svar först när de är lösta). */
   tone?: 'speldosa' | 'orgel' | 'pizzicato';
   tunes?: { notes: [number, number][]; tempo: number; options: string[]; correct: number | null; reply: string; hint: string }[];

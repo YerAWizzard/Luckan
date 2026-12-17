@@ -117,7 +117,7 @@ export function MediaPicker({
           {action.busy ? 'Laddar upp…' : kind === 'image' ? 'Ladda upp bild' : 'Ladda upp ljudfil'}
           <input
             type="file"
-            accept={kind === 'image' ? 'image/jpeg,image/png,image/webp,image/gif' : 'audio/*'}
+            accept={kind === 'image' ? 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm' : 'audio/*'}
             hidden
             onChange={async (e) => {
               const file = e.target.files?.[0];
@@ -148,13 +148,23 @@ export function MediaPicker({
       <div className="media-grid">
         {items.map((m) => (
           <button key={m.id} className="media-tile" onClick={() => onPick(m)} title={m.title}>
-            {m.kind === 'image' ? <img src={m.url} alt="" loading="lazy" /> : <span className="media-tile__audio">♪</span>}
+            {m.kind === 'image' ? <MediaThumb src={m.url} film={m.mime.startsWith('video/')} /> : <span className="media-tile__audio">♪</span>}
             <span className="media-tile__title">{m.title || m.originalName || 'Namnlös'}</span>
             {m.builtIn && <span className="media-tile__tag">Bibliotek</span>}
           </button>
         ))}
       </div>
     </Modal>
+  );
+}
+
+/** Miniatyr i biblioteket: bild, eller första bilden av en tyst film (mime video/*). `film` okänt (bara id) prövas som bild och faller tillbaka på film. */
+export function MediaThumb({ src, film, controls = false }: { src: string; film?: boolean; controls?: boolean }) {
+  const [asFilm, setAsFilm] = useState(false);
+  return film || asFilm ? (
+    <video src={controls ? src : `${src}#t=0.1`} muted loop playsInline preload="metadata" controls={controls} />
+  ) : (
+    <img src={src} alt="" loading="lazy" onError={() => setAsFilm(true)} />
   );
 }
 
@@ -180,7 +190,7 @@ export function MediaField({
       <span className="media-field__label">{label}</span>
       <div className="media-field__row">
         <div className="media-field__thumb">
-          {value ? kind === 'image' ? <img src={`/api/media/${value}/file`} alt="" /> : <span>♪</span> : <span className="muted">Ingen</span>}
+          {value ? kind === 'image' ? <MediaThumb src={`/api/media/${value}/file`} /> : <span>♪</span> : <span className="muted">Ingen</span>}
         </div>
         <div className="media-field__actions">
           <button type="button" className="btn btn--small" onClick={() => setOpen(true)}>

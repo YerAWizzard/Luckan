@@ -2,9 +2,16 @@
    Färger via --seq-c-<n> (temat); layouten är gemensam. */
 .seq-pads {
   display: grid;
-  grid-template-columns: repeat(min(var(--seq-n, 3), 3), minmax(0, 1fr));
+  /* Aldrig en ensam sista rad: fyra reglage står på en rad, eller två och två på smal skärm (Sequence.tsx sätter --seq-cols). */
+  grid-template-columns: repeat(var(--seq-cols, min(var(--seq-n, 3), 3)), minmax(0, 1fr));
   gap: var(--ds-gap, 16px);
-  width: min(100%, 34rem);
+  width: min(100%, calc(var(--seq-cols, 3) * 11rem));
+}
+@media (max-width: 600px) {
+  .seq-pads {
+    grid-template-columns: repeat(var(--seq-cols-sm, min(var(--seq-n, 3), 3)), minmax(0, 1fr));
+    width: min(100%, calc(var(--seq-cols-sm, 3) * 11rem));
+  }
 }
 .seq-pad {
   display: grid;

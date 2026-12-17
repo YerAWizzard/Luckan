@@ -5,6 +5,7 @@ import { Lottie } from '../Lottie';
 import { CastleScene } from './greveholm/Art';
 import { AlbertScene } from './albert/Art';
 import { isRoyalScene, royalImage, RoyalScene } from './royal/RoyalScene';
+import { useVideoMedia } from './stage/Backdrop';
 import { HogwartsScene, hogwartsImage, isHogwartsScene } from './hogwarts/HogwartsScene';
 
 const flakes = Array.from({ length: 26 }, (_, i) => ({
@@ -106,6 +107,8 @@ function Frost({ spot, cracking }: { spot: FrostSpot; cracking: boolean }) {
 }
 
 export function Scene({ scene, mediaId, awaken = null, frost = null, cues = [] }: { scene: AdventureScene; mediaId: string | null; awaken?: Awaken | null; frost?: FrostSpot | null; cues?: string[] }) {
+  // En film som stegets bild spelas i bildramen (LiveStage); bakom den står scenens egen bakgrund kvar.
+  const film = useVideoMedia([mediaId])(mediaId);
   if (!mediaId && (scene === 'haga' || scene === 'studio')) return <AlbertScene scene={scene} />;
   if (!mediaId && isRoyalScene(scene) && !awaken) return <RoyalScene scene={scene} />;
   // Staden vaknar fungerar även med temats inbyggda bild (t.ex. Stora salen i lucka 10), inte bara med egen bakgrund.
@@ -117,7 +120,7 @@ export function Scene({ scene, mediaId, awaken = null, frost = null, cues = [] }
   const latest = cues[cues.length - 1];
   return (
     <div className={`scene scene--${scene} ${awaken && photo ? 'scene--awaken' : ''} ${frost && cues.includes('spricka') ? 'is-ringing' : ''} ${latest ? `scene--cue-${latest}` : ''}`} aria-hidden="true">
-      <div className="scene__photo" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
+      <div className="scene__photo" style={photo && !film ? { backgroundImage: `url(${photo})` } : undefined} />
       {awaken && photo && <Awakening src={photo} awaken={awaken} cues={cues} />}
       {frost && mediaId && <Frost spot={frost} cracking={cues.includes('spricka')} />}
       <div className="scene__shade" />

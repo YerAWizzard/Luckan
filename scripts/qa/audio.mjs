@@ -301,7 +301,7 @@ if (!failed) {
   const played = lines.filter((l) => l.steg && l.startade).map((l) => [l.steg, Date.now()]);
   writeJson(proof, { ...readJson(proof, {}), ...Object.fromEntries(played) });
   // Vilka särskilda kontroller som körts (status.mjs påminner om dem vid PASS).
-  if (o.flow && adventure) {
+  if (o.flow) { // flow körs bara på äventyr (rad 184)
     const k = path.join(QA, `lucka${o.door}`, 'kontroller.json');
     writeJson(k, { ...readJson(k, {}), flow: Date.now() });
   }

@@ -728,3 +728,36 @@ Med nuvarande filer går bara `hp-xmas` (valkommen, middagen, och som ersättare
 - `cc-klockor-kort.mp3` (protected/bbc/): de första 3,5 s av cc-kyrkklockor.mp3. `cc-brasa-kort.mp3`: de första 2,2 s av brasa.mp3. Samma källa och licens.
 
 | maskin-startar.mp3 | Maskinen kommer igång vid fullträff (lucka 18, Det stora skuttet) | ElevenLabs Sound Effects | Genererat för projektet |
+
+## Lucka 19: Tomtens verkstad, version 3 (2026-12-16)
+Byggs med `data/lucka19/ljud/bygg.py` (ffmpeg). Alla nivåer mätta med ffmpeg ebur128 (BS.1770); klang och val av utdrag är **inte avlyssnade** och kräver lyssning. Referensen `holiday-weasel` mäts till -17,4 LUFS i filen (volym 0,22, ca -30,5 LUFS i spelet); musikvolymerna är satta till samma nivå.
+
+| Musikval | Fil | Källa | Mätt i filen | Volym | Licens |
+|---|---|---|---|---|---|
+| `verkstad-swing` (steg 1–2) | protected/musik/verkstad-swing.mp3 | Benny Goodman Orchestra, Jingle Bells (1935), Internet Archive (78-varvare) | -15,4 LUFS | 0,18 | Äldre inspelning, traditionell melodi, arrangemanget kan vara skyddat. **Endast privat bruk**, skyddad lagring, granskas före offentlig lansering |
+| `verkstad-hot` (steg 3–5) | web/public/julljud/verkstad-hot.mp3 | Kevin MacLeod, Hot Swing (incompetech.com) | -16,9 LUFS | 0,21 | CC BY 4.0, "Music: Kevin MacLeod (incompetech.com), CC BY 4.0" (visas i informationsrutan) |
+| `verkstad-quiz` (steg 6) | web/public/julljud/verkstad-quiz.mp3 | Kevin MacLeod, Rollin at 5 (incompetech.com) | -17,5 LUFS | 0,22 | CC BY 4.0, som ovan |
+| `verkstad-piano` (steg 7–8) | protected/musik/verkstad-piano.mp3 | Erroll Garner, Silent Night / Jingle Bells (Great Christmas, Great 78 Project, Internet Archive) | -24,7 LUFS (källan -30,4, höjd 6 dB utan klippning) | 0,51 | Äldre inspelning. **Endast privat bruk**, skyddad lagring, granskas före offentlig lansering |
+
+Exakta arkivadresser för Goodman och Garner är inte noterade (söklänkar i informationsrutan); fyll i före offentlig lansering.
+
+Riktiga inspelningar ur BBC Sound Effects (© BBC, RemArc-licens, **Endast privat bruk**), utdrag i `protected/bbc/`, normaliserade till -21 LUFS (topp under -6 dBFS), slingor till -24,5 LUFS:
+
+| Effekt (längd, nivå) | Källa | Utdrag |
+|---|---|---|
+| `liten-bjallra` (2,4 s, 0,45) | BBC 07012088 liten bjällra | första ringningen, uttoning |
+| `angvissla` (0,9 s, 0,45) | BBC 07045046 ångvissla (GWR) | det korta signalet |
+| `ang-puff` (2,0 s, 0,5) | BBC 07059103 ångventil | början, uttoning |
+| `ang-stopp` (4,0 s, 0,55) | BBC 07072091 ångpump som stannar | de sista sekunderna före tystnaden |
+| `maskin-start` (3,6 s, 0,55) | BBC 07033055 maskin start och stopp | starten |
+| `transportband` (3,0 s, 0,35) | BBC 07054177 transportband | början (osäkert val, kräver lyssning) |
+| `mekanism` (5,0 s, 0,4) | BBC 07002238 mekanism | fyra takter |
+| `vk-papper` (3,2 s, 0,6) | BBC 07045125 papper som viks och slipas | början, antas vara veckningen (kräver lyssning; används inte än) |
+| `vk-verkstad-loop` (48 s, atmosfär 0,3) | BBC 07066108 verkstad | 57–107 s, korsblandad 2 s |
+| `vk-brasa-loop` (48 s, atmosfär 0,3) | BBC 07019122 brasa | 180–230 s, korsblandad 2 s |
+| `vk-mekanism-loop` (25 s, atmosfär 0,28) | BBC 07002238 mekanism | 62–89 s, korsblandad 2 s (takt 1,25 s, används inte än) |
+| `vk-band-loop` (1,7 s, atmosfär 0,3) | BBC 07054177 transportband (utdraget `transportband`) | 0,5–2,7 s ur effektfilen, korsblandad 0,5 s; spelas medan sorteringsfilmen visas (`[scen: amb-vk-band-loop]`) |
+| `kj-sniff` (0,3 s) | BBC 07011208 Cat snoring (samma källa som `katt-andning`) | 0,50–0,80 s, ett andetag med in- och uttoning; används som sniffning i Snow-scenen (steget `snow`), kräver lyssning. **Endast privat bruk.** |
+
+Hammaren är `knack-tradorr`, fjädern `kj-boing` (samma källa, BBC 07042176). De ElevenLabs-genererade maskinljuden (`maskin-startar`, `skapbil-start`) används inte längre i lucka 19.
+Röster: Piper nst (0 credits): Tomten nst, Nisse nst +2, Knut nst +6, berättaren nst; `server/src/voice/lucka19.ts`.

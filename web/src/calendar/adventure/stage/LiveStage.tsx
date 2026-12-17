@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { mediaUrl } from '../../../api';
 import type { StageActor, StageConfig, StageMotion } from '../../../types';
 import { usePrefersReducedMotion } from '../../stage';
+import { StageBackdrop } from './Backdrop';
 import { StageEffects } from './StageEffects';
 
 /**
@@ -78,7 +79,7 @@ export function LiveStage({ image, stage, cues: outer = [], className = '' }: { 
   return (
     <div className={`live-stage ${reduced ? 'is-still' : ''} ${stage.tall ? 'live-stage--tall' : ''} ${className}`} aria-hidden="true">
       <div className={`live-stage__world ${camera ? 'has-camera' : ''}`} style={{ ...camera, ...(vortex ? { '--vortex-s': `${vortex.seconds ?? 6}s` } : null) } as CSSProperties}>
-      <div className="live-stage__photo" style={image ? { backgroundImage: `url(${mediaUrl(image)})` } : undefined} />
+      <StageBackdrop image={image} cues={cues} reduced={reduced} className="live-stage__photo" />
       <StageEffects effects={stage.effects ?? []} cues={cues} reduced={reduced} onCue={(c) => setOwn((o) => (o.includes(c) ? o : [...o, c]))} />
       {lit && stage.lights.map((l, i) => (
         <span key={`l${i}`} className={`live-stage__light ${stage.lightsShow ? 'is-lit-up' : ''}`} style={{ '--n': i, left: `${l.x}%`, top: `${l.y}%`, '--c': l.c, '--s': l.s, '--d': `${(spread(i, 0.618, 0.21) * 2.6).toFixed(2)}s` } as CSSProperties} />

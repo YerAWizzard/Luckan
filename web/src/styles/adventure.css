@@ -2226,7 +2226,7 @@
   box-shadow: 0 0 0 4px var(--greeting-frame, #f8f0dd), 0 0 0 7px var(--greeting-glow, #d9b25a), 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 /* Hela bilden syns alltid: begränsad av både bredden och den lediga höjden (knappen under). */
-.greeting-pop__art img {
+.greeting-pop__art :is(img, video) {
   display: block;
   width: auto;
   height: auto;
@@ -2419,7 +2419,7 @@
   100% { opacity: 0; transform: translateY(-160%) scale(1.15) rotate(12deg); }
 }
 /* Repliken som hörs, under kortet; fast höjd så att inget hoppar när texten byts. */
-.greeting-pop__card.has-captions .greeting-pop__art img {
+.greeting-pop__card.has-captions .greeting-pop__art :is(img, video) {
   max-height: calc(100dvh - 200px);
 }
 .greeting-pop__line {

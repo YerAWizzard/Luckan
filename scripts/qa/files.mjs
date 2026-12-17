@@ -196,7 +196,8 @@ export function pending(only, full = false) {
     f.left = [];
     for (const dom of f.domains) for (const kind of ['changed', 'regression']) for (const [door, steps] of Object.entries(f[kind])) {
       const r = status[dom]?.[door];
-      if (r?.verdict === 'PASS' && r.files[f.file] === f.hash) continue;
+      // SNABB = snabbkontrollen före användarens manuella godkännande (2026-12-17); räcker för hooken, inte för publicering.
+      if ((r?.verdict === 'PASS' || r?.verdict === 'SNABB') && r.files[f.file] === f.hash) continue;
       f.left.push(`${dom}:${door}`);
       const t = (todo[dom][door] ??= { changed: [], regression: [], files: [] });
       t[kind] = [...new Set([...t[kind], ...steps])].sort((a, b) => a - b);

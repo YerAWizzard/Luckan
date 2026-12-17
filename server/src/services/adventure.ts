@@ -10,7 +10,7 @@ import { stepSound } from '../routes/settings.js';
  * innan stegen före är klara, så facit och belöning kan inte läsas i förväg.
  */
 export const SCENES = ['workshop', 'night', 'cave', 'celebration', 'castle', 'corridor', 'cellar', 'haga', 'studio', 'palace', 'moonlight', 'santashop', 'ballroom', 'salon', 'treasury', 'bedchamber', 'hogwarts', 'greathall', 'potions', 'library', 'corridor-hw', 'christmastree', 'sortinghall', 'hw-night', 'hw-stairs', 'requirement', 'greathall-lit'] as const;
-export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kj-vakt', 'kj-soldat', 'kj-fluff', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'lu-tipp-tapp', 'hp-xmas', 'hp-expecto', 'lu-sankta-lucia', 'lu-sankta-lucia-mjuk', 'sv-jul-igen', 'sv-juldagsmorgon', 'wz-vinter', 'wz-dromsk', 'wz-sagovals', 'cc-marley', 'cc-coverley', 'cc-holly'] as const;
+export const MUSIC = ['none', 'magic', 'sneaky', 'triumph', 'circus', 'castle', 'accordion', 'tension', 'waltz', 'oratorio', 'wizard', 'bells', 'valley', 'weasel', 'midnight', 'dreams', 'journey', 'frost', 'hp-hedwig', 'hp-sorting', 'hp-potions', 'hp-wondrous', 'hp-christmas', 'shrek-fairytale', 'shrek-donkey', 'shrek-guests', 'shrek-starry', 'shrek-end', 'shrek-eating-alone', 'shrek-wrapping', 'holiday-weasel', 'sugarplum-dark', 'frankincense', 'merry-christmas', 'haga-jul', 'ha-memory', 'ha-scammed', 'ha-trap', 'ha-attack', 'ha-carol', 'ha-finale', 'hp-cloak', 'kr-bergakungen', 'kj-vakt', 'kj-soldat', 'kj-fluff', 'kr-deck', 'kr-stilla-natt', 'kr-jodler', 'lu-midnatt', 'lu-helga-natt', 'lu-tipp-tapp', 'hp-xmas', 'hp-expecto', 'lu-sankta-lucia', 'lu-sankta-lucia-mjuk', 'sv-jul-igen', 'sv-juldagsmorgon', 'wz-vinter', 'wz-dromsk', 'wz-sagovals', 'cc-marley', 'cc-coverley', 'cc-holly', 'verkstad-swing', 'verkstad-hot', 'verkstad-quiz', 'verkstad-piano'] as const;
 /** Temat byter figurer, ljud och scener men inte reglerna. */
 export const THEMES = ['standard', 'greveholm', 'albert', 'royal', 'hogwarts', 'tardis', 'liseberg', 'shrek', 'trolltider', 'bean', 'homealone', 'krampus', 'lucia', 'kattjul', 'burrow', 'dickens', 'cartoon', 'nightmare', 'grinch'] as const;
 const DEFAULT_LIFELINES: LifelineConfig = { fifty: 2, phone: 1, albert: 2 };
@@ -278,6 +278,22 @@ const stepSchema = z.discriminatedUnion('kind', [
     /** Levande scen överst i steget (stageSchema), med stegets bild som bakgrund. null = ingen (som förut). */
     stage: stageSchema.nullable().default(null),
     /**
+     * Tidsstyrd filmscen överst i steget i stället för bildramen (generell, stage/FilmClip.tsx): en tyst film (mediaId, seconds = längd) som
+     * spelas en gång när samtalet i steget är klart. cues ger en ljudeffekt (sound, ur EFFECTS) och/eller en replik ("Namn: text") per tid i
+     * sekunder; after = repliker på sista bildrutan. stills = stillbilder per tid, för reducerad rörelse eller en film som inte kan spelas.
+     * Knappen kommer när allt spelats. null = ingen film (som förut).
+     */
+    film: z
+      .object({
+        mediaId: id,
+        seconds: z.number().min(1).max(120).default(12),
+        stills: z.array(z.object({ t: z.number().min(0).max(120), mediaId: id })).max(6).default([]),
+        cues: z.array(z.object({ t: z.number().min(0).max(120), sound: z.string().trim().regex(/^[a-z0-9-]{0,40}$/).default(''), line: z.string().trim().max(300).default(''), volume: z.number().min(0).max(1).optional() })).max(30).default([]),
+        after: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
+      })
+      .nullable()
+      .default(null),
+    /**
      * Ljusslinga runt rutan (generell): släckt tills samtalstaggen [scen: slinga] (eller direkt om taggen saknas), då
      * tänds första lampan med ett klick och en ljusvåg går medurs runt rutan på seconds sekunder. Ljuden (ur EFFECTS,
      * tomt = standard) och lamporna följer samma tidslinje. lamps = antal lampor (0 = efter rutans storlek).
@@ -374,6 +390,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     button: str(60),
     /** Höjdanpassning (useFitHeight i Video.tsx): startytan får höjden som blir över. Saknas = av (äldre steg oförändrade). */
     fit: z.boolean().default(false),
+    /** Filmen och knappen visas först när stegets dialog är klar (false = som förut). */
+    afterTalk: z.boolean().default(false),
     /**
      * Vyvarianten tv: en levande scen med en tv i stället för den vanliga startytan. Teven slås på när steget visas
      * (scenhändelserna teve och sedan bild) och spela-knappen ligger i rutan. null = vanlig startyta (som förut).
@@ -695,6 +713,9 @@ const stepSchema = z.discriminatedUnion('kind', [
     items: z.array(z.object({ name: z.string().trim().min(1).max(40), mediaId: media, bin: z.number().int().min(0).max(3), reply: str(300), sound: stepSound })).min(4).max(12),
     wrongLines: z.array(z.string().trim().min(1).max(200)).max(8).default([]),
     beltSound: stepSound,
+    /** Valfria bilder: sömlös bandtextur (tilebar i sidled) och rund rulle sedd från sidan. null = standardutseende. */
+    beltMediaId: media.default(null),
+    rollerMediaId: media.default(null),
     found: str(400),
     button: str(60),
   }),
@@ -915,6 +936,8 @@ const stepSchema = z.discriminatedUnion('kind', [
     greeting: z
       .object({
         mediaId: media,
+        /** Stillbild som reserv när mediaId är en film (reducerad rörelse eller fel). Tomt = filmens första bild. */
+        stillMediaId: media,
         title: str(120),
         button: str(60),
         lines: z.array(z.string().trim().min(1).max(120)).max(12).default([]),
@@ -2048,6 +2071,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'reward' && s.giftMediaId) out.push({ id: s.giftMediaId, kind: 'image' });
     if (s.kind === 'reward' && s.voucherMediaId) out.push({ id: s.voucherMediaId, kind: 'image' });
     if (s.kind === 'reward' && s.greeting?.mediaId) out.push({ id: s.greeting.mediaId, kind: 'image' });
+    if (s.kind === 'reward' && s.greeting?.stillMediaId) out.push({ id: s.greeting.stillMediaId, kind: 'image' });
     if (s.kind === 'reward' && s.quote?.mediaId) out.push({ id: s.quote.mediaId, kind: 'image' });
     if (s.kind === 'reward' && s.prop?.mediaId) out.push({ id: s.prop.mediaId, kind: 'image' });
     if (s.kind === 'reward' && s.notice?.quote?.mediaId) out.push({ id: s.notice.quote.mediaId, kind: 'image' });
@@ -2059,7 +2083,7 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'explore') for (const o of s.places) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
     if (s.kind === 'reward') for (const m of [s.schedule?.mediaId, s.premium?.figureMediaId, s.premium?.openMediaId, s.premium?.ticketMediaId, s.premium?.voucherImageId, ...(s.offers?.items ?? []).map((o) => o.mediaId)]) if (m) out.push({ id: m, kind: 'image' });
     if (s.kind === 'toss') for (const id of [s.itemMediaId, ...s.items.map((o) => o.mediaId)]) if (id) out.push({ id, kind: 'image' });
-    if (s.kind === 'bins') for (const o of [...s.bins, ...s.items]) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
+    if (s.kind === 'bins') for (const id of [...[...s.bins, ...s.items].map((o) => o.mediaId), s.beltMediaId, s.rollerMediaId]) if (id) out.push({ id, kind: 'image' });
     if (s.kind === 'stations') for (const st of s.stations) for (const m of [st.mediaId, st.doneMediaId, st.targetMediaId, st.toolMediaId, st.coverMediaId, ...st.items.map((o) => o.mediaId)]) if (m) out.push({ id: m, kind: 'image' });
     if (s.kind === 'stations' || s.kind === 'sequence') for (const c of s.afterCast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'sequence') for (const o of s.pads) if (o.mediaId) out.push({ id: o.mediaId, kind: 'image' });
@@ -2068,10 +2092,13 @@ export function adventureMedia(data: AdventureData): { id: string; kind: 'image'
     if (s.kind === 'story' || s.kind === 'score' || s.kind === 'puzzle' || s.kind === 'explore' || s.kind === 'video' || s.kind === 'quiz' || s.kind === 'map' || s.kind === 'sequence' || s.kind === 'toss' || s.kind === 'bins' || s.kind === 'melody' || s.kind === 'stations' || s.kind === 'reward') for (const c of s.cast) if (c.mediaId) out.push({ id: c.mediaId, kind: 'image' });
     if (s.kind === 'story') for (const id of s.awaken?.figures ?? []) out.push({ id, kind: 'image' });
     if (s.kind === 'story') for (const id of stageMedia(s.stage)) out.push({ id, kind: 'image' });
+    if (s.kind === 'story' && s.film) for (const id of [s.film.mediaId, ...s.film.stills.map((x) => x.mediaId)]) out.push({ id, kind: 'image' });
     if (s.kind === 'reward') for (const id of stageMedia(s.greeting?.stage)) out.push({ id, kind: 'image' });
     if (s.kind === 'puzzle') for (const p of s.pairs) if (p.mediaId) out.push({ id: p.mediaId, kind: 'image' });
     // Bilder i samtalet: [bild: id] och [porträtt: id] sist i ett stycke (Conversation.tsx).
     if (s.kind === 'story') for (const m of `${s.text}\n${s.declineText}`.matchAll(/\[(?:bild|porträtt):\s*([A-Za-z0-9_-]+)\]/g)) out.push({ id: m[1], kind: 'image' });
+    // Bakgrund som byts under samtalet: [scen: bg-<mediaId>] (bild eller tyst film, stage/Backdrop.tsx).
+    if (s.kind === 'story') for (const m of `${s.text}\n${s.declineText}`.matchAll(/\[scen:\s*bg-([A-Za-z0-9_-]+)\]/g)) out.push({ id: m[1], kind: 'image' });
     return out;
   }));
 }

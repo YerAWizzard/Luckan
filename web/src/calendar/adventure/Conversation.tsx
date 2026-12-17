@@ -106,7 +106,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
   const replayMode = useContext(ReplayButtonSetting);
   const latest = useRef<HTMLElement | null>(null);
   const finished = shown >= lines.length;
-  const current = finished ? null : lines[shown - 1]?.speaker;
+  // Talaren lyser tills repliken är uppläst, även den sista (complete sätts när sista repliken har talat klart).
+  const current = complete ? null : lines[shown - 1]?.speaker;
 
   const replay = useRef(!!step.done);
   /** Effekt som upprepas ([ljud: namn, upprepa]) tills steget lämnas eller dialogen spelas om. */
@@ -272,7 +273,7 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
           </figure>
         ))}
       </div>
-      <div className="ds-conversation__lines" aria-live="polite">
+      <div className="ds-conversation__lines" aria-live="polite" hidden={!lines.length}>
         {lines.slice(0, shown).map((l, i) =>
           l.speaker ? (
             <Dialog key={`${run}-${i}`} ref={i === shown - 1 ? (el) => void (latest.current = el) : undefined} speaker={shownName(l.speaker, i)} className={`ds-line ds-line--${side(l.speaker)} ${unseen(l.speaker) ? 'ds-line--unseen' : ''}`}>
@@ -290,7 +291,8 @@ export function Conversation({ step, player, playerAvatar, onDone, delay = 0, de
         )}
       </div>
       {/* after (standard): helt dold medan dialogen pågår, även under återuppspelning; always: från första repliken; never: aldrig. */}
-      {(replayMode === 'always' ? shown > 0 : replayMode === 'after' && complete) && (
+      {/* Utan repliker (t.ex. en filmscen där textningen står i FilmClip) finns inget att spela upp igen. */}
+      {lines.length > 0 && (replayMode === 'always' ? shown > 0 : replayMode === 'after' && complete) && (
         <button
           type="button"
           className="btn btn--ghost btn--small ds-conversation__replay"

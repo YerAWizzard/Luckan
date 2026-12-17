@@ -41,8 +41,19 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
   const wrongLines = step.wrongLines ?? [];
   const total = things.length;
   /** Saken som just lagts i en låda: den syns kvar på sin väg ner innan nästa sak kommer. */
-  const [leaving, setLeaving] = useState<{ i: number; bin: number } | null>(null);
-  const [bounce, setBounce] = useState(0);
+  const [leaving, setLeaving] = useState<{ i: number; bin: number; dx: number } | null>(null);
+  /** Fel låda: saken åker ner mot lådan och tillbaka upp på bandet. */
+  /** Rätt-repliken läses: nästa sak väntar utanför bandet. */
+  const [waiting, setWaiting] = useState(false);
+  const [back, setBack] = useState<{ bin: number; dx: number } | null>(null);
+  const beltRef = useRef<HTMLDivElement>(null);
+  const bandRef = useRef<HTMLDivElement>(null);
+  const itemRef = useRef<HTMLDivElement>(null);
+  const rollerRefs = useRef<(HTMLImageElement | null)[]>([]);
+  /** Sakens läge (px från mitten) och om pendlingen står still medan den läggs i en låda. */
+  const xRef = useRef(0);
+  const hold = useRef(false);
+  const { beltMediaId, rollerMediaId } = step;
   /** Senast rätt lagda sak: dess replik står kvar tills nästa sak läggs. */
   const [lastIdx, setLastIdx] = useState<number | null>(null);
   const [note, setNote] = useState('');
@@ -52,7 +63,9 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
   const next = belt.find((i) => !got.includes(i)) ?? null;
   const onBelt = leaving ? leaving.i : next;
   const all = total > 0 && got.length >= total;
-  const thing = onBelt !== null ? things[onBelt] : null;
+  const thing = onBelt !== null && !waiting ? things[onBelt] : null;
+  const allRef = useRef(false);
+  allRef.current = all;
   const placed = leaving ? things[leaving.i] : null;
 
   // Bandets ljud när en ny sak kommer, och sakens eget ljud när den lagts rätt.
@@ -65,24 +78,86 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
     playEffect(placed.sound, { duck: true });
   }, [leaving, placed?.sound]);
 
+  // Bandet pendlar lugnt: sakens läge x, bandtexturens förskjutning och rullarnas vinkel kommer från samma x, så de
+  // rör sig åt samma håll i samma fart. Vid vändning får saken en liten studs. Ingen rörelse vid reducerad rörelse.
+  useEffect(() => {
+    if (reduced) return;
+    let raf = 0;
+    let last = performance.now();
+    let phase = 0;
+    let prevSign = 1;
+    let turnAt = -1e9;
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const belt = beltRef.current;
+      const item = itemRef.current;
+      if (belt && !hold.current) {
+        phase += (dt * 2 * Math.PI) / 8;
+        const half = belt.clientWidth / 2 - (item?.offsetWidth ?? 120) / 2 - 16;
+        xRef.current = Math.round(Math.max(0, half) * 0.85 * Math.sin(phase) * 10) / 10;
+        const sign = Math.cos(phase) >= 0 ? 1 : -1;
+        if (sign !== prevSign) turnAt = now;
+        prevSign = sign;
+      }
+      const x = xRef.current;
+      if (belt) {
+        if (bandRef.current) bandRef.current.style.backgroundPositionX = `${x}px`;
+        const r = (rollerRefs.current[0]?.offsetHeight || 32) / 2;
+        for (const el of rollerRefs.current) if (el) el.style.rotate = `${((x / r) * 180) / Math.PI}deg`;
+        const u = (now - turnAt) / 450;
+        const hop = !hold.current && u >= 0 && u < 1 ? -9 * Math.sin(Math.PI * u) * (1 - u) : 0;
+        if (item) item.style.transform = `translate(calc(-50% + ${x}px), ${Math.round(hop * 10) / 10}px)`;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced]);
+
   async function put(bin: number, index: number | null = onBelt) {
-    if (busy || index === null || leaving || !things[index]) return;
+    if (busy || index === null || waiting || leaving || back || !things[index]) return;
+    hold.current = true;
     setNote('');
+    setLastIdx(null);
+    const width = beltRef.current?.clientWidth ?? 0;
+    const dx = Math.round(((bin + 0.5) / bins.length - 0.5) * width - xRef.current);
     const ok = await act({ type: 'part', stepId: step.id, index, answer: String(bin) });
     if (ok === false) {
       const line = wrongLines.length ? wrongLines[wrongCount.current % wrongLines.length] : 'Nej, den hör inte hemma där. Försök igen!';
       wrongCount.current++;
-      setBounce((n) => n + 1);
+      setBack({ bin, dx });
       setNote(line);
       speak(line);
+      await wait(reduced ? 0 : 900);
+      setBack(null);
+      hold.current = false;
       return;
     }
-    if (ok !== true) return;
-    setLeaving({ i: index, bin });
+    if (ok !== true) {
+      hold.current = false;
+      return;
+    }
+    setLeaving({ i: index, bin, dx });
     setLastIdx(index);
     setNote('');
     await wait(reduced ? 0 : 750);
+    const started = Date.now();
+    const line = things[index]?.reply ?? '';
+    const readMs = Math.min(3500, 900 + line.length * 35);
+    if (allRef.current) {
+      setLeaving(null);
+      hold.current = false;
+      return;
+    }
+    // Nästa sak kommer först när repliken är uppläst (högst 3,5 s, tyst läge = lästid); då rensas repliken.
     setLeaving(null);
+    setWaiting(true);
+    await Promise.race([speaking.current, wait(3500)]);
+    await wait(Math.max(0, readMs - (Date.now() - started)));
+    setLastIdx(null);
+    setWaiting(false);
+    hold.current = false;
   }
   // Svaret (reply) hör till den sak som just lagts rätt; det läses upp när servern skickat det.
   const reply = lastIdx !== null ? (things[lastIdx]?.reply ?? '') : '';
@@ -109,21 +184,35 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
     <>
       <StepTitle text={step.title} />
       {!all && (
-        <StepSpeech step={step} text={step.text} quiet={got.length > 0 || !!note || !!leaving}>
+        <StepSpeech step={step} text={step.text} quiet={got.length > 0 || !!note || !!leaving || waiting}>
           <Paragraphs text={step.text} />
         </StepSpeech>
       )}
       {!all && <QuestionIndicator current={Math.min(got.length + 1, total)} total={total} label="Sak" />}
       {/* När allt är sorterat finns inget på bandet: då tas rutan bort i stället för att stå tom. */}
       {!all && (
-        <div className={`bins-belt ${thing && !thing.mediaId ? 'bins-belt--text' : ''}`} aria-live="polite">
-          <div className="bins-belt__band" aria-hidden="true" />
+        <div ref={beltRef} className={`bins-belt ${thing && !thing.mediaId ? 'bins-belt--text' : ''}`} aria-live="polite">
+          <div
+            ref={bandRef}
+            className="bins-belt__band"
+            style={beltMediaId ? { backgroundImage: `url(${mediaUrl(beltMediaId)})` } : undefined}
+            data-textured={beltMediaId ? '' : undefined}
+            aria-hidden="true"
+          />
+          {rollerMediaId && (
+            <div className="bins-belt__rollers" aria-hidden="true">
+              {[0, 1, 2, 3].map((n) => (
+                <img key={n} ref={(el) => void (rollerRefs.current[n] = el)} src={mediaUrl(rollerMediaId)} alt="" draggable={false} />
+              ))}
+            </div>
+          )}
           {thing && (
             <div
-              key={`${onBelt}-${bounce}`}
-              className={`bins-item ${leaving ? 'is-in' : ''} ${bounce ? 'is-bounce' : ''} ${testMark(marked)}`}
-              style={{ '--bin-x': leaving ? `${((leaving.bin + 0.5) / bins.length) * 100 - 50}%` : '0%' } as CSSProperties}
-              draggable={!busy && !leaving}
+              ref={itemRef}
+              key={onBelt}
+              className={`bins-item ${leaving ? 'is-in' : ''} ${back ? 'is-back' : ''} ${testMark(marked)}`}
+              style={{ '--bin-x': `${(leaving ?? back)?.dx ?? 0}px` } as CSSProperties}
+              draggable={!busy && !leaving && !back}
               onDragStart={(e) => e.dataTransfer.setData('text/plain', String(onBelt))}
               aria-label={`På bandet: ${thing.name}`}
               role="img"
@@ -139,8 +228,8 @@ export function Bins({ step, busy, last, act, onNext }: Props) {
           <button
             key={b.name}
             type="button"
-            className="bins-box"
-            disabled={busy || all || !!leaving}
+            className={`bins-box ${leaving?.bin === i ? 'is-hit' : ''} ${back?.bin === i ? 'is-nope' : ''}`}
+            disabled={busy || all || !!leaving || !!back}
             onClick={() => void put(i)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {

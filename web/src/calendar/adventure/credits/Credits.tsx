@@ -107,6 +107,10 @@ const MUSIC: Partial<Record<AdventureMusic, Omit<Credit, 'kind'>>> = {
   'lu-sankta-lucia-mjuk': { title: 'Sankta Lucia (piano)', author: 'Sabbe och CarinaT, Wikimedia Commons', source: 'https://commons.wikimedia.org/wiki/File:Santa_Lucia_(song).ogg', license: 'Public domain' },
   'sv-jul-igen': { title: 'Nu är det jul igen och Anders Perssons stuga (78-varvare)', author: 'Farbror Sven Olof med pianoackompanjemang, Svenskt visarkiv/Musikverket', source: 'https://commons.wikimedia.org/wiki/File:Nu_är_det_jul_igen_-_Anders_Perssons_stuga_-_SMV_-_MM78_1946A.wav', license: 'CC0' },
   'cc-marley': { title: 'Spy Glass', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'verkstad-swing': { title: 'Jingle Bells (Benny Goodman and His Orchestra, 1935)', author: 'Benny Goodman Orchestra, Internet Archive (78-varvare)', source: 'https://archive.org/search?query=benny+goodman+jingle+bells+1935', license: 'Äldre inspelning, traditionell melodi, arrangemanget kan vara skyddat. Endast privat bruk, granskas före offentlig lansering' },
+  'verkstad-hot': { title: 'Hot Swing', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'verkstad-quiz': { title: 'Rollin at 5', author: 'Kevin MacLeod (incompetech.com)', source: 'https://incompetech.com/music/royalty-free/index.html', license: 'CC BY 4.0', licenseUrl: CC_BY_4 },
+  'verkstad-piano': { title: 'Silent Night / Jingle Bells (Erroll Garner)', author: 'Erroll Garner, Internet Archive (Great Christmas, Great 78 Project)', source: 'https://archive.org/search?query=erroll+garner+silent+night+jingle+bells', license: 'Äldre inspelning, endast privat bruk, skyddad lagring, granskas före offentlig lansering' },
   'cc-coverley': { title: 'Sir Roger de Coverley (London Dance Orchestra, Columbia, 1924)', author: 'London Dance Orchestra, Internet Archive (78-varvare)', source: 'https://archive.org/details/78_sir-roger-de-coverley_london-dance-orchestra', license: 'Public domain' },
   'cc-holly': { title: 'The Holly and the Ivy', author: 'Pub Domain (Internet Archive)', source: 'https://archive.org/details/PubDomainTheHollyandtheIvy', license: 'CC BY 2.5', licenseUrl: 'https://creativecommons.org/licenses/by/2.5/' },
   'sv-juldagsmorgon': { title: 'När juldagsmorgon glimmar (78-varvare)', author: 'Polyphon-kvartetten, Svenskt visarkiv/Musikverket', source: 'https://commons.wikimedia.org/wiki/File:När_juldagsmorgon_glimmar_-_SMV_-_78F_0227B.wav', license: 'CC0' },
@@ -130,6 +134,9 @@ const GLYPHS: Record<string, Omit<Credit, 'kind'>> = {
   '/doctorwho/rebus-tornado.jpg': { title: 'F5 tornado Elie Manitoba 2007 (beskuren)', author: 'Justin Hobson', source: 'https://commons.wikimedia.org/wiki/File:F5_tornado_Elie_Manitoba_2007.jpg', license: 'CC BY-SA 3.0' },
 };
 
+/** Lucka 19 (Tomtens verkstad): riktiga ljud ur BBC Sound Effects (utdrag), som i LU_BBC. */
+const VK_BBC: Credit = { kind: 'Ljudeffekter', title: 'Verkstadsljud, mekanism, ångvissla, ångpuff, ångpump, maskinstart, transportband, liten bjällra, fjäder, brasa och paketpapper (riktiga inspelningar)', author: 'BBC Sound Effects', source: 'https://sound-effects.bbcrewind.co.uk/', license: 'RemArc-licens, endast privat bruk' };
+const VK_BBC_ID = /\b(liten-bjallra|angvissla|ang-puff|ang-stopp|maskin-start|transportband|mekanism|vk-papper|vk-[a-z]+-loop|kj-boing)\b/;
 export function stepCredits(step: AdventureStepView, theme: AdventureTheme, animated: boolean): Credit[] {
   const out: Credit[] = [];
   const scene = step.mediaId ? null : theme === 'albert' && step.kind === 'reward' ? HAGA : (SCENES[step.scene] ?? HOGWARTS[step.scene]);
@@ -151,6 +158,7 @@ export function stepCredits(step: AdventureStepView, theme: AdventureTheme, anim
   if (theme === 'krampus') out.push(...krampusCredits(step));
   if (theme === 'lucia') out.push(...luciaCredits(step));
   if (theme === 'kattjul') out.push(...kattjulCredits(step));
+  if (theme === 'cartoon' && VK_BBC_ID.test(JSON.stringify(step))) out.push(VK_BBC);
   // Luckorna 16–25, 24½ och 31: bilderna i steget, efter id (imageCredits.ts).
   out.push(...libraryCredits(step, theme));
   if (theme === 'hogwarts') out.push(...hp10Credits(step));

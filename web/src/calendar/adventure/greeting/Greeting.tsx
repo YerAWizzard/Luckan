@@ -4,6 +4,7 @@ import type { AdventureStepView } from '../../../types';
 import { effectEnded, playEffect, sound, type Playback } from '../../sound';
 import { voiceUrl } from '../../voice';
 import { usePrefersReducedMotion } from '../../stage';
+import { MediaPicture } from '../stage/Backdrop';
 import { LiveStage } from '../stage/LiveStage';
 
 /**
@@ -265,7 +266,7 @@ function Popup({ greeting, onClose }: { greeting: Greeting; onClose: () => void 
     >
       <div className={`greeting-pop__card ${captions ? 'has-captions' : ''}`}>
         <span className="greeting-pop__art">
-          {greeting.mediaId && <img src={mediaUrl(greeting.mediaId)} alt={greeting.title || 'Julhälsning'} />}
+          {greeting.mediaId && <MediaPicture id={greeting.mediaId} alt={greeting.title || 'Julhälsning'} fallback={greeting.stillMediaId} reduced={reduced} />}
           {!reduced && greeting.lights && <Lights area={greeting.lights} />}
           {!reduced && greeting.snow && <Snow area={greeting.snow} />}
           {!reduced && <Effects effects={greeting.effects ?? []} />}

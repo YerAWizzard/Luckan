@@ -13,6 +13,7 @@ import { LUCKA15_BASKERN, LUCKA15_FLYGAREN, LUCKA15_HATTEN, LUCKA15_KANINEN, LUC
 import { LUCKA13_LUCIA, LUCKA13_NISSE } from './lucka13.js';
 import { LUCKA16_ARTHUR, LUCKA16_BERATTARE, LUCKA16_BERATTARE_SEN, LUCKA16_GAST, LUCKA16_GAST_SV, LUCKA16_FRED, LUCKA16_GEORGE, LUCKA16_KAPSYLOPPNAREN, LUCKA16_MOLLY, LUCKA16_NAGON, LUCKA16_DORRHANDTAG, LUCKA16_VALNADEN, LUCKA16_SPEGEL } from './lucka16.js';
 import { LUCKA17_BERATTARE, LUCKA17_SCROOGE, LUCKA17_BOB, LUCKA17_FRED, LUCKA17_MARLEY, LUCKA17_FORR, LUCKA17_NUTID, LUCKA17_MRS, LUCKA17_TIM, LUCKA17_POJKE, LUCKA17_FEZZIWIG } from './lucka17.js';
+import { LUCKA19_TOMTEN, LUCKA19_NISSE, LUCKA19_KNUT, LUCKA19_BERATTARE } from './lucka19.js';
 import { LUCKA9_BUZZ, LUCKA9_HARRY, LUCKA9_KEVIN, LUCKA9_MARV } from './lucka9.js';
 
 export interface VoiceVariant {
@@ -603,6 +604,55 @@ export const CHARACTERS: Record<string, Character> = {
     language: 'sv',
     lines: LUCKA17_BERATTARE.map(([t]) => t),
     say: Object.fromEntries(LUCKA17_BERATTARE),
+    sample: '',
+    variants: [],
+  },
+  // Lucka 19 (Tomtens verkstad): röstprov, repliker läggs till efter godkänt prov. Svenska tvingas med language_code.
+  'verkstad-tomten': {
+    name: 'Tomten (lucka 19)',
+    // Voice Design "varm" (godkänd 2026-12-17): äldre, varm, mörk, torr humor.
+    voiceId: '38bb4ztsQzaVphuTrtdy',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA19_TOMTEN.map(([t]) => t),
+    say: Object.fromEntries(LUCKA19_TOMTEN),
+    sample: 'Jaha, Nisse. Hur ligger vi till? Redan? Då kanske jag till och med hinner äta gröten medan den är varm. Det hoppas jag verkligen, för det har varit en lång kväll.',
+    variants: [
+      { id: 'varm', label: 'Varm och lugn', description: 'An elderly man, native Swedish speaker with a natural Swedish accent, speaking fluent Swedish. Warm, calm, deep and slightly gravelly voice, kind grandfatherly Santa Claus, dry understated humor, unhurried pace.' },
+      { id: 'torr', label: 'Mörk och torr', description: 'A very old Swedish man, native Swedish speaker with a Swedish accent, speaking Swedish. Dark, low, mellow voice, gentle and weary, dry humor, patient and wise, like a kindly Swedish tomte.' },
+    ],
+  },
+  'verkstad-nisse': {
+    name: 'Nisse (lucka 19)',
+    // Godkänd 2026-12-17 (prov nisse-alv-d): vänlig, ljus, försiktig och smått bekymrad, naturlig samtalsvolym.
+    voiceId: '5RMMHgDPyGvQyflWmJ3P',
+    model: 'eleven_v3',
+    language: 'sv',
+    settings: { stability: 0.65, similarity_boost: 0.75, style: 0.1, use_speaker_boost: true, speed: 0.95 },
+    lines: LUCKA19_NISSE.map(([t]) => t),
+    say: Object.fromEntries(LUCKA19_NISSE),
+    sample: '',
+    variants: [],
+  },
+  'verkstad-knut': {
+    name: 'Knut (lucka 19)',
+    // Godkänd 2026-12-17 (prov knut-alv-f): varm, finurlig, busig och lite självsäker. eleven_multilingual_v2: inga taggar, inget language_code.
+    voiceId: 'JQTwRFNyoA2UiBp1uUOj',
+    model: 'eleven_multilingual_v2',
+    settings: { stability: 0.7, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.95 },
+    lines: LUCKA19_KNUT.map(([t]) => t),
+    say: Object.fromEntries(LUCKA19_KNUT),
+    sample: '',
+    variants: [],
+  },
+  'verkstad-berattare': {
+    name: 'Berättaren (lucka 19)',
+    // Ola Paulakoski, samma svenska berättarröst som lucka 14, 16 och 17.
+    voiceId: '7UMEOkIJdI4hjmR2SWNq',
+    model: 'eleven_v3',
+    language: 'sv',
+    lines: LUCKA19_BERATTARE.map(([t]) => t),
+    say: Object.fromEntries(LUCKA19_BERATTARE),
     sample: '',
     variants: [],
   },
